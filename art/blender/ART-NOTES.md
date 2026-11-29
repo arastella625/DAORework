@@ -80,14 +80,17 @@ and stops if a drawing is over):
   me)*. To swap one in, first rename the current *small* to *other*, then rename the one you want to
   *small*; the render stops with a message if two share a size.
 - The Banner can move: *Banner wind (lattice, Wind 0 = still)* has a property *Wind*. Leave it at 0 for every still
-  render (the motion is then switched off in the render); set it to 1 and press Play to see the 4-second loop. Its
-  *Cloth* property picks the motion: 1 the baked cloth (Pass 21), 0 the old sway.
+  render (the motion is then switched off in the render); set it to 1 and press Play to see the 4-second loop, the
+  crest's breeze (Pass 24). Its *Cloth* property picks the motion: 1 the baked cloth (Pass 21), 0 the old sway.
 - The headline marks, the tiles' marks and the crests have *-arrive* clips (Pass 23): each has a control empty
   *Clip: … (<Property> 0 = the still)* keyed from frame -36 to 0. Leave the scene at frame 0 or later for stills.
+- The lantern's and the candle's flames also have *-idle* loops (Pass 24), keyed on the same controls from frame 200
+  to 296: scrub there to watch them. Every property is 0 at frames 0, 200 and 296, so the stills and clips don't change.
 - The motion is made by re-runnable texts in the Scripting tab, each undoing what it made and making it again:
-  *rig_weight.py* (the clips, keyed from the physics in *weight.py*; it runs *rig_clips.py* first) and
-  *rig_banner_cloth.py* (the Banner's cloth; it runs *rig_banner_motion.py* first). To change how something moves,
-  change its numbers in *weight.py* and run the rig. The cloth takes about 10 seconds to bake.
+  *rig_idle.py* (the flames' loops; it runs *rig_weight.py*, the clips keyed from the physics in *weight.py*, which
+  runs *rig_clips.py* first) and *rig_banner_cloth.py* (the Banner's cloth; it runs *rig_banner_motion.py* first). To
+  change how something moves, change its numbers in *weight.py* and run the rig. The cloth takes about 10 seconds to
+  bake. *IDLE_STRENGTH* in *weight.py* sets how strongly every loop moves (0.5 halves them all, for the minute test).
 - **atmosphere.blend is made by a script**, *build_atmosphere.py* (it runs *atmo_kit.py* first): running it again
   makes every scene fresh, so change a study's numbers there rather than by hand, or a re-run loses the change. The
   windows are live cuts (*Boolean* modifiers): move or reshape a *cutter* and the window follows.

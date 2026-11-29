@@ -24,7 +24,8 @@ mark inside a shield would be just a shield).
 Pass 23's clips (ADR-0054): marks.blend's render_clips.py renders each -arrive clip into renders/clips/, and each
 becomes one strip of masks, frame after frame left to right, <piece>@<size>-arrive.png and <piece>@<size>@2x-arrive.png.
 The export stops if a clip has more than 48 frames, if its last frame isn't exactly its still, or if a 2x strip is
-over 400 KB.
+over 400 KB. Pass 24's idle loops are rendered the same way and written as <piece>@<size>-idle.png and @2x; a loop
+must also last at least 3 seconds (36 frames), start on exactly its still, and flow from its last frame into its first.
 """
 import functools
 import os
@@ -68,7 +69,14 @@ CLIPS = {
     "crest-runs-in-the-game-wheel": ("mark-banner-runs-in-the-game-wheel", "mark-banner-runs-in-the-game-wheel-small",
                                      "mark-banner-plain-small", (40,)),
 }
+# Pass 24's -idle loops (ADR-0054 section 2): the flames of the two headline marks that burn, at 64.
+IDLES = {
+    "ready-idle": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", (64,)),
+    "without-your-mods-idle": ("mark-shield-without-your-mods-candle", "mark-shield-without-your-mods-candle",
+                               "mark-shield-plain", (64,)),
+}
 CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0054's budget: frames in a clip, bytes in a 2x strip
+LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0054 section 2)
 CONTRAST = {"clasp": 1.5, "band": 2.4, "mark": 2.4}  # how strongly light and shade are kept
 LINKED = ("objects", "collections", "worlds", "materials", "node_groups", "meshes")  # what pieces link (ADR-0053)
 
@@ -187,20 +195,31 @@ def save_sizes(rgba, piece, ref, sizes, name):
     return written
 
 
-def export_clips():
-    """Each clip's frames become one strip per size, after three checks (ADR-0054 §5 and §6)."""
-    written = []
-    for clip, (piece, still, plain, sizes) in CLIPS.items():
+def flows(renders):
+    """Whether a loop's last frame flows into its first: that step is no bigger than the biggest between two frames
+    next to each other inside the loop."""
+    step = [np.abs(b - a).mean() for a, b in zip(renders, renders[1:])]
+    return np.abs(renders[0] - renders[-1]).mean() <= 1.5 * max(step) + 1e-3
+
+
+def export_clips(clips, kind):
+    """Each clip's frames become one strip per size, after its checks (ADR-0054 sections 2, 5 and 6): an -arrive clip
+    rests on its still at its last frame, an -idle loop starts on it, lasts at least 3 seconds and flows into itself."""
+    written, rest = [], -1 if kind == "arrive" else 0
+    for clip, (piece, still, plain, sizes) in clips.items():
         frames = sorted(f[:-4] for f in os.listdir(os.path.join(RENDERS, "clips"))
                         if f.startswith(clip + "-") and f[len(clip) + 1:-4].isdigit())
-        if not frames or len(frames) > CLIP_FRAMES:
-            raise ValueError(f"clip {clip} has {len(frames)} frames; a clip has 1 to {CLIP_FRAMES}")
+        least = LOOP_FRAMES if kind == "idle" else 1
+        if not least <= len(frames) <= CLIP_FRAMES:
+            raise ValueError(f"clip {clip} has {len(frames)} frames; an -{kind} clip has {least} to {CLIP_FRAMES}")
         renders = [load(os.path.join("clips", f)) for f in frames]
-        if (np.abs(renders[-1] - load(still)).max(-1) > 0.1).any():  # it must rest on exactly the still
-            raise ValueError(f"clip {clip} doesn't end on its still, renders/{still}.png")
+        if (np.abs(renders[rest] - load(still)).max(-1) > 0.1).any():  # it must rest on exactly the still
+            raise ValueError(f"clip {clip} doesn't {'end' if rest else 'start'} on its still, renders/{still}.png")
+        if kind == "idle" and not flows(renders):
+            raise ValueError(f"loop {clip} jumps from its last frame to its first")
         ref = middle(plain)
         for size in sizes:
-            for h, out_name in ((size, f"{piece}@{size}-arrive"), (2 * size, f"{piece}@{size}@2x-arrive")):
+            for h, out_name in ((size, f"{piece}@{size}-{kind}"), (2 * size, f"{piece}@{size}@2x-{kind}")):
                 strip = np.concatenate([make_mask(r, CONTRAST["mark"], ref, h, h) for r in renders], 1)
                 if write_png(strip, out_name) > CLIP_BYTES and h == 2 * size:
                     raise ValueError(f"{out_name}.png is over ADR-0054's {CLIP_BYTES // 1000} KB")
@@ -225,7 +244,7 @@ def export_everything():
                 written += save_sizes(load(name), "mark", big, big_sizes, name)
             if mark != "plain":  # a plain body has no mark to show bare
                 written += save_sizes(load(f"{name}-bare"), "mark", bare, small_sizes + big_sizes, f"{name}-bare")
-    return written + export_clips()
+    return written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle")
 
 
 if "--no-render" not in sys.argv:
