@@ -103,6 +103,10 @@ and stops if a drawing is over):
 - The Banner hangs by *rig_banner_drape.py* (the gather and pleats are numbers at its top); run *rig_banner_cloth.py*
   after it, so the wind moves the hanging cloth. The Roundel's characters are made by *rig_roundel.py*: change
   *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
+- Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's
+  lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by empties:
+  edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is
+  *wall_mesh()* in *build_hall.py*: the seed there gives another hand-laid wall.
 - The band's motif and studs repeat with an *Array* modifier: edit the first tile on the left and the other eight
   follow. The leather grain repeats exactly every 4 units, so the render tiles with no seam. Keep the frame 4 wide.
 

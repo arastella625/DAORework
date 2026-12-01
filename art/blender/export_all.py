@@ -26,6 +26,9 @@ becomes one strip of masks, frame after frame left to right, <piece>@<size>-arri
 The export stops if a clip has more than 48 frames, if its last frame isn't exactly its still, or if a 2x strip is
 over 400 KB. Pass 24's idle loops are rendered the same way and written as <piece>@<size>-idle.png and @2x; a loop
 must also last at least 3 seconds (36 frames), start on exactly its still, and flow from its last frame into its first.
+Pass 25's moments: the Shield's door marks (applying, applied, play) are marks like the others, with -arrive clips;
+applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
+lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
 """
 import functools
 import os
@@ -45,10 +48,14 @@ CLASP, BAND = (34,), (80,)  # where they show, in device-independent pixels
 # Roundel (the Mods tiles, Pass 10) has only the small drawing.
 MARKS = {
     "shield": (("welcome-open-door", "one-thing-first-signpost", "needs-a-look-nail", "ready-lantern",
-                "without-your-mods-candle", "plain"), (24, 34, 46), (48, 64, 96, 128)),
+                "without-your-mods-candle", "applying-doors-shut", "applied-barred-door", "play-doors-flung-open",
+                "plain"), (24, 34, 46), (48, 64, 96, 128)),
     "roundel": (("ready-lantern", "needs-a-look-nail"), (32,), ()),
     # The crest of a mod with no picture, by kind (Pass 13 and 14): a Mods row (40), a card and its About page.
     "banner": (("add-in-key", "override-hammer", "runs-in-the-game-wheel", "plain"), (40,), (96, 160)),
+    # The setup hall (Pass 25): a lantern lights as each first-run check passes; on the setup page, 80 tall (at 96 its
+    # 2x strips are over ADR-0054's budget: the wall's stone is in every frame)
+    "hall": (("unlit", "one-lit", "two-lit", "three-lit"), (), (80,)),
 }
 # Pass 23's -arrive clips: the clip's render name -> (the piece it animates, the still it must end on, the plain render
 # it's shaded against, where it shows). A headline mark at 64, a Mods tile at 32, a crest in a Mods row at 40.
@@ -68,7 +75,17 @@ CLIPS = {
                               "mark-banner-plain-small", (40,)),
     "crest-runs-in-the-game-wheel": ("mark-banner-runs-in-the-game-wheel", "mark-banner-runs-in-the-game-wheel-small",
                                      "mark-banner-plain-small", (40,)),
+    # Pass 25's moments: the doors on the headline card at 64, the setup hall at 80
+    "applying": ("mark-shield-applying-doors-shut", "mark-shield-applying-doors-shut", "mark-shield-plain", (64,)),
+    "applied": ("mark-shield-applied-barred-door", "mark-shield-applied-barred-door", "mark-shield-plain", (64,)),
+    "play": ("mark-shield-play-doors-flung-open", "mark-shield-play-doors-flung-open", "mark-shield-plain", (64,)),
+    "hall-one-lit": ("mark-hall-one-lit", "mark-hall-one-lit", "mark-hall-plain", (80,)),
+    "hall-two-lit": ("mark-hall-two-lit", "mark-hall-two-lit", "mark-hall-plain", (80,)),
+    "hall-three-lit": ("mark-hall-three-lit", "mark-hall-three-lit", "mark-hall-plain", (80,)),
 }
+# Pass 25's -undo clip: Undo lifts the bar off the doors, ending on applying's still
+UNDOS = {"applying-undo": ("mark-shield-applying-doors-shut", "mark-shield-applying-doors-shut", "mark-shield-plain",
+                           (64,))}
 # Pass 24's -idle loops (ADR-0054 section 2): the flames of the two headline marks that burn, at 64.
 IDLES = {
     "ready-idle": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", (64,)),
@@ -205,7 +222,7 @@ def flows(renders):
 def export_clips(clips, kind):
     """Each clip's frames become one strip per size, after its checks (ADR-0054 sections 2, 5 and 6): an -arrive clip
     rests on its still at its last frame, an -idle loop starts on it, lasts at least 3 seconds and flows into itself."""
-    written, rest = [], -1 if kind == "arrive" else 0
+    written, rest = [], 0 if kind == "idle" else -1  # an -idle loop starts on its still; the others end on it
     for clip, (piece, still, plain, sizes) in clips.items():
         frames = sorted(f[:-4] for f in os.listdir(os.path.join(RENDERS, "clips"))
                         if f.startswith(clip + "-") and f[len(clip) + 1:-4].isdigit())
@@ -220,7 +237,8 @@ def export_clips(clips, kind):
         ref = middle(plain)
         for size in sizes:
             for h, out_name in ((size, f"{piece}@{size}-{kind}"), (2 * size, f"{piece}@{size}@2x-{kind}")):
-                strip = np.concatenate([make_mask(r, CONTRAST["mark"], ref, h, h) for r in renders], 1)
+                w = h * renders[0].shape[1] // renders[0].shape[0]  # the Hall's frames are twice as wide
+                strip = np.concatenate([make_mask(r, CONTRAST["mark"], ref, w, h) for r in renders], 1)
                 if write_png(strip, out_name) > CLIP_BYTES and h == 2 * size:
                     raise ValueError(f"{out_name}.png is over ADR-0054's {CLIP_BYTES // 1000} KB")
                 written.append(out_name)
@@ -235,16 +253,17 @@ def export_everything():
     for corner in ("tl", "tr", "br", "bl"):
         written += save_sizes(load(f"clasp-{corner}"), "clasp", clasp, CLASP, f"clasp-{corner}")
     for body, (marks, small_sizes, big_sizes) in MARKS.items():
-        small = middle(f"mark-{body}-plain-small")
+        small = middle(f"mark-{body}-plain-small") if small_sizes else None  # the Hall has no small drawing
         big = middle(f"mark-{body}-plain") if big_sizes else None
         for mark in marks:
             name = f"mark-{body}-{mark}"
-            written += save_sizes(load(f"{name}-small"), "mark", small, small_sizes, name)
+            if small_sizes:
+                written += save_sizes(load(f"{name}-small"), "mark", small, small_sizes, name)
             if big_sizes:
                 written += save_sizes(load(name), "mark", big, big_sizes, name)
             if mark != "plain":  # a plain body has no mark to show bare
                 written += save_sizes(load(f"{name}-bare"), "mark", bare, small_sizes + big_sizes, f"{name}-bare")
-    return written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle")
+    return written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
 
 
 if "--no-render" not in sys.argv:
