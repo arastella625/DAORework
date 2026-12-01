@@ -865,6 +865,47 @@ test (as made or halved, in each look) and every loop tinted the app's way.
   can be run on top of later passes. *render_clips.py* renders the loops after the clips.
 - Backup, on the owner's machine only: `marks.before-pass24.blend`.
 
+## Character: the banner hangs, the Roundel is smithed (between Passes 24 and 25)
+The owner's notes on 2026-12-01: "the flag does not look real at all and still looks stiff", and "the metal round
+frames also have no personality to them yet".
+
+**Done (2026-12-01)**, as the app draws them in `renders/character-sheet.png` (the Roundel tiles in their green and
+amber at 64 and 32 px; crests in gold at 160 and 40). The private *Banner and Roundel* page plays the banner before and
+after and shows the Roundel choices.
+- **Why the banner read as fake**: its still was the hand-pushed *Folds (push me)* shape, and Pass 21's wind moved it
+  through a cage of points about 7 cm apart, mostly toward you, which a front view hardly shows.
+- **It hangs for real now** (*rig_banner_drape.py*): the linen is gathered onto its sleeve, pulled in by 12% with a soft
+  pleat every 8 threads, and settles under its own weight in Blender's cloth simulation. The settled shape is each
+  cloth's shape key *Hanging*, on at 1. *Folds (push me)* stays at 0 for a nudge by hand. Everything stitched onto
+  the linen (the charges, the darned patch, the frayed hem) hangs with it through *Banner drape (lattice)*, about 4 cm
+  between points, so the charges bend with the folds.
+- **It moves like linen now** (three numbers in *rig_banner_cloth.py*):
+  - the cloth's cage is twice as fine each way (33 by 53, about 3.6 cm);
+  - the wind is 3,000 instead of 700;
+  - the side wind blows mostly across the banner (about 100 degrees, not 135), so its edge and hem swing and the
+    outline changes.
+
+  The cloth starts from the drape, and every loop and gust still ends on its still.
+- **The Roundel is smithed** (*rig_roundel.py*): four characters were offered (a rope rim, a lobed flange, wolf's teeth,
+  hand-forged), and the owner asked for the lobed flange and hand-forged together:
+  - eight lobes, no two the same size, as if cut by hand;
+  - the whole a touch out of round, and hammer facets across the dome and the lobes;
+  - mismatched rivets, one in each lobe, one of them newer;
+  - a plate riveted over a crack at a lobe;
+  - its own iron, *Smithed iron grey (the roundel)*: the smith's recipe with three times the fire scale (0.45) and a
+    rougher face (0.72), so it reads worked by hand, not turned.
+
+  It's *Roundel body: small (lobed, hand-forged)*. Today's turned boss (*other (iron, turned)*) and the other four
+  characters stay in the file, left out of the view layer. The rig re-makes them all and keeps the pick.
+- **Within budget**: the Roundel is 3,938 of its 4,000 triangles with the lantern on. The drape and the finer cage add
+  no triangles. A full export (stills, clips and checks) took 166 seconds on the GPU, 238 masks, every clip ending on
+  its still.
+- **Found on the way**: the first install of these scripts overwrote the newer *render_clips.py* with an old copy. It
+  was caught by comparing every text before and after and put back, and installs now touch only the scripts they
+  change. The Roundel rig's first version also brought the old marks back into the view layer; it now leaves anything
+  that isn't its own alone.
+- Backup, on the owner's machine only: `marks.before-character.blend`.
+
 ## Pass 25: Moments (the set pieces)
 Three ideas for 1.0 made into short scenes from the pieces we already have (the same lantern, door, iron and wax), so
 nothing new has to be learned. Each needs its own roadmap task, plays in at most 2 seconds, can be skipped, and has a
