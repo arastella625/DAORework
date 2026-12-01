@@ -900,6 +900,22 @@ after and shows the Roundel choices.
 - **Within budget**: the Roundel is 3,938 of its 4,000 triangles with the lantern on. The drape and the finer cage add
   no triangles. A full export (stills, clips and checks) took 166 seconds on the GPU, 238 masks, every clip ending on
   its still.
+- **Pass 24's breeze, measured again** (it re-bakes with the new cloth; still not exported). Measured the same way
+  on Pass 24's file and this one (the big Banner with the key, every other frame of the loop):
+  - it moves more: about a third further toward you and twice as far to the side (the most any point of the linen
+    moves from the still: 0.36 m toward you and 0.09 m sideways, where Pass 24's was 0.26 and 0.04). Pass 24's
+    record gives 0.40 m measured on the cloth's cage, so on that scale it is now about 0.54 m, still under Pass 21's
+    0.67;
+  - its strips are a little smaller and still far over ADR-0054's 400 KB: 837 KB at 96 px and 2,024 KB at 160 px,
+    both at 2x (Pass 24's: 858 and 2,083 the same way, matching its record's 856 and 2,085);
+  - its first frame is closer to the still (the largest change 0.016, where Pass 24's was 0.035), but still not
+    exactly it.
+
+  The owner's choice from Pass 24 stands: a bigger budget for this one loop, only at 96 px, or the crest stays still.
+  *IDLE_STRENGTH* still halves it.
+- **The other stills didn't change**: compared with Pass 24's export, all 178 masks that aren't the Banner or the
+  Roundel are within 1 level in 255 (the small Shield's iron rim among them). The Roundel's nail head is in its tile:
+  where it sits, the nail tile differs from the lantern tile in 38 of 79 pixels (40 in Pass 24's).
 - **Found on the way**: the first install of these scripts overwrote the newer *render_clips.py* with an old copy. It
   was caught by comparing every text before and after and put back, and installs now touch only the scripts they
   change. The Roundel rig's first version also brought the old marks back into the view layer; it now leaves anything
