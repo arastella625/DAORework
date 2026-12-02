@@ -7,11 +7,11 @@ Starting shapes for the medieval touch, to shape however you like. Nothing here 
 | File | What it is | Save the renders with |
 |---|---|---|
 | `clasp.blend` | Iron corner bracket over mitred oak, with three rose-head rivets (the corner one big) | `render_corners.py` (all four corners) |
-| `band.blend` | Tooled-leather strip for behind the header, one repeating tile, worn along the middle, hand-stitched with one mend | `render_band.py` |
+| `band.blend` | Tooled-leather strip (made for behind the header; ADR-0055 gives that place to the looks' backdrops, so it waits for another), one repeating tile, worn along the middle, hand-stitched with one mend | `render_band.py` |
 | `marks.blend` | Three bodies, each saying one thing: the Shield (the headline marks), the Roundel (the Mods tiles) and the Banner (the crest of a mod with no picture). The Shield has the Pass 1 tick and ! switched off, and also has an archway (*Welcome*) and an arrow (*One thing first*), and Pass 1's options beside them. The picks are the open door, the signpost, the nail !, the lantern and the bare candle (see ART-PASSES.md); the lantern is the one switched on. The Roundel carries the lantern and the nail ! (Pass 10); the Banner carries the crest charges, key, hammer and wheel (Pass 13); their old tick and ! are switched off | `render_all_marks.py` (every mark and the plain shield, three times each: full, `-small` and `-bare`; the plain one has no bare) |
 | `rig.blend` | The light every piece shares: *Light: top left* (clasp, marks), *Light: from above (band)*, and the world *Soft ambient*. The pieces link it, so change the light here | nothing to render |
 | `materials.blend` | The surfaces one maker would share (ADR-0053): *Smith's iron* and *Hewn oak: adze scoops* (node groups) and the *Rose head nail* mesh. marks.blend and clasp.blend link them, so change them here | nothing to render |
-| `atmosphere.blend` | Pass 22's studies in air, for the bigger set pieces (never behind a mark): four scenes, *Light through a window* (two shafts with dust drifting in them), *Mist at a forest's edge*, *Embers rising* (over a burning keep's wall) and *Wisps in the Fade* (floating islands). Pick a scene at the top of the window to see it. Nothing in the app uses them yet (Pass 26 does) | `render_atmosphere.py` (each scene's still; add `-- loops` for every frame of its 4-second loop) |
+| `atmosphere.blend` | Pass 22's studies in air, for the bigger set pieces (never behind a mark): four scenes, *Light through a window* (two shafts with dust drifting in them), *Mist at a forest's edge*, *Embers rising* (over a burning keep's wall) and *Wisps in the Fade* (floating islands). Pick a scene at the top of the window to see it. Also each look's backdrop for behind the header (Pass 26, ADR-0055): three scenes a look, *Backdrop: <look> (far)*, *(air)* and *(near)*, each one tile of a band that repeats sideways | `render_atmosphere.py` (each study's still; add `-- loops` for every frame of its 4-second loop) and `render_backdrops.py` (every backdrop layer; `export_all.py` runs it) |
 | `export_all.py` | Renders every piece, then writes the shading masks the app tints to `export/` (`<piece>@<size>.png` and `@<size>@2x.png`, size in device-independent pixels) | `blender -b --factory-startup --python-exit-code 1 --python export_all.py` |
 
 To run one: open the Scripting tab, pick the script in the text editor's list, then Run Script. Renders land in
@@ -100,6 +100,14 @@ and stops if a drawing is over):
   - Everything moves on a 48-frame loop driven by the frame itself: the noise drifts round a circle through its own
     fourth dimension, and each ember rises once a loop. Frame 48 is frame 0 again, so the loop has no seam, and its
     first frame is the still (ADR-0054 section 5).
+- **The backdrops** (Pass 26) are made by *build_backdrops.py* (it runs *backdrop_kit.py*, which runs *atmo_kit.py*):
+  run it again after changing a look's numbers there. Each layer is its own scene, so nothing is switched on or off
+  between renders. A layer's things are drawn once, from x = 0 to 128 m, in a collection that's in no scene (*Witch:
+  far firs (one tile)* and so on), and empties hang that collection a tile to either side: edit the one tile and the
+  band follows. The air's noise goes round a circle once a tile (*periodic_noise*), so it repeats too. The camera
+  looks straight on (orthographic) and renders 256 px past the tile's right edge; the export checks that overlap is
+  the tile's start again, then cuts it off. The embers also repeat a band above and below, so the app can let them
+  rise.
 - The Banner hangs by *rig_banner_drape.py* (the gather and pleats are numbers at its top); run *rig_banner_cloth.py*
   after it, so the wind moves the hanging cloth. The Roundel's characters are made by *rig_roundel.py*: change
   *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
