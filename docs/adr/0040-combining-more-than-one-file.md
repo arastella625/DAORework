@@ -39,6 +39,7 @@ Not every kind of file can be combined:
   1. **Choose who wins for each file, not only each mod.** 46 of the 50 are looks, which can't be combined. A player can
      still want *JB3*'s robes and another mod's boots.
   2. **Options inside a mod.** A mod that ships several versions of a file means the player to pick one, so offer that.
+     Decided in [ADR-0053](0053-options-inside-a-mod.md).
   3. **Count what clashes inside `.erf` archives,** which this count couldn't see.
   4. **Tables,** as below, when a library has them.
 - **Reading tables comes first.** The GFF reader (P3-01) and P3-08 come before any combining of tables. The format is

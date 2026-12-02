@@ -588,6 +588,10 @@ with a diagnosis and a way forward, not leave a player stuck. The owner saw a ra
 - P2.6-79 An install folder's override that can't be read is reported, not a stop ([#107](https://github.com/arastella625/DAORework/issues/107)): `InstallOverrideRule` read the folder itself, so a folder without permission threw out of the whole game check. It now reads through `ReadInstallOverride`, as the Mods page does, and says `DAO_INSTALL_OVERRIDE_UNREADABLE`.
 - P2.6-81 Remove a mod from the Library ([#265](https://github.com/arastella625/DAORework/issues/265)): players on 0.6.0 had no way to, and deleting its folders by hand leaves records that name it. Each mod's details offer *Remove from Library*, with a preview that turns the mod off first when it is on, then sends it to the Recycle Bin as *Keep this one* does ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md) is extended). *Done ([the preview](screenshots/p2.6-81/01-remove-from-library.png), [at real scale](screenshots/p2.6-81/02-real-scale.png)).*
 - P2.6-82 `mods remove <MOD_ID>...` for the command line, with the same preview, `--dry-run` and `--yes` ([#265](https://github.com/arastella625/DAORework/issues/265)). *Done.*
+- P2.6-83 Options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266), [ADR-0053](adr/0053-options-inside-a-mod.md)): a file name in more than one folder of one mod is a choice, and the mod's page says how many options it has, naming each choice when there are several. *Done ([the note](screenshots/p2.6-83/01-options-note.png), [at real scale](screenshots/p2.6-83/02-real-scale.png)).*
+- P2.6-84 Pick when turning on: the *Turn on* preview asks for each choice, *Apply* waits for every pick, and the picks are kept with what is on in that profile. A mod already on keeps what it has.
+- P2.6-85 Change a pick later, from the mod's page, with a preview.
+- P2.6-86 `mods activate --option` for the command line.
 
 **Feeling quick** *(added 2026-11-06, the owner's wish, from clearing copies on a messy real library)*. Buttons don't
 always highlight, and during a wait it isn't clear whether to wait or press again. Measured on `RealScaleLibrary` (138 mods,
