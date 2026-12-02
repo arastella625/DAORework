@@ -382,7 +382,7 @@ the clasp. Pass 0 suggested the fix: one file of shared materials that every pie
 from `rig.blend`.
 
 - **`materials.blend`** holds the shared recipes as node groups with inputs
-  ([ADR-0053](../../docs/adr/0053-one-makers-materials.md)): *Smith's iron* (the hammered, blackened and polished
+  ([ADR-0056](../../docs/adr/0056-one-makers-materials.md)): *Smith's iron* (the hammered, blackened and polished
   irons are one recipe with different values), *Hewn oak* (the grain, fibres and adze scoops every oak shares),
   *Tooled leather*, *Linen* for the Banner, and the rose-head nail.
 - **Each piece links them** and keeps thin materials of its own: the group plus this piece's values, and around it
@@ -390,7 +390,7 @@ from `rig.blend`.
   uses, like the walnut, the stone or the wax, stays where it is.
 - **Proof it changed nothing**: every render before and after matches to within render noise, as Pass 8 proved for
   the light.
-- ADR-0052 §2 names only the light as shared, so ADR-0053 comes first.
+- ADR-0052 §2 names only the light as shared, so ADR-0056 comes first.
 
 **Done (2026-11-22).** `materials.blend` holds two node groups and one mesh, and marks.blend and clasp.blend link them
 by relative path, as they link the light:
@@ -413,7 +413,7 @@ by relative path, as they link the light:
   difference is 4 levels out of 255 on one pixel (mean about 0.0005); the masks, which stretch light and shade, differ
   by at most 6 levels on 2 pixels. Pass 8 accepted 2 to 11 levels on single pixels for the light.
 - `export_all.py` now stops if a piece can't find what it links, naming it, instead of rendering pink into the masks.
-- The band's leather stays in band.blend until the Banner is its second user (ADR-0053 rule 2).
+- The band's leather stays in band.blend until the Banner is its second user (ADR-0056 rule 2).
 - Backups, on the owner's machine only: `marks.before-pass12.blend`, `clasp.before-pass12.blend`.
 
 ## Pass 13: Say it by kind (crests for a mod with no picture)
@@ -474,7 +474,7 @@ gold and lavender at 160, 96 and 40 px, 40 at 2x, then Korcari's flat marks), cl
 - **Age and hand**: a darned patch in newer linen on the left tail, frayed threads along both tails' edges, and the
   linen a little lighter where the folds stand out (sun-faded). The linen has a plain weave with slubs, seen up close.
 - The new materials (*Linen grey (the banner)*, its newer darn, wool, cord, thread) stay in marks.blend: only the
-  Banner uses them (ADR-0053 rule 2). The crossbar is the marks' walnut.
+  Banner uses them (ADR-0056 rule 2). The crossbar is the marks' walnut.
 - `export_all.py` exports the three picks and the plain Banner at 40 px (small) and 96 and 160 px (big), with bare
   versions: 214 masks in all. The Shield's, Roundel's, clasp's and band's masks are unchanged.
 - The motion rig (Pass 16) was made on the blockout. The new cloth, bar and charges don't carry its *Wind:*
