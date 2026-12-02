@@ -155,7 +155,7 @@ public sealed class RemoveModScreenTests : IDisposable
         await remove.PlanRemoveCommand.ExecuteAsync(Row(viewModel, "Hair Pack"));
 
         Assert.False(remove.CanRemove);
-        Assert.Contains(remove.Preview.Problems, p => p.Title == "You're finding the problem mod, and Hair Pack is part of it.");
+        Assert.Contains(remove.Preview.Problems, p => p.Title == "Hair Pack is part of Find the problem mod.");
     }
 
     [AvaloniaFact]

@@ -34,7 +34,8 @@ public static class RemoveOneMod
 
         if (inProblemSearch.Contains(id, _ids))
         {
-            problems.Add(new PlanProblem($"You're finding the problem mod, and {ModDisplayName.For(removing.Mod.Name)} is part of it.", "Finish it, or press Put everything back, first."));
+            problems.Add(new PlanProblem(
+                $"{ModDisplayName.For(removing.Mod.Name)} is part of Find the problem mod.", "End it first: press Put everything back, or Put everything back without the mod it found."));
         }
 
         return new RemoveModPlan(removing)

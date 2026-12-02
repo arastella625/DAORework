@@ -80,7 +80,7 @@ public sealed class RemoveOneModTests
         var plan = RemoveOneMod.Plan(_hair, Here, [new FolderMods(Here, [], false)], [], ["HAIR"]);
 
         var problem = Assert.Single(plan.Problems);
-        Assert.Equal("You're finding the problem mod, and Long Hair is part of it.", problem.Title);
+        Assert.Equal("Long Hair is part of Find the problem mod.", problem.Title);
         Assert.Null(plan.TurnedOffOrder);
     }
 }
