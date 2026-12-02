@@ -60,8 +60,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   for them (from 0.7.0).
 - **Shows conflicts,** most serious first: files that could break quests before those that only change how things
   look. For every file two mods share, whose copy the game uses, and lets you reorder them. Files
-  inside `.erf` archives are compared too, though there DAORework can't tell which copy the game uses. Add-ins show
-  their Priority, and when two ship a file of the same name, which one's copy the game uses.
+  inside `.erf` archives are compared too, though there DAORework can't tell which copy the game uses.
 - **Checks every mod.** Your own antivirus scans every mod before it is kept, and a download that differs from the known
   official one is pointed out. Programs inside an ordinary mod are named and left out. From 0.7.0, a mod that runs inside the
   game, such as DAO Lib, goes into your game folder only after you say you trust it, and is scanned again first. Its preview
@@ -90,12 +89,12 @@ by hand, `.7z` and `.rar` import, the load order and its conflicts, and mod safe
 your antivirus scans every mod, downloads compared with the known official ones). Phase 2.6 (releases 0.3.1 to 0.6.0)
 follows what real use shows: several mods at once, the six-tab window, combining hair and head mods, moving from
 Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. Phase 2.8 (release 0.7.0) installs
-mods that run inside the game, such as DAO Lib, once you say you trust them. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
+mods that run inside the game, such as DAO Lib, once you say you trust them, and 0.7.0 also brings what players
+asked for on 0.6.0: *Remove from Library* and options inside a mod. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
 Linux (there is no Linux download yet) and the file-format toolkit.
 
-**Being built now: 0.7.0.** Mods that run inside the game, such as DAO Lib, add-ins that compete with each other,
-and what players asked for on 0.6.0: *Remove from Library* and options inside a mod. Most of it is on `main` already
-(see [CHANGELOG.md](CHANGELOG.md)); the rest, and what comes after on the way to 1.0, is on the
+**Being built now: 0.8.0.** A calmer window that shows what each mod gave you, with pictures, and a friendly guide to
+your first game with mods. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
 [roadmap page](https://daorework.dilly-world.net/roadmap).
 
 ## How it is built
