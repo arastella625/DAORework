@@ -1022,6 +1022,8 @@ of the header at real size, tinted the app's way, with the contrast check live.
   own scene, so nothing is switched on between their renders.
 - It takes the place behind the header `ART-NOTES.md` gave the tooled-leather band (Pass 11), which nothing uses yet;
   the band waits for another.
+- **The owner's answers** (2026-12-01): the backdrop holds still while the headline's flame burns (ADR-0055 §4, as
+  written), so on Home it drifts only when nothing else moves.
 
 ## Pass 27: Pictures for empty places
 Small scenes (about 120 px) where a list or a page is empty, from the same set, with the words still saying it.
