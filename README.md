@@ -56,6 +56,8 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
   exactly what will be copied, replaced or removed first, takes a backup, and can be rolled back. Backups reuse the
   files your Library already has, so they don't fill your drive.
+- **Shows which add-in wins** when two ship a file of the same name, and each add-in's Priority, the game's own order
+  for them (from 0.7.0).
 - **Shows conflicts,** most serious first: files that could break quests before those that only change how things
   look. For every file two mods share, whose copy the game uses, and lets you reorder them. Files
   inside `.erf` archives are compared too, though there DAORework can't tell which copy the game uses.
@@ -214,7 +216,7 @@ dotnet run --project src/DAORework.Cli -- mods inventory Default --hash
 `mods import <path>` adds a downloaded mod (`.dazip`, `.zip`, `.7z`, `.rar` or extracted folder) to DAORework's own library
 without installing it, after your antivirus has scanned it (a mod it reports is refused), and `mods library` lists
 the library. Programs inside a mod are named and left out, except in a mod that runs inside the game, which
-`mods activate <id> --allow-programs <id>` puts in your game folder (`--yes` doesn't cover it). A download of a mod the catalog knows is compared
+`mods activate <id> --allow-programs <id>` puts in your game folder from 0.7.0 (`--yes` doesn't cover it). A download of a mod the catalog knows is compared
 with the official downloads it records, and a copy that differs from all of them is pointed back to the mod's page.
 From there, with `-p <profile>` choosing the
 documents folder:
@@ -222,9 +224,9 @@ documents folder:
 ```bash
 dotnet run --project src/DAORework.Cli -- mods activate <mod id> [<mod id> ...] --dry-run --files  # show the plan only
 dotnet run --project src/DAORework.Cli -- mods activate <mod id>      # shows the plan, then asks
-dotnet run --project src/DAORework.Cli -- mods activate <mod id> --option "rules_core=Vanilla"   # a mod that comes with options
+dotnet run --project src/DAORework.Cli -- mods activate <mod id> --option "rules_core=Vanilla"   # a mod that comes with options (from 0.7.0)
 dotnet run --project src/DAORework.Cli -- mods deactivate <mod id>
-dotnet run --project src/DAORework.Cli -- mods remove <mod id>        # out of the library, to the Recycle Bin
+dotnet run --project src/DAORework.Cli -- mods remove <mod id>        # out of the library, to the Recycle Bin (from 0.7.0)
 dotnet run --project src/DAORework.Cli -- mods status                  # what is active, and the backups to roll back to
 dotnet run --project src/DAORework.Cli -- mods rollback                # undo the last change from its backup
 dotnet run --project src/DAORework.Cli -- mods recover --finish        # or --rollback, after a change was cut short
@@ -280,8 +282,9 @@ folder that .NET reports):
 
 ```text
 profiles/            one {name}.json per runtime profile
+mod-profiles/        named sets of mods, one {name}.json each
 library/             each mod you added, unchanged, with its {id}.mod.json
-deployments/         what is on in each documents folder, and the options picked there
+deployments/         what is on in each documents folder, the options picked there, and a change cut short
 deployment-backups/  what each change replaced, for Undo
 save-backups/        your save backups
 problem-searches/    a search for the problem mod still under way
