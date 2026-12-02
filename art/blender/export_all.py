@@ -29,6 +29,8 @@ must also last at least 3 seconds (36 frames), start on exactly its still, and f
 Pass 25's moments: the Shield's door marks (applying, applied, play) are marks like the others, with -arrive clips;
 applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
 lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
+Pass 27's pictures for empty places (the Places starter) are written as place-<name>@120.png and @2x, shaded against
+the plain shield (the same oak, iron and light); they have no body, so no -small or -bare.
 Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders each look's three layers, and
 export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
 """
@@ -60,6 +62,9 @@ MARKS = {
     # 2x strips are over ADR-0057's budget: the wall's stone is in every frame)
     "hall": (("unlit", "one-lit", "two-lit", "three-lit"), (), (80,)),
 }
+# Pass 27: where a list or a page is empty, about 120 px, the words still saying it
+PLACES = (("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks", "no-backups-yet-blank-ledger",
+           "no-game-found-yet-compass-on-a-map"), (120,))
 # Pass 23's -arrive clips: the clip's render name -> (the piece it animates, the still it must end on, the plain render
 # it's shaded against, where it shows). A headline mark at 64, a Mods tile at 32, a crest in a Mods row at 40.
 CLIPS = {
@@ -266,6 +271,8 @@ def export_everything():
                 written += save_sizes(load(name), "mark", big, big_sizes, name)
             if mark != "plain":  # a plain body has no mark to show bare
                 written += save_sizes(load(f"{name}-bare"), "mark", bare, small_sizes + big_sizes, f"{name}-bare")
+    for place in PLACES[0]:
+        written += save_sizes(load(f"mark-places-{place}"), "mark", bare, PLACES[1], f"place-{place}")
     backdrops, path = {"__name__": "export_backdrops"}, os.path.join(HERE, "export_backdrops.py")
     exec(compile(open(path, encoding="utf-8").read(), path, "exec"), backdrops)  # noqa: S102 (our own file)
     return (written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")

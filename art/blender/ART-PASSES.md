@@ -1036,6 +1036,40 @@ Small scenes (about 120 px) where a list or a page is empty, from the same set, 
 - **No backups yet**: an empty chest, lid open.
 - **No game found yet**: the Welcome doors, closed.
 
+**Done (2026-12-01)**, previewed on the private *Pass 27 Empty Places* page, which shows each picture on an empty
+panel at its real size with its words, in each look, quiet or gold, and the 2x masks up close.
+- **The owner's call: the sign people expect, made the set's way.** The first four (an empty rack, two banners hanging
+  apart, an empty chest, the Welcome doors shut) fitted the set but not the places: in a mod manager people expect a
+  box for "nothing added", pieces that fit for "no clashes", an archive for backups and a compass or magnifier for
+  "not found" (what design systems such as SAP Fiori, Salesforce Lightning and eBay's use; mod managers like Vortex
+  show words only). From a few ideas for each, she picked these (after a first look, a Gothic bookcase in place of a
+  crate, and two keys in two locks in place of a dovetail joint, since mods come as packages and overrides):
+  - *No mods yet*: an oak Gothic bookcase, two bays under pointed arches, pinnacles on its crown, its shelves bare
+    against a darker walnut back; tipped a little toward you, so you see down onto the empty shelves.
+  - *Nothing overlaps*: two iron padlocks hanging side by side from their straps on an oak board, a round one and a
+    square one, each with its own key in it, a round bow and a diamond bow: each in a place of its own.
+  - *No backups yet*: a ledger lying open on blank pages, walnut boards, a quill across the right page and an iron
+    inkpot by its corner.
+  - *No game found yet*: a compass resting on a map folded in three, opened out with no mark on it.
+- **A fifth starter, *Places***, beside the Hall, made by *rig_places.py* (it runs *rig_moments.py* first, so every
+  pass before it). It has no body, so nothing sits behind a scene, and no `-small` or `-bare` drawing: Korcari shows
+  the words alone, as it has no ornaments but the headline marks (ADR-0052 §6). Each scene is fitted into the same
+  square, 1.7 m of the 2 m frame. The ledger and the map lie flat, seen from above as on a table. The scenes are
+  built by *build_places.py*, which *rig_places.py* runs.
+- **Parchment**: the banner's linen at 0.6 of its brightness (*Parchment grey (pages and the map)*), for the pages,
+  the map and the compass's face. At the linen's own brightness they tinted almost white next to the oak and iron.
+- **Exported**: `place-<name>@120.png` and `@2x`, shaded against the plain shield (the same oak, iron and light).
+  7 to 12 KB at 1x and 22 to 38 KB at 2x; the heaviest scene, the keys and locks, is 4,772 triangles against a
+  12,000 budget. The four pictures match renders made with persistent data off. The last export hit the bad render
+  again (the 54 small Shield masks with black rims, as in Pass 26), so only the 8 place masks were installed and the
+  clone keeps its good marks; the export before it was clean, every earlier mask within 8 levels in 255.
+- **What the first tries got wrong**: the round lock and the compass case were hollow rings (a cone's ends are open
+  unless asked for); the diamond bow came out round (a smooth curve through four points), so it has straight sides;
+  "two keys, two locks" kept its comma in the render's file name, which the export couldn't find.
+- Each picture needs its own roadmap task, which also writes its words (only *No mods yet* has them today).
+- **The owner's answers** (2026-12-01): the pictures are tinted quiet, with `TextSecondary`, the secondary text's
+  colour, so they sit back behind the words. The four scenes stay as they are. Korcari shows the words alone.
+
 ## Pass 28: Your crest (the parts kit)
 After its ADR and a place on the roadmap (see *Your crest* below).
 - Shield shapes from the Shield's family, the divisions as vector shapes, the charges from Pass 13's family (keys,

@@ -25,6 +25,7 @@ DRAWINGS = (
     ("marks.blend", "Banner", "big", 12_000),  # a crest on its About page, up to 160 px
     ("marks.blend", "Banner", "small", 4_000),  # a crest in a Mods row, 40 px
     ("marks.blend", "Hall", "big", 12_000),  # the setup hall, 80 px tall (Pass 25)
+    ("marks.blend", "Places", None, 12_000),  # a picture where a list or page is empty, 120 px (Pass 27)
 )
 SHAPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 
