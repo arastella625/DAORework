@@ -806,10 +806,10 @@ anything is built.
 **Task IDs:** `P2.11-`.
 
 - P2.11-01 Decide it: the ADR *The window, made* (from M10, amending ADR-0026 and ADR-0050), the window kit's ADR (from
-  Art Passes 29 to 31), and ADR-0053, ADR-0054 and ADR-0055 accepted.
-- P2.11-02 Motion (ADR-0054): a control that plays a strip and falls back to its still, the *Motion* preference, a port
+  Art Passes 29 to 31), and ADR-0056, ADR-0057 and ADR-0058 accepted.
+- P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
   that reads Windows' animation setting, and the still while the window is in the background.
-- P2.11-03 The backdrop (ADR-0055): its layers drift behind the header, hold still while another loop plays, and dim
+- P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim
   while a status line shows an error.
 - P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.
 - P2.11-05 The kit's controls, in every state.
@@ -951,7 +951,7 @@ gate is still the real-install round trip.
   clean-room reader and an ADR that settles the EULA question, and is not part of this task: that ADR is
   [ADR-0019](adr/0019-the-games-own-music.md), proposed and waiting on the owner's decision and a format check. The audio library
   needs an ADR and the ADR-0009 license check first.
-  *Proposed (2026-12-02), in order: the audio library's ADR, shared with sound (Art Pass 34, ADR-0054 §8); shuffle,
+  *Proposed (2026-12-02), in order: the audio library's ADR, shared with sound (Art Pass 34, ADR-0057 §8); shuffle,
   volume and pausing while the game runs; a Settings section and a small control in the header (ADR-0026 §2; the mock
   keeps its place, MOCK-PASSES M9); then the Steam soundtrack, once its path is checked on a real install.*
 

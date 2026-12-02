@@ -22,7 +22,7 @@ owner decides how it looks before it's built.
 - Switches for the look, *Motion*, the display scaling and a library of 70 mods (`RealScaleLibrary`'s shape).
 
 ## M1: The shell
-- The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0055).
+- The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0058).
 - The six tabs with their emblems (Art Pass 31), the footer's promise, the change banner, the kit's frames.
 - **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
 

@@ -1,10 +1,10 @@
-# ADR-0055: A backdrop for each look, behind the header
+# ADR-0058: A backdrop for each look, behind the header
 
 - **Status:** Proposed
 - **Date:** 2026-12-01
 - **Amends:** [ADR-0017](0017-custom-looks.md) (the header is no longer plain `Surface`, and DAORework now draws art
   of its own there), [ADR-0052](0052-our-own-art.md) (the tooled-leather band no longer goes behind the header) and
-  [ADR-0054](0054-motion.md) §2 and §6 (a backdrop drifts as still layers, not as a strip)
+  [ADR-0057](0057-motion.md) §2 and §6 (a backdrop drifts as still layers, not as a strip)
 
 ## Context
 `ART-PASSES.md` plans a backdrop for each look behind the header: mist at a forest's edge for *Witch of the Wilds*,
@@ -12,14 +12,14 @@ embers for *Blood and Shadow*, wisps for *The Fade*, none for *Korcari*. It shou
 own background picture should replace it. The test is that the header's words and *Play* stay the first thing you
 read.
 
-Pass 22 made these scenes as studies in `atmosphere.blend` and found that a backdrop can't move the way ADR-0054
+Pass 22 made these scenes as studies in `atmosphere.blend` and found that a backdrop can't move the way ADR-0057
 moves a piece:
-- as a strip of frames, each loop weighs 8 to 20 MB even at 1x, against ADR-0054's 400 KB at 2x;
-- ADR-0054 §2 keeps loops for a flame or cloth, at most one on screen.
+- as a strip of frames, each loop weighs 8 to 20 MB even at 1x, against ADR-0057's 400 KB at 2x;
+- ADR-0057 §2 keeps loops for a flame or cloth, at most one on screen.
 
 No ADR says:
 - where a backdrop is drawn, or how it keeps the header readable;
-- how it moves, and how that fits ADR-0054's rules;
+- how it moves, and how that fits ADR-0057's rules;
 - how it meets ADR-0017's custom looks, which today keep the header opaque and ship no pictures.
 
 ## Decision
@@ -58,12 +58,12 @@ No ADR says:
      `far`, `near` or `air`.
    - The export stops if a tile doesn't meet itself at its sideways seam. The embers' upward repeat is right by
      construction (the tile is drawn a band above and below), not checked.
-4. **It follows ADR-0054's rules for motion.**
-   - The still wins whenever ADR-0054 §3 says so: Windows' *Animation effects* off, *Motion: Off*, *Korcari*, and a
+4. **It follows ADR-0057's rules for motion.**
+   - The still wins whenever ADR-0057 §3 says so: Windows' *Animation effects* off, *Motion: Off*, *Korcari*, and a
      window in the background. The still is every layer at its start.
-   - The drift counts as ADR-0054 §2's one loop on screen. While a clip or another loop plays, the backdrop eases to
+   - The drift counts as ADR-0057 §2's one loop on screen. While a clip or another loop plays, the backdrop eases to
      a stop within half a second and holds, then drifts on when it ends.
-   - It never carries meaning (ADR-0054 §7).
+   - It never carries meaning (ADR-0057 §7).
 5. **The header stays readable** (ADR-0017's rule for text over a picture).
    - When the look changes, the app measures the brightest part of the backdrop as drawn (the 98th percentile of its
      luminance, all three layers together).
@@ -83,7 +83,7 @@ No ADR says:
 - Art: `atmosphere.blend` gains `backdrop_kit.py`, `build_backdrops.py` and `render_backdrops.py`. `export_all.py`
   renders the backdrops and calls `export_backdrops.py`. `ART-PASSES.md` records each change.
 - App, after a roadmap task takes this:
-  - one control in the header that tiles, tints and drifts the layers, using ADR-0054's player rules and ADR-0017's
+  - one control in the header that tiles, tints and drifts the layers, using ADR-0057's player rules and ADR-0017's
     contrast check;
   - headless tests: the still with motion off, no backdrop for *Korcari* or a look with a picture, every layer tiles
     to its own width, and the strength falls until text keeps 4.5:1.
@@ -92,12 +92,12 @@ No ADR says:
 - No App code is written until a roadmap task takes this.
 
 ## Alternatives considered
-- **A strip of frames, as ADR-0054 draws a loop:** 8 to 20 MB a loop at 1x (Pass 22), and it would have to be
+- **A strip of frames, as ADR-0057 draws a loop:** 8 to 20 MB a loop at 1x (Pass 22), and it would have to be
   at least 8 seconds of frames to drift slowly.
-- **A video:** ADR-0054 already turned it down. Avalonia has no player built in, and a video can't be retinted.
+- **A video:** ADR-0057 already turned it down. Avalonia has no player built in, and a video can't be retinted.
 - **One still picture, no drift:** cheap and calm, but the owner asked for a backdrop that lives.
 - **Behind the whole window:** the page would read over moving art, and ADR-0050 keeps lists and cards calm.
-- **Drifting alongside the headline's loop:** two things moving at once on Home, against ADR-0054 §2.
+- **Drifting alongside the headline's loop:** two things moving at once on Home, against ADR-0057 §2.
 - **Full-colour paintings per look:** a custom look's colours couldn't recolour them (ADR-0052 §3).
 - **The leather band behind the header, with no backdrop:** made and ready, but it's one surface in every look, and
   the owner asked for each look's own world.
