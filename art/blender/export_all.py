@@ -29,6 +29,9 @@ must also last at least 3 seconds (36 frames), start on exactly its still, and f
 Pass 25's moments: the Shield's door marks (applying, applied, play) are marks like the others, with -arrive clips;
 applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
 lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
+Every still must have no part rendered black: more than 0.1% of its solid pixels black stops the export (a crevice is
+black, a whole nail or rim isn't; Cycles' kept scene once drew such parts black, see Pass 25). A clip's frames may be
+dark (the ready lantern starts unlit); the frame that rests on the still is checked through the still.
 """
 import functools
 import os
@@ -94,6 +97,7 @@ IDLES = {
 }
 CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0057's budget: frames in a clip, bytes in a 2x strip
 LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0057 section 2)
+BLACK = 0.001  # a crevice can be black, a part can't: the worst good still has 0.03% of its solid pixels black
 CONTRAST = {"clasp": 1.5, "band": 2.4, "mark": 2.4}  # how strongly light and shade are kept
 LINKED = ("objects", "collections", "worlds", "materials", "node_groups", "meshes")  # what pieces link (ADR-0056)
 
@@ -147,13 +151,17 @@ def render_everything():
         exec(compile(bpy.data.texts[script].as_string(), f"{blend}:{script}", "exec"), {"__name__": "__main__"})
 
 
-def load(name):
+def load(name, dark_ok=False):
     img = bpy.data.images.load(os.path.join(RENDERS, f"{name}.png"), check_existing=False)
     w, h = img.size
     a = np.empty(w * h * 4, np.float32)
     img.pixels.foreach_get(a)
     bpy.data.images.remove(img)
-    return a.reshape(h, w, 4)[::-1].copy()
+    rgba = a.reshape(h, w, 4)[::-1].copy()
+    solid = rgba[..., 3] > 0.9  # every surface of a still is lit, if only a little
+    if not dark_ok and (rgba[..., :3].max(-1)[solid] <= 0.02).sum() > BLACK * solid.sum():
+        raise ValueError(f"renders/{name}.png has a part rendered black; render it again (ART-PASSES.md, Pass 25)")
+    return rgba
 
 
 def middle(name):
@@ -229,7 +237,7 @@ def export_clips(clips, kind):
         least = LOOP_FRAMES if kind == "idle" else 1
         if not least <= len(frames) <= CLIP_FRAMES:
             raise ValueError(f"clip {clip} has {len(frames)} frames; an -{kind} clip has {least} to {CLIP_FRAMES}")
-        renders = [load(os.path.join("clips", f)) for f in frames]
+        renders = [load(os.path.join("clips", f), True) for f in frames]
         if (np.abs(renders[rest] - load(still)).max(-1) > 0.1).any():  # it must rest on exactly the still
             raise ValueError(f"clip {clip} doesn't {'end' if rest else 'start'} on its still, renders/{still}.png")
         if kind == "idle" and not flows(renders):
