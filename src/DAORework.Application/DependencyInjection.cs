@@ -114,9 +114,11 @@ public static class DependencyInjection
         services.AddSingleton<PlanKeepEach>();
         services.AddSingleton<RecordSwap>();
         services.AddSingleton<RemoveCopies>();
+        services.AddSingleton<PlanRemoveMod>();
         services.AddSingleton<CheckKnownDownload>();
         services.AddSingleton<ListLibrary>();
         services.AddSingleton<PlanModChange>();
+        services.AddSingleton<ReadOptionPicks>();
         services.AddSingleton<PlanTurnOn>();
         services.AddSingleton<RollBackModChange>();
         services.AddSingleton<GetModStatus>();

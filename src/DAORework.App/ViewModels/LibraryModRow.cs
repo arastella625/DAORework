@@ -117,10 +117,7 @@ public sealed partial class LibraryModRow : ObservableObject
         ArgumentNullException.ThrowIfNull(check);
         var imported = entry.ImportedAtUtc.ToLocalTime().ToString("d MMM yyyy", CultureInfo.InvariantCulture);
         var notes = new List<string> { LibraryEntryNotes.Scan(entry) };
-        if (LibraryEntryNotes.Programs(entry) is { } programs)
-        {
-            notes.Add(programs);
-        }
+        notes.AddRange(new[] { LibraryEntryNotes.Programs(entry), ModOptions.Note(ModOptions.Find(entry.Mod)) }.OfType<string>());
 
         if (entry.Origin.Kind == ModOriginKind.Adopted)
         {
