@@ -1,0 +1,65 @@
+# Mock passes: the whole window, drawn from our own art
+
+**Status:** for the owner to read. Nothing here is built. The passes end in an ADR, *The window, made*, that amends
+[ADR-0026](adr/0026-workflow-first-layout.md) and [ADR-0050](adr/0050-a-calmer-window.md); no App code changes before
+it and a roadmap task (Phase 2.11 in [ROADMAP.md](ROADMAP.md)).
+
+**Why:** every piece of art so far ([`art/blender/ART-PASSES.md`](../art/blender/ART-PASSES.md)) was checked on its own
+page. The clickable mock stopped at the 0.8 marks, and its Fixes, Saves, History and Settings are placeholders. These
+passes draw the whole window, tab by tab, from the finished pieces and the window kit (Art Passes 29 to 34), so the
+owner decides how it looks before it's built.
+
+**How each pass works**, as the art passes do: one private mock page, at most three questions for the owner, and a
+**Done (date)** record with her answers. Each pass shows every look (Korcari flat), *Motion* on and off, and 100%,
+150% and 200% scaling.
+
+## M0: The bench
+- The mock's source moves into the repository, `art/mock/` (its README says how to build it); the page it builds,
+  with the masks inside, stays out, as `export/` does.
+- Split by tab, so each pass changes one part.
+- It draws the real exports: masks, clip and loop strips, the backdrop's layers, the Hall, the moments and the empty
+  places, all tinted by one hard-light function, the App's way (ADR-0052 §3).
+- Switches for the look, *Motion*, the display scaling and a library of 70 mods (`RealScaleLibrary`'s shape).
+
+## M1: The shell
+- The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0058).
+- The six tabs with their emblems (Art Pass 31), the footer's promise, the change banner, the kit's frames.
+- **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
+
+## M2: Home
+- The seven headlines, each with its clip arriving and the flame's loop; the backdrop holding still while it burns.
+- *Play*'s moment, *Last change · Undo*, *Worth a look*, and the guide's place.
+- **Settles**: the clips' timing; can *Play*'s moment be skipped?
+
+## M3: Mods
+- *List | Cards*, *About this mod*, *Where mods overlap* (crossed banners), *Arrange* as banners on a rail, search and
+  sort, the preview sheet, and the four pictures for empty places.
+- Room for *Set ▾*, saved sets' switcher, after 1.0.
+- Runs before P2.10-06 builds the calmer list, so it's built once.
+- **Settles**: now that rows have pictures, do they still open in place, or as a sheet? *Arrange* as banners?
+
+## M4: Fixes
+- A card for each fix with its picture (Art Pass 32), what's on now, *Find the problem mod*, the last setup that worked.
+
+## M5: Saves
+- Backups and restore, the ledger when there are none yet.
+
+## M6: History
+- Each change with its undo mark, *Undo* and *Undo to here*, the barred door lifted (the `-undo` clip).
+
+## M7: Settings
+- The looks (the four, a custom look, its own picture), *Motion*, *Sound* (greyed until its ADR), the guide again,
+  game folders, troubleshooting, new downloads.
+
+## M8: The first run
+- The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps with the familiar
+  (Art Pass 33), the compass on the map when no game is found yet.
+
+## M9: Room for after 1.0
+- The crest maker, saved sets, the music control, Nexus *Mod Manager Download* links arriving, *Look inside*, and
+  Linux's words; each marked *later*.
+- **Settles**: each fits without a seventh tab.
+
+## M10: The whole window
+- Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
+- **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots.

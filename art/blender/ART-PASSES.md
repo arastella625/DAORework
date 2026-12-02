@@ -740,9 +740,8 @@ in the app uses them, and `export_all.py` doesn't export them: Pass 26 decides h
 - **Light to build**: 1,100 to 32,000 triangles a scene (the dust is most of the hall), 510 KB. On the owner's GPU
   the four stills take about 6 minutes at 1920 by 480, and each loop 6 to 9 minutes at 960 by 240.
 
-## Making it move, and the whole set (Passes 23 to 30)
-Passes 16 to 22 set the rules and the realism. These make the motion and the bigger pictures for 1.0, then measure the
-whole set before it ships. They come after the realism passes, so the clips are rendered from the finished models, and
+## Making it move, and the bigger pictures (Passes 23 to 28)
+Passes 16 to 22 set the rules and the realism. These make the motion and the bigger pictures for 1.0. They come after the realism passes, so the clips are rendered from the finished models, and
 each still ends with the 24 px check.
 
 ## Pass 23: The clips (ADR-0057's motion, made)
@@ -1076,24 +1075,88 @@ After its ADR and a place on the roadmap (see *Your crest* below).
   hammers, wheels and more), and the headline marks hanging on it.
 - Every part reads at 24 px, and any crest made from the kit looks like the set.
 
-## Pass 29: The whole set, measured
-- **Size**: every mask and strip against ADR-0052's and ADR-0057's budgets, the total in the App, and the memory once
-  decoded.
-- **At real scale**: the App's screens with `RealScaleLibrary` (`docs/REVIEWING.md` pass 6), in every look, at 100%
-  and 200% display scaling.
-- **Every piece read again** at 24 px and squinted at, after all the realism and motion passes.
+## The window's own kit, and company (Passes 29 to 34)
+Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney
+border pack and plain controls. These passes make the window's own parts from the same set, then a companion and its
+sounds, so the mock passes (`docs/MOCK-PASSES.md`) can draw the whole window from our own art. Planned 2026-12-02 on
+the owner's word: the window kit, page emblems, the familiar and sound.
+
+## Pass 29: The window kit, frames
+- **Made**: nine-slice grey masks (ADR-0052 §3) for a card, a panel, a sheet, the header's lower edge, the change
+  banner, and a divider with a knot at its middle. Corners 16 px for cards and 24 px for sheets, at 1x and 2x; the
+  edges repeat rather than stretch, so a long card's edge stays the same grain.
+- **The test**: no seam at 100%, 150% and 200% display scaling, in every look and one custom look; a screen of 70 mods
+  (`RealScaleLibrary`) squints no busier than today's.
+- **Korcari**: hairlines drawn as vectors, no masks.
+- **Out of it**: a Proposed ADR, *The window kit*, amending ADR-0026 §4 and §5: the Kenney pack, its notice and its
+  licence file go.
+- **Shows**: every card and sheet in the window.
+
+## Pass 30: The window kit, controls and their states
+- **Made**: the main, plain, quiet and danger buttons; the switch with its gem knob; tabs; the scrollbar; a progress
+  band; a check box, a radio button, a text field and a dropdown. Each in every state: at rest, hovered, pressed,
+  focused, disabled, on and off.
+- **The focus ring stays a vector**, so it keeps 3:1 against anything (ADR-0016).
+- **The test**: every state told apart with motion off and in Korcari; red only for danger.
+- **Out of it**: the same ADR as Pass 29.
+
+## Pass 31: Page emblems and small icons
+- **Made**: an emblem for each of the six tabs, at 20 px (the tab) and 32 px (beside the page's title); icons at 16 and
+  20 px: search, filter, sort, undo, warning, information, opens outside, folder, close and the like. The small drawing
+  only (ADR-0052 §4).
+- **The test**: each reads at 16 px, no two share a silhouette, and every tab keeps its word, for screen readers and
+  for anyone who reads words first.
+- **Out of it**: nothing new to decide; the window kit's ADR covers it.
+
+## Pass 32: The other pages, and the ideas left over
+- **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
+- **Saves**: how a backup looks, kept and restored.
+- **History**: an undo mark for each entry, from the barred door's `-undo` clip (Pass 25).
+- **Settings**: a small picture of each look.
+- **Mods**, the two ideas for 1.0 no pass took yet: **banners in a row**, add-ins' priority as banners hung on a rail
+  in *Arrange*; and **crossed banners** for *Where mods overlap*, the one that wins in front.
+- **The test**: 24 px, then motion off.
+
+## Pass 33: The familiar
+- **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5): a lantern-moth, a raven, a
+  hedge-fox, or her own idea.
+- **For the one she picks**: at rest, speaking, pointing and asleep, each a still with a clip within ADR-0057's budget,
+  about 64 and 96 px.
+- **The test**: it's never louder than the guide's words, and its idle counts as the one loop on screen.
+- **Out of it**: an ADR, *The familiar*, amending ADR-0051 §1 and §4 (the guide's drawings rendered, not vector).
+- **Shows**: the cozy guide's card and the first run.
+
+## Pass 34: Sound studies
+- **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
+- Each under 400 ms, all at one loudness, our own recordings or CC0, under 30 KB each.
+- **A private listening page only**: nothing goes to the App.
+- **Out of it**: the *Sound* ADR (ADR-0057 §8), shared with the music player's choice of audio library (P3-05).
+
+## Before it ships (Passes 35 and 36)
+Once the kit, the emblems and the familiar exist: measure the whole set, then write its rules down.
+
+## Pass 35: The whole set, measured
+- **Size**: every mask, strip, emblem and cue against ADR-0052's and ADR-0057's budgets, the total in the App, and the
+  memory once decoded.
+- **At real scale**: the App's screens with `RealScaleLibrary` (`docs/REVIEWING.md` pass 6), in every look, at 100%,
+  150% and 200% display scaling.
+- **Every piece read again** at 24 px (the kit and the emblems at 16 px) and squinted at.
 - **Every clip with motion off**: Windows' *Animation effects* off, *Motion: Off*, Korcari, and the window in the
   background each show the still.
 
-## Pass 30: The art guide
+## Pass 36: The art guide
 The rules the passes found, on one page (`art/blender/ART-GUIDE.md`), so a new contributor makes a piece that belongs:
 - the one light, the three drawings and when each shows, field and charge, *light means good*, the nail and strap sizes,
   how real things were made;
 - the motion rules, a clip's property and its rest value;
+- the window kit's rules (corners, repeating edges, the states), the emblems' and the familiar's;
 - how to add a piece: from a starter, through the export, to a sheet in every look.
 
-## Ideas for 1.0 (Passes 25 to 28 take some of these)
-Ways to make modding feel like part of the game, each tied to a moment in the app. All our own art, all calm.
+## Ideas for 1.0 (Passes 25 to 34 take them)
+Ways to make modding feel like part of the game, each tied to a moment in the app. All our own art, all calm. Taken:
+the setup hall, Sealed (as a barred door) and Play by Pass 25; the backdrops by Pass 26; empty places by Pass 27 (a
+bookcase, two keys in two locks, a ledger and a compass); your crest by Pass 28; banners in a row and crossed banners
+by Pass 32; the familiar by Pass 33; sound by Pass 34.
 
 - **The setup hall**: on the first run, a wall of unlit lanterns; each lights as a check passes (game found, documents
   found, backups ready). Progress you can see without reading.
