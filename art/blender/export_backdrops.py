@@ -1,4 +1,4 @@
-"""Pass 26's backdrops as masks (ADR-0055). export_all.py calls export() after atmosphere.blend's
+"""Pass 26's backdrops as masks (ADR-0058). export_all.py calls export() after atmosphere.blend's
 render_backdrops.py has rendered every layer into renders/backdrops/<look>-<layer>.png.
 
 Each layer becomes export/backdrop-<look>-<layer>@64.png and @64@2x.png: one tile of a band the app repeats sideways
@@ -12,7 +12,7 @@ import numpy as np
 
 LOOKS, LAYERS = ("witch", "blood", "fade"), ("far", "near", "air")
 HEIGHT, MARGIN = 64, 256  # the band's height in device-independent pixels; what's rendered past the tile (2x pixels)
-BUDGET = 600_000  # a look's three layers at 2x (ADR-0055)
+BUDGET = 600_000  # a look's three layers at 2x (ADR-0058)
 MIDDLE, SEAM = 0.5, 0.006  # what 50% grey stands for; the most a seam may differ (8 px blocks, on average)
 
 
