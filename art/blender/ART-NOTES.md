@@ -100,6 +100,9 @@ and stops if a drawing is over):
   - Everything moves on a 48-frame loop driven by the frame itself: the noise drifts round a circle through its own
     fourth dimension, and each ember rises once a loop. Frame 48 is frame 0 again, so the loop has no seam, and its
     first frame is the still (ADR-0057 section 5).
+- The Banner hangs by *rig_banner_drape.py* (the gather and pleats are numbers at its top); run *rig_banner_cloth.py*
+  after it, so the wind moves the hanging cloth. The Roundel's characters are made by *rig_roundel.py*: change
+  *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
 - The band's motif and studs repeat with an *Array* modifier: edit the first tile on the left and the other eight
   follow. The leather grain repeats exactly every 4 units, so the render tiles with no seam. Keep the frame 4 wide.
 
