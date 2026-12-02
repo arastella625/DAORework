@@ -2,6 +2,7 @@ using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Headless.XUnit;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
+using DAORework.Core.Common;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -80,6 +81,26 @@ public sealed class PickOptionsScreenTests : IDisposable
 
         Assert.Empty(viewModel.ModsTab.Activation.Options.Choices);
         Assert.True(viewModel.ModsTab.Activation.CanApply);
+    }
+
+    [AvaloniaFact]
+    public async Task PicksMadeBeside_AModThatIsBlocked_SurviveTurningOnWithoutIt()
+    {
+        var (_, viewModel) = await OpenWithWeaponsAsync();
+        await _scenario.ImportHairPackAsync(viewModel);
+        var hair = viewModel.Library.Mods.Single(m => m.Title == "Hair Pack");
+        _host.FileSystem.AddFile(Path.Combine(GamePaths.OverrideDirectory(_scenario.DocumentsDirectory), "DAORework", hair.Id, "hair_pack.dds"), new MockFileData("mine"));
+        var activation = viewModel.ModsTab.Activation;
+        await activation.PlanChangeAsync(Core.Mods.Planning.ModChangeKind.Activate, [hair, Weapons(viewModel)], TestContext.Current.CancellationToken);
+        Assert.False(activation.CanLeaveOut); // The picks come first: leaving Hair Pack out wouldn't settle them.
+
+        await PickAsync(activation, 0, "Vanilla");
+        await PickAsync(activation, 1, "Vanilla");
+        Assert.True(activation.CanLeaveOut);
+        await activation.LeaveOutCommand.ExecuteAsync(null);
+
+        Assert.True(activation.CanApply, string.Join(" | ", activation.Preview.Problems.Select(p => p.Title)));
+        Assert.Equal(["Vanilla", "Vanilla"], activation.Options.Choices.Select(c => c.Pick?.Name));
     }
 
     private static LibraryModRow Weapons(MainWindowViewModel viewModel) => viewModel.Library.Mods.Single(m => m.Title == Title);

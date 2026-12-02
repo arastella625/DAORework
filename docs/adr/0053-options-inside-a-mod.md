@@ -43,6 +43,8 @@ Today the copy listed last wins, silently (ADR-0012), and the player never chose
    use a recorded pick, or else give the game the last copy as before, so none of them stops to ask.
 6. **A mod already on keeps what it has.** Its pick is read from the copies it deployed, so nothing in the game changes
    until the player changes it. Copies that match no one option mean no pick, and it keeps giving the game the last copy.
+   The option is read only while the mod stays on, so one placed before picks existed asks once if it is turned off
+   and on again.
 7. **The pick can be changed later,** from the mod's page, with a preview like any change.
 8. **The row says so first.** The mod's page says how many options it has, naming each choice when there are several,
    and, once picking exists, that turning it on asks. Until then it says the game gets the last copy.
