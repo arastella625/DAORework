@@ -57,12 +57,12 @@ public sealed class RealScaleScreensTests : IDisposable
         var list = window.GetLogicalDescendants().OfType<ItemsControl>().First(i => i.Name == "LibraryMods");
         Assert.InRange(list.ContainerFromIndex(0)!.Bounds.Height, 1, 46);
 
-        viewModel.ModsTab.About.OpenCommand.Execute(viewModel.Library.Mods[0]);
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(viewModel.Library.Mods[0]);
         window.UpdateLayout();
         Screenshots.Save(window, "real-scale-about");
 
         Assert.False(list.IsEffectivelyVisible); // The page stands in for the list...
-        viewModel.ModsTab.About.BackCommand.Execute(null);
+        viewModel.ModsTab.Library.About.BackCommand.Execute(null);
         window.UpdateLayout();
         Assert.True(list.IsEffectivelyVisible); // ...until Back to your mods.
     }

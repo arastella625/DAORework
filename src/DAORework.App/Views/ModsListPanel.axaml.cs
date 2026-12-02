@@ -24,14 +24,14 @@ public sealed partial class ModsListPanel : UserControl
         if (_tab is not null)
         {
             _tab.Filter.OpenedFromHome -= BringCardsIntoView;
-            _tab.About.OpenedOrClosed -= KeepTheListsPlace;
+            _tab.Library.About.OpenedOrClosed -= KeepTheListsPlace;
         }
 
         _tab = DataContext as ModsTabViewModel;
         if (_tab is not null)
         {
             _tab.Filter.OpenedFromHome += BringCardsIntoView;
-            _tab.About.OpenedOrClosed += KeepTheListsPlace;
+            _tab.Library.About.OpenedOrClosed += KeepTheListsPlace;
         }
     }
 
@@ -47,7 +47,7 @@ public sealed partial class ModsListPanel : UserControl
             return;
         }
 
-        if (_tab.About.IsOpen)
+        if (_tab.Library.About.IsOpen)
         {
             _listOffset = scroller.Offset;
             scroller.Offset = default;
@@ -56,7 +56,7 @@ public sealed partial class ModsListPanel : UserControl
         }
 
         var offset = _listOffset;
-        var row = _tab.About.LastShown is { } shown ? _tab.Library.Mods.FirstOrDefault(m => m.Id == shown.Id) : null;
+        var row = _tab.Library.About.LastShown is { } shown ? _tab.Library.Mods.FirstOrDefault(m => m.Id == shown.Id) : null;
         Dispatcher.UIThread.Post(
             () =>
             {

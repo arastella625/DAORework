@@ -40,8 +40,8 @@ public sealed class RemoveModScreenTests : IDisposable
         Assert.DoesNotContain(TurnedOffFirst, remove.Preview.Notes);
         Assert.True(remove.CanRemove);
         Assert.Equal(2, viewModel.Library.Mods.Count);
-        viewModel.ModsTab.About.OpenCommand.Execute(Row(viewModel, "Hair Pack")); // Remove from Library is under Details (ADR-0050 §3).
-        viewModel.ModsTab.About.ShowsDetails = true;
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(Row(viewModel, "Hair Pack")); // Remove from Library is under Details (ADR-0050 §3).
+        viewModel.ModsTab.Library.About.ShowsDetails = true;
         window.UpdateLayout();
         Screenshots.Save(window, "49-remove-from-library");
 

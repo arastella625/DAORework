@@ -101,7 +101,7 @@ internal sealed class ModsTabScenario(AppTestHost host)
         var viewModel = (MainWindowViewModel)window.DataContext!;
         if (typeof(TPanel) != typeof(AboutModPanel))
         {
-            viewModel.ModsTab.About.BackCommand.Execute(null); // A mod's page stands in for the whole list (ADR-0050 §3).
+            viewModel.ModsTab.Library.About.BackCommand.Execute(null); // A mod's page stands in for the whole list (ADR-0050 §3).
         }
 
         var filter = viewModel.ModsTab.Filter;

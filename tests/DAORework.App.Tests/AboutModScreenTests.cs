@@ -28,7 +28,7 @@ public sealed class AboutModScreenTests : IDisposable
     {
         var (window, viewModel) = await _scenario.OpenAsync();
         await _scenario.ImportHairPackAsync(viewModel);
-        var about = viewModel.ModsTab.About;
+        var about = viewModel.ModsTab.Library.About;
 
         about.OpenCommand.Execute(viewModel.Library.Mods.Single(m => m.Title == "Hair Pack"));
         ModsTabScenario.Show<AboutModPanel>(window);
@@ -52,11 +52,11 @@ public sealed class AboutModScreenTests : IDisposable
     {
         var (_, viewModel) = await _scenario.OpenAsync();
         await _scenario.ImportHairPackAsync(viewModel);
-        viewModel.ModsTab.About.OpenCommand.Execute(viewModel.Library.Mods[0]);
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(viewModel.Library.Mods[0]);
 
         await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsArrange);
 
-        Assert.False(viewModel.ModsTab.About.IsOpen);
+        Assert.False(viewModel.ModsTab.Library.About.IsOpen);
         Assert.True(viewModel.ModsTab.Filter.Arranging);
     }
 

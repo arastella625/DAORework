@@ -60,7 +60,7 @@
                 <!-- One line; the name opens the mod's page (ADR-0050 §3). A warning stays on the row: it is never behind a click. -->
                 <StackPanel Grid.Column="1" Spacing="3">
                   <Button Name="ModDetails" Classes="rowName" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CommandParameter="{Binding}"
-                          Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).About.OpenCommand}"
+                          Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Library.About.OpenCommand}"
                           AutomationProperties.Name="{Binding Title, StringFormat='About {0}'}" ToolTip.Tip="See what this mod is and what it adds">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                       <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
