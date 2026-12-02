@@ -1063,6 +1063,8 @@ panel at its real size with its words, in each look, quiet or gold, and the 2x m
 - **What the first tries got wrong**: the crate's lid stood edge-on, then covered the crate; the dovetails were too
   small to read at 120 px.
 - Each picture needs its own roadmap task, which also writes its words (only *No mods yet* has them today).
+- **The owner's answers** (2026-12-01): the pictures are tinted quiet, with `TextSecondary`, the secondary text's
+  colour, so they sit back behind the words.
 
 ## Pass 28: Your crest (the parts kit)
 After its ADR and a place on the roadmap (see *Your crest* below).
