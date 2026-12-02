@@ -27,6 +27,12 @@ public static class OptionArguments
                 return Result.Failure<IReadOnlyList<ModPick>>(error);
             }
 
+            if (picks.Any(p => _names.Equals(p.ModId, pick.ModId) && _names.Equals(p.Choice, pick.Choice)))
+            {
+                return Result.Failure<IReadOnlyList<ModPick>>(new Error(
+                    DiagnosticCodes.ModOptionTwice, $"--option {argument} picks for a choice already picked.", "Give one --option for each choice."));
+            }
+
             picks.Add(pick);
         }
 

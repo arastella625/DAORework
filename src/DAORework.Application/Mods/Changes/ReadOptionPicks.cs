@@ -1,5 +1,6 @@
 using DAORework.Application.Abstractions;
 using DAORework.Core.Common;
+using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Planning;
 
 namespace DAORework.Application.Mods.Changes;
@@ -28,6 +29,10 @@ public sealed class ReadOptionPicks
 
         var named = modIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var mods = (await _library.ListAsync(cancellationToken)).Select(e => e.Mod).Where(m => named.Contains(m.Id)).ToList();
-        return OptionArguments.Read(mods, arguments);
+        var missing = named.Where(id => !mods.Any(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))).ToList();
+        return missing.Count > 0
+            ? Result.Failure<IReadOnlyList<ModPick>>(new Error(
+                DiagnosticCodes.ModNotInLibrary, $"Not in the library: {string.Join(", ", missing)}.", "Run mods library for the ids, or mods import to add a mod."))
+            : OptionArguments.Read(mods, arguments);
     }
 }

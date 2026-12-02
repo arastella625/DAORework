@@ -31,7 +31,7 @@ public sealed class CliModOptionsTests : IDisposable
         var result = _host.Run("mods", "activate", _id, "-p", "Mods", "--yes");
 
         Assert.Equal(ExitCodes.Failure, result.ExitCode);
-        Assert.Contains($"Weapons comes with options. Pick one for rules_core: Tweaks, Vanilla. On the command line: --option \"{_id}:rules_core=Tweaks\"", result.Output, StringComparison.Ordinal);
+        Assert.Contains($"Weapons comes with options. Pick one for rules_core: Tweaks, Vanilla. On the command line: --option \"{_id}:rules_core=<option>\"", result.Output, StringComparison.Ordinal);
         Assert.Empty(Placed());
     }
 
@@ -63,6 +63,18 @@ public sealed class CliModOptionsTests : IDisposable
         Assert.Equal(ExitCodes.Failure, result.ExitCode);
         Assert.Contains("--option rules_core=Sharp doesn't name an option.", result.Output, StringComparison.Ordinal);
         Assert.Contains("The options for rules_core are: Tweaks, Vanilla.", result.Output, StringComparison.Ordinal);
+        Assert.Empty(Placed());
+    }
+
+    [Fact]
+    public void Activate_WithTwoPicksForOneChoice_OrAnIdNotInTheLibrary_ChangesNothing()
+    {
+        var twice = _host.Run("mods", "activate", _id, "-p", "Mods", "--yes", "--option", "rules_core=Vanilla", "--option", "rules_core=Tweaks");
+        var missing = _host.Run("mods", "activate", "weapns-1", "-p", "Mods", "--yes", "--option", "rules_core=Vanilla");
+
+        Assert.Equal(ExitCodes.Failure, twice.ExitCode);
+        Assert.Contains("--option rules_core=Tweaks picks for a choice already picked.", twice.Output, StringComparison.Ordinal);
+        Assert.Contains("Not in the library: weapns-1.", missing.Output, StringComparison.Ordinal);
         Assert.Empty(Placed());
     }
 
