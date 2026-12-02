@@ -50,7 +50,8 @@ Today the copy listed last wins, silently (ADR-0012), and the player never chose
    and, once picking exists, that turning it on asks. Until then it says the game gets the last copy.
 
 The work goes in that order: recognising options and saying so (P2.6-83), picking when turning on (P2.6-84), changing a
-pick (P2.6-85), and `mods activate --option` on the command line (P2.6-86).
+pick (P2.6-85), and `mods activate --option` on the command line (P2.6-86). On the command line a choice and an option are
+named as the window names them, and naming a mod that is already on with another option changes its pick.
 
 ## Consequences
 - A mod with options does what its author meant, and a player sees which version they have.
