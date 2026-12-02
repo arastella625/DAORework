@@ -24,6 +24,7 @@ DRAWINGS = (
     ("marks.blend", "Roundel", "small", 4_000),  # the Mods tiles, 32 px
     ("marks.blend", "Banner", "big", 12_000),  # a crest on its About page, up to 160 px
     ("marks.blend", "Banner", "small", 4_000),  # a crest in a Mods row, 40 px
+    ("marks.blend", "Hall", "big", 12_000),  # the setup hall, 80 px tall (Pass 25)
 )
 SHAPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 
@@ -50,7 +51,9 @@ def drawn(coll, level, mark):
             return []
         objs = [o for o in c.objects if o.type in SHAPES and not o.hide_render
                 and not (level and level != "big" and o.get("Fine detail"))]
-        return objs + [o for k in c.children for o in walk(k)]
+        hung = [o for e in c.objects if e.instance_type == "COLLECTION" and e.instance_collection and not e.hide_render
+                for o in e.instance_collection.all_objects if o.type in SHAPES]  # each hanging of an instanced piece
+        return objs + hung + [o for k in c.children for o in walk(k)]
     return walk(coll)
 
 

@@ -931,6 +931,54 @@ still.
 - **Sealed**: while changes are applied the wax warms; when they're done a seal is stamped. *Undo* cracks it.
 - **Play**: the Welcome doors open across the window, then the game starts.
 
+**Done (2026-12-01)**, previewed on the private *Pass 25 Moments* page, which plays each moment in order with the
+real strips, tinted. Two of the plan's ideas changed on the owner's word:
+- *Sealed* is a **barred door**, not wax (the owner wasn't a fan of a wax seal): the Welcome doors and an oak bar.
+- *Play* is on the **headline card**, not across the window: a window-wide strip would be many times ADR-0057's
+  budget.
+
+What's made, all from pieces already in the file (*rig_moments.py*, with the curves in *moments.py*):
+- **The setup hall**: a stone wall with three wrought brackets and three lanterns, a new starter, *Hall*.
+  - The wall is hand-laid: six courses of chamfered blocks, no two the same, each a touch out of line, ragged at both
+    ends, a block or two gone from the top course, mortar set back between.
+  - Its stone is the Welcome arch's *Stone grey*, weathered darker (*Stone grey, weathered (the hall)*: its colour
+    times 0.55, everything else as it was). Next to the bright arch stone the iron read black once tinted.
+  - The lanterns are **one lantern drawn three times**: linked copies of the Shield's lanthorn in *Hall lantern (one,
+    drawn three times)*, hung by empties. Each empty's *Unlit* is read by the glass (an *Instancer* attribute), so
+    each lights on its own. Change the lantern and all three change. Unlit, its horn is milky, not black (black read
+    as a window).
+  - Four marks: *unlit*, *one lit*, *two lit*, *three lit*. In each lit mark the newest lantern catches like the
+    Shield's (weight.py's flame, its own flicker each) and is nudged on its hook.
+  - It's drawn twice as wide as it is tall, at the Shield's scale, and exported at 80 px tall (160 wide). At 96 its 2x
+    strips were over budget (471 KB): the wall's stone is in every frame.
+- **Sealed, the barred door**, three new Shield marks' clips from linked copies of the Welcome doors:
+  - *applying (doors shut)*: the doors swing shut against the frame and knock (Open, a push and a bounce); the bar
+    stands on its pin at the right jamb;
+  - *applied (barred door)*: the bar falls across the doors about its pin like a rod (3g/2L), clangs into the catch
+    at the left and gives back a little, twice;
+  - **Undo** is applying's **-undo** clip: the bar is lifted out of the catch and swung back up onto its pin. It's
+    keyed on frames 400 to 436, apart from every other clip, and ends on applying's still. Clips are named by what
+    happens (ADR-0057 §5); *-undo* is the first besides *-arrive* and *-idle*.
+- **Play**: *play (doors flung open)*: both leaves thrown open harder and faster than Welcome's push, knocking the
+  wall and settling. The doorway blazes (1.6 times Welcome's), and its light pours out longer and wider across the
+  ground.
+- **Exported** (*export_all.py*): 352 masks, 114 of them new. Every clip ends on its still, and the undo on
+  applying's. The 2x strips: applying 133 KB, applied 60, undo 69, play 154, the hall's 325 to 341, all within 400.
+  *audit_build.py* now counts an instanced piece once for each hanging: the Hall is 7,926 of its 12,000 triangles,
+  and the Shield's heaviest mark is now applying, 8,864.
+- **Nothing else changed**: all 238 masks from before are within 1 level in 255 of the last export, but for one edge
+  of the bare signpost (3 levels of alpha).
+- **Found on the way**: the intermittent bad render Pass 24 found struck twice more, out of five full exports. Once
+  the bare *needs a look* nail came out black (no check caught it; the mask comparison did). Once the small Banner's
+  finials came out black (the crest clip's check caught it). Each time the next run was right. Every object it has
+  hit was switched on between two renders, and Pass 23's *Built properly* turned on Cycles' *persistent data*, which
+  keeps the scene between renders: the first thing to test. Until it's found, compare each export with the last good
+  one before trusting it.
+- *rig_moments.py* runs *rig_idle.py* first (so all the passes before it), then makes everything tagged *Pass 25*
+  again, so it can be run on top of later passes. The renderers know the Hall is wide; *render_clips.py* renders the
+  undo clip after the loops.
+- Backup, on the owner's machine only: `marks.before-pass25.blend`.
+
 ## Pass 26: A backdrop for each look
 Pass 22's atmosphere made real, behind the header only.
 - One scene per look, modelled and rendered as grey masks the look tints: mist at a forest's edge for Witch of the
