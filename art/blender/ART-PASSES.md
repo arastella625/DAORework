@@ -1036,6 +1036,35 @@ Small scenes (about 120 px) where a list or a page is empty, from the same set, 
 - **No backups yet**: an empty chest, lid open.
 - **No game found yet**: the Welcome doors, closed.
 
+**Done (2026-12-01)**, previewed on the private *Pass 27 Empty Places* page, which shows each picture on an empty
+panel at its real size with its words, in each look, quiet or gold, and the 2x masks up close.
+- **A fifth starter, *Places***, beside the Hall, made by *rig_places.py* (it runs *rig_moments.py* first, so every
+  pass before it). It has no body, so nothing sits behind a scene, and no `-small` or `-bare` drawing: Korcari shows
+  the words alone, as it has no ornaments but the headline marks (ADR-0052 §6). Each scene is fitted into the same
+  square, 1.7 m of the 2 m frame.
+- **The four scenes**:
+  - *No mods yet*: an oak rack, two posts on feet, a top rail with five wrought J-hooks and a lower rail with four
+    pegs tipped up, every one empty.
+  - *Nothing overlaps*: two of the Banner's linen banners (linked copies), side by side with a clear gap, so neither
+    covers the other. At about 50 px each, their copies leave out the darning and frayed threads and carry half the
+    cloth's faces (a *Decimate* at 0.5): the two together were 14,588 triangles, over the 12,000 budget, and the build
+    check stopped the export. Now 8,094.
+  - *No backups yet*: a new oak chest bound in iron, its lid thrown back on its hinges and the bands showing inside
+    the lid, tipped 38° toward you so you look into it: walls, not a solid box, so the inside is a shadowed hollow.
+  - *No game found yet*: the Welcome doorway's stone frame and keystone (linked copies), shut by two new leaves of
+    three planks each, their tops on the arch, with iron straps and rings. Welcome's own leaves are drawn open in
+    perspective, so turned shut (as the applying mark does) they cross at an angle; a door that's simply shut needs
+    flat leaves. No light: light means good, and there's nowhere to go in yet.
+- **Exported**: `place-<name>@120.png` and `@2x`, shaded against the plain shield (the same oak, iron and light), 7 to
+  12 KB at 1x and 22 to 37 KB at 2x. In the first export every one of the 370 masks from before was within 2 levels
+  in 255 of the last. The second (after the chest was tipped back) hit the bad render again: the 54 small Shield masks
+  with black rims, as in Pass 26. The four pictures from it match renders made with persistent data off, so only the
+  8 place masks were installed; the clone keeps its good marks.
+- **What the first tries got wrong**: the banners' crossbars nearly touched; the chest tipped 50° faced its front
+  down, away from the light, and its grain went to near-black stripes once tinted; the first shut doors were the
+  Welcome leaves turned at the clip's first frame, which cross at an angle.
+- Each picture needs its own roadmap task, which also writes its words (only *No mods yet* has them today).
+
 ## Pass 28: Your crest (the parts kit)
 After its ADR and a place on the roadmap (see *Your crest* below).
 - Shield shapes from the Shield's family, the divisions as vector shapes, the charges from Pass 13's family (keys,
