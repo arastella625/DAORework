@@ -63,7 +63,7 @@ MARKS = {
     "hall": (("unlit", "one-lit", "two-lit", "three-lit"), (), (80,)),
 }
 # Pass 27: where a list or a page is empty, about 120 px, the words still saying it
-PLACES = (("no-mods-yet-empty-crate", "nothing-overlaps-dovetail-joint", "no-backups-yet-blank-ledger",
+PLACES = (("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks", "no-backups-yet-blank-ledger",
            "no-game-found-yet-compass-on-a-map"), (120,))
 # Pass 23's -arrive clips: the clip's render name -> (the piece it animates, the still it must end on, the plain render
 # it's shaded against, where it shows). A headline mark at 64, a Mods tile at 32, a crest in a Mods row at 40.
