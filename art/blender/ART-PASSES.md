@@ -1024,7 +1024,8 @@ of the header at real size, tinted the app's way, with the contrast check live.
   the band waits for another.
 - **The owner's answers** (2026-12-01): the backdrop holds still while the headline's flame burns (ADR-0055 §4, as
   written), so on Home it drifts only when nothing else moves. Each look's strengths stay as ADR-0055 has them,
-  and each look keeps its scene.
+  and each look keeps its scene. The backdrop takes the place behind the header, and the leather band waits for
+  another.
 
 ## Pass 27: Pictures for empty places
 Small scenes (about 120 px) where a list or a page is empty, from the same set, with the words still saying it.
