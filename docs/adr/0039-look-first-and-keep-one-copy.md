@@ -82,7 +82,8 @@ record that names a mod needs that mod to plan anything, and a moved file can co
 - The preview names what can't come back: History can't go back to a time the mod was on until it is put back from the
   Recycle Bin, or the same download is added again. That is every change it was part of, not only ones still on record.
 - Only one of the three previews can be open, for the same reason as the two above.
-- The window comes first. `mods remove` for the command line is the next task, P2.6-82.
+- `mods remove <MOD_ID>...` does the same on the command line (P2.6-82), with `--dry-run` and `--yes`. Mods go one at
+  a time, each planned once the one before has gone, so no plan is older than its removal.
 
 ## Consequences
 - The extras can be cleared in one go, and a new duplicate is caught before it costs a copy.
