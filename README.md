@@ -152,7 +152,7 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
   ([ADR-0022](docs/adr/0022-launching-steam-installs-through-steam.md))
 - Summarizes the `override` and `AddIns` mod folders and writes a JSON inventory, optionally with SHA-256 hashes
 - Recognizes known community fixes and mods from a [catalog](catalog/README.md) kept in the repository: DXVK with its version (and a 64-bit DLL the game cannot load), the 4 GB patch, and known-incompatible combinations
-- Manages mods (`mods import`, `library`, `downloads`, `activate`, `deactivate`, `adopt`, `vortex`, `status`, `rollback`, `recover`), fixes (`fixes apply`, `remove`, `status`, `rollback`, `recover`) and save backups (`saves backup`, `list`), each change behind a plan, a backup and rollback
+- Manages mods (`mods import`, `library`, `downloads`, `activate`, `deactivate`, `remove`, `adopt`, `vortex`, `status`, `rollback`, `recover`), fixes (`fixes apply`, `remove`, `status`, `rollback`, `recover`) and save backups (`saves backup`, `list`), each change behind a plan, a backup and rollback
 - Keeps the experimental runtime behind an explicit placeholder that fails on purpose
 
 The CLI is the scripting surface; the window above does the same things with buttons and pickers.
