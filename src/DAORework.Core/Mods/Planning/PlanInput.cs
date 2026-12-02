@@ -29,4 +29,10 @@ public sealed record PlanInput(
 
     /// <summary>Gets why the install folder's override could not be read, if it could not.</summary>
     public string? InstallOverrideProblem { get; init; }
+
+    /// <summary>Gets every pick the record keeps once the plan is applied (ADR-0053 §4); null keeps the current record's.</summary>
+    public IReadOnlyList<ModPick>? Picks { get; init; }
+
+    /// <summary>Gets the choices of the mods the player is turning on, picked or not (ADR-0053 §5).</summary>
+    public IReadOnlyList<PlanChoice> Choices { get; init; } = [];
 }

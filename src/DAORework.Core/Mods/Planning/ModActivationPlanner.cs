@@ -26,6 +26,7 @@ public static class ModActivationPlanner
         state.Blockers.AddRange(conflicts.PathCollisions.Select(PathCollisionBlocker));
 
         state.Blockers.AddRange(input.Mods.Where(m => m.Kind == ModKind.GameProgram).Select(m => GameProgramBlocker(m, input.Current)));
+        state.Blockers.AddRange(input.Choices.Where(c => c.Picked is null).Select(c => ModPicks.NotPicked(c, input.Mods)));
 
         // A path collision leaves two files on one path; it already blocks the plan, so each path is planned once.
         var desired = conflicts.Deploy.DistinctBy(f => f.TargetPath, _paths).ToList();
@@ -59,6 +60,7 @@ public static class ModActivationPlanner
             InstallOverrideShadows = InstallOverrideOverlap.Find(conflicts.Deploy, input.InstallOverridePaths),
             InstallOverrideProblem = input.InstallOverrideProblem,
             SameUnmanagedCopies = ShadowsThatMatter.Same(conflicts.UnmanagedShadows, input.Current.ActiveModIds, input.DiskHashes),
+            Choices = input.Choices,
         });
     }
 
@@ -108,7 +110,10 @@ public static class ModActivationPlanner
         return new DeploymentRecord(
             input.Mods.Select(m => m.Id).ToList(),
             desired.Select(f => new RecordedFile(f.TargetPath, f.Source.Sha256, f.ModId)).ToList(),
-            addIns);
+            addIns)
+        {
+            Picks = input.Picks ?? input.Current.Picks,
+        };
     }
 
     private static void PlanDesired(PlanState state, DeployedFile file)
