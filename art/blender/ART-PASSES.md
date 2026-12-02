@@ -382,7 +382,7 @@ the clasp. Pass 0 suggested the fix: one file of shared materials that every pie
 from `rig.blend`.
 
 - **`materials.blend`** holds the shared recipes as node groups with inputs
-  ([ADR-0053](../../docs/adr/0053-one-makers-materials.md)): *Smith's iron* (the hammered, blackened and polished
+  ([ADR-0056](../../docs/adr/0056-one-makers-materials.md)): *Smith's iron* (the hammered, blackened and polished
   irons are one recipe with different values), *Hewn oak* (the grain, fibres and adze scoops every oak shares),
   *Tooled leather*, *Linen* for the Banner, and the rose-head nail.
 - **Each piece links them** and keeps thin materials of its own: the group plus this piece's values, and around it
@@ -390,7 +390,7 @@ from `rig.blend`.
   uses, like the walnut, the stone or the wax, stays where it is.
 - **Proof it changed nothing**: every render before and after matches to within render noise, as Pass 8 proved for
   the light.
-- ADR-0052 §2 names only the light as shared, so ADR-0053 comes first.
+- ADR-0052 §2 names only the light as shared, so ADR-0056 comes first.
 
 **Done (2026-11-22).** `materials.blend` holds two node groups and one mesh, and marks.blend and clasp.blend link them
 by relative path, as they link the light:
@@ -413,7 +413,7 @@ by relative path, as they link the light:
   difference is 4 levels out of 255 on one pixel (mean about 0.0005); the masks, which stretch light and shade, differ
   by at most 6 levels on 2 pixels. Pass 8 accepted 2 to 11 levels on single pixels for the light.
 - `export_all.py` now stops if a piece can't find what it links, naming it, instead of rendering pink into the masks.
-- The band's leather stays in band.blend until the Banner is its second user (ADR-0053 rule 2).
+- The band's leather stays in band.blend until the Banner is its second user (ADR-0056 rule 2).
 - Backups, on the owner's machine only: `marks.before-pass12.blend`, `clasp.before-pass12.blend`.
 
 ## Pass 13: Say it by kind (crests for a mod with no picture)
@@ -474,7 +474,7 @@ gold and lavender at 160, 96 and 40 px, 40 at 2x, then Korcari's flat marks), cl
 - **Age and hand**: a darned patch in newer linen on the left tail, frayed threads along both tails' edges, and the
   linen a little lighter where the folds stand out (sun-faded). The linen has a plain weave with slubs, seen up close.
 - The new materials (*Linen grey (the banner)*, its newer darn, wool, cord, thread) stay in marks.blend: only the
-  Banner uses them (ADR-0053 rule 2). The crossbar is the marks' walnut.
+  Banner uses them (ADR-0056 rule 2). The crossbar is the marks' walnut.
 - `export_all.py` exports the three picks and the plain Banner at 40 px (small) and 96 and 160 px (big), with bare
   versions: 214 masks in all. The Shield's, Roundel's, clasp's and band's masks are unchanged.
 - The motion rig (Pass 16) was made on the blockout. The new cloth, bar and charges don't carry its *Wind:*
@@ -521,7 +521,7 @@ from one point at the bar (*Banner wind source (the bar)*), so pieces with diffe
   masks per piece and size, and the app tints them exactly as it tints a still. A glow that only brightens can be the
   app fading one still over another instead.
 - The app side (when each piece plays, the setting, the strips' budget) is drafted as
-  [ADR-0054](../../docs/adr/0054-motion.md) (Proposed), and needs a place on the roadmap before any App code.
+  [ADR-0057](../../docs/adr/0057-motion.md) (Proposed), and needs a place on the roadmap before any App code.
 
 ## Realism passes (Passes 17 to 22): the medieval look, made believable
 Passes 2 to 7 made the pieces look made. These make them look *real*: things a smith, a joiner or a chandler of the
@@ -579,7 +579,7 @@ before on top) and the oak alone in `renders/pass18-oak.png`; the small sizes in
   polished boss.
 - **The oak shows its rays and pores**: silver flecks running across the grain, a little lighter and smoother, and
   short dark pores along it. Both oaks share them through a new group in materials.blend, *Hewn oak: rays and pores*
-  (ADR-0053: one maker's surface), each with its own grain directions. The first strength barely showed at 256 px,
+  (ADR-0056: one maker's surface), each with its own grain directions. The first strength barely showed at 256 px,
   so the flecks were made larger and lighter.
 - **The band's leather** has pores and creases running along the strip, laid on the circle its grain already uses,
   so it still tiles: its edges differ by 0.0037, against 0.0048 between neighbouring columns.
@@ -655,7 +655,7 @@ in `renders/pass20-diff.png` (grey is no change, lighter and darker are what cha
 - **The 24 px check passes**: the new pieces are `Fine detail`, and the small marks and the Banner are unchanged.
 
 ## Pass 21: Motion with weight (real physics)
-Each clip in ADR-0054 moves the way the real thing would.
+Each clip in ADR-0057 moves the way the real thing would.
 - **The lantern swings like a pendulum of its size** (a longer hang swings slower), and its glow and shadow swing with
   it.
 - **A flame flickers in two layers**: a quick small flutter over a slow lean, never a regular blink.
@@ -687,7 +687,7 @@ in `renders/pass21-crest-and-tile.png`.
 - **The Banner is cloth**: Blender's cloth simulation of the linen hanging from its sleeve, under gravity, in a
   breath of wind from behind you on the left. The breath lifts it back from the bar (the left side first), the folds
   smooth and come back in new places, and it falls back to hanging still. Each run starts from the cloth hanging still
-  and is eased back to it, so the loop's first frame is its still, as ADR-0054 asks, and every loop flows into the
+  and is eased back to it, so the loop's first frame is its still, as ADR-0057 asks, and every loop flows into the
   next. A crest's gust is the same, shorter and sharper.
 - **How the cloth is kept**: the bake is stored as shape keys of a fine lattice (*Banner cloth (lattice, Pass 21)*,
   17 by 27 points, about 7 cm apart), one a rendered frame, so every piece stitched to the cloth rides with it, the
@@ -698,7 +698,7 @@ in `renders/pass21-crest-and-tile.png`.
   hangs from them.
 - **The stills didn't change**: across all 234 masks the stills differ from Pass 20's by at most 1 level in 255, the
   same as the band and clasp, which this pass doesn't touch (the GPU's noise). The ten clips changed, each still ends
-  on its still, and every strip is within ADR-0054's budget.
+  on its still, and every strip is within ADR-0057's budget.
 - **One render came out wrong once**: on the first export the small Banner's crossbar ends rendered black in the
   still. The check that a clip ends on its still caught it, and the next export was right. It's the same kind of
   fault the *Built properly* pass saw; the check is what keeps it out of the app.
@@ -730,7 +730,7 @@ in the app uses them, and `export_all.py` doesn't export them: Pass 26 decides h
 - **A scene is shaded against a fixed middle** (a render brightness of 0.5), not against its own median like a mark:
   against its median, the keep's wall became the full tint and the fire's smoke blew out to white.
 - **A backdrop can't move as a strip of frames.** Each loop as masks weighs 8 to 20 MB even at 1x (960 by 240),
-  against ADR-0054's 400 KB at 2x, and ADR-0054 keeps loops for a flame or cloth. Pass 26 needs an ADR first. My
+  against ADR-0057's 400 KB at 2x, and ADR-0057 keeps loops for a flame or cloth. Pass 26 needs an ADR first. My
   suggestion: two or three still layers (far, near, the air) that the app drifts slowly against each other.
 - **What the first tries got wrong**: the sun came in over the wall's top, so the hall got a ceiling and side walls;
   the first ruin read as tower blocks; the fire's light was 24 m square and reached in front of the wall; the wisps
@@ -745,7 +745,7 @@ Passes 16 to 22 set the rules and the realism. These make the motion and the big
 whole set before it ships. They come after the realism passes, so the clips are rendered from the finished models, and
 each still ends with the 24 px check.
 
-## Pass 23: The clips (ADR-0054's motion, made)
+## Pass 23: The clips (ADR-0057's motion, made)
 - **Each headline mark gets its `-arrive` clip**, ending on its still: the doors swing open, the lantern's wick
   catches, the nail is struck in, the signpost's board swings and settles, the candle is lit. At most 1.5 seconds,
   12 frames a second.
@@ -754,7 +754,7 @@ each still ends with the 24 px check.
 - **One property drives each clip**, like the Banner's *Wind*: *Open* on the doors, *Lit* on the wick and the candle,
   *Struck* on the nail. At its rest value the still is the same pixels as before, checked the way Pass 16 was.
 - **`export_all.py` writes the strips** (`<piece>@<size>-arrive.png`, `@2x`), and checks that each clip's last frame
-  matches the still and that every strip is within ADR-0054's budget.
+  matches the still and that every strip is within ADR-0057's budget.
 - Sheet: every clip as a filmstrip at real size, in each look, and Korcari's still beside it.
 
 **Done (2026-11-25)**, ten clips, previewed on the private *Pass 23 Clips* page; filmstrips in
@@ -847,7 +847,7 @@ test (as made or halved, in each look) and every loop tinted the app's way.
   last frame to its first, or has a 2x strip over 400 KB. The Mods tiles have no loop: nothing loops in a grid.
 - **The Banner in a breeze**: Pass 21's cloth loop (*Wind* 1), made slower and smaller: the breeze swells over 1.4
   seconds and dies away over 2, and the cloth reaches 0.40 m toward you where the old breath reached 0.67 m. It isn't
-  exported yet. At *About this mod*'s size it is far over ADR-0054's budget (856 KB at 96 px, 2,085 KB at 160 px, both
+  exported yet. At *About this mod*'s size it is far over ADR-0057's budget (856 KB at 96 px, 2,085 KB at 160 px, both
   at 2x), and its first frame isn't yet exactly its still: turning *Wind* on switches on what lets the flat cloth bend,
   which shades it a touch differently before it moves. The owner decides: a bigger budget for this one loop, only at
   96 px, or the crest stays still.
@@ -906,7 +906,7 @@ after and shows the Roundel choices.
     moves from the still: 0.36 m toward you and 0.09 m sideways, where Pass 24's was 0.26 and 0.04). Pass 24's
     record gives 0.40 m measured on the cloth's cage, so on that scale it is now about 0.54 m, still under Pass 21's
     0.67;
-  - its strips are a little smaller and still far over ADR-0054's 400 KB: 837 KB at 96 px and 2,024 KB at 160 px,
+  - its strips are a little smaller and still far over ADR-0057's 400 KB: 837 KB at 96 px and 2,024 KB at 160 px,
     both at 2x (Pass 24's: 858 and 2,083 the same way, matching its record's 856 and 2,085);
   - its first frame is closer to the still (the largest change 0.016, where Pass 24's was 0.035), but still not
     exactly it.
@@ -934,7 +934,7 @@ still.
 **Done (2026-12-01)**, previewed on the private *Pass 25 Moments* page, which plays each moment in order with the
 real strips, tinted. Two of the plan's ideas changed on the owner's word:
 - *Sealed* is a **barred door**, not wax (the owner wasn't a fan of a wax seal): the Welcome doors and an oak bar.
-- *Play* is on the **headline card**, not across the window: a window-wide strip would be many times ADR-0054's
+- *Play* is on the **headline card**, not across the window: a window-wide strip would be many times ADR-0057's
   budget.
 
 What's made, all from pieces already in the file (*rig_moments.py*, with the curves in *moments.py*):
@@ -958,7 +958,7 @@ What's made, all from pieces already in the file (*rig_moments.py*, with the cur
     at the left and gives back a little, twice;
   - **Undo** is applying's **-undo** clip: the bar is lifted out of the catch and swung back up onto its pin. It's
     keyed on frames 400 to 436, apart from every other clip, and ends on applying's still. Clips are named by what
-    happens (ADR-0054 §5); *-undo* is the first besides *-arrive* and *-idle*.
+    happens (ADR-0057 §5); *-undo* is the first besides *-arrive* and *-idle*.
 - **Play**: *play (doors flung open)*: both leaves thrown open harder and faster than Welcome's push, knocking the
   wall and settling. The doorway blazes (1.6 times Welcome's), and its light pours out longer and wider across the
   ground.
@@ -1001,7 +1001,7 @@ After its ADR and a place on the roadmap (see *Your crest* below).
 - Every part reads at 24 px, and any crest made from the kit looks like the set.
 
 ## Pass 29: The whole set, measured
-- **Size**: every mask and strip against ADR-0052's and ADR-0054's budgets, the total in the App, and the memory once
+- **Size**: every mask and strip against ADR-0052's and ADR-0057's budgets, the total in the App, and the memory once
   decoded.
 - **At real scale**: the App's screens with `RealScaleLibrary` (`docs/REVIEWING.md` pass 6), in every look, at 100%
   and 200% display scaling.

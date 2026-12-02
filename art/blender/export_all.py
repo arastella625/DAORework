@@ -21,7 +21,7 @@ and 2x. The Roundel's marks for the Mods tiles come only from its -small render.
 <piece>-bare@<size>.png: the mark alone, no shield, for looks that draw it flat (Korcari, which has no shading, so a
 mark inside a shield would be just a shield).
 
-Pass 23's clips (ADR-0054): marks.blend's render_clips.py renders each -arrive clip into renders/clips/, and each
+Pass 23's clips (ADR-0057): marks.blend's render_clips.py renders each -arrive clip into renders/clips/, and each
 becomes one strip of masks, frame after frame left to right, <piece>@<size>-arrive.png and <piece>@<size>@2x-arrive.png.
 The export stops if a clip has more than 48 frames, if its last frame isn't exactly its still, or if a 2x strip is
 over 400 KB. Pass 24's idle loops are rendered the same way and written as <piece>@<size>-idle.png and @2x; a loop
@@ -54,7 +54,7 @@ MARKS = {
     # The crest of a mod with no picture, by kind (Pass 13 and 14): a Mods row (40), a card and its About page.
     "banner": (("add-in-key", "override-hammer", "runs-in-the-game-wheel", "plain"), (40,), (96, 160)),
     # The setup hall (Pass 25): a lantern lights as each first-run check passes; on the setup page, 80 tall (at 96 its
-    # 2x strips are over ADR-0054's budget: the wall's stone is in every frame)
+    # 2x strips are over ADR-0057's budget: the wall's stone is in every frame)
     "hall": (("unlit", "one-lit", "two-lit", "three-lit"), (), (80,)),
 }
 # Pass 23's -arrive clips: the clip's render name -> (the piece it animates, the still it must end on, the plain render
@@ -86,16 +86,16 @@ CLIPS = {
 # Pass 25's -undo clip: Undo lifts the bar off the doors, ending on applying's still
 UNDOS = {"applying-undo": ("mark-shield-applying-doors-shut", "mark-shield-applying-doors-shut", "mark-shield-plain",
                            (64,))}
-# Pass 24's -idle loops (ADR-0054 section 2): the flames of the two headline marks that burn, at 64.
+# Pass 24's -idle loops (ADR-0057 section 2): the flames of the two headline marks that burn, at 64.
 IDLES = {
     "ready-idle": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", (64,)),
     "without-your-mods-idle": ("mark-shield-without-your-mods-candle", "mark-shield-without-your-mods-candle",
                                "mark-shield-plain", (64,)),
 }
-CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0054's budget: frames in a clip, bytes in a 2x strip
-LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0054 section 2)
+CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0057's budget: frames in a clip, bytes in a 2x strip
+LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0057 section 2)
 CONTRAST = {"clasp": 1.5, "band": 2.4, "mark": 2.4}  # how strongly light and shade are kept
-LINKED = ("objects", "collections", "worlds", "materials", "node_groups", "meshes")  # what pieces link (ADR-0053)
+LINKED = ("objects", "collections", "worlds", "materials", "node_groups", "meshes")  # what pieces link (ADR-0056)
 
 
 def another_blender():
@@ -220,7 +220,7 @@ def flows(renders):
 
 
 def export_clips(clips, kind):
-    """Each clip's frames become one strip per size, after its checks (ADR-0054 sections 2, 5 and 6): an -arrive clip
+    """Each clip's frames become one strip per size, after its checks (ADR-0057 sections 2, 5 and 6): an -arrive clip
     rests on its still at its last frame, an -idle loop starts on it, lasts at least 3 seconds and flows into itself."""
     written, rest = [], 0 if kind == "idle" else -1  # an -idle loop starts on its still; the others end on it
     for clip, (piece, still, plain, sizes) in clips.items():
@@ -240,7 +240,7 @@ def export_clips(clips, kind):
                 w = h * renders[0].shape[1] // renders[0].shape[0]  # the Hall's frames are twice as wide
                 strip = np.concatenate([make_mask(r, CONTRAST["mark"], ref, w, h) for r in renders], 1)
                 if write_png(strip, out_name) > CLIP_BYTES and h == 2 * size:
-                    raise ValueError(f"{out_name}.png is over ADR-0054's {CLIP_BYTES // 1000} KB")
+                    raise ValueError(f"{out_name}.png is over ADR-0057's {CLIP_BYTES // 1000} KB")
                 written.append(out_name)
     return written
 
