@@ -18,4 +18,5 @@ python art/mock/build_mock.py
 and open `art/mock/out/daorework.html` in a browser. `out/` is never committed, like `export/` (ADR-0052 §1): the page
 carries every mask inside it.
 
-Today it is the 0.8 mock (Art Passes 9 and 15). M0 in `docs/MOCK-PASSES.md` grows it into the whole window.
+Today it is the 0.8 mock (Art Passes 9 and 15), one page of 590 lines, over the 300-line limit. M0 in
+`docs/MOCK-PASSES.md` grows it into the whole window and splits it by tab, each part under 300 lines.
