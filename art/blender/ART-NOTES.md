@@ -113,9 +113,9 @@ and stops if a drawing is over):
   *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
 - Pass 27's pictures for empty places are a fifth starter, *Places*, made by *rig_places.py* (it runs
   *rig_moments.py* first). Places has no body: each mark is a whole small scene, fitted into the frame by the empty
-  named *Places: <mark> (the scene)*. The rack, the chest and the doorway's shut leaves are made there from numbers at
-  the top of each function; the banners and the doorway's stone are linked copies, so a change to the Banner's linen or
-  the Welcome frame reaches them the next time the rig runs. The export shades them against the plain shield.
+  named *Places: <mark> (the scene)*. The crate, the joint, the ledger and the compass on its map are made there from
+  numbers at the top of each function (`crate()`, `dovetail()`, `ledger()`, `compass()`). The export shades them
+  against the plain shield.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's
   lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by empties:
   edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is

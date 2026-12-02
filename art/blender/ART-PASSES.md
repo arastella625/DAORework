@@ -1038,31 +1038,30 @@ Small scenes (about 120 px) where a list or a page is empty, from the same set, 
 
 **Done (2026-12-01)**, previewed on the private *Pass 27 Empty Places* page, which shows each picture on an empty
 panel at its real size with its words, in each look, quiet or gold, and the 2x masks up close.
+- **The owner's call: the sign people expect, made the set's way.** The first four (an empty rack, two banners hanging
+  apart, an empty chest, the Welcome doors shut) fitted the set but not the places: in a mod manager people expect a
+  box for "nothing added", pieces that fit for "no clashes", an archive for backups and a compass or magnifier for
+  "not found" (what design systems such as SAP Fiori, Salesforce Lightning and eBay's use; mod managers like Vortex
+  show words only). From a few ideas for each, she picked:
+  - *No mods yet*: an oak crate of slats on corner posts, tipped toward you so you see it's empty, its lid off and
+    lying aside, slats and battens up.
+  - *Nothing overlaps*: two boards, oak and walnut, joined by three dovetails and lying flat; the walnut a little
+    thinner, so the joint shows as a step and a line. Every piece fits.
+  - *No backups yet*: a ledger lying open on blank pages, walnut boards, a quill across the right page and an iron
+    inkpot by its corner.
+  - *No game found yet*: a compass resting on a map folded in three, opened out with no mark on it.
 - **A fifth starter, *Places***, beside the Hall, made by *rig_places.py* (it runs *rig_moments.py* first, so every
   pass before it). It has no body, so nothing sits behind a scene, and no `-small` or `-bare` drawing: Korcari shows
   the words alone, as it has no ornaments but the headline marks (ADR-0052 §6). Each scene is fitted into the same
-  square, 1.7 m of the 2 m frame.
-- **The four scenes**:
-  - *No mods yet*: an oak rack, two posts on feet, a top rail with five wrought J-hooks and a lower rail with four
-    pegs tipped up, every one empty.
-  - *Nothing overlaps*: two of the Banner's linen banners (linked copies), side by side with a clear gap, so neither
-    covers the other. At about 50 px each, their copies leave out the darning and frayed threads and carry half the
-    cloth's faces (a *Decimate* at 0.5): the two together were 14,588 triangles, over the 12,000 budget, and the build
-    check stopped the export. Now 8,094.
-  - *No backups yet*: a new oak chest bound in iron, its lid thrown back on its hinges and the bands showing inside
-    the lid, tipped 38° toward you so you look into it: walls, not a solid box, so the inside is a shadowed hollow.
-  - *No game found yet*: the Welcome doorway's stone frame and keystone (linked copies), shut by two new leaves of
-    three planks each, their tops on the arch, with iron straps and rings. Welcome's own leaves are drawn open in
-    perspective, so turned shut (as the applying mark does) they cross at an angle; a door that's simply shut needs
-    flat leaves. No light: light means good, and there's nowhere to go in yet.
-- **Exported**: `place-<name>@120.png` and `@2x`, shaded against the plain shield (the same oak, iron and light), 7 to
-  12 KB at 1x and 22 to 37 KB at 2x. In the first export every one of the 370 masks from before was within 2 levels
-  in 255 of the last. The second (after the chest was tipped back) hit the bad render again: the 54 small Shield masks
-  with black rims, as in Pass 26. The four pictures from it match renders made with persistent data off, so only the
-  8 place masks were installed; the clone keeps its good marks.
-- **What the first tries got wrong**: the banners' crossbars nearly touched; the chest tipped 50° faced its front
-  down, away from the light, and its grain went to near-black stripes once tinted; the first shut doors were the
-  Welcome leaves turned at the clip's first frame, which cross at an angle.
+  square, 1.7 m of the 2 m frame. The ledger, the map and the joint lie flat, seen from above as on a table.
+- **Parchment**: the banner's linen at 0.6 of its brightness (*Parchment grey (pages and the map)*), for the pages,
+  the map and the compass's face. At the linen's own brightness they tinted almost white next to the oak and iron.
+- **Exported**: `place-<name>@120.png` and `@2x`, shaded against the plain shield (the same oak, iron and light).
+  7 to 10 KB at 1x and 23 to 33 KB at 2x; the heaviest scene, the crate, is 2,484 triangles against a 12,000 budget.
+  Every one of the 370 masks from before is within 8 levels in 255 of the last export (render noise: the most is the
+  smoke in Blood and Shadow's far backdrop), and the four pictures match renders made with persistent data off.
+- **What the first tries got wrong**: the crate's lid stood edge-on, then covered the crate; the dovetails were too
+  small to read at 120 px.
 - Each picture needs its own roadmap task, which also writes its words (only *No mods yet* has them today).
 
 ## Pass 28: Your crest (the parts kit)
