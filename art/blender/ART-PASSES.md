@@ -987,6 +987,48 @@ Pass 22's atmosphere made real, behind the header only.
 - A custom look's own background picture (ADR-0017) replaces it.
 - The test: the header's words and *Play* stay the first thing you read.
 
+**Done (2026-12-01)**, previewed on the private *Pass 26 Backdrops* page, which drifts each look's band behind a mock
+of the header at real size, tinted the app's way, with the contrast check live.
+[ADR-0058](../../docs/adr/0058-a-backdrop-for-each-look.md) (Proposed) says how a backdrop is drawn, as Pass 22 asked.
+- **Three still layers a look, and the app drifts them.** A strip of frames was 8 to 20 MB a loop (Pass 22), so each
+  look is three stills, far, the air and near, each one tile of a band 1024 by 64 (2048 by 128 at 2x) that repeats
+  sideways. The app slides them past each other slowly, the near one faster than the far: far 2, near 4 and the air
+  6 px a second. The embers rise instead. With no frames there's no seam in time, and none in space: each tile meets itself.
+- **What's in them**, all built by *build_backdrops.py* from Pass 22's pieces (the fir, the stone), moved into
+  *atmo_kit.py* so both builds share them:
+  - *Witch of the Wilds*: three rows of firs, lit from the top left; mist lying low in long banks, lit by a low sun
+    behind the trees; nearer firs, their tops above the band.
+  - *Blood and Shadow*: a keep's curtain wall the width of the tile, broken down in places to a stump with rubble
+    where it fell, merlons knocked out, and two round towers fallen in, one side lower; smoke rising behind it, lit
+    from below by the fire; embers; rubble near.
+  - *The Fade*: islands adrift, small and far, larger and near, each with its torn-off underside; thin wisps in
+    sheets and patches.
+- **How it repeats**: everything in a layer is drawn once, from 0 to 128 m, in a collection that's in no scene, and
+  empties hang it a tile to either side. The air's noise goes round a circle once a tile. The camera looks straight
+  on (orthographic) and renders 256 px past the tile's edge; *export_backdrops.py* checks the overlap is the tile's
+  start again (8 px blocks, so render noise averages out: the seams differ by 0.003 at most, 0.006 allowed).
+- **Readable first**: tinted with hard light (ADR-0052 §3) over one of the look's colours, never red, at a strength
+  below 1. At ADR-0058's strengths every look keeps the header's words and its status line at 4.5:1 or better over
+  the band's brightest part (the 98th percentile), without the app's check stepping in. Witch of the Wilds' far firs
+  and mist are the faintest (0.18 and 0.22): its status line colour has the least room. An error in the status line
+  (`DangerText`) is the exception: over the band it reads at 3.7 to 4.3:1, so the band dims while an error shows (to
+  70%, 88% and 64% of its strength in Witch, Blood and Fade) and comes back after (ADR-0058 §5).
+- **Exported**: 18 masks, `backdrop-<look>-<layer>@64.png` and `@64@2x.png`. At 2x a look's three come to 511 KB
+  (Witch), 466 KB (Blood) and 320 KB (Fade), within ADR-0058's 600 KB; the smoke and the mist are most of it.
+- **What the first tries got wrong**: a haze box over the far trees and the smoke at first density filled the whole
+  band, an opaque block behind the words; the mist was a flat white stripe; the keep's wall with even merlons and
+  square towers read as a city skyline. The first seam check compared single pixels and failed on render noise.
+- **Found on the way**: the bad render struck again in this pass's full export: every small Shield's iron rim black
+  (54 masks), as in the bad-render task's run02. Nothing here changes marks.blend, so only the 18 backdrop masks were
+  installed; the clone keeps Pass 25's good marks. The backdrop scenes keep persistent data off, and each layer is its
+  own scene, so nothing is switched on between their renders.
+- It takes the place behind the header `ART-NOTES.md` gave the tooled-leather band (Pass 11), which nothing uses yet;
+  the band waits for another.
+- **The owner's answers** (2026-12-01): the backdrop holds still while the headline's flame burns (ADR-0058 §4, as
+  written), so on Home it drifts only when nothing else moves. Each look's strengths stay as ADR-0058 has them,
+  and each look keeps its scene. The backdrop takes the place behind the header, and the leather band waits for
+  another.
+
 ## Pass 27: Pictures for empty places
 Small scenes (about 120 px) where a list or a page is empty, from the same set, with the words still saying it.
 - **No mods yet**: an empty rack.

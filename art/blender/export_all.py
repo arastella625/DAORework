@@ -29,6 +29,8 @@ must also last at least 3 seconds (36 frames), start on exactly its still, and f
 Pass 25's moments: the Shield's door marks (applying, applied, play) are marks like the others, with -arrive clips;
 applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
 lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
+Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders each look's three layers, and
+export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
 """
 import functools
 import os
@@ -40,7 +42,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 RENDERS, EXPORT = os.path.join(HERE, "renders"), os.path.join(HERE, "export")
 PIECES = (("clasp.blend", "render_corners.py"), ("band.blend", "render_band.py"), ("marks.blend", "render_all_marks.py"),
-          ("marks.blend", "render_clips.py"))
+          ("marks.blend", "render_clips.py"),
+          ("atmosphere.blend", "render_backdrops.py"))
 
 CLASP, BAND = (34,), (80,)  # where they show, in device-independent pixels
 # Which marks go to the app, per body: the picks from ART-PASSES.md, the sizes drawn from its -small render (below 48)
@@ -263,7 +266,10 @@ def export_everything():
                 written += save_sizes(load(name), "mark", big, big_sizes, name)
             if mark != "plain":  # a plain body has no mark to show bare
                 written += save_sizes(load(f"{name}-bare"), "mark", bare, small_sizes + big_sizes, f"{name}-bare")
-    return written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
+    backdrops, path = {"__name__": "export_backdrops"}, os.path.join(HERE, "export_backdrops.py")
+    exec(compile(open(path, encoding="utf-8").read(), path, "exec"), backdrops)  # noqa: S102 (our own file)
+    return (written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
+            + backdrops["export"](load, make_mask, write_png))
 
 
 if "--no-render" not in sys.argv:
