@@ -26,13 +26,14 @@ public sealed class ModsTabViewModel
         KeepCopy = actions.KeepCopy;
         library.FindInside = KeepCopy.FindInside;
         KeepEach = actions.KeepEach;
+        RemoveMod = actions.RemoveMod;
         ProblemSearch = actions.Troubleshooting.ProblemSearch;
         Programs = actions.Programs;
         LastGame = actions.Troubleshooting.LastGame;
         AddIns = actions.Troubleshooting.AddIns;
         ChargenAdds = actions.Troubleshooting.ChargenAdds;
         library.CountChargenMorph = ChargenAdds.CountAsync;
-        deployed.Activation.DescribeGain = ChargenAdds.Gained;
+        deployed.Activation.ActiveModsChanged += (_, _) => ChargenAdds.NoteActive(deployed.Activation.ActiveModIds);
         deployed.LoadOrder.DescribeCombined = modIds => ChargenAdds.Gained([], modIds);
         HandInstalled = handInstalled;
         Library = library;
@@ -102,6 +103,9 @@ public sealed class ModsTabViewModel
     /// <summary>Gets <i>Keep one of each</i> (ADR-0039).</summary>
     public KeepEachViewModel KeepEach { get; }
 
+    /// <summary>Gets <i>Remove from Library</i>, for any mod (ADR-0039, P2.6-81).</summary>
+    public RemoveModViewModel RemoveMod { get; }
+
     /// <summary>Gets what changed since the last game with other mods (ADR-0043).</summary>
     public LastGameViewModel LastGame { get; }
 
@@ -162,6 +166,7 @@ public sealed class ModsTabViewModel
         Folders.Load(profileName);
         KeepCopy.Load(profileName);
         KeepEach.Load(profileName);
+        RemoveMod.Load(profileName);
         LookFirst.CancelCommand.Execute(null);
         HandInstalled.Load(profileName);
         ChargenAdds.Load(profileName);
@@ -178,11 +183,12 @@ public sealed class ModsTabViewModel
         await LastGame.LoadAsync(profileName, cancellationToken);
     }
 
-    /// <summary>Only one can be open: a preview made before the other ran could remove the copy the other keeps (ADR-0039).</summary>
+    /// <summary>Only one can be open: a preview made before another ran could remove the copy the other keeps (ADR-0039).</summary>
     private void WireKeepPreviews()
     {
         KeepCopy.AfterChangeAsync = RefreshAfterChangeAsync;
         KeepEach.AfterChangeAsync = RefreshAfterChangeAsync;
+        RemoveMod.AfterChangeAsync = RefreshAfterChangeAsync;
         ProblemSearch.AfterChangeAsync = RefreshAfterChangeAsync;
         ProblemSearch.ActiveMods = () => Activation.ActiveModIds;
         ProblemSearch.LooksOnly = () => [.. Library.Mods.Where(m => m.OnlyLooks).Select(m => m.Id)];
@@ -192,14 +198,26 @@ public sealed class ModsTabViewModel
         LastGame.InLibrary = id => Library.Mods.Any(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
         KeepCopy.Preview.NameOf = NameOf;
         KeepEach.Preview.NameOf = NameOf;
-        CloseWhenOpened(KeepCopy.Preview, KeepEach.CancelCommand);
-        CloseWhenOpened(KeepEach.Preview, KeepCopy.CancelCommand);
+        RemoveMod.Preview.NameOf = NameOf;
+        (PlanPreview Preview, IRelayCommand Cancel)[] sheets =
+            [(KeepCopy.Preview, KeepCopy.CancelCommand), (KeepEach.Preview, KeepEach.CancelCommand), (RemoveMod.Preview, RemoveMod.CancelCommand)];
+        foreach (var (opened, _) in sheets)
+        {
+            CloseWhenOpened(opened, [.. sheets.Where(s => s.Preview != opened).Select(s => s.Cancel)]);
+        }
 
-        static void CloseWhenOpened(PlanPreview opened, IRelayCommand close) => opened.PropertyChanged += (_, e) =>
+        // A turn-on preview left open could be applied after its mod had gone.
+        CloseWhenOpened(RemoveMod.Preview, [Activation.CancelPlanCommand, Programs.CancelPlanCommand]);
+        CloseWhenOpened(Activation.Preview, [RemoveMod.CancelCommand]);
+
+        static void CloseWhenOpened(PlanPreview opened, IReadOnlyList<IRelayCommand> close) => opened.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PlanPreview.Title) && opened.Title is not null)
             {
-                close.Execute(null);
+                foreach (var command in close)
+                {
+                    command.Execute(null);
+                }
             }
         };
     }
@@ -246,6 +264,7 @@ public sealed class ModsTabViewModel
         line.Watch(Handover, "Working on your mods from Vortex");
         line.Watch(KeepCopy, "Working out what to keep");
         line.Watch(KeepEach, "Working out what to keep");
+        line.Watch(RemoveMod, "Working out what removing it does");
         line.Watch(ProblemSearch, "Working out the next round");
         line.Watch(LastGame, "Working out what changed");
         return line;

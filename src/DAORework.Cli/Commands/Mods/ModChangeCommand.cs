@@ -47,8 +47,15 @@ public abstract class ModChangeCommand<TSettings> : AsyncCommand<TSettings>
             return handled;
         }
 
+        if (!(await _steps.Options.ExecuteAsync(settings.ModIds, Options(settings), cancellationToken)).TryGetValue(out var picks, out error))
+        {
+            _errors.Render(error);
+            return ExitCodes.Failure;
+        }
+
         var documents = folders.Documents;
-        if (!(await _steps.Plan.ExecuteAsync(new PlanModChangeRequest(documents, new ModChange(Kind, settings.ModIds), folders.Install), cancellationToken)).TryGetValue(out var plan, out error))
+        var request = new PlanModChangeRequest(documents, new ModChange(Kind, settings.ModIds), folders.Install) { Picks = picks };
+        if (!(await _steps.Plan.ExecuteAsync(request, cancellationToken)).TryGetValue(out var plan, out error))
         {
             _errors.Render(error, "Cannot plan the change");
             return ExitCodes.Failure;
@@ -72,4 +79,7 @@ public abstract class ModChangeCommand<TSettings> : AsyncCommand<TSettings>
 
     /// <summary>The mods that run inside the game the player said yes to by name; only <c>mods activate</c> asks.</summary>
     protected virtual IReadOnlyCollection<string> AllowedPrograms(TSettings settings) => [];
+
+    /// <summary>The options picked with <c>--option</c> (ADR-0053); only <c>mods activate</c> takes them.</summary>
+    protected virtual IReadOnlyList<string> Options(TSettings settings) => [];
 }

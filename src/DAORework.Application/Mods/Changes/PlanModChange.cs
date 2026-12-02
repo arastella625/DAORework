@@ -45,10 +45,14 @@ public sealed class PlanModChange
         }
 
         var mods = await TargetModsAsync(record, request.Change, cancellationToken);
-        if (!mods.TryGetValue(out var targets, out error))
+        if (!mods.TryGetValue(out var all, out error))
         {
             return Result.Failure<ModActivationPlan>(error);
         }
+
+        // A mod with options goes in with its picked copies only (ADR-0053).
+        var picked = ModPicks.Apply(record, all, request.Picks, request.Change.Kind == ModChangeKind.Activate);
+        var targets = picked.Mods;
 
         // Copies of chargenmorphcfg.xml from several mods are combined into one file (ADR-0025).
         if (!(await CombineChargenMorph.PrepareAsync(_library, targets, cancellationToken)).TryGetValue(out var combine, out error))
@@ -75,6 +79,8 @@ public sealed class PlanModChange
             InstallOverridePaths = installOverride.IsSuccess ? installOverride.Value.Paths : [],
             InstallOverrideProblem = installOverride.Error?.Message,
             RestoredAddIns = request.RestoredAddIns,
+            Picks = picked.Picks,
+            Choices = picked.Choices,
         });
     }
 

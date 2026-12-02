@@ -125,7 +125,7 @@ public sealed class ChargenMorphScreenTests : IDisposable
         await activation.ApplyCommand.ExecuteAsync(null);
 
         Assert.False(activation.IsError, activation.StatusMessage);
-        Assert.Contains("Character creation has 2 more hairstyles.", activation.StatusMessage, StringComparison.Ordinal);
+        Assert.Equal("Character creation has 2 more hairstyles", viewModel.ModsTab.ChargenAdds.LastGain); // Under the change's message.
         var combined = Assert.Single(viewModel.ModsTab.LoadOrder.CombinedFiles);
         Assert.EndsWith("Character creation has 2 more hairstyles.", combined.Detail, StringComparison.Ordinal);
         ModsTabScenario.Show<LibraryPanel>(window);

@@ -72,6 +72,9 @@
                   ToolTip.Tip="Remove this mod from your Library and keep the bigger one. You'll see a preview first."
                   IsVisible="{Binding About.Mod.Inside, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
                   Command="{Binding KeepCopy.PlanKeepWholeCommand}" />
+          <Button Name="RemoveFromLibraryButton" Content="Remove from Library" HorizontalAlignment="Left" CommandParameter="{Binding About.Mod}"
+                  ToolTip.Tip="Take this mod out of your Library, and out of your game if it's on. You'll see a preview first."
+                  Command="{Binding RemoveMod.PlanRemoveCommand}" />
         </StackPanel>
       </Expander>
     </StackPanel>
