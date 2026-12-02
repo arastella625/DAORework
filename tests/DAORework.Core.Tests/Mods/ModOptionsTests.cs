@@ -84,6 +84,18 @@ public sealed class ModOptionsTests
         Assert.Empty(ModOptions.Find(addIn));
     }
 
+    [Theory]
+    [InlineData("chargenmorphcfg.xml")] // Every copy is combined (ADR-0025), so none is picked.
+    [InlineData("preview.jpg")]
+    [InlineData("._hair.dds")]
+    [InlineData("setup.exe")]
+    public void Find_FilesTheGameDoesNotPickBetween_AreNoChoice(string name)
+    {
+        var mod = Mods.Override("pack", $"Long/{name}", $"Short/{name}", "Long/long.dds", "Short/short.dds");
+
+        Assert.Empty(ModOptions.Find(mod));
+    }
+
     [Fact]
     public void Note_SaysEachChoice_AndWhatTheGameGetsForNow()
     {
@@ -91,7 +103,7 @@ public sealed class ModOptionsTests
         var two = ModOptions.Find(Mods.Override("weapons", "rules/A/rules.ncs", "rules/B/rules.ncs", "rules/C/rules.ncs", "talent/A/talent.ncs", "talent/B/talent.ncs"));
 
         Assert.Null(ModOptions.Note([]));
-        Assert.Equal("It comes with 2 options. For now the game gets the last of them, in the mod's own order.", ModOptions.Note(one));
-        Assert.Equal("It comes with options: rules has 3 and talent has 2. For now the game gets the last of each, in the mod's own order.", ModOptions.Note(two));
+        Assert.Equal("It comes with 2 options. For now it gives the game the last of them, in its own order.", ModOptions.Note(one));
+        Assert.Equal("It comes with options: rules has 3 and talent has 2. For now it gives the game the last of each, in its own order.", ModOptions.Note(two));
     }
 }

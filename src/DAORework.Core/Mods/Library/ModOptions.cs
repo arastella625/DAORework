@@ -4,7 +4,9 @@ namespace DAORework.Core.Mods.Library;
 
 /// <summary>
 /// The choices inside one mod (ADR-0053): a game file name in more than one of its folders, with copies that differ, is
-/// a choice, and the folders that hold copies of the same names are its options. Only override mods have them. Pure.
+/// a choice, and the folders that hold copies of the same names are its options. Only files the game reads as data
+/// count, so pictures, readmes and <c>chargenmorphcfg.xml</c>, whose copies are combined (ADR-0025), are never a choice.
+/// Only override mods have them. Pure.
 /// </summary>
 public static class ModOptions
 {
@@ -43,8 +45,8 @@ public static class ModOptions
         return choices.Count switch
         {
             0 => null,
-            1 => $"It comes with {choices[0].Options.Count} options. For now the game gets the last of them, in the mod's own order.",
-            _ => $"It comes with options: {string.Join(", ", choices.SkipLast(1).Select(Each))} and {Each(choices[^1])}. For now the game gets the last of each, in the mod's own order.",
+            1 => $"It comes with {choices[0].Options.Count} options. For now it gives the game the last of them, in its own order.",
+            _ => $"It comes with options: {string.Join(", ", choices.SkipLast(1).Select(Each))} and {Each(choices[^1])}. For now it gives the game the last of each, in its own order.",
         };
 
         static string Each(ModChoice choice) => $"{choice.Name} has {choice.Options.Count}";
@@ -53,7 +55,7 @@ public static class ModOptions
     /// <summary>Each game file name with more than one different copy, and the folders that hold one, in the mod's order.</summary>
     private static IEnumerable<(string Name, List<string> Folders)> Repeated(LibraryMod mod) =>
         mod.Files
-            .Where(f => !NonModFiles.Is(f.RelativePath) && !ProgramFiles.IsProgram(f))
+            .Where(f => GameDataFiles.IsGameData(f.RelativePath) && !NonModFiles.Is(f.RelativePath) && !ProgramFiles.IsProgram(f))
             .GroupBy(f => FileName(f.RelativePath), _names)
             .Where(g => g.Select(f => f.Sha256).Distinct(_names).Count() > 1)
             .Select(g => (g.Key, g.Select(f => FolderOf(f.RelativePath)).Distinct(_names).ToList()))

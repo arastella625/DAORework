@@ -35,7 +35,7 @@ public sealed class ModOptionsScreenTests : IDisposable
         var hair = viewModel.Library.Mods.Single(m => m.Title == "Hair Pack");
 
         Assert.Contains(
-            "It comes with options: rules_core has 3 and talent_singletarget has 2. For now the game gets the last of each, in the mod's own order.",
+            "It comes with options: rules_core has 3 and talent_singletarget has 2. For now it gives the game the last of each, in its own order.",
             weapons.Notes);
         Assert.DoesNotContain(hair.Notes, n => n.StartsWith("It comes with", StringComparison.Ordinal));
         weapons.IsExpanded = true;

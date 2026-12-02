@@ -24,8 +24,9 @@ Today the copy listed last wins, silently (ADR-0012), and the player never chose
 
 ## Decision
 1. **A file name in more than one folder of one mod is a choice.** It counts only when the copies differ: same name, same
-   content is not a choice. Readmes and other files the game doesn't read are left out (`NonModFiles`), as are add-ins,
-   whose files live in their own folder, and mods that run inside the game.
+   content is not a choice. Only files the game reads as data count, so readmes and pictures are left out, and so is
+   `chargenmorphcfg.xml`, whose copies are all combined (ADR-0025). Add-ins are left out, since their files live in
+   their own folder, and so are mods that run inside the game.
 2. **The folders are the options.** Folders that hold copies of the same names form one choice, so one mod can have
    several choices, as *DA2 Style 2-Handed Weapons* has two. A choice is named by the folder its options share, and each
    option by its folder below that, as the mod's author named them. An option in that shared folder itself is
@@ -41,7 +42,7 @@ Today the copy listed last wins, silently (ADR-0012), and the player never chose
    until the player changes it. Copies that match no one option mean no pick, and the next change to it asks.
 7. **The pick can be changed later,** from the mod's page, with a preview like any change.
 8. **The row says so first.** The mod's page says how many options it has, naming each choice when there are several,
-   and that the game gets the last copy for now. This comes before picking.
+   and that it gives the game the last copy for now. This comes before picking.
 
 The work goes in that order: recognising options and saying so (P2.6-83), picking when turning on (P2.6-84), changing a
 pick (P2.6-85), and `mods activate --option` on the command line (P2.6-86).
