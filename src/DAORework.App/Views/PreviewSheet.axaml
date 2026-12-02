@@ -43,6 +43,20 @@
       </StackPanel>
     </Border>
 
+    <!-- Any mod, not only a copy (ADR-0039, P2.6-81). A mod that is on is turned off in the same preview. -->
+    <Border Name="RemoveModSheet" Classes="sheet"
+            IsVisible="{Binding RemoveMod.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="8">
+        <ScrollViewer MaxHeight="230">
+          <views:PlanPreviewView DataContext="{Binding RemoveMod.Preview}" />
+        </ScrollViewer>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Name="RemoveModButton" Classes="accent" Content="Remove from Library" Command="{Binding RemoveMod.RemoveCommand}" />
+          <Button Name="CancelRemoveModButton" Content="Cancel" Command="{Binding RemoveMod.CancelCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <!-- Every set at once (ADR-0039). The plan and the list scroll apart, so what comes back and the first sets stay in view. -->
     <Border Name="KeepEachSheet" Classes="sheet"
             IsVisible="{Binding KeepEach.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">

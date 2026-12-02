@@ -64,6 +64,22 @@ record that names a mod needs that mod to plan anything, and a moved file can co
   one stuck set shouldn't hold up fifty. An unfinished change still stops everything.
 - Only one of the two previews can be open. Two made before either ran could remove the copy the other keeps.
 
+**Remove from Library** *(added by P2.6-81, from players on 0.6.0, [#265](https://github.com/arastella625/DAORework/issues/265))*.
+- Any mod can be removed, not only a copy: each mod's details offer *Remove from Library*. Players asked for it, and
+  without it the only way out was deleting folders by hand, which leaves records that name a mod no longer there.
+- The rules for copies hold. The mod goes to the Recycle Bin, its `mod.json` first, after a preview that says what goes
+  and how much space comes back. It never goes without that preview.
+- A mod on in the selected profile is turned off as part of the same preview, through the ordinary plan, backup and
+  journal, and removed only once that change has been applied. Turning it off puts back what it covered, as *Turn off*
+  does. A preview that turns nothing off is refused if the mod has been turned on since.
+- A mod on in another profile's documents folder stops it, and the preview names the folder. So does an unfinished change.
+- A mod that runs inside the game and is on in the selected game folder stops it too. It is turned off in its own
+  preview (ADR-0033 §3), and folding that in here would be a second way to do it.
+- The preview names what can't come back: History can't go back to a time the mod was on until it is put back from the
+  Recycle Bin, or the same download is added again. That is every change it was part of, not only ones still on record.
+- Only one of the three previews can be open, for the same reason as the two above.
+- The window comes first. `mods remove` for the command line is the next task, P2.6-82.
+
 ## Consequences
 - The extras can be cleared in one go, and a new duplicate is caught before it costs a copy.
 - ADR-0012's rule becomes: a library entry's files never change, but the entry can be removed.
@@ -82,6 +98,10 @@ record that names a mod needs that mod to plan anything, and a moved file can co
 - An entry with nothing for the game, only a readme or a Mac leftover, is part of the mod of its name, so it goes with
   the other copies (P2.6-52). Such entries came from *Take them over*, which no longer makes them.
 - The window comes first. `mods keep` for the command line is a later task.
+- A mod removed by mistake comes back from the Recycle Bin by putting back its `mod.json` and folder, as a copy does.
+  Its place in the order doesn't: turning it on again puts it last.
+- A mod that runs inside the game and is on in another profile's game folder isn't seen, since only the selected game
+  folder is read. Profiles almost always share one game, so that folder is the one that matters.
 - With 51 sets the sheet scrolls its list, as ADR-0038's does, and takes most of a small window. The total, what differs
   and the buttons stay in view, and the mods list keeps what is left.
 - *Keep one of each* removes many mods for good from one press, but the press loses no game file unless the player

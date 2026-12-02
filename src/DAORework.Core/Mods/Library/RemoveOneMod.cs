@@ -1,0 +1,37 @@
+using DAORework.Core.Mods.Planning;
+
+namespace DAORework.Core.Mods.Library;
+
+/// <summary>
+/// What removing one mod from the Library means (ADR-0039): it is turned off first in the selected folder, and anything that
+/// would stop a copy's removal stops it too, as does being on as a mod that runs inside the game. Pure.
+/// </summary>
+public static class RemoveOneMod
+{
+    private static readonly StringComparer _ids = StringComparer.OrdinalIgnoreCase;
+
+    /// <param name="removing">The mod to remove.</param>
+    /// <param name="selectedDocuments">The documents folder it can be turned off in, if any.</param>
+    /// <param name="folders">Every documents folder DAORework knows.</param>
+    /// <param name="onInGameFolder">What runs inside the game and is on in the selected game folder (ADR-0033 §3).</param>
+    public static RemoveModPlan Plan(LibraryEntry removing, string? selectedDocuments, IReadOnlyList<FolderMods> folders, IReadOnlyCollection<string> onInGameFolder)
+    {
+        ArgumentNullException.ThrowIfNull(removing);
+        ArgumentNullException.ThrowIfNull(folders);
+        ArgumentNullException.ThrowIfNull(onInGameFolder);
+
+        var id = removing.Mod.Id;
+        var selected = folders.FirstOrDefault(f => selectedDocuments is not null && _ids.Equals(f.DocumentsDirectory, selectedDocuments));
+        var problems = KeepOneCopy.Problems([removing], selected, folders);
+        if (onInGameFolder.Contains(id, _ids))
+        {
+            problems.Add(new PlanProblem($"{ModDisplayName.For(removing.Mod.Name)} runs inside the game and is on.", "Turn it off first, then remove it."));
+        }
+
+        return new RemoveModPlan(removing)
+        {
+            Problems = problems,
+            TurnedOffOrder = selected?.ActiveModIds.Contains(id, _ids) == true ? [.. selected.ActiveModIds.Where(m => !_ids.Equals(m, id))] : null,
+        };
+    }
+}
