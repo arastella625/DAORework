@@ -37,7 +37,7 @@ No ADR says:
    - Each layer is one tile, 1024 by 64 (2048 by 128 at 2x). It repeats sideways without a seam, so it covers any
      window width.
    - The band sits at the bottom of the header. Above it is clear sky, so a header made taller by a status line shows
-     more plain `Surface`.
+     more plain `Surface`. A header shorter than 64 (about 57 with no status line) cuts the band's top off.
    - The layers, bottom to top, with their colours and strengths. At these strengths every built-in look keeps its
      header's words at 4.5:1 or better without the check in 5 stepping in:
 
@@ -51,12 +51,13 @@ No ADR says:
 3. **The app drifts the layers; there are no frames.**
    - Each layer slides sideways at its own slow speed, the near layer faster than the far one: 2, 4 and 6 px a
      second at 1x for far, near and the air. Embers rise at 6 px a second, drifting 1.5 px sideways, and repeat upward
-     too, faded in and out at the band's top and bottom edges.
+     too, faded in at the band's bottom and out at its top or the header's, whichever is lower.
    - The tiles repeat, so the drift has no seam and no end. No layer takes less than 2 minutes to pass its own width.
    - Rendered from `atmosphere.blend` in Blender and exported by `export_all.py` as
      `backdrop-<look>-<layer>@64.png` and `@64@2x.png`, where `<look>` is `witch`, `blood` or `fade` and `<layer>` is
      `far`, `near` or `air`.
-   - The export stops if a tile doesn't meet itself at its seam.
+   - The export stops if a tile doesn't meet itself at its sideways seam. The embers' upward repeat is right by
+     construction (the tile is drawn a band above and below), not checked.
 4. **It follows ADR-0054's rules for motion.**
    - The still wins whenever ADR-0054 §3 says so: Windows' *Animation effects* off, *Motion: Off*, *Korcari*, and a
      window in the background. The still is every layer at its start.
@@ -66,8 +67,11 @@ No ADR says:
 5. **The header stays readable** (ADR-0017's rule for text over a picture).
    - When the look changes, the app measures the brightest part of the backdrop as drawn (the 98th percentile of its
      luminance, all three layers together).
-   - If `TextPrimary` or `TextSecondary` would fall below 4.5:1 over it, the app lowers every layer's strength
-     together until they don't.
+   - If `TextPrimary` or `TextSecondary` would fall below 4.5:1 over it, or the emblem's `Heading` below 3:1, the app
+     lowers every layer's strength together until they don't.
+   - While a status line shows an error, `DangerText` must keep 4.5:1 too, so the band eases down further for as long
+     as the error shows (for the built-in looks to 70%, 88% and 64% of their strengths, Witch, Blood and Fade) and
+     comes back when it clears. A quieter band behind an error also helps the error stand out.
    - The controls keep their own backgrounds, so the profile box, *Create* and *Play* read as they do now.
 6. **A budget.** A look's three layers at 2x come to at most 600 KB. Only the shown look's layers are decoded (about
    3 MB at 2x) and they're freed when the look changes.

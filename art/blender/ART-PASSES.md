@@ -992,8 +992,8 @@ of the header at real size, tinted the app's way, with the contrast check live.
 [ADR-0055](../../docs/adr/0055-a-backdrop-for-each-look.md) (Proposed) says how a backdrop is drawn, as Pass 22 asked.
 - **Three still layers a look, and the app drifts them.** A strip of frames was 8 to 20 MB a loop (Pass 22), so each
   look is three stills, far, the air and near, each one tile of a band 1024 by 64 (2048 by 128 at 2x) that repeats
-  sideways. The app slides them past each other slowly, the near one faster: 2, 4 and 6 px a second. The embers
-  rise instead. With no frames there's no seam in time, and none in space: each tile meets itself.
+  sideways. The app slides them past each other slowly, the near one faster than the far: far 2, near 4 and the air
+  6 px a second. The embers rise instead. With no frames there's no seam in time, and none in space: each tile meets itself.
 - **What's in them**, all built by *build_backdrops.py* from Pass 22's pieces (the fir, the stone), moved into
   *atmo_kit.py* so both builds share them:
   - *Witch of the Wilds*: three rows of firs, lit from the top left; mist lying low in long banks, lit by a low sun
@@ -1010,7 +1010,9 @@ of the header at real size, tinted the app's way, with the contrast check live.
 - **Readable first**: tinted with hard light (ADR-0052 §3) over one of the look's colours, never red, at a strength
   below 1. At ADR-0055's strengths every look keeps the header's words and its status line at 4.5:1 or better over
   the band's brightest part (the 98th percentile), without the app's check stepping in. Witch of the Wilds' far firs
-  and mist are the faintest (0.18 and 0.22): its status line colour has the least room.
+  and mist are the faintest (0.18 and 0.22): its status line colour has the least room. An error in the status line
+  (`DangerText`) is the exception: over the band it reads at 3.7 to 4.3:1, so the band dims while an error shows (to
+  70%, 88% and 64% of its strength in Witch, Blood and Fade) and comes back after (ADR-0055 §5).
 - **Exported**: 18 masks, `backdrop-<look>-<layer>@64.png` and `@64@2x.png`. At 2x a look's three come to 511 KB
   (Witch), 466 KB (Blood) and 320 KB (Fade), within ADR-0055's 600 KB; the smoke and the mist are most of it.
 - **What the first tries got wrong**: a haze box over the far trees and the smoke at first density filled the whole
