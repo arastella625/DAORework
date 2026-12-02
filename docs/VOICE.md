@@ -26,6 +26,7 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Take them over | Manage all, adopt all | The next step's button for everything found in the game. |
 | Manage it, Add anyway | Duplicate detected | Asked before adding a mod that looks already held ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). Always *looks like*: names can't prove it. |
 | Keep this one, Remove the other copy | Delete duplicates, dominant copy | On a mod with copies ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). |
+| Remove from Library | Delete, uninstall | Takes any mod out of the Library, to the Recycle Bin ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). A mod that is on is turned off in the same preview. |
 | Keep one of each, Keep all of them | Remove all duplicates, dedupe | Every set of copies in one preview ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). *Keep all of them* leaves a set as it is. The next step says *in your Library more than once*: a part of a mod counts, so *twice* wouldn't always be true. |
 | Left out, needs a look | Failed, skipped, error | What a batch went on without (P2.6-53): *Left out: Blue Hair.* in the preview, *Blue Hair needs a look: ...* once it is done. |
 | Could break quests, Only looks | High risk, cosmetic | How a shared file is ranked by its kind (P2.6-54). Always *could*: a kind of file can't prove it. |
