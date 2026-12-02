@@ -6,10 +6,21 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- *Remove from Library* on any mod (P2.6-81, [#265](https://github.com/arastella625/DAORework/issues/265), [ADR-0039](docs/adr/0039-look-first-and-keep-one-copy.md)). Each mod's details offer it, with a preview that says what goes and how much space comes back. A mod that is on is turned off in the same change first. It goes to the Recycle Bin, as removed copies do. A mod that is on in another profile, runs inside the game and is on, or is part of *Find the problem mod* can't be removed until that's settled, and the preview says so. `mods remove <MOD_ID>...` does the same on the command line, with `--dry-run` and `--yes` (P2.6-82).
+- Options inside a mod (P2.6-83, P2.6-84, [#266](https://github.com/arastella625/DAORework/issues/266), [ADR-0053](docs/adr/0053-options-inside-a-mod.md)). A mod that ships several versions of the same files, in folders side by side, says so on its row. Turning it on asks which version you want for each choice, and only those copies go into your game. Your pick is kept with that profile, also while the mod is off, and *Undo* brings an older pick back. A mod already on keeps the version it has. `mods activate --option "CHOICE=OPTION"` picks on the command line, and refuses an option that isn't there (`DAO_MOD_OPTION_UNKNOWN`) or two picks for one choice (`DAO_MOD_OPTION_TWICE`) (P2.6-86). Changing a pick from the window comes next (P2.6-85).
+- Mods that run inside the game, such as DAO Lib, can be turned on (P2.8-04, P2.8-05, [ADR-0033](docs/adr/0033-mods-that-run-inside-the-game.md)). Each has its own preview, whose *Apply* waits until you tick *I trust this mod and where I got it*. Its programs are scanned again first, and the change is backed up and can be undone like a fix. *Turn on selected* leaves these mods out and names them. On the command line, `mods activate <id> --allow-programs <id>`; `--yes` doesn't cover it.
+- What a mod needs (P2.8-06). The catalog now knows DAO Lib and the controller mod: turning the controller mod on warns when the 4 GB patch is missing, or says the patch can't go on Steam's protected copy. The two clash, and the warning links DAO Lib's way through.
+
 ### Changed
+- Built on Avalonia 12.1.5 ([#210](https://github.com/arastella625/DAORework/pull/210)).
 - *Check the game* says when two add-ins have a file of the same name, and whose copy the game uses (P2.5-23, `DAO_ADDINS_SHARE_FILE`). It's the add-in with the lower Priority in `AddIns.xml`, or, on equal priorities, the one listed first, as checked in the game ([#72](https://github.com/arastella625/DAORework/issues/72)). Files inside an add-in's archives are compared too. `mods inspect` lists the add-ins the game loads, in its order and with their Priority. DAORework changes no priority.
 - On Mods, each add-in shows its Priority, and whether it wins or loses a file it shares with another add-in. Its row names those files, and the *Add-ins sharing files* chip shows only those add-ins (P2.5-23).
 - Home has one card that answers *can I play?* and *what now?* (P2.10-02, [ADR-0050](docs/adr/0050-a-calmer-window.md)): *Welcome*, *One thing first* with the step and its button, *Not ready yet*, *Ready to play*, or *Ready to play, without your mods*. It replaces the ready card, the next-step card and the *Almost there* strip, whose tiles stay on Mods. The game is checked when the window opens and after each change, in the background, so *Not checked yet* and Home's *Check the game* are gone; Settings › Troubleshooting has *Check again*.
+
+### Fixed
+- *Check the game* reports an install folder's `override` it can't read (`DAO_INSTALL_OVERRIDE_UNREADABLE`) instead of stopping the whole check (P2.6-79, [#107](https://github.com/arastella625/DAORework/issues/107)).
+- A profile that reaches its documents folder through a link no longer reads as *somewhere else* (P2.6-78, [#205](https://github.com/arastella625/DAORework/issues/205)).
 
 ## [0.6.0] - 2026-11-11
 

@@ -40,6 +40,7 @@ public static class AppServices
         services.AddTransient<LookFirstViewModel>();
         services.AddTransient<CopyRemoval>();
         services.AddTransient<KeepCopyViewModel>();
+        services.AddTransient<RemoveModViewModel>();
         services.AddTransient<KeepEachViewModel>();
         services.AddTransient<ProblemSearchViewModel>();
         services.AddTransient<LastGameViewModel>();

@@ -15,6 +15,8 @@ Closes #
 - [ ] New diagnostic codes are added to `DiagnosticCodes` and documented. No code was renamed.
 - [ ] Persisted schema changes bump `schemaVersion` and include a migrator and a test.
 - [ ] README/docs are updated if user-facing behavior changed.
+- [ ] `CHANGELOG.md` *Unreleased* says what a player notices, if anything (Definition of Done).
+- [ ] A window change was checked at real scale (`RealScaleLibrary`, docs/REVIEWING.md), with a screenshot.
 - [ ] Nothing here conflicts with LEGAL_BOUNDARIES.md.
 
 ## Review (docs/REVIEWING.md)
