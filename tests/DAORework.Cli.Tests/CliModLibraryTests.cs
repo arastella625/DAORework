@@ -85,7 +85,7 @@ public sealed class CliModLibraryTests : IDisposable
         return buffer.ToArray();
     }
 
-    private static byte[] Zip(params (string Name, string Content)[] entries)
+    internal static byte[] Zip(params (string Name, string Content)[] entries)
     {
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
