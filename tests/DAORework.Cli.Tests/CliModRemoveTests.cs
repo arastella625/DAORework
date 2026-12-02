@@ -80,8 +80,10 @@ public sealed class CliModRemoveTests : IDisposable
     {
         _host.Run("mods", "activate", _dog, _hair, "-p", "Mods", "--yes");
 
-        var result = _host.Run("mods", "remove", _dog, _hair, "-p", "Mods", "--yes");
+        var dryRun = _host.Run("mods", "remove", _dog, _hair, "-p", "Mods", "--dry-run");
+        var result = _host.Run("mods", "remove", _dog, _hair, _dog.ToUpperInvariant(), "-p", "Mods", "--yes");
 
+        Assert.Contains("Each mod was planned as if it were the only one", dryRun.Output, StringComparison.Ordinal);
         Assert.Equal(ExitCodes.Success, result.ExitCode);
         Assert.Contains("The mod library is empty", Library(), StringComparison.Ordinal);
         Assert.Contains("No mods are active", _host.Run("mods", "status", "-p", "Mods").Output, StringComparison.Ordinal);

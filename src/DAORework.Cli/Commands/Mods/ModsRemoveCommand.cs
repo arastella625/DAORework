@@ -39,7 +39,7 @@ public sealed class ModsRemoveCommand : AsyncCommand<ModChangeSettings>
             return ExitCodes.Failure;
         }
 
-        foreach (var modId in settings.ModIds)
+        foreach (var modId in settings.ModIds.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var exitCode = await RemoveAsync(new PlanRemoveModRequest(modId, folders.Documents, folders.Install), settings, cancellationToken);
             if (exitCode != ExitCodes.Success)
@@ -100,7 +100,9 @@ public sealed class ModsRemoveCommand : AsyncCommand<ModChangeSettings>
 
         if (settings.DryRun)
         {
-            _changes.Say("Dry run: nothing was changed.");
+            _changes.Say(settings.ModIds.Length > 1
+                ? "Dry run: nothing was changed. Each mod was planned as if it were the only one: removing them plans each once the one before has gone."
+                : "Dry run: nothing was changed.");
             return ExitCodes.Success;
         }
 

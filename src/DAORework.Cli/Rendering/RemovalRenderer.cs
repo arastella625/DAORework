@@ -25,7 +25,7 @@ public sealed class RemovalRenderer
         _console.WriteLine(recycled
             ? "It goes to the Recycle Bin, and the space comes back when you empty it."
             : "There is no Recycle Bin here, so removing it can't be undone.");
-        _console.WriteLine("Undo can't go back to a time it was on until it is back in the library.");
+        _console.WriteLine("mods rollback can't go back to a change it was part of until it is back in the library, or you import the same download again.");
         if (plan.Problems.Count > 0)
         {
             _console.WriteLine("Blocked; nothing will be changed:");
