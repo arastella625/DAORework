@@ -17,7 +17,7 @@ public sealed partial class RemoveModViewModel : PageViewModel
     private readonly PlanRemoveMod _plan;
     private readonly CopyRemoval _removal;
     private string? _profileName;
-    private (RemoveModPreview Preview, string? Documents)? _pending;
+    private (RemoveModPreview Preview, PlanRemoveModRequest Request)? _pending;
 
     public RemoveModViewModel(GetProfile getProfile, PlanRemoveMod plan, CopyRemoval removal, ILogger<RemoveModViewModel> logger)
         : base(logger)
@@ -54,7 +54,7 @@ public sealed partial class RemoveModViewModel : PageViewModel
             var request = new PlanRemoveModRequest(row.Id, folders.IsSuccess ? folders.Value.Documents : null, folders.IsSuccess ? folders.Value.Install : null);
             if ((await _plan.ExecuteAsync(request, token)).TryGetValue(out var preview, out var error))
             {
-                Show(preview, request.DocumentsDirectory);
+                Show(preview, request);
             }
             else
             {
@@ -72,10 +72,15 @@ public sealed partial class RemoveModViewModel : PageViewModel
                 return;
             }
 
+            if (await ChangedAsync(pending, token))
+            {
+                return;
+            }
+
             var plan = pending.Preview.Plan;
             var name = ModDisplayName.For(plan.Removing.Mod.Name);
             Clear();
-            var failed = await _removal.RunAsync(RemoveModWords.Title(name), pending.Preview.TurnOff, pending.Documents, [plan.Removing.Mod.Id], token);
+            var failed = await _removal.RunAsync(RemoveModWords.Title(name), pending.Preview.TurnOff, pending.Request.DocumentsDirectory, [plan.Removing.Mod.Id], token);
             if (AfterChangeAsync is { } refresh)
             {
                 await refresh(token);
@@ -95,7 +100,32 @@ public sealed partial class RemoveModViewModel : PageViewModel
     [RelayCommand]
     private void Cancel() => Clear();
 
-    private void Show(RemoveModPreview preview, string? documents)
+    /// <summary>
+    /// Plans again, since the window stays usable under the preview: a mod turned on since, or one that runs inside the game
+    /// and was turned on in its own preview, shows the new preview instead of going.
+    /// </summary>
+    /// <returns>Whether the preview was shown again, or an error, so nothing goes.</returns>
+    private async Task<bool> ChangedAsync((RemoveModPreview Preview, PlanRemoveModRequest Request) pending, CancellationToken cancellationToken)
+    {
+        if (!(await _plan.ExecuteAsync(pending.Request, cancellationToken)).TryGetValue(out var fresh, out var error))
+        {
+            Clear();
+            ReportError(error);
+            return true;
+        }
+
+        if (fresh.Plan.Problems.Count == 0 && (fresh.TurnOff is null) == (pending.Preview.TurnOff is null))
+        {
+            return false;
+        }
+
+        Clear();
+        Show(fresh, pending.Request);
+        Preview.Notes.Insert(0, RemoveModWords.Changed);
+        return true;
+    }
+
+    private void Show(RemoveModPreview preview, PlanRemoveModRequest request)
     {
         var plan = preview.Plan;
         var title = RemoveModWords.Title(ModDisplayName.For(plan.Removing.Mod.Name));
@@ -122,7 +152,7 @@ public sealed partial class RemoveModViewModel : PageViewModel
             Preview.Notes.Insert(0, RemoveModWords.TurnedOffFirst);
         }
 
-        _pending = (preview, documents);
+        _pending = (preview, request);
         CanRemove = plan.Problems.Count == 0 && preview.TurnOff is not { IsBlocked: true };
     }
 

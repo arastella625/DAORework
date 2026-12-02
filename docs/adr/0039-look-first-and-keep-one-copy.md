@@ -71,10 +71,14 @@ record that names a mod needs that mod to plan anything, and a moved file can co
   and how much space comes back. It never goes without that preview.
 - A mod on in the selected profile is turned off as part of the same preview, through the ordinary plan, backup and
   journal, and removed only once that change has been applied. Turning it off puts back what it covered, as *Turn off*
-  does. A preview that turns nothing off is refused if the mod has been turned on since.
+  does.
+- The press plans again. If the mod has been turned on or off since, or something now stops it, the preview is shown
+  again with that said, and nothing goes. Opening *Turn on* closes it, as it can add the mod being removed.
 - A mod on in another profile's documents folder stops it, and the preview names the folder. So does an unfinished change.
 - A mod that runs inside the game and is on in the selected game folder stops it too. It is turned off in its own
   preview (ADR-0033 §3), and folding that in here would be a second way to do it.
+- A mod that was on when *Find the problem mod* started stops it until the search ends (ADR-0042), since *Put everything
+  back* turns it on again.
 - The preview names what can't come back: History can't go back to a time the mod was on until it is put back from the
   Recycle Bin, or the same download is added again. That is every change it was part of, not only ones still on record.
 - Only one of the three previews can be open, for the same reason as the two above.

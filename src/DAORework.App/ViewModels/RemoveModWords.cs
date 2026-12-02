@@ -5,6 +5,9 @@ internal static class RemoveModWords
 {
     public const string TurnedOffFirst = "It's on, so it's turned off first.";
 
+    /// <summary>Said when the preview no longer fits at the press of the button, so the player reads it again before anything goes.</summary>
+    public const string Changed = "Something changed since you opened this, so here it is again. Nothing was removed.";
+
     public static string Title(string name) => $"Remove {name} from your Library";
 
     /// <summary>A change it was part of can't be undone without it, whether or not it is on now.</summary>

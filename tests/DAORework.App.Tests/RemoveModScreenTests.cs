@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using DAORework.App.ViewModels;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Safety;
 using DAORework.Core.Profiles;
 using Xunit;
 
@@ -94,19 +95,80 @@ public sealed class RemoveModScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task TurnedOnAfterThePreview_IsNotRemoved()
+    public async Task TurningItOnAfterThePreview_ClosesIt_AndRemovesNothing()
     {
         var (_, viewModel) = await OpenWithTwoModsAsync();
         var remove = viewModel.ModsTab.RemoveMod;
         await remove.PlanRemoveCommand.ExecuteAsync(Row(viewModel, "Hair Pack"));
 
         await _scenario.ActivateAsync(viewModel, "Hair Pack");
+
+        Assert.Null(remove.Preview.Title);
+        Assert.False(remove.RemoveCommand.CanExecute(null));
+        Assert.Equal(2, viewModel.Library.Mods.Count);
+        Assert.Empty(_host.RecycleBin.Sent);
+    }
+
+    [AvaloniaFact]
+    public async Task AModThatRunsInsideTheGame_AndIsOn_StopsIt()
+    {
+        var (_, viewModel) = await OpenWithDaoLibAsync();
+        await TurnOnDaoLibAsync(viewModel);
+        var remove = viewModel.ModsTab.RemoveMod;
+
+        await remove.PlanRemoveCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+
+        Assert.False(remove.CanRemove);
+        Assert.Equal("DAO Lib runs inside the game and is on.", Assert.Single(remove.Preview.Problems).Title);
+    }
+
+    [AvaloniaFact]
+    public async Task AModThatRunsInsideTheGame_TurnedOnUnderThePreview_IsShownAgain_NotRemoved()
+    {
+        var (_, viewModel) = await OpenWithDaoLibAsync();
+        var remove = viewModel.ModsTab.RemoveMod;
+        await remove.PlanRemoveCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        Assert.True(remove.CanRemove);
+
+        await TurnOnDaoLibAsync(viewModel);
         await remove.RemoveCommand.ExecuteAsync(null);
 
-        Assert.True(remove.IsError);
-        Assert.Contains(DiagnosticCodes.ModCopyStillOn, remove.StatusMessage, StringComparison.Ordinal);
-        Assert.Equal(2, viewModel.Library.Mods.Count);
-        Assert.True(Row(viewModel, "Hair Pack").IsActive);
+        Assert.False(remove.IsError, remove.StatusMessage);
+        Assert.Equal("Something changed since you opened this, so here it is again. Nothing was removed.", remove.Preview.Notes[0]);
+        Assert.False(remove.CanRemove);
+        Assert.Single(viewModel.Library.Mods);
+        Assert.Empty(_host.RecycleBin.Sent);
+    }
+
+    [AvaloniaFact]
+    public async Task PartOfASearchForTheProblemMod_StopsIt()
+    {
+        var (_, viewModel) = await OpenWithTwoModsAsync();
+        await _scenario.ActivateAsync(viewModel, "Hair Pack");
+        await _scenario.ActivateAsync(viewModel, "Blue Eyes");
+        var search = viewModel.ModsTab.ProblemSearch;
+        await search.StartCommand.ExecuteAsync(null);
+        await search.ApplyCommand.ExecuteAsync(null);
+        Assert.True(search.IsTesting, search.StatusMessage);
+        var remove = viewModel.ModsTab.RemoveMod;
+
+        await remove.PlanRemoveCommand.ExecuteAsync(Row(viewModel, "Hair Pack"));
+
+        Assert.False(remove.CanRemove);
+        Assert.Contains(remove.Preview.Problems, p => p.Title == "You're finding the problem mod, and Hair Pack is part of it.");
+    }
+
+    [AvaloniaFact]
+    public async Task OpeningIt_ClosesATurnOnPreview()
+    {
+        var (_, viewModel) = await OpenWithTwoModsAsync();
+        var activation = viewModel.ModsTab.Activation;
+        await activation.ActivateCommand.ExecuteAsync(Row(viewModel, "Blue Eyes"));
+        Assert.NotNull(activation.Preview.Title);
+
+        await viewModel.ModsTab.RemoveMod.PlanRemoveCommand.ExecuteAsync(Row(viewModel, "Blue Eyes"));
+
+        Assert.Null(activation.Preview.Title);
     }
 
     [AvaloniaFact]
@@ -166,6 +228,23 @@ public sealed class RemoveModScreenTests : IDisposable
     }
 
     private static LibraryModRow Row(MainWindowViewModel viewModel, string title) => viewModel.Library.Mods.Single(m => m.Title == title);
+
+    private static async Task TurnOnDaoLibAsync(MainWindowViewModel viewModel)
+    {
+        var programs = viewModel.ModsTab.Programs;
+        await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        programs.IsTrusted = true;
+        await programs.ApplyCommand.ExecuteAsync(null);
+        Assert.False(programs.IsError, programs.StatusMessage);
+    }
+
+    private async Task<(Views.MainWindow Window, MainWindowViewModel ViewModel)> OpenWithDaoLibAsync()
+    {
+        _host.Scanner.Result = new MalwareScan(MalwareScanStatus.NoThreatFound, "No threats found by Defender.");
+        var opened = await _scenario.OpenAsync();
+        await _scenario.ImportAsync(opened.ViewModel, MockUnixSupport.Path(@"C:\Users\Me\Downloads\DAO Lib.zip"), ("bin_ship/dinput8.dll", GameProgramScreenTests.Dll()));
+        return opened;
+    }
 
     private async Task<(Views.MainWindow Window, MainWindowViewModel ViewModel)> OpenWithTwoModsAsync()
     {

@@ -98,6 +98,7 @@ public sealed class ModsTabViewModel
     /// <summary>Gets <i>Keep one of each</i> (ADR-0039).</summary>
     public KeepEachViewModel KeepEach { get; }
 
+    /// <summary>Gets <i>Remove from Library</i>, for any mod (ADR-0039, P2.6-81).</summary>
     public RemoveModViewModel RemoveMod { get; }
 
     /// <summary>Gets what changed since the last game with other mods (ADR-0043).</summary>
@@ -190,17 +191,23 @@ public sealed class ModsTabViewModel
             [(KeepCopy.Preview, KeepCopy.CancelCommand), (KeepEach.Preview, KeepEach.CancelCommand), (RemoveMod.Preview, RemoveMod.CancelCommand)];
         foreach (var (opened, _) in sheets)
         {
-            opened.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(PlanPreview.Title) && opened.Title is not null)
-                {
-                    foreach (var other in sheets.Where(s => s.Preview != opened))
-                    {
-                        other.Cancel.Execute(null);
-                    }
-                }
-            };
+            CloseWhenOpened(opened, [.. sheets.Where(s => s.Preview != opened).Select(s => s.Cancel)]);
         }
+
+        // A turn-on preview left open could be applied after its mod had gone.
+        CloseWhenOpened(RemoveMod.Preview, [Activation.CancelPlanCommand, Programs.CancelPlanCommand]);
+        CloseWhenOpened(Activation.Preview, [RemoveMod.CancelCommand]);
+
+        static void CloseWhenOpened(PlanPreview opened, IReadOnlyList<IRelayCommand> close) => opened.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlanPreview.Title) && opened.Title is not null)
+            {
+                foreach (var command in close)
+                {
+                    command.Execute(null);
+                }
+            }
+        };
     }
 
     /// <summary>

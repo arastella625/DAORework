@@ -15,13 +15,15 @@ public sealed class PlanRemoveMod
     private readonly CopyFolders _folders;
     private readonly PlanTurnOn _plan;
     private readonly GetGameProgramStatus _programs;
+    private readonly IProblemSearchStore _searches;
 
-    public PlanRemoveMod(IModLibrary library, CopyFolders folders, PlanTurnOn plan, GetGameProgramStatus programs)
+    public PlanRemoveMod(IModLibrary library, CopyFolders folders, PlanTurnOn plan, GetGameProgramStatus programs, IProblemSearchStore searches)
     {
         _library = library;
         _folders = folders;
         _plan = plan;
         _programs = programs;
+        _searches = searches;
     }
 
     public async Task<Result<RemoveModPreview>> ExecuteAsync(PlanRemoveModRequest request, CancellationToken cancellationToken = default)
@@ -43,7 +45,12 @@ public sealed class PlanRemoveMod
             return Result.Failure<RemoveModPreview>(error);
         }
 
-        var plan = RemoveOneMod.Plan(entry, request.DocumentsDirectory, folders, programs);
+        if (!(await InSearchAsync(request.DocumentsDirectory, cancellationToken)).TryGetValue(out var searching, out error))
+        {
+            return Result.Failure<RemoveModPreview>(error);
+        }
+
+        var plan = RemoveOneMod.Plan(entry, request.DocumentsDirectory, folders, programs, searching);
         if (plan.TurnedOffOrder is null || plan.Problems.Count > 0 || request.DocumentsDirectory is not { } documents)
         {
             return Result.Success(new RemoveModPreview(plan, null));
@@ -58,4 +65,17 @@ public sealed class PlanRemoveMod
     /// <summary>A record that can't be read stops it, as <see cref="CopyFolders"/> does: nothing is removed on a guess.</summary>
     private async Task<Result<IReadOnlyList<string>>> OnInGameFolderAsync(string? installDirectory, CancellationToken cancellationToken) =>
         installDirectory is null ? Result.Success<IReadOnlyList<string>>([]) : await _programs.ExecuteAsync(installDirectory, cancellationToken);
+
+    /// <summary>What the folder's search for the problem mod started with (ADR-0042): its <i>Put everything back</i> needs each of them.</summary>
+    private async Task<Result<IReadOnlyList<string>>> InSearchAsync(string? documentsDirectory, CancellationToken cancellationToken)
+    {
+        if (documentsDirectory is null)
+        {
+            return Result.Success<IReadOnlyList<string>>([]);
+        }
+
+        return (await _searches.LoadAsync(documentsDirectory, cancellationToken)).TryGetValue(out var search, out var error)
+            ? Result.Success(search?.Original ?? [])
+            : Result.Failure<IReadOnlyList<string>>(error);
+    }
 }

@@ -186,7 +186,7 @@ public sealed class GameProgramScreenTests : IDisposable
     }
 
     /// <summary>A made-up 32-bit DLL header whose bytes are all below 0x80, so the scenario's text zip keeps them as they are.</summary>
-    private static string Dll()
+    internal static string Dll()
     {
         var header = new char[128];
         header[0] = 'M';
