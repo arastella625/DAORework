@@ -1,4 +1,4 @@
-# ADR-0053: One maker's materials: shared surface recipes for the art
+# ADR-0056: One maker's materials: shared surface recipes for the art
 
 - **Status:** Proposed
 - **Date:** 2026-11-22

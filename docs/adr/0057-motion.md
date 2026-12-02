@@ -1,4 +1,4 @@
-# ADR-0054: Motion: what moves, when, and how it's drawn
+# ADR-0057: Motion: what moves, when, and how it's drawn
 
 - **Status:** Proposed
 - **Date:** 2026-11-22

@@ -10,7 +10,7 @@ Starting shapes for the medieval touch, to shape however you like. Nothing here 
 | `band.blend` | Tooled-leather strip for behind the header, one repeating tile, worn along the middle, hand-stitched with one mend | `render_band.py` |
 | `marks.blend` | Three bodies, each saying one thing: the Shield (the headline marks), the Roundel (the Mods tiles) and the Banner (the crest of a mod with no picture). The Shield has the Pass 1 tick and ! switched off, and also has an archway (*Welcome*) and an arrow (*One thing first*), and Pass 1's options beside them. The picks are the open door, the signpost, the nail !, the lantern and the bare candle (see ART-PASSES.md); the lantern is the one switched on. The Roundel carries the lantern and the nail ! (Pass 10); the Banner carries the crest charges, key, hammer and wheel (Pass 13); their old tick and ! are switched off | `render_all_marks.py` (every mark and the plain shield, three times each: full, `-small` and `-bare`; the plain one has no bare) |
 | `rig.blend` | The light every piece shares: *Light: top left* (clasp, marks), *Light: from above (band)*, and the world *Soft ambient*. The pieces link it, so change the light here | nothing to render |
-| `materials.blend` | The surfaces one maker would share (ADR-0053): *Smith's iron* and *Hewn oak: adze scoops* (node groups) and the *Rose head nail* mesh. marks.blend and clasp.blend link them, so change them here | nothing to render |
+| `materials.blend` | The surfaces one maker would share (ADR-0056): *Smith's iron* and *Hewn oak: adze scoops* (node groups) and the *Rose head nail* mesh. marks.blend and clasp.blend link them, so change them here | nothing to render |
 | `atmosphere.blend` | Pass 22's studies in air, for the bigger set pieces (never behind a mark): four scenes, *Light through a window* (two shafts with dust drifting in them), *Mist at a forest's edge*, *Embers rising* (over a burning keep's wall) and *Wisps in the Fade* (floating islands). Pick a scene at the top of the window to see it. Nothing in the app uses them yet (Pass 26 does) | `render_atmosphere.py` (each scene's still; add `-- loops` for every frame of its 4-second loop) |
 | `export_all.py` | Renders every piece, then writes the shading masks the app tints to `export/` (`<piece>@<size>.png` and `@<size>@2x.png`, size in device-independent pixels) | `blender -b --factory-startup --python-exit-code 1 --python export_all.py` |
 
@@ -32,7 +32,7 @@ book or a smith's work, and nobody has to look at it to use the app.
 - **Keep the light where it is**, top left (from above for the band). Every piece in the window must agree on where
   the light comes from, or they look pasted on. The suns are linked from `rig.blend`, so a piece can't drift on its
   own; to change the light, change it there.
-- **Take the shared surfaces from `materials.blend`** (ADR-0053). A piece's iron is a thin material: the linked
+- **Take the shared surfaces from `materials.blend`** (ADR-0056). A piece's iron is a thin material: the linked
   *Smith's iron* group with this piece's values (*Time and use*, *Polish* and *Shine on the edges*, *Rub brightness*,
   *Lightness*, *Roughness*). Change the values in the piece; change the recipe in `materials.blend`. Never make a
   linked group local: that's a copy, and copies drift. `export_all.py` stops if a piece can't find what it links.
@@ -99,7 +99,7 @@ and stops if a drawing is over):
     as tiny spheres by the *Drift (Pass 22)* geometry nodes.
   - Everything moves on a 48-frame loop driven by the frame itself: the noise drifts round a circle through its own
     fourth dimension, and each ember rises once a loop. Frame 48 is frame 0 again, so the loop has no seam, and its
-    first frame is the still (ADR-0054 section 5).
+    first frame is the still (ADR-0057 section 5).
 - The band's motif and studs repeat with an *Array* modifier: edit the first tile on the left and the other eight
   follow. The leather grain repeats exactly every 4 units, so the render tiles with no seam. Keep the frame 4 wide.
 
