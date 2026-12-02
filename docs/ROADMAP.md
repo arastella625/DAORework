@@ -275,7 +275,7 @@ platform item was carried into Phase 2.*
 ## Phase 2.6: After launch
 
 **Status: in progress.** Releases `v0.3.1` to `v0.6.0` came from this work (see [CHANGELOG.md](../CHANGELOG.md)). Open:
-P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)), changing a mod's pick from the window (P2.6-85),
+P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)),
 P2.6-44, P2.6-47, P2.6-48 and P2.6-50, and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
 been added to Phase 2.5 after 0.3.0.
 
@@ -600,8 +600,8 @@ with a diagnosis and a way forward, not leave a player stuck. The owner saw a ra
 - P2.6-82 `mods remove <MOD_ID>...` for the command line, with the same preview, `--dry-run` and `--yes` ([#265](https://github.com/arastella625/DAORework/issues/265)). *Done.*
 - P2.6-83 Options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266), [ADR-0053](adr/0053-options-inside-a-mod.md)): a file name in more than one folder of one mod is a choice, and the mod's page says how many options it has, naming each choice when there are several. *Done ([the note](screenshots/p2.6-83/01-options-note.png), [at real scale](screenshots/p2.6-83/02-real-scale.png)).*
 - P2.6-84 Pick when turning on: the *Turn on* preview asks for each choice, *Apply* waits for every pick, and the picks are kept with what is on in that profile. A mod already on keeps what it has. *Done ([the preview](screenshots/p2.6-84/01-pick-options.png), [at real scale](screenshots/p2.6-84/02-real-scale.png)). `mods activate` refuses such a mod and names its options until P2.6-86.*
-- P2.6-85 Change a pick later, from the mod's page, with a preview.
-- P2.6-86 `mods activate --option` for the command line. *Done: `--option CHOICE=OPTION`, or `MOD_ID:CHOICE=OPTION` when two mods share a choice's name, once for each choice. Naming a mod that is already on with another option swaps its copy, so the command line can change a pick before the window can (P2.6-85).*
+- P2.6-85 Change a pick later, from the mod's page, with a preview. *Done: *Change options* on the row of a mod that is on and has options opens the preview with what it has now; *Apply* waits for another pick and swaps only the copies that change ([the button](screenshots/p2.6-85/01-change-options-button.png), [the preview](screenshots/p2.6-85/02-change-options.png)).*
+- P2.6-86 `mods activate --option` for the command line. *Done: `--option CHOICE=OPTION`, or `MOD_ID:CHOICE=OPTION` when two mods share a choice's name, once for each choice. Naming a mod that is already on with another option swaps its copy, so the command line can change a pick too.*
 - P2.6-87 Catch the docs up after the 0.6.0 requests: the changelog's *Unreleased*, the README, this roadmap's open
   lists, and the roadmap page, where 0.6.x joins 0.7.0 and the release being built says so (ADR-0047 gains *Being
   built*). The PR checklist asks for the changelog, as the Definition of Done does. *Done.*

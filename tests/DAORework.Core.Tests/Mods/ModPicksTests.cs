@@ -67,6 +67,22 @@ public sealed class ModPicksTests
     }
 
     [Fact]
+    public void ChangingTheOptions_OfAModAlreadyOn_ShowsItsChoices_WithWhatItHas()
+    {
+        var record = new DeploymentRecord(
+            ["weapons"],
+            [Placed("rules/Tweaks/rules.ncs"), Placed("talent/Tweaks/talent.ncs"), Placed("icons/sword.dds")],
+            []);
+
+        var shown = ModPicks.Apply(record, [_weapons], [], turningOn: true, choosing: ["WEAPONS"]);
+        var changed = ModPicks.Apply(record, [_weapons], [Pick("rules.ncs", "rules/Vanilla")], turningOn: true, choosing: ["weapons"]);
+
+        Assert.Equal(["rules/Tweaks", "talent/Tweaks"], shown.Choices.Select(c => c.Picked));
+        Assert.Equal(["rules/Vanilla/rules.ncs", "talent/Tweaks/talent.ncs", "icons/sword.dds"], Assert.Single(changed.Mods).Files.Select(f => f.RelativePath));
+        Assert.Equal(["rules/Vanilla", "talent/Tweaks"], changed.Picks.Select(p => p.Option));
+    }
+
+    [Fact]
     public void NotTurningOn_WithNoPick_KeepsEveryCopy_AndAsksNothing()
     {
         var picked = ModPicks.Apply(DeploymentRecord.Empty, [_weapons], [], turningOn: false);
