@@ -35,14 +35,17 @@ Today the copy listed last wins, silently (ADR-0012), and the player never chose
    other file goes in as today, so a folder that holds both an option and the mod's other files keeps them. A name the
    picked option doesn't hold keeps today's rule.
 4. **The pick belongs to the profile.** It is kept with what is on in that documents folder, so two profiles can pick
-   differently, and *Undo* puts back an earlier pick with the rest of that change. The owner chose this.
+   differently, and *Undo* puts back an earlier pick with the rest of that change. A pick stays when its mod is turned
+   off, so turning it on again asks nothing. The owner chose this.
 5. **Turning on asks.** The *Turn on* preview lists each choice with its options, and *Apply* waits until every choice
-   has a pick. Nothing is picked for the player. The owner chose this too.
+   has a pick. Nothing is picked for the player. The owner chose this too. Missing picks offer no *Turn on without*: the
+   player picks instead. Only the player's own *Turn on* asks. A new order, *Put everything back* or *Keep this one*
+   use a recorded pick, or else give the game the last copy as before, so none of them stops to ask.
 6. **A mod already on keeps what it has.** Its pick is read from the copies it deployed, so nothing in the game changes
-   until the player changes it. Copies that match no one option mean no pick, and the next change to it asks.
+   until the player changes it. Copies that match no one option mean no pick, and it keeps giving the game the last copy.
 7. **The pick can be changed later,** from the mod's page, with a preview like any change.
 8. **The row says so first.** The mod's page says how many options it has, naming each choice when there are several,
-   and that it gives the game the last copy for now. This comes before picking.
+   and, once picking exists, that turning it on asks. Until then it says the game gets the last copy.
 
 The work goes in that order: recognising options and saying so (P2.6-83), picking when turning on (P2.6-84), changing a
 pick (P2.6-85), and `mods activate --option` on the command line (P2.6-86).

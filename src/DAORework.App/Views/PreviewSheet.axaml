@@ -3,6 +3,7 @@
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:safety="using:DAORework.Core.Mods.Safety"
+             xmlns:library="using:DAORework.Core.Mods.Library"
              x:Class="DAORework.App.Views.PreviewSheet"
              x:DataType="vm:ModsTabViewModel">
   <!-- Every preview on the Mods tab (ADR-0038): docked below the list, which shrinks to make room, so its buttons always
@@ -100,6 +101,23 @@
         <ScrollViewer MaxHeight="230">
           <StackPanel Spacing="8">
             <views:PlanPreviewView DataContext="{Binding Activation.Preview}" />
+            <ItemsControl Name="OptionChoices" ItemsSource="{Binding Activation.Options.Choices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OptionChoiceRow">
+                  <Grid Margin="0,1,12,1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                    <ComboBox Grid.Column="1" Name="OptionPick" Width="300" MinHeight="26" Padding="8,2" ItemsSource="{Binding Options}"
+                              SelectedItem="{Binding Pick}" PlaceholderText="Pick one" ToolTip.Tip="Which version the game gets">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="library:ModOption">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Activation.CanApply}"
                        Text="Nothing changes in your game until you apply it." />
           </StackPanel>

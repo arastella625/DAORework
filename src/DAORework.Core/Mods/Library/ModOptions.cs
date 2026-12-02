@@ -38,15 +38,15 @@ public static class ModOptions
             .OrderBy(c => c.Name, _names)];
     }
 
-    /// <summary>What the mod's page says about its choices before picking exists (ADR-0053 §8). Null when it has none.</summary>
+    /// <summary>What the mod's page says about its choices (ADR-0053 §8). Null when it has none.</summary>
     public static string? Note(IReadOnlyList<ModChoice> choices)
     {
         ArgumentNullException.ThrowIfNull(choices);
         return choices.Count switch
         {
             0 => null,
-            1 => $"It comes with {choices[0].Options.Count} options. For now it gives the game the last of them, in its own order.",
-            _ => $"It comes with options: {string.Join(", ", choices.SkipLast(1).Select(Each))} and {Each(choices[^1])}. For now it gives the game the last of each, in its own order.",
+            1 => $"It comes with {choices[0].Options.Count} options. Turning it on asks which one you want.",
+            _ => $"It comes with options: {string.Join(", ", choices.SkipLast(1).Select(Each))} and {Each(choices[^1])}. Turning it on asks which you want.",
         };
 
         static string Each(ModChoice choice) => $"{choice.Name} has {choice.Options.Count}";
@@ -64,7 +64,7 @@ public static class ModOptions
     private static ModChoice Choice(List<string> folders, List<string> names)
     {
         var shared = SharedFolder(folders);
-        var options = folders.Select(f => new ModOption(OptionName(f, shared), f)).ToList();
+        var options = folders.Select(f => new ModOption(OptionName(f, shared), f)).OrderBy(o => o.Name != AsItComes).ThenBy(o => o.Name, _names).ToList();
         var name = shared.Length == 0 ? string.Empty : shared[(shared.LastIndexOf('/') + 1)..];
         return new ModChoice(name, shared, options, [.. names.Order(_names)]);
     }

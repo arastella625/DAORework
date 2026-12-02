@@ -52,6 +52,9 @@ public sealed partial class ModActivationViewModel : PageViewModel
     /// <summary>Gets the plan being previewed: a summary, its warnings, and its full text behind Show details (P2.5-18).</summary>
     public PlanPreview Preview { get; } = new();
 
+    /// <summary>Gets the choices of the mods being turned on, which <i>Apply</i> waits for (ADR-0053 §5).</summary>
+    public OptionPicks Options { get; } = new();
+
     /// <summary>Gets the plan's full text, as <c>mods activate --dry-run</c> prints it, with mods named.</summary>
     public ObservableCollection<string> PlanLines => Preview.Lines;
 
@@ -172,6 +175,11 @@ public sealed partial class ModActivationViewModel : PageViewModel
         return GuardAsync(token => PlanNowAsync(planned with { Mods = [.. planned.Mods.Except(leftOut)], LeftOut = [.. planned.LeftOut, .. reasons] }, token), cancellationToken);
     }
 
+    /// <summary>Plans the change again with the options picked so far. A pick made meanwhile plans again too.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task RepickAsync(CancellationToken cancellationToken) =>
+        _planned is { } planned ? GuardAsync(token => PlanNowAsync(planned with { Picks = Options.Picks }, token), cancellationToken) : Task.CompletedTask;
+
     [RelayCommand]
     private void CancelPlan()
     {
@@ -219,7 +227,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
         var request = new ModChange(change.Kind, [.. change.Mods.Select(m => m.Id)]);
         if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
-            || !(await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns }, cancellationToken)).TryGetValue(out var plan, out error))
+            || !(await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns, Picks = change.Picks }, cancellationToken)).TryGetValue(out var plan, out error))
         {
             ReportError(error);
             return;
@@ -227,6 +235,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
         var verb = change.Kind == ModChangeKind.Activate ? "Turn on" : "Turn off";
         Preview.Show(PlanPreview.TitleFor(verb, [.. change.Mods.Select(m => m.Title)]), plan);
+        Options.Show(plan.Choices, Preview.NameOf, () => RepickCommand.Execute(null));
         LeftOut.Show(Preview, change.LeftOut, "in your Library, off");
         _pending = (folders.Documents, plan);
         _planned = change;
@@ -265,6 +274,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
         _pending = null;
         _planned = null;
         Preview.Clear();
+        Options.Clear();
         CanApply = false;
         CanLeaveOut = false;
     }

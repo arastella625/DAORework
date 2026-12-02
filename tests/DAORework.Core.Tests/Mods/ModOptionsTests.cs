@@ -32,7 +32,7 @@ public sealed class ModOptionsTests
         var choices = ModOptions.Find(mod);
 
         Assert.Equal(["rules", "talent"], choices.Select(c => c.Name));
-        Assert.Equal(["Vanilla", "Tweaks - Learned / Full", "Tweaks - Learned / Standard"], choices[0].Options.Select(o => o.Name));
+        Assert.Equal(["Tweaks - Learned / Full", "Tweaks - Learned / Standard", "Vanilla"], choices[0].Options.Select(o => o.Name));
         Assert.Equal(2, choices[1].Options.Count);
     }
 
@@ -48,7 +48,7 @@ public sealed class ModOptionsTests
 
         var choice = Assert.Single(ModOptions.Find(mod));
 
-        Assert.Equal(["Hair / Ballet", "Colours / Blue", "Colours / Red"], choice.Options.Select(o => o.Name));
+        Assert.Equal(["Colours / Blue", "Colours / Red", "Hair / Ballet"], choice.Options.Select(o => o.Name));
         Assert.Equal(["ballet.dds"], choice.FileNames);
     }
 
@@ -103,7 +103,7 @@ public sealed class ModOptionsTests
         var two = ModOptions.Find(Mods.Override("weapons", "rules/A/rules.ncs", "rules/B/rules.ncs", "rules/C/rules.ncs", "talent/A/talent.ncs", "talent/B/talent.ncs"));
 
         Assert.Null(ModOptions.Note([]));
-        Assert.Equal("It comes with 2 options. For now it gives the game the last of them, in its own order.", ModOptions.Note(one));
-        Assert.Equal("It comes with options: rules has 3 and talent has 2. For now it gives the game the last of each, in its own order.", ModOptions.Note(two));
+        Assert.Equal("It comes with 2 options. Turning it on asks which one you want.", ModOptions.Note(one));
+        Assert.Equal("It comes with options: rules has 3 and talent has 2. Turning it on asks which you want.", ModOptions.Note(two));
     }
 }
