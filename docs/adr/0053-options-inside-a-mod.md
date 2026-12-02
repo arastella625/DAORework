@@ -1,6 +1,6 @@
 # ADR-0053: Options inside a mod
 
-- **Status:** Accepted
+- **Status:** Accepted (by the owner, 2026-12-02, merging #273)
 - **Date:** 2026-12-01
 
 ## Context
