@@ -9,4 +9,7 @@ public sealed record PlanModChangeRequest(string DocumentsDirectory, ModChange C
 {
     /// <summary>Gets the official DLC entries the plan puts back in <c>AddIns.xml</c> (ADR-0028 §3).</summary>
     public IReadOnlyList<AddInsListChange> RestoredAddIns { get; init; } = [];
+
+    /// <summary>Gets the options picked in this change's preview, for mods that come with options (ADR-0053 §5).</summary>
+    public IReadOnlyList<ModPick> Picks { get; init; } = [];
 }

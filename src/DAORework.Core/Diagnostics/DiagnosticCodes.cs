@@ -119,6 +119,10 @@ public static class DiagnosticCodes
     public const string ModDocumentsNotSet = "DAO_MOD_DOCUMENTS_NOT_SET";
     public const string ModScanFailed = "DAO_MOD_SCAN_FAILED";
 
+    // P2.6-86: mods activate --option, for a mod that comes with options (ADR-0053).
+    public const string ModOptionUnknown = "DAO_MOD_OPTION_UNKNOWN";
+    public const string ModOptionTwice = "DAO_MOD_OPTION_TWICE";
+
     // P2.5-20: combining chargenmorphcfg.xml from several mods (ADR-0025).
     public const string ModChargenMorphUnreadable = "DAO_MOD_CHARGENMORPH_UNREADABLE";
 

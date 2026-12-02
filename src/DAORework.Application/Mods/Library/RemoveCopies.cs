@@ -37,7 +37,7 @@ public sealed class RemoveCopies
 
         if (folders.FirstOrDefault(f => f.ActiveModIds.Intersect(modIds, StringComparer.OrdinalIgnoreCase).Any()) is { } on)
         {
-            return Result.Failure(new Error(DiagnosticCodes.ModCopyStillOn, $"A copy is still on in {on.DocumentsDirectory}, so nothing was removed.", "Turn it off there first."));
+            return Result.Failure(new Error(DiagnosticCodes.ModCopyStillOn, $"What's being removed is still on in {on.DocumentsDirectory}, so nothing was removed.", "Turn it off there first."));
         }
 
         var failed = modIds.Select(id => (Id: id, Error: Remove(id, cancellationToken))).Where(r => r.Error is not null).ToList();
