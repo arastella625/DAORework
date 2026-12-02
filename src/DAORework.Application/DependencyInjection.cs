@@ -116,6 +116,7 @@ public static class DependencyInjection
         services.AddSingleton<CheckKnownDownload>();
         services.AddSingleton<ListLibrary>();
         services.AddSingleton<PlanModChange>();
+        services.AddSingleton<ReadOptionPicks>();
         services.AddSingleton<PlanTurnOn>();
         services.AddSingleton<RollBackModChange>();
         services.AddSingleton<GetModStatus>();

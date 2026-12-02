@@ -591,7 +591,7 @@ with a diagnosis and a way forward, not leave a player stuck. The owner saw a ra
 - P2.6-83 Options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266), [ADR-0053](adr/0053-options-inside-a-mod.md)): a file name in more than one folder of one mod is a choice, and the mod's page says how many options it has, naming each choice when there are several. *Done ([the note](screenshots/p2.6-83/01-options-note.png), [at real scale](screenshots/p2.6-83/02-real-scale.png)).*
 - P2.6-84 Pick when turning on: the *Turn on* preview asks for each choice, *Apply* waits for every pick, and the picks are kept with what is on in that profile. A mod already on keeps what it has. *Done ([the preview](screenshots/p2.6-84/01-pick-options.png), [at real scale](screenshots/p2.6-84/02-real-scale.png)). `mods activate` refuses such a mod and names its options until P2.6-86.*
 - P2.6-85 Change a pick later, from the mod's page, with a preview.
-- P2.6-86 `mods activate --option` for the command line.
+- P2.6-86 `mods activate --option` for the command line. *Done: `--option CHOICE=OPTION`, or `MOD_ID:CHOICE=OPTION` when two mods share a choice's name, once for each choice. Naming a mod that is already on with another option swaps its copy, so the command line can change a pick before the window can (P2.6-85).*
 
 **Feeling quick** *(added 2026-11-06, the owner's wish, from clearing copies on a messy real library)*. Buttons don't
 always highlight, and during a wait it isn't clear whether to wait or press again. Measured on `RealScaleLibrary` (138 mods,

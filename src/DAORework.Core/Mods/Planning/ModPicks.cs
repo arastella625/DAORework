@@ -61,7 +61,7 @@ public static class ModPicks
         ArgumentNullException.ThrowIfNull(mods);
         var name = mods.FirstOrDefault(m => _ids.Equals(m.Id, choice.ModId))?.Name ?? choice.ModId;
         var options = string.Join(", ", choice.Choice.Options.Select(o => o.Name));
-        return new PlanBlocker(PlanBlockerKind.OptionNotPicked, choice.ModId, $"{name} comes with options. Pick one for {choice.Choice.Name}: {options}.")
+        return new PlanBlocker(PlanBlockerKind.OptionNotPicked, choice.ModId, $"{name} comes with options. Pick one for {choice.Choice.Name}: {options}. On the command line: --option \"{choice.ModId}:{choice.Choice.Name}={choice.Choice.Options[0].Name}\"")
         {
             ModIds = [choice.ModId],
         };

@@ -17,7 +17,7 @@ public sealed class OptionPlanTests
 
         var blocker = Assert.Single(plan.Blockers);
         Assert.Equal(PlanBlockerKind.OptionNotPicked, blocker.Kind);
-        Assert.Equal("weapons comes with options. Pick one for rules: Tweaks, Vanilla.", blocker.Message);
+        Assert.Equal("weapons comes with options. Pick one for rules: Tweaks, Vanilla. On the command line: --option \"weapons:rules=Tweaks\"", blocker.Message);
         Assert.Empty(blocker.LeaveOutModIds);
         Assert.Equal(new PlanProblem("weapons comes with options.", "Pick one for each choice below."), Assert.Single(PlanProblems.For(plan, id => id)));
         Assert.Single(plan.Choices);
