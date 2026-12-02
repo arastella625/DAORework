@@ -194,7 +194,7 @@ def stills_rebuild_the_scene():
     data on, a part just switched on came out black or missing now and then (2 runs in 12), and stayed so while it
     showed. The stills rebuild the scene for each render; a clip, where only the frame changes, keeps it."""
     t = bpy.data.texts.get("render_all_marks.py")
-    if not t or "use_persistent_data" in t.as_string():
+    if not t or "sc.render.use_persistent_data = False" in t.as_string():
         return
     s, nl = t.as_string(), chr(10)
     start, end = "sc = bpy.context.scene" + nl, 'sc.render.filepath = "//renders/mark.png"'
