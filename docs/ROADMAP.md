@@ -48,6 +48,13 @@ the remaster track.
 became *Makes sense*: a calmer window that shows what a player got, with pictures, and the guide. Conflicts from the
 inside moved to 0.9.0 with the release candidate.
 
+**Proposed, for the owner (2026-12-02):** a release for the whole window before the release candidate. 0.8.0 adds
+P2.10-08 (the art in the App); a new **0.9.0, *The window, made*** is
+[Phase 2.11](#phase-211-the-window-made-proposed), built from the mock passes in [MOCK-PASSES.md](MOCK-PASSES.md);
+today's 0.9.0 becomes **0.10.0**, so 1.0 ships with the new window and P2.9-04's keyboard and Narrator check runs on
+it. After 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest and saved sets. The table above and the
+roadmap page change only when the owner accepts, in one PR ([ADR-0047](adr/0047-a-roadmap-page-for-players.md)).
+
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
 asked for during 0.7.0 and 0.8.0 (P2.9-06), so they don't hold up 1.0.
 
@@ -759,6 +766,12 @@ before conflicts from the inside.
   *List | Cards* switch shows the same mods as picture cards. The message after turning several mods on is one line and
   *Details*. *Combined files* becomes *Where mods overlap*, with *Could break quests* first and *Only looks* folded.
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
+- P2.10-08 The art in the App *(proposed, 2026-12-02)*: [ADR-0052](adr/0052-our-own-art.md) is accepted and says the
+  marks land with P2.10-02. The masks from `art/blender/export/` go to `src/DAORework.App/Assets/Ornaments/` with a
+  manifest, and a test holds every mask grey with alpha, with its 1x and 2x pair. A `TintedMask` control draws a mask
+  with hard light over a theme token (a spike first: Avalonia has no hard-light blend built in). P2.10-02 then draws
+  the headline marks with it, and P2.10-05 the crests. Needs the export's bad render fixed first
+  ([#264](https://github.com/arastella625/DAORework/pull/264)).
 
 P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) and P2.9-06 (testers from outside the project) run in
 this release too.
@@ -777,6 +790,43 @@ textures or models; conflicts from the inside (0.9.0).
 - [ ] A player from outside the project, with no help, says whether the game is ready, turns on a hair mod and says
   what it added.
 - [ ] Released as `v0.8.0`, with the roadmap page's card moved to *Out now*.
+
+---
+
+## Phase 2.11: The window, made (proposed)
+
+**Status: proposed for a new 0.9.0, for the owner (2026-12-02).** Nothing here is scheduled until she accepts it.
+
+**Why:** every piece of art exists only as exported masks, the window's frames are still a third-party pack, and the
+owner wants 1.0 to feel like part of the game. The art passes ([ART-PASSES.md](../art/blender/ART-PASSES.md), Passes
+29 to 36) make the window's own kit, emblems, a familiar and sound studies; the mock passes
+([MOCK-PASSES.md](MOCK-PASSES.md), M0 to M10) draw the whole window from them, and the owner decides each part before
+anything is built.
+
+**Task IDs:** `P2.11-`.
+
+- P2.11-01 Decide it: the ADR *The window, made* (from M10, amending ADR-0026 and ADR-0050), the window kit's ADR (from
+  Art Passes 29 to 31), and ADR-0053, ADR-0054 and ADR-0055 accepted.
+- P2.11-02 Motion (ADR-0054): a control that plays a strip and falls back to its still, the *Motion* preference, a port
+  that reads Windows' animation setting, and the still while the window is in the background.
+- P2.11-03 The backdrop (ADR-0055): its layers drift behind the header, hold still while another loop plays, and dim
+  while a status line shows an error.
+- P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.
+- P2.11-05 The kit's controls, in every state.
+- P2.11-06 The page emblems and small icons.
+- P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
+  Mods (the empty places, banners in a row, crossed banners); Fixes and Saves; History; Settings (*Motion*).
+- P2.11-13 The first run: the Hall's lanterns and the guide with the familiar (after the familiar's ADR).
+- P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
+  in the real window.
+
+**Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
+anything past 1.0 the mock only makes room for (M9).
+
+**Exit gate:**
+- [ ] P2.11-01 to P2.11-14 are done, and every screen matches the mock the owner settled.
+- [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
+- [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
 
 ---
 
@@ -859,7 +909,8 @@ back up saves and press Play, from a `linux-x64` download. Windows players see n
   checksum and a build attestation, on GitHub only.
 - P2.7-09 A real run: `docs/testing/phase-2.7-matrix.md`, on a Linux machine with real Steam and Proton. It settles
   what ADR-0031 takes from community reports: the prefix's folder names and letter case, the Flatpak and Snap paths,
-  and what Proton uses for Direct3D 9 in this game.
+  and what Proton uses for Direct3D 9 in this game. *Proposed (2026-12-02): with the art and fonts checked at
+  Linux's display scaling.*
 - P2.7-10 Say so: the README, the website and the requirements (`libice6`, `libsm6`). The Nexus page is a separate
   decision after P2.7-09.
 
@@ -888,6 +939,8 @@ gate is still the real-install round trip.
   `DAOREWORK_GAME_DIR` turns the test on.*
 - P3-02 A data-browser CLI: list archive contents and dump GFF as JSON (for local inspection only; never redistributed).
 - P3-03 Toolkit views in the GUI: archive browser and GFF viewer over the P3-01/P3-02 use cases. *(The GUI shell itself moved to P1-00; ADR-0010 decided D-4.)*
+  *Proposed (2026-12-02): read-only, as* Look inside *under* About this mod › Details *and under Troubleshooting; the
+  window keeps its place (MOCK-PASSES M9).*
 - *P3-04 moved to Phase 2.5.*
 - P3-05 A music player for the user's own files *(the owner's wish, 2026-10-29; not format work, scheduled here so it
   comes after 0.3.0)*: a folder the user chooses, played in random order, with an on/off switch and a volume, off by
@@ -898,6 +951,9 @@ gate is still the real-install round trip.
   clean-room reader and an ADR that settles the EULA question, and is not part of this task: that ADR is
   [ADR-0019](adr/0019-the-games-own-music.md), proposed and waiting on the owner's decision and a format check. The audio library
   needs an ADR and the ADR-0009 license check first.
+  *Proposed (2026-12-02), in order: the audio library's ADR, shared with sound (Art Pass 34, ADR-0054 §8); shuffle,
+  volume and pausing while the game runs; a Settings section and a small control in the header (ADR-0026 §2; the mock
+  keeps its place, MOCK-PASSES M9); then the Steam soundtrack, once its path is checked on a real install.*
 
 - P3-06 Knowing about new releases *(the owner's wish, 2026-10-31;
   [#19](https://github.com/arastella625/DAORework/issues/19); [ADR-0035](adr/0035-opt-in-update-check.md), proposed)*: an opt-in *Check for updates*, off by default and
@@ -934,8 +990,39 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 - P3-12 Asking Nexus about `nxm://` links: the owner asks Nexus how a registered app should handle *Mod Manager
   Download*, for free and premium accounts. A go-ahead needs its own ADR before any code (SDD §12): the opt-in, what is
   sent, registering the app, and sharing the link type with Vortex.
+  *Proposed (2026-12-02), after the go-ahead and its ADR: register the link for the user only (the registry on
+  Windows, a `.desktop` file on Linux), a switch in Settings, and a download that shows with the kit's progress band
+  and ends in the existing import, on the New downloads card (MOCK-PASSES M9).*
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
+
+---
+
+## Phase 2.12: Yours to keep (proposed)
+
+**Status: proposed for after 1.0, for the owner (2026-12-02).** Two wishes that make a setup feel like the player's
+own. Each needs its ADR before any code; the mock makes room for both (MOCK-PASSES M9).
+
+**Task IDs:** `P2.12-`.
+
+**Your crest** (Art Pass 28 is its parts kit; *Your crest* in ART-PASSES.md):
+- P2.12-01 Its ADR: extends [ADR-0017](adr/0017-custom-looks.md)'s look per profile, ADR-0050 §3's crest and
+  [ADR-0052](adr/0052-our-own-art.md) §5's headline marks.
+- P2.12-02 The parts model in Core: a crest made from the profile's name the moment the profile exists.
+- P2.12-03 Kept in the profile, with a schema version every later version reads (P2.9-05).
+- P2.12-04 A control that draws the crest from its parts, tinted by the theme.
+- P2.12-05 *Make it mine*, a sheet to change any part, and *Try another*.
+- P2.12-06 The headline marks hang on the player's crest instead of the shield.
+
+**Saved sets** (a set is which mods are on, and their order, inside one profile; a profile stays the whole
+playthrough, with its folders, look and crest):
+- P2.12-07 Its ADR: what a set holds, and how it differs from a profile (on 2026-11-05 the owner chose to wait, since
+  profiles exist; on 2026-12-02 she chose sets inside a profile).
+- P2.12-08 Switching sets is one preview, one History entry and one *Undo*.
+- P2.12-09 `mods sets` on the command line.
+- P2.12-10 *Share this set*: a versioned file of names, versions and hashes, never paths. Opening one lists what's
+  missing with *Open the mod's page*, and downloads nothing.
+- P2.12-11 *Set ▾* at the top of Mods.
 
 ---
 
