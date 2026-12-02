@@ -833,6 +833,38 @@ for every clip frame, and several pieces drew far more than their largest size c
 - Each loop is at least 3 seconds and seamless, and has its still.
 - **The minute test**: watch Home for a minute. If the loop pulls your eye from the headline's words, halve it.
 
+**Done (2026-11-28)**, previewed on the private *Pass 24 Idle Loops* page, which has Home's headline card for the minute
+test (as made or halved, in each look) and every loop tinted the app's way.
+- **The flames**: the lantern's and the candle's, 4 seconds each (48 frames at 12 a second), keyed on their Pass 23
+  controls from frame 200 to 296, apart from the clips and the Banner's loop. Two layers, as in Pass 21: a quick small
+  flutter (2.75 to 4.25 a second, under what 12 frames a second can show) on a slow lean (0.75 and 1.25 a second).
+  Each layer turns a whole number of times in the loop, so its end flows into its start. The flicker is measured from
+  the loop's first frame and squared, so it only ever dims, starts on the still's flame and comes back to it often, but
+  never on a beat. The candle's flame also leans a few degrees either way with the slow layer, and dims a little as it
+  leans. The lantern doesn't sway: only its light moves.
+- **`export_all.py` writes them** as `<piece>@64-idle.png` and `@2x`: the lantern's 2x strip is 193 KB, the candle's
+  247 KB. It stops if a loop is under 3 seconds or over 48 frames, doesn't start on exactly its still, jumps from its
+  last frame to its first, or has a 2x strip over 400 KB. The Mods tiles have no loop: nothing loops in a grid.
+- **The Banner in a breeze**: Pass 21's cloth loop (*Wind* 1), made slower and smaller: the breeze swells over 1.4
+  seconds and dies away over 2, and the cloth reaches 0.40 m toward you where the old breath reached 0.67 m. It isn't
+  exported yet. At *About this mod*'s size it is far over ADR-0057's budget (856 KB at 96 px, 2,085 KB at 160 px, both
+  at 2x), and its first frame isn't yet exactly its still: turning *Wind* on switches on what lets the flat cloth bend,
+  which shades it a touch differently before it moves. The owner decides: a bigger budget for this one loop, only at
+  96 px, or the crest stays still.
+- **The minute test** is one number, *IDLE_STRENGTH* in *weight.py*: 0.5 halves the flames and the breeze. It is 1
+  until the owner has watched Home for a minute.
+- **The stills didn't change**: all 39 renders and 228 of the 234 masks are within 1 level in 255 of Pass 22's, and
+  so are the other clips' frames. The other 6 masks are the three crests' gust strips: running
+  *rig_banner_cloth.py* again bakes the gust again, and the cloth doesn't bake exactly the same twice (on average 0.08
+  levels in 255, a few edge pixels more).
+- **Found on the way**: with no other Blender running, one export rendered the small Shield's iron rim black and
+  another left the Roundel's nail head out of its still. The second was caught by the check that a clip ends on its
+  still; the first nothing caught. The third run was right. It needs its own look (what goes wrong, and a check that
+  catches it).
+- *rig_idle.py*, a text in marks.blend, keys the loops: it runs *rig_weight.py* first, then adds the idle keys, so it
+  can be run on top of later passes. *render_clips.py* renders the loops after the clips.
+- Backup, on the owner's machine only: `marks.before-pass24.blend`.
+
 ## Pass 25: Moments (the set pieces)
 Three ideas for 1.0 made into short scenes from the pieces we already have (the same lantern, door, iron and wax), so
 nothing new has to be learned. Each needs its own roadmap task, plays in at most 2 seconds, can be skipped, and has a
