@@ -382,7 +382,7 @@ the clasp. Pass 0 suggested the fix: one file of shared materials that every pie
 from `rig.blend`.
 
 - **`materials.blend`** holds the shared recipes as node groups with inputs
-  ([ADR-0053](../../docs/adr/0053-one-makers-materials.md)): *Smith's iron* (the hammered, blackened and polished
+  ([ADR-0056](../../docs/adr/0056-one-makers-materials.md)): *Smith's iron* (the hammered, blackened and polished
   irons are one recipe with different values), *Hewn oak* (the grain, fibres and adze scoops every oak shares),
   *Tooled leather*, *Linen* for the Banner, and the rose-head nail.
 - **Each piece links them** and keeps thin materials of its own: the group plus this piece's values, and around it
@@ -390,7 +390,7 @@ from `rig.blend`.
   uses, like the walnut, the stone or the wax, stays where it is.
 - **Proof it changed nothing**: every render before and after matches to within render noise, as Pass 8 proved for
   the light.
-- ADR-0052 §2 names only the light as shared, so ADR-0053 comes first.
+- ADR-0052 §2 names only the light as shared, so ADR-0056 comes first.
 
 **Done (2026-11-22).** `materials.blend` holds two node groups and one mesh, and marks.blend and clasp.blend link them
 by relative path, as they link the light:
@@ -413,7 +413,7 @@ by relative path, as they link the light:
   difference is 4 levels out of 255 on one pixel (mean about 0.0005); the masks, which stretch light and shade, differ
   by at most 6 levels on 2 pixels. Pass 8 accepted 2 to 11 levels on single pixels for the light.
 - `export_all.py` now stops if a piece can't find what it links, naming it, instead of rendering pink into the masks.
-- The band's leather stays in band.blend until the Banner is its second user (ADR-0053 rule 2).
+- The band's leather stays in band.blend until the Banner is its second user (ADR-0056 rule 2).
 - Backups, on the owner's machine only: `marks.before-pass12.blend`, `clasp.before-pass12.blend`.
 
 ## Pass 13: Say it by kind (crests for a mod with no picture)
@@ -474,7 +474,7 @@ gold and lavender at 160, 96 and 40 px, 40 at 2x, then Korcari's flat marks), cl
 - **Age and hand**: a darned patch in newer linen on the left tail, frayed threads along both tails' edges, and the
   linen a little lighter where the folds stand out (sun-faded). The linen has a plain weave with slubs, seen up close.
 - The new materials (*Linen grey (the banner)*, its newer darn, wool, cord, thread) stay in marks.blend: only the
-  Banner uses them (ADR-0053 rule 2). The crossbar is the marks' walnut.
+  Banner uses them (ADR-0056 rule 2). The crossbar is the marks' walnut.
 - `export_all.py` exports the three picks and the plain Banner at 40 px (small) and 96 and 160 px (big), with bare
   versions: 214 masks in all. The Shield's, Roundel's, clasp's and band's masks are unchanged.
 - The motion rig (Pass 16) was made on the blockout. The new cloth, bar and charges don't carry its *Wind:*
@@ -521,7 +521,7 @@ from one point at the bar (*Banner wind source (the bar)*), so pieces with diffe
   masks per piece and size, and the app tints them exactly as it tints a still. A glow that only brightens can be the
   app fading one still over another instead.
 - The app side (when each piece plays, the setting, the strips' budget) is drafted as
-  [ADR-0054](../../docs/adr/0054-motion.md) (Proposed), and needs a place on the roadmap before any App code.
+  [ADR-0057](../../docs/adr/0057-motion.md) (Proposed), and needs a place on the roadmap before any App code.
 
 ## Realism passes (Passes 17 to 22): the medieval look, made believable
 Passes 2 to 7 made the pieces look made. These make them look *real*: things a smith, a joiner or a chandler of the
@@ -570,7 +570,7 @@ Each piece rebuilt to how it would really have been made. Suggestions:
 - **Repairs** that tell a story: a newer board, a replaced nail (Pass 7 has one), a patched banner (Pass 14).
 
 ## Pass 21: Motion with weight (real physics)
-Each clip in ADR-0054 moves the way the real thing would.
+Each clip in ADR-0057 moves the way the real thing would.
 - **The lantern swings like a pendulum of its size** (a longer hang swings slower), and its glow and shadow swing with
   it.
 - **A flame flickers in two layers**: a quick small flutter over a slow lean, never a regular blink.
@@ -592,7 +592,7 @@ Passes 16 to 22 set the rules and the realism. These make the motion and the big
 whole set before it ships. They come after the realism passes, so the clips are rendered from the finished models, and
 each still ends with the 24 px check.
 
-## Pass 23: The clips (ADR-0054's motion, made)
+## Pass 23: The clips (ADR-0057's motion, made)
 - **Each headline mark gets its `-arrive` clip**, ending on its still: the doors swing open, the lantern's wick
   catches, the nail is struck in, the signpost's board swings and settles, the candle is lit. At most 1.5 seconds,
   12 frames a second.
@@ -601,7 +601,7 @@ each still ends with the 24 px check.
 - **One property drives each clip**, like the Banner's *Wind*: *Open* on the doors, *Lit* on the wick and the candle,
   *Struck* on the nail. At its rest value the still is the same pixels as before, checked the way Pass 16 was.
 - **`export_all.py` writes the strips** (`<piece>@<size>-arrive.png`, `@2x`), and checks that each clip's last frame
-  matches the still and that every strip is within ADR-0054's budget.
+  matches the still and that every strip is within ADR-0057's budget.
 - Sheet: every clip as a filmstrip at real size, in each look, and Korcari's still beside it.
 
 ## Pass 24: What's alive (the idle loops)
@@ -641,7 +641,7 @@ After its ADR and a place on the roadmap (see *Your crest* below).
 - Every part reads at 24 px, and any crest made from the kit looks like the set.
 
 ## Pass 29: The whole set, measured
-- **Size**: every mask and strip against ADR-0052's and ADR-0054's budgets, the total in the App, and the memory once
+- **Size**: every mask and strip against ADR-0052's and ADR-0057's budgets, the total in the App, and the memory once
   decoded.
 - **At real scale**: the App's screens with `RealScaleLibrary` (`docs/REVIEWING.md` pass 6), in every look, at 100%
   and 200% display scaling.
