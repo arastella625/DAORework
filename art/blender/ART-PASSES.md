@@ -988,7 +988,8 @@ and off between stills. Now and then a part just switched on was drawn black, an
 - **Shown by rendering the stills over and over** (*render_all_marks.py*, 51 stills, nothing else running): with
   persistent data on, 2 runs in 12 came out wrong. In one, the small Shield's rim was black in all nine small Shields;
   in the other, the Hall's lantern panes in all four Hall stills and the small candle's handle. With it off, 15 runs in
-  15 matched a reference within 1 level in 255 (render noise).
+  15 matched a reference within 1 level in 255 (render noise). The same evening a Pass 26 export, with persistent
+  data on and no other Blender running, drew the small Shield's rim black in all 54 of its masks: 15% of each still.
 - **The fix** (*build_properly.py*, run again in place): *render_all_marks.py* turns persistent data off while it
   renders the stills and puts it back after. The clips keep it: between a clip's frames only the frame changes, and
   each clip opens the file again before it starts, so it starts from a fresh scene. Every clip's resting frame,
