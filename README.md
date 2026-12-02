@@ -31,6 +31,9 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   proves the zip was built by this repository's release workflow from a published commit, untouched since (the same
   works for `DAORework.exe` and `dao.exe`).
 
+**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. This README describes
+`main`, so a feature marked *from 0.7.0* isn't in the 0.6.0 download.
+
 ## What it does
 
 ![Home: the next step, the last change with Undo, and the setup at a glance](docs/screenshots/readme/01-next-steps.png)
@@ -45,18 +48,22 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   changed* shows what's new since your last game with other mods, and takes you back to them.
 - **Keeps one copy of each mod.** Adding a mod looks first: if it looks like something already in your game, you're
   offered *Manage it* instead of a second copy. *Keep one of each* clears the copies a library builds up, into the
-  Recycle Bin.
+  Recycle Bin, and *Remove from Library* takes out any mod you no longer want (from 0.7.0).
+- **Asks which version you want** when a mod comes with options, such as a texture in two strengths, and puts only
+  that one in your game (from 0.7.0).
 - **Picks up new downloads, if you turn it on.** When you come back from your browser, the mods you downloaded are
   offered on the Mods page. Nothing is added without a click.
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
   exactly what will be copied, replaced or removed first, takes a backup, and can be rolled back. Backups reuse the
   files your Library already has, so they don't fill your drive.
+- **Shows which add-in wins** when two ship a file of the same name, and each add-in's Priority, the game's own order
+  for them (from 0.7.0).
 - **Shows conflicts,** most serious first: files that could break quests before those that only change how things
   look. For every file two mods share, whose copy the game uses, and lets you reorder them. Files
   inside `.erf` archives are compared too, though there DAORework can't tell which copy the game uses.
 - **Checks every mod.** Your own antivirus scans every mod before it is kept, and a download that differs from the known
-  official one is pointed out. Programs inside an ordinary mod are named and left out. A mod that runs inside the game,
-  such as DAO Lib, goes into your game folder only after you say you trust it, and is scanned again first. Its preview
+  official one is pointed out. Programs inside an ordinary mod are named and left out. From 0.7.0, a mod that runs inside the
+  game, such as DAO Lib, goes into your game folder only after you say you trust it, and is scanned again first. Its preview
   warns when something it needs is missing, such as the 4 GB patch.
 - **Installs DXVK** from a release you download, and **the 4 GB patch on copies that allow it** (GOG, EA App).
   Steam's own `daorigins.exe` is protected, and Steam will not start it once patched, so DAORework leaves the Steam
@@ -84,6 +91,11 @@ follows what real use shows: several mods at once, the six-tab window, combining
 Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
 Linux (there is no Linux download yet) and the file-format toolkit.
 
+**Being built now: 0.7.0.** Mods that run inside the game, such as DAO Lib, add-ins that compete with each other,
+and what players asked for on 0.6.0: *Remove from Library* and options inside a mod. Most of it is on `main` already
+(see [CHANGELOG.md](CHANGELOG.md)); the rest, and what comes after on the way to 1.0, is on the
+[roadmap page](https://daorework.dilly-world.net/roadmap).
+
 ## How it is built
 
 DAORework is designed and directed by Amber Rastella, a C# developer, with an AI coding assistant (Anthropic's Claude)
@@ -106,7 +118,7 @@ way, the research on AI and programming, and the water question are in
 | [docs/LEGAL_BOUNDARIES.md](docs/LEGAL_BOUNDARIES.md) | Legal and IP boundaries |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Workflow: issues, branches, PRs, labels, the project board and verify-before-PR |
 | [CHANGELOG.md](CHANGELOG.md) | Notable changes, Keep-a-Changelog format |
-| [LICENSE](LICENSE) | MIT ([ADR-0008](docs/adr/0008-project-license-mit.md)); ported code is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| [LICENSE](LICENSE) | PolyForm Noncommercial ([ADR-0020](docs/adr/0020-license-noncommercial.md)); ported code is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
 ## The window
 
@@ -176,14 +188,16 @@ Run the CLI from the repository root with `dotnet run --project src/DAORework.Cl
 ```text
 $ dotnet run --project src/DAORework.Cli -- --help
 COMMANDS:
-    detect      Detect Dragon Age: Origins installations
-    init        Create a runtime profile, pre-filled from the best detected install
-    profiles    List saved runtime profiles
-    profile     Show or edit a runtime profile
-    diagnose    Validate a saved runtime profile and write a diagnostic report
-    launch      Launch Dragon Age: Origins using a saved profile
-    mods        Inspect the mod folders, import mods into the library, and activate them
-    fixes       Apply managed fixes to the game install folder, with a backup: the 4 GB patch and DXVK
+    detect            Detect Dragon Age: Origins installations and documents folders
+    init              Create a runtime profile, pre-filled from the best detected install
+    profiles          List saved runtime profiles
+    profile           Show or edit a runtime profile
+    diagnose          Validate a saved runtime profile and write a diagnostic report
+    launch            Launch Dragon Age: Origins using a saved profile
+    support-bundle    Write one zip with the profile, diagnostics, mod inventory and logs, for a bug report
+    mods              Inspect the mod folders, import mods into the library, and activate them
+    fixes             Apply managed fixes to the game install folder, with a backup: the 4 GB patch and DXVK
+    saves             Back up saved games (copied out of the saves folder, never changed)
 ```
 
 A typical first session, with the profile name defaulting to `Default` where it is omitted:
@@ -202,7 +216,7 @@ dotnet run --project src/DAORework.Cli -- mods inventory Default --hash
 `mods import <path>` adds a downloaded mod (`.dazip`, `.zip`, `.7z`, `.rar` or extracted folder) to DAORework's own library
 without installing it, after your antivirus has scanned it (a mod it reports is refused), and `mods library` lists
 the library. Programs inside a mod are named and left out, except in a mod that runs inside the game, which
-`mods activate <id> --allow-programs <id>` puts in your game folder (`--yes` doesn't cover it). A download of a mod the catalog knows is compared
+`mods activate <id> --allow-programs <id>` puts in your game folder from 0.7.0 (`--yes` doesn't cover it). A download of a mod the catalog knows is compared
 with the official downloads it records, and a copy that differs from all of them is pointed back to the mod's page.
 From there, with `-p <profile>` choosing the
 documents folder:
@@ -210,7 +224,9 @@ documents folder:
 ```bash
 dotnet run --project src/DAORework.Cli -- mods activate <mod id> [<mod id> ...] --dry-run --files  # show the plan only
 dotnet run --project src/DAORework.Cli -- mods activate <mod id>      # shows the plan, then asks
+dotnet run --project src/DAORework.Cli -- mods activate <mod id> --option "rules_core=Vanilla"   # a mod that comes with options (from 0.7.0)
 dotnet run --project src/DAORework.Cli -- mods deactivate <mod id>
+dotnet run --project src/DAORework.Cli -- mods remove <mod id>        # out of the library, to the Recycle Bin (from 0.7.0)
 dotnet run --project src/DAORework.Cli -- mods status                  # what is active, and the backups to roll back to
 dotnet run --project src/DAORework.Cli -- mods rollback                # undo the last change from its backup
 dotnet run --project src/DAORework.Cli -- mods recover --finish        # or --rollback, after a change was cut short
@@ -261,14 +277,23 @@ Exit codes: `0` success, `1` an expected failure (for example a profile that doe
 
 ## Local app data
 
-Profiles, reports and logs are written under `%LOCALAPPDATA%\DAORework` (on Linux and macOS,
-the local application data folder that .NET reports):
+Everything DAORework keeps is under `%LOCALAPPDATA%\DAORework` (on Linux and macOS, the local application data
+folder that .NET reports):
 
 ```text
-profiles/       one {name}.json per runtime profile
-reports/        dao-runtime-report-*.json and dao-mod-inventory-*.json
-mod-profiles/   reserved for Phase 2
-logs/           one file per day
+profiles/            one {name}.json per runtime profile
+mod-profiles/        named sets of mods, one {name}.json each
+library/             each mod you added, unchanged, with its {id}.mod.json
+deployments/         what is on in each documents folder, the options picked there, and a change cut short
+deployment-backups/  what each change replaced, for Undo
+save-backups/        your save backups
+problem-searches/    a search for the problem mod still under way
+play-history/        your recent games, for What changed
+vortex-handovers/    a move from Vortex still under way
+looks/               custom looks
+reports/             dao-runtime-report-*.json and dao-mod-inventory-*.json
+logs/                one file per day
+preferences.json, new-downloads.json
 ```
 
 Every JSON document carries a `schemaVersion`. Older documents are migrated when they are
