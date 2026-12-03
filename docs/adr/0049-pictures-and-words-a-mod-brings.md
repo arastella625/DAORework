@@ -33,7 +33,7 @@ only from the mod's own download or from the player.
 5. **Untrusted pictures:** every picture is decoded in Infrastructure with SkiaSharp under the limits
    `SkiaBackgroundImageImporter` uses (50 MB, 100 million pixels), and only a small thumbnail is kept, in a cache that
    can be deleted and rebuilt. A picture that won't decode is skipped without a word on the row and named under
-   *Details*. Pictures and descriptions never go into a support bundle or a log.
+   *Details* (`DAO_MOD_PICTURE_UNREADABLE`). Pictures and descriptions never go into a support bundle or a log.
 6. **Stored:** `mod.json` goes to schema 4, with optional `Description`, `Author` and `Pictures` (Library-relative
    paths, the lead one first). Schema 3 is read as before. A mod already in the Library is filled in from the files it
    kept; extras already thrown away can't come back, and the page offers *Add a picture*.

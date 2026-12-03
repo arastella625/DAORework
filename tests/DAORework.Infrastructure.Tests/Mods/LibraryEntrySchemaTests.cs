@@ -121,6 +121,42 @@ public sealed class LibraryEntrySchemaTests
         Assert.Contains("\"kind\": \"Program\"", _fileSystem.File.ReadAllText(MetadataPath(entry)), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Import_KeepsTheWordsAndPicturesAModCameWith()
+    {
+        var path = MockUnixSupport.Path(@"C:\Users\Me\Downloads\Long Hair.zip");
+        _fileSystem.AddFile(path, new MockFileData(ZipOf(("hair.dds", "DDS"), ("readme.txt", "Adds *long* hair.\n\nInstall it."), ("shots/after.png", "png"))));
+
+        var entry = (await _library.ImportAsync(path)).Value.Entry;
+
+        Assert.Equal("Adds long hair.", entry.Description);
+        Assert.Equal(["shots/after.png"], entry.Pictures);
+        Assert.Contains("\"description\": \"Adds long hair.\"", _fileSystem.File.ReadAllText(MetadataPath(entry)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task List_VersionThreeEntry_GetsItsWordsAndPicturesOnce_FromWhatItKept()
+    {
+        var path = MockUnixSupport.Path(@"C:\Users\Me\Downloads\Older.zip");
+        _fileSystem.AddFile(path, new MockFileData(ZipOf(("eyes.dds", "DDS"), ("ReadMe.md", "# Older\n\nBrighter eyes."), ("preview.jpg", "jpg"))));
+        var entry = (await _library.ImportAsync(path)).Value.Entry;
+        RewriteMetadata(entry, json =>
+        {
+            json["schemaVersion"] = 3;
+            json.Remove("description");
+            json.Remove("author");
+            json.Remove("pictures");
+        });
+
+        var listed = (await _library.ListAsync()).Single(e => e.Mod.Id == entry.Mod.Id);
+
+        Assert.Equal("Brighter eyes.", listed.Description); // The readme's title is skipped.
+        Assert.Equal(["preview.jpg"], listed.Pictures);
+        var json = JsonNode.Parse(_fileSystem.File.ReadAllText(MetadataPath(entry)))!;
+        Assert.Equal(LibraryEntry.CurrentSchemaVersion, json["schemaVersion"]!.GetValue<int>());
+        Assert.Equal("preview.jpg", json["pictures"]![0]!.GetValue<string>()); // Saved, so it's only looked for once.
+    }
+
     private static byte[] ZipOf(params (string Name, string Content)[] entries)
     {
         using var buffer = new MemoryStream();
