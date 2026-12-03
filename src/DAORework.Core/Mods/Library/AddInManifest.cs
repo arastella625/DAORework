@@ -33,8 +33,8 @@ public sealed record AddInManifest(string Uid, string Name, string? Description 
         return Result.Success(new AddInManifest(
             uid,
             string.IsNullOrWhiteSpace(name) ? uid : name,
-            ModWords.Plain(TextOf(item.Element("Description"))),
-            ModWords.Plain(TextOf(item.Element("Publisher")))));
+            TextOf(item.Element("Description")) is { } description ? ModWords.FirstParagraph(description) : null,
+            TextOf(item.Element("Publisher")) is { } publisher ? ModWords.FirstParagraph(publisher) : null));
     }
 
     // A manifest's text is an attribute of its element, or of a LocalizedString inside it.

@@ -14,6 +14,9 @@ public static partial class ModWords
     /// <summary>How long a description may be before it is cut, at a word.</summary>
     public const int MaxDescription = 400;
 
+    /// <summary>How much of a text the rules read: far more than a page shows, and short enough that hostile text stays quick.</summary>
+    public const int MaxRead = 16 * 1024;
+
     private const string Contents = "Contents/";
 
     private static readonly string[] _pictures = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"];
@@ -55,7 +58,7 @@ public static partial class ModWords
             return null;
         }
 
-        var plain = Picture().Replace(text, " ");
+        var plain = Picture().Replace(text.Length > MaxRead ? text[..MaxRead] : text, " ");
         plain = Link().Replace(plain, "$1");
         plain = Tag().Replace(plain, " ");
         plain = Marks().Replace(plain, string.Empty);

@@ -45,6 +45,14 @@ public sealed class ModWordsTests
         Assert.InRange(cut.Length, 300, ModWords.MaxDescription + 1);
     }
 
+    [Fact]
+    public void Plain_ReadsOnlyTheStartOfAHugeText_SoHostileMarkupStaysQuick()
+    {
+        var hostile = "Hello " + new string('[', 1_000_000); // Uncut, the link rules take seconds on this.
+
+        Assert.InRange(ModWords.Plain(hostile)!.Length, 1, ModWords.MaxRead);
+    }
+
     [Theory]
     [InlineData("<b>Bold</b> and [url=https://x]a link[/url]", "Bold and a link")]
     [InlineData("   ", null)]
@@ -72,6 +80,16 @@ public sealed class ModWordsTests
         Assert.Equal("Extra Dog Slot", manifest.Name);
         Assert.Equal("Lets the dog join the party.", manifest.Description);
         Assert.Equal("Mabari Fan", manifest.Author);
+    }
+
+    [Fact]
+    public void AnAddInsLongManifestDescription_IsCutAsAReadmesIs()
+    {
+        var xml = $"""<AddInItem UID="dog_slot"><Description DefaultText="{string.Join(' ', Enumerable.Repeat("woof", 300))}" /></AddInItem>""";
+
+        var description = AddInManifest.Parse(xml).Value.Description!;
+
+        Assert.InRange(description.Length, 300, ModWords.MaxDescription + 1);
     }
 
     private static LibraryMod Mod(ModKind kind, params string[] paths) =>
