@@ -1,0 +1,75 @@
+using DAORework.Core.Mods.Library;
+using Xunit;
+
+namespace DAORework.Core.Tests.Mods;
+
+/// <summary>The pictures and words a mod came with (P2.10-04, ADR-0049 §1, §3).</summary>
+public sealed class ModWordsTests
+{
+    [Fact]
+    public void Pictures_AreTheModsOwn_NeverItsTextures_NorAnAddInsGameFiles()
+    {
+        var addIn = Mod(ModKind.AddIn, "Manifest.xml", "preview.JPG", "shots/b.webp", "Contents/core/hair.dds", "Contents/core/menu.png", "readme.txt", "logo.tga");
+        var overrideMod = Mod(ModKind.Override, "hair.dds", "screens/after.png", "screens/before.gif", "notes.bmp");
+
+        Assert.Equal(["preview.JPG", "shots/b.webp"], ModWords.Pictures(addIn));
+        Assert.Equal(["notes.bmp", "screens/after.png", "screens/before.gif"], ModWords.Pictures(overrideMod));
+    }
+
+    [Fact]
+    public void Readme_IsTheFirstTextOrMarkdownFile_OutsideAnAddInsContents()
+    {
+        Assert.Equal("ReadMe.md", ModWords.Readme(Mod(ModKind.AddIn, "Contents/a.txt", "ReadMe.md", "z.txt")));
+        Assert.Null(ModWords.Readme(Mod(ModKind.Override, "hair.dds")));
+    }
+
+    [Fact]
+    public void FirstParagraph_SkipsWhatHasNoWords_AndKeepsPlainWords()
+    {
+        const string readme = "=====\r\n\r\nAdds **twelve** long hairstyles for [human](https://example.com) and elf women.\r\nWorks with any face.\r\n\r\nInstall: drop it in override.";
+
+        Assert.Equal("Adds twelve long hairstyles for human and elf women. Works with any face.", ModWords.FirstParagraph(readme));
+        Assert.Equal("Long Hair", ModWords.FirstParagraph("# Long Hair\n\nMore."));
+    }
+
+    [Fact]
+    public void FirstParagraph_IsCutAtAWord_AfterAboutFourHundredCharacters()
+    {
+        var paragraph = string.Join(' ', Enumerable.Repeat("hairstyle", 60));
+
+        var cut = ModWords.FirstParagraph(paragraph)!;
+
+        Assert.EndsWith("hairstyle…", cut, StringComparison.Ordinal);
+        Assert.InRange(cut.Length, 300, ModWords.MaxDescription + 1);
+    }
+
+    [Theory]
+    [InlineData("<b>Bold</b> and [url=https://x]a link[/url]", "Bold and a link")]
+    [InlineData("   ", null)]
+    [InlineData("![shot](a.png) Nice", "Nice")]
+    public void Plain_KeepsNoMarkup(string text, string? expected)
+    {
+        Assert.Equal(expected, ModWords.Plain(text));
+    }
+
+    [Fact]
+    public void AnAddInsManifest_GivesItsDescriptionAndPublisher_AsPlainText()
+    {
+        const string xml = """
+            <AddInsList><AddInItem UID="dog_slot">
+              <Title><LocalizedString DefaultText="Extra Dog Slot" /></Title>
+              <Description DefaultText="Lets the &lt;b&gt;dog&lt;/b&gt; join  the party." />
+              <Publisher><LocalizedString DefaultText="Mabari Fan" /></Publisher>
+            </AddInItem></AddInsList>
+            """;
+
+        var manifest = AddInManifest.Parse(xml).Value;
+
+        Assert.Equal("Extra Dog Slot", manifest.Name);
+        Assert.Equal("Lets the dog join the party.", manifest.Description);
+        Assert.Equal("Mabari Fan", manifest.Author);
+    }
+
+    private static LibraryMod Mod(ModKind kind, params string[] paths) =>
+        new("m", "M", kind, [.. paths.Select(p => new LibraryModFile(p, 1, "sha"))]);
+}
