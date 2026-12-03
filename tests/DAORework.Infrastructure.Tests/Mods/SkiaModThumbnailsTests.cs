@@ -40,6 +40,21 @@ public sealed class SkiaModThumbnailsTests : IDisposable
         Assert.Equal(first.Value, (await thumbnails.ReadAsync(ModId, relativePath, CancellationToken.None)).Value);
     }
 
+    [Fact]
+    public async Task Read_MakesADamagedSmallCopyAgain()
+    {
+        Draw("after.png", 900, 900, SKEncodedImageFormat.Png);
+        var thumbnails = Create();
+        var first = await thumbnails.ReadAsync(ModId, "after.png", CancellationToken.None);
+        var kept = Assert.Single(Directory.GetFiles(Path.Combine(_directory, "thumbnails")));
+        File.WriteAllText(kept, "not a picture any more");
+
+        var again = await thumbnails.ReadAsync(ModId, "after.png", CancellationToken.None);
+
+        Assert.Equal(first.Value, again.Value);
+        Assert.Equal(first.Value, File.ReadAllBytes(kept));
+    }
+
     [Theory]
     [InlineData("../other-mod/shot.png")]
     [InlineData("hair.dds")]

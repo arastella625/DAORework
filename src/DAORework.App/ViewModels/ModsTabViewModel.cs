@@ -22,6 +22,7 @@ public sealed class ModsTabViewModel
         ArgumentNullException.ThrowIfNull(actions);
         Folders = folders;
         ModPage = actions.ModPage;
+        library.About.Pictures.Thumbnails = ModPage.Thumbnails;
         LookFirst = actions.LookFirst;
         KeepCopy = actions.KeepCopy;
         library.FindInside = KeepCopy.FindInside;
@@ -218,10 +219,8 @@ public sealed class ModsTabViewModel
         };
     }
 
-    /// <summary>
-    /// A mod that runs inside the game has its own preview (ADR-0033 §3), and is on when the game folder's record says so.
-    /// Only one preview is open at a time, so <i>Apply</i> is never pressed on the one the player isn't reading.
-    /// </summary>
+    /// <summary>A mod that runs inside the game has its own preview (ADR-0033 §3), and is on when the game folder's record says so.
+    /// Only one preview is open at a time, so <i>Apply</i> is never pressed on the one the player isn't reading.</summary>
     private void WirePrograms()
     {
         Activation.ProgramChangeAsync = Programs.PlanAsync;

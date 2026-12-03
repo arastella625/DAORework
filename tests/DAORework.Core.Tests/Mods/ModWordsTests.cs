@@ -29,7 +29,7 @@ public sealed class ModWordsTests
         const string readme = "=====\r\n\r\nAdds **twelve** long hairstyles for [human](https://example.com) and elf women.\r\nWorks with any face.\r\n\r\nInstall: drop it in override.";
 
         Assert.Equal("Adds twelve long hairstyles for human and elf women. Works with any face.", ModWords.FirstParagraph(readme));
-        Assert.Equal("Long Hair", ModWords.FirstParagraph("# Long Hair\n\nMore."));
+        Assert.Equal("More.", ModWords.FirstParagraph("# Long Hair\n## v1.2\n\nMore.")); // A title is the mod's name again.
     }
 
     [Fact]

@@ -34,10 +34,15 @@ public static partial class ModWords
     {
         ArgumentNullException.ThrowIfNull(text);
         var paragraph = Blank().Split(text.Replace("\r\n", "\n", StringComparison.Ordinal))
+            .Where(p => !IsHeading(p))
             .Select(Plain)
             .FirstOrDefault(p => p is not null && p.Any(char.IsLetter));
         return paragraph is null || paragraph.Length <= MaxDescription ? paragraph : Cut(paragraph);
     }
+
+    // A readme's title is the mod's name again, not what it does.
+    private static bool IsHeading(string paragraph) =>
+        paragraph.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).All(line => line.StartsWith('#'));
 
     /// <summary>Text with Markdown and markup taken out and its spaces made single; null when nothing is left.</summary>
     public static string? Plain(string? text)

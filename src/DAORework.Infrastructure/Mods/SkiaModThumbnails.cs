@@ -49,9 +49,9 @@ public sealed class SkiaModThumbnails : IModThumbnails
         var cached = _fileSystem.Path.Combine(_cache, Key(modId, relativePath) + ".png");
         try
         {
-            if (_fileSystem.File.Exists(cached))
+            if (_fileSystem.File.Exists(cached) && await _fileSystem.File.ReadAllBytesAsync(cached, cancellationToken) is { } kept && IsPng(kept))
             {
-                return Result.Success(await _fileSystem.File.ReadAllBytesAsync(cached, cancellationToken));
+                return Result.Success(kept);
             }
 
             if (!_fileSystem.File.Exists(source) || _fileSystem.FileInfo.New(source).Length > SkiaBackgroundImageImporter.MaxBytes)
@@ -74,7 +74,7 @@ public sealed class SkiaModThumbnails : IModThumbnails
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return Refused(exception.Message);
+            return Refused("it couldn't be read"); // The exception's message would name where it is.
         }
     }
 
@@ -90,6 +90,14 @@ public sealed class SkiaModThumbnails : IModThumbnails
         var path = _fileSystem.Path.GetFullPath(_fileSystem.Path.Combine(folder, relativePath.Replace('/', _fileSystem.Path.DirectorySeparatorChar)));
         return folder.StartsWith(_library + _fileSystem.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             && path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? path : null;
+    }
+
+    // A damaged copy in the cache is made again rather than handed to the window.
+    private static bool IsPng(byte[] bytes)
+    {
+        using var data = SKData.CreateCopy(bytes);
+        using var codec = SKCodec.Create(data);
+        return codec?.EncodedFormat == SKEncodedImageFormat.Png;
     }
 
     private static string Key(string modId, string relativePath) =>

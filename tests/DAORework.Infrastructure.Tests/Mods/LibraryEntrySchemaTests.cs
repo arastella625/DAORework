@@ -150,7 +150,7 @@ public sealed class LibraryEntrySchemaTests
 
         var listed = (await _library.ListAsync()).Single(e => e.Mod.Id == entry.Mod.Id);
 
-        Assert.Equal("Older", listed.Description);
+        Assert.Equal("Brighter eyes.", listed.Description); // The readme's title is skipped.
         Assert.Equal(["preview.jpg"], listed.Pictures);
         var json = JsonNode.Parse(_fileSystem.File.ReadAllText(MetadataPath(entry)))!;
         Assert.Equal(LibraryEntry.CurrentSchemaVersion, json["schemaVersion"]!.GetValue<int>());
