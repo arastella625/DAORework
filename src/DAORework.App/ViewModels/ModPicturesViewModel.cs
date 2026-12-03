@@ -2,6 +2,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Application.Abstractions;
+using DAORework.Core.Common;
 
 namespace DAORework.App.ViewModels;
 
@@ -51,7 +52,17 @@ public sealed partial class ModPicturesViewModel : ObservableObject
         var unreadable = new List<string>();
         foreach (var picture in mod.Pictures.Take(MaxShown))
         {
-            var thumbnail = await Thumbnails.ReadAsync(mod.Id, picture, cancellationToken);
+            Result<byte[]> thumbnail;
+            try
+            {
+                thumbnail = await Thumbnails.ReadAsync(mod.Id, picture, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                Dispose(shown); // Another mod's page opened, which cancels this one.
+                return;
+            }
+
             if (showing != _showing)
             {
                 Dispose(shown); // Another mod's page opened meanwhile.
