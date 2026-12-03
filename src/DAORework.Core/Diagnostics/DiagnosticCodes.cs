@@ -141,10 +141,10 @@ public static class DiagnosticCodes
     public const string LookUnreadable = "DAO_LOOK_UNREADABLE";
     public const string LookImageUnreadable = "DAO_LOOK_IMAGE_UNREADABLE";
     public const string LookImageTooLarge = "DAO_LOOK_IMAGE_TOO_LARGE";
+    public const string LookBackgroundMissing = "DAO_LOOK_BACKGROUND_MISSING";
 
     // P2.10-04: a picture a mod came with, shown on its page (ADR-0049).
     public const string ModPictureUnreadable = "DAO_MOD_PICTURE_UNREADABLE";
-    public const string LookBackgroundMissing = "DAO_LOOK_BACKGROUND_MISSING";
 
     // P2.5-02: the scan for hand-installed mods to adopt (ADR-0015).
     public const string ModAdoptScanFailed = "DAO_MOD_ADOPT_SCAN_FAILED";

@@ -41,7 +41,7 @@ public sealed partial class ModPicturesViewModel : ObservableObject
     private async Task ShowAsync(LibraryModRow? mod, CancellationToken cancellationToken)
     {
         var showing = ++_showing;
-        (Lead, More, Unreadable) = (null, [], null);
+        Show(null, null);
         if (mod is null || Thumbnails is null)
         {
             return;
@@ -54,7 +54,8 @@ public sealed partial class ModPicturesViewModel : ObservableObject
             var thumbnail = await Thumbnails.ReadAsync(mod.Id, picture, cancellationToken);
             if (showing != _showing)
             {
-                return; // Another mod's page opened meanwhile.
+                Dispose(shown); // Another mod's page opened meanwhile.
+                return;
             }
 
             if (thumbnail.TryGetValue(out var png, out _))
@@ -68,7 +69,22 @@ public sealed partial class ModPicturesViewModel : ObservableObject
             }
         }
 
-        (Lead, More) = (shown.FirstOrDefault(), [.. shown.Skip(1)]);
-        Unreadable = unreadable.Count == 0 ? null : $"{Counted.Of(unreadable.Count, "picture")} couldn't be shown: {string.Join(", ", unreadable)}.";
+        Show(shown, unreadable.Count == 0 ? null : $"{Counted.Of(unreadable.Count, "picture")} couldn't be shown: {string.Join(", ", unreadable)}.");
+    }
+
+    private static void Dispose(IEnumerable<Bitmap> bitmaps)
+    {
+        foreach (var bitmap in bitmaps)
+        {
+            bitmap.Dispose();
+        }
+    }
+
+    // The window lets go of the old pictures as these replace them, so they can be freed now rather than when collected.
+    private void Show(List<Bitmap>? shown, string? unreadable)
+    {
+        List<Bitmap> old = Lead is null ? [] : [Lead, .. More];
+        (Lead, More, Unreadable) = (shown is { Count: > 0 } ? shown[0] : null, [.. shown?.Skip(1) ?? []], unreadable);
+        Dispose(old);
     }
 }

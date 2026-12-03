@@ -25,9 +25,12 @@ public static partial class ModWords
     /// <summary>The mod's pictures, in the order of their paths.</summary>
     public static IReadOnlyList<string> Pictures(LibraryMod mod) => [.. Outside(mod).Where(IsPicture)];
 
-    /// <summary>The mod's first readme, or null when it has none.</summary>
-    public static string? Readme(LibraryMod mod) =>
-        Outside(mod).FirstOrDefault(p => _readmes.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase));
+    /// <summary>The mod's readme: one named like a readme or description first, then its first text file; null when it has none.</summary>
+    public static string? Readme(LibraryMod mod)
+    {
+        var texts = Outside(mod).Where(p => _readmes.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase)).ToList();
+        return texts.FirstOrDefault(p => ReadmeName().IsMatch(Path.GetFileNameWithoutExtension(p))) ?? texts.FirstOrDefault();
+    }
 
     /// <summary>A readme's first paragraph, plain and cut to about <see cref="MaxDescription"/> characters.</summary>
     public static string? FirstParagraph(string text)
@@ -75,17 +78,22 @@ public static partial class ModWords
     [GeneratedRegex(@"\n\s*\n")]
     private static partial Regex Blank();
 
-    [GeneratedRegex(@"!\[[^\]]*\]\([^)]*\)")]
+    [GeneratedRegex(@"!\[[^\]]*\]\([^)]*\)|\[img[^\]]*\][^\[]*\[/img\]", RegexOptions.IgnoreCase)]
     private static partial Regex Picture();
 
     [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
     private static partial Regex Link();
 
-    [GeneratedRegex(@"<[^>]+>|\[/?[a-zA-Z]+(=[^\]]*)?\]")]
+    // Only BBCode's own tags, so a name such as "[EN]" stays.
+    [GeneratedRegex(@"<[^>]+>|\[/?(b|i|u|s|url|color|size|font|center|left|right|quote|code|list|spoiler|youtube|line|heading|\*)(=[^\]]*)?\]", RegexOptions.IgnoreCase)]
     private static partial Regex Tag();
 
-    [GeneratedRegex(@"(^|\s)#{1,6}\s|[*_`~]{1,3}|^\s*[-+>]\s", RegexOptions.Multiline)]
+    // Emphasis only where it opens or closes a word, so "Some_Modder" and "hair_long_01.mmh" keep theirs.
+    [GeneratedRegex(@"(^|\s)#{1,6}\s|(?<!\w)[*_`~]{1,3}(?=\S)|(?<=\S)[*_`~]{1,3}(?!\w)|^\s*[-+>]\s", RegexOptions.Multiline)]
     private static partial Regex Marks();
+
+    [GeneratedRegex(@"^(read[ _-]?me|description)", RegexOptions.IgnoreCase)]
+    private static partial Regex ReadmeName();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();

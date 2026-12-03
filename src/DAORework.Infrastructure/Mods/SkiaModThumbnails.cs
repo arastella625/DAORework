@@ -15,7 +15,7 @@ namespace DAORework.Infrastructure.Mods;
 
 /// <summary>
 /// A mod's pictures are untrusted (ADR-0018), so each is decoded here, under a look's limits (50 MB, 100 million pixels),
-/// and only a small PNG is kept, in a cache keyed by the mod and the picture (ADR-0049 §5). A library mod never changes,
+/// and only a small PNG is kept, in a cache with a folder for each mod (ADR-0049 §5). A library mod never changes,
 /// so a thumbnail is made once. Only a picture inside the mod's own Library folder is ever read.
 /// </summary>
 public sealed class SkiaModThumbnails : IModThumbnails
@@ -46,10 +46,11 @@ public sealed class SkiaModThumbnails : IModThumbnails
             return Refused("it is not a picture inside the mod's folder");
         }
 
-        var cached = _fileSystem.Path.Combine(_cache, Key(modId, relativePath) + ".png");
+        var cached = _fileSystem.Path.Combine(_cache, modId, Key(relativePath) + ".png");
         try
         {
-            if (_fileSystem.File.Exists(cached) && await _fileSystem.File.ReadAllBytesAsync(cached, cancellationToken) is { } kept && IsPng(kept))
+            if (_fileSystem.File.Exists(cached) && await _fileSystem.File.ReadAllBytesAsync(cached, cancellationToken) is { } kept
+                && await Task.Run(() => IsWhole(kept), cancellationToken))
             {
                 return Result.Success(kept);
             }
@@ -60,17 +61,13 @@ public sealed class SkiaModThumbnails : IModThumbnails
             }
 
             var bytes = await _fileSystem.File.ReadAllBytesAsync(source, cancellationToken);
-            using var picture = SkiaPictures.Decode(bytes, _formats, out var refusal, out _);
-            if (picture is null)
+            var made = await Task.Run(() => Shrink(bytes), cancellationToken); // Decoding a big picture would hold up the window.
+            if (made.TryGetValue(out var png, out _))
             {
-                return Refused(refusal == SkiaPictures.Refusal.TooManyPixels ? "it is over 100 million pixels" : "it isn't a picture DAORework can read");
+                await SaveAsync(cached, png, cancellationToken);
             }
 
-            using var small = SkiaPictures.FitWithin(picture, MaxEdge);
-            using var encoded = small.Encode(SKEncodedImageFormat.Png, 100);
-            var png = encoded.ToArray();
-            await SaveAsync(cached, png, cancellationToken);
-            return Result.Success(png);
+            return made;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -78,10 +75,38 @@ public sealed class SkiaModThumbnails : IModThumbnails
         }
     }
 
+    private static Result<byte[]> Shrink(byte[] bytes)
+    {
+        using var picture = SkiaPictures.Decode(bytes, _formats, out var refusal, out _);
+        if (picture is null)
+        {
+            return Refused(refusal == SkiaPictures.Refusal.TooManyPixels ? "it is over 100 million pixels" : "it isn't a picture DAORework can read");
+        }
+
+        using var small = SkiaPictures.FitWithin(picture, MaxEdge);
+        using var encoded = small?.Encode(SKEncodedImageFormat.Png, 100);
+        return encoded is null ? Refused("it couldn't be made smaller") : Result.Success(encoded.ToArray());
+    }
+
+    // A copy in the cache that was cut short or damaged is made again rather than handed to the window.
+    private static bool IsWhole(byte[] png)
+    {
+        using var data = SKData.CreateCopy(png);
+        using var codec = SKCodec.Create(data);
+        if (codec?.EncodedFormat != SKEncodedImageFormat.Png || (long)codec.Info.Width * codec.Info.Height > (long)MaxEdge * MaxEdge)
+        {
+            return false;
+        }
+
+        using var bitmap = new SKBitmap(codec.Info);
+        return codec.GetPixels(bitmap.Info, bitmap.GetPixels()) == SKCodecResult.Success; // A copy cut short decodes, but incomplete.
+    }
+
     // The path a mod.json names, only when it is a picture and stays inside the mod's folder.
     private string? Source(string modId, string relativePath)
     {
-        if (!ModWords.IsPicture(relativePath))
+        if (!ModWords.IsPicture(relativePath) || relativePath.IndexOfAny(_fileSystem.Path.GetInvalidPathChars()) >= 0
+            || modId.IndexOfAny(_fileSystem.Path.GetInvalidFileNameChars()) >= 0)
         {
             return null;
         }
@@ -92,16 +117,9 @@ public sealed class SkiaModThumbnails : IModThumbnails
             && path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? path : null;
     }
 
-    // A damaged copy in the cache is made again rather than handed to the window.
-    private static bool IsPng(byte[] bytes)
-    {
-        using var data = SKData.CreateCopy(bytes);
-        using var codec = SKCodec.Create(data);
-        return codec?.EncodedFormat == SKEncodedImageFormat.Png;
-    }
-
-    private static string Key(string modId, string relativePath) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{modId}\n{relativePath.ToUpperInvariant()}")));
+    // One folder a mod, so a mod's small copies can go with it.
+    private static string Key(string relativePath) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(relativePath.ToUpperInvariant())));
 
     private async Task SaveAsync(string path, byte[] png, CancellationToken cancellationToken)
     {

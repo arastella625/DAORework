@@ -17,9 +17,11 @@ public sealed class ModWordsTests
     }
 
     [Fact]
-    public void Readme_IsTheFirstTextOrMarkdownFile_OutsideAnAddInsContents()
+    public void Readme_IsOneNamedLikeIt_ElseTheFirstText_OutsideAnAddInsContents()
     {
         Assert.Equal("ReadMe.md", ModWords.Readme(Mod(ModKind.AddIn, "Contents/a.txt", "ReadMe.md", "z.txt")));
+        Assert.Equal("docs/Read_Me.txt", ModWords.Readme(Mod(ModKind.Override, "changelog.txt", "credits.txt", "docs/Read_Me.txt")));
+        Assert.Equal("changelog.txt", ModWords.Readme(Mod(ModKind.Override, "changelog.txt", "notes.md")));
         Assert.Null(ModWords.Readme(Mod(ModKind.Override, "hair.dds")));
     }
 
@@ -47,6 +49,8 @@ public sealed class ModWordsTests
     [InlineData("<b>Bold</b> and [url=https://x]a link[/url]", "Bold and a link")]
     [InlineData("   ", null)]
     [InlineData("![shot](a.png) Nice", "Nice")]
+    [InlineData("By Some_Modder: replaces hair_long_01.mmh [EN]", "By Some_Modder: replaces hair_long_01.mmh [EN]")]
+    [InlineData("__Bold__ and *soft* and [img]https://x/a.png[/img]done", "Bold and soft and done")]
     public void Plain_KeepsNoMarkup(string text, string? expected)
     {
         Assert.Equal(expected, ModWords.Plain(text));

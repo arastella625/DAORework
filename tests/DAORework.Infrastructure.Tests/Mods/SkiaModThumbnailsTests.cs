@@ -46,8 +46,8 @@ public sealed class SkiaModThumbnailsTests : IDisposable
         Draw("after.png", 900, 900, SKEncodedImageFormat.Png);
         var thumbnails = Create();
         var first = await thumbnails.ReadAsync(ModId, "after.png", CancellationToken.None);
-        var kept = Assert.Single(Directory.GetFiles(Path.Combine(_directory, "thumbnails")));
-        File.WriteAllText(kept, "not a picture any more");
+        var kept = Assert.Single(Directory.GetFiles(Path.Combine(_directory, "thumbnails", ModId)));
+        File.WriteAllBytes(kept, first.Value[..(first.Value.Length / 2)]); // Cut short, as by a crash: its header still says PNG.
 
         var again = await thumbnails.ReadAsync(ModId, "after.png", CancellationToken.None);
 

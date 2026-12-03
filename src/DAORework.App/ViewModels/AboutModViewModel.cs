@@ -68,7 +68,7 @@ public sealed partial class AboutModViewModel : ObservableObject
     {
         if (oldValue?.Id != newValue?.Id || !(oldValue?.Pictures ?? []).SequenceEqual(newValue?.Pictures ?? []))
         {
-            _ = Pictures.ShowCommand.ExecuteAsync(newValue);
+            Pictures.ShowCommand.Execute(newValue);
         }
     }
 

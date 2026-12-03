@@ -23,7 +23,15 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
         }
 
         var filled = await WithWordsAsync(entry, cancellationToken);
-        await AtomicWrite.TextAsync(fileSystem, metadata, JsonSerializer.Serialize(filled, JsonDefaults.Options), cancellationToken);
+        try
+        {
+            await AtomicWrite.TextAsync(fileSystem, metadata, JsonSerializer.Serialize(filled, JsonDefaults.Options), cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Saving them only saves looking again: a mod.json that can't be written now still lists, and is tried next time.
+        }
+
         return filled;
     }
 
@@ -40,7 +48,7 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
         return entry with { Description = description, Author = manifest?.Author, Pictures = ModWords.Pictures(mod) };
     }
 
-    // Only a file the mod lists is read, so no path from a mod.json reaches outside its folder.
+    // Only a file the mod lists, inside its own folder, is read: a mod.json edited by hand reaches nothing else.
     private async Task<string?> TextAsync(LibraryMod mod, string relativePath, CancellationToken cancellationToken)
     {
         if (mod.Files.FirstOrDefault(f => f.RelativePath.Equals(relativePath, StringComparison.OrdinalIgnoreCase)) is not { } file)
@@ -48,14 +56,15 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
             return null;
         }
 
-        var path = files.LibraryPath(mod.Id, file.RelativePath);
         try
         {
-            return fileSystem.File.Exists(path) && fileSystem.FileInfo.New(path).Length <= MaxTextBytes
+            var folder = fileSystem.Path.GetFullPath(files.LibraryPath(mod.Id, string.Empty)).TrimEnd(fileSystem.Path.DirectorySeparatorChar) + fileSystem.Path.DirectorySeparatorChar;
+            var path = fileSystem.Path.GetFullPath(files.LibraryPath(mod.Id, file.RelativePath));
+            return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && fileSystem.File.Exists(path) && fileSystem.FileInfo.New(path).Length <= MaxTextBytes
                 ? await fileSystem.File.ReadAllTextAsync(path, cancellationToken)
                 : null;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             return null; // Words are optional (ADR-0049 §3); the mod still shows, with its pictures.
         }
