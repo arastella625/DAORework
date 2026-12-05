@@ -27,6 +27,9 @@ public sealed class DaoReworkOptions
     /// <summary>Gets the mod library: each imported mod unchanged in <c>library\{modId}\</c> (ADR-0012).</summary>
     public string LibraryDirectory => Path.Combine(AppDataDirectory, "library");
 
+    /// <summary>Gets the small copies of mods' pictures (ADR-0049 §5): a cache that can be deleted and is made again.</summary>
+    public string ThumbnailsDirectory => Path.Combine(AppDataDirectory, "thumbnails");
+
     /// <summary>Gets where each documents folder's deployment record and apply journal are kept (ADR-0012, P2-05).</summary>
     public string NewDownloadsFile => Path.Combine(AppDataDirectory, "new-downloads.json");
 

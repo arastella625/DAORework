@@ -27,14 +27,20 @@ public sealed partial class AboutModViewModel : ObservableObject
 
     /// <summary>Gets the mod shown, or null when the list is.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOpen), nameof(Kind), nameof(IsOverride), nameof(IsAddIn), nameof(RunsInGame))]
+    [NotifyPropertyChangedFor(nameof(IsOpen), nameof(Kind), nameof(IsOverride), nameof(IsAddIn), nameof(RunsInGame), nameof(Byline))]
     public partial LibraryModRow? Mod { get; private set; }
 
     /// <summary>Gets or sets a value indicating whether <i>Details</i> is open.</summary>
     [ObservableProperty]
     public partial bool ShowsDetails { get; set; }
 
+    /// <summary>Gets the pictures the mod came with (ADR-0049, P2.10-04).</summary>
+    public ModPicturesViewModel Pictures { get; } = new();
+
     public bool IsOpen => Mod is not null;
+
+    /// <summary>Gets who made it, as <i>By ...</i>, or null when the mod doesn't say.</summary>
+    public string? Byline => Mod?.Author is { } author ? $"By {author}" : null;
 
     /// <summary>Gets what kind of mod it is, in docs/VOICE.md's words, as its <i>Details</i> says it.</summary>
     public string Kind => Mod?.ModKind switch
@@ -56,6 +62,15 @@ public sealed partial class AboutModViewModel : ObservableObject
 
     /// <summary>Gets the mod the page showed last, so <i>Back</i> can bring its row into view.</summary>
     public LibraryModRow? LastShown { get; private set; }
+
+    // A new row for the same mod, after the Library reads again, keeps the pictures already shown.
+    partial void OnModChanged(LibraryModRow? oldValue, LibraryModRow? newValue)
+    {
+        if (oldValue?.Id != newValue?.Id || !(oldValue?.Pictures ?? []).SequenceEqual(newValue?.Pictures ?? []))
+        {
+            Pictures.ShowCommand.Execute(newValue);
+        }
+    }
 
     [RelayCommand]
     private void Open(LibraryModRow mod)
