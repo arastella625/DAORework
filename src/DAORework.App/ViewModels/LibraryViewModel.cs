@@ -33,9 +33,13 @@ public sealed partial class LibraryViewModel : PageViewModel
         _importMod = importMod;
         _checkKnownDownload = checkKnownDownload;
         _picker = picker;
+        About = new AboutModViewModel(Mods);
     }
 
     public RowList<LibraryModRow> Mods { get; } = [];
+
+    /// <summary>Gets <i>About this mod</i>, the page a row's name opens on the Mods tab (P2.10-05).</summary>
+    public AboutModViewModel About { get; }
 
     /// <summary>Gets how many mods the library holds more than once (ADR-0039).</summary>
     [ObservableProperty]
@@ -205,7 +209,6 @@ public sealed partial class LibraryViewModel : PageViewModel
             row.ConflictMark = _marks.GetValueOrDefault(row.Id);
             row.Adds = chargen.AddsOf(row.Id)?.Adds();
             row.IsSelected = false;
-            row.IsExpanded = false;
             rows.Add(row);
         }
 
