@@ -23,7 +23,7 @@ without help. In practice, four promises:
 
 1. **Proven, not only tested.** Real runs on Steam, GOG and EA App copies, and players from outside the project through
    the whole flow.
-2. **It installs what players use.** Mods that run inside the game (DAO Lib, Luma) and add-ins that compete with each
+2. **It installs what players use.** Mods that run inside the game (DAO Lib and mods like it) and add-ins that compete with each
    other, including those Vortex placed.
 3. **It explains conflicts from the inside.** Which rows of a game table and which talk-table lines two mods both
    change, not only that they share a file.
@@ -34,8 +34,7 @@ The phases below still run in order, but in this order from here, each a release
 
 | Release | Theme | Tasks |
 |---|---|---|
-| 0.6.x | Fixes from real use | What players report on 0.6.0, and Phase 2.6's leftovers: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38 |
-| 0.7.0 | Mods that run inside the game, and add-ins | Phase 2.8 (P2.8-04 to P2.8-08) and P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)). P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
+| 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-08), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) and P2.9-06 (testers from outside the project) moved in |
 | 0.9.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
@@ -47,6 +46,9 @@ the remaster track.
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
 became *Makes sense*: a calmer window that shows what a player got, with pictures, and the guide. Conflicts from the
 inside moved to 0.9.0 with the release candidate.
+
+**Changed on 2026-12-02 (P2.6-87):** 0.6.x was folded into 0.7.0. Its fixes were all done, and `main` already held
+0.7.0's work, so a 0.6.x couldn't ship apart from it. What players asked for on 0.6.0 joined 0.7.0 too.
 
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
 asked for during 0.7.0 and 0.8.0 (P2.9-06), so they don't hold up 1.0.
@@ -273,8 +275,8 @@ platform item was carried into Phase 2.*
 ## Phase 2.6: After launch
 
 **Status: in progress.** Releases `v0.3.1` to `v0.6.0` came from this work (see [CHANGELOG.md](../CHANGELOG.md)). Open:
-P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)), the SonarCloud findings
-(P2.5-37, P2.5-38), and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
+P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)),
+P2.6-44, P2.6-47, P2.6-48 and P2.6-50, and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
 been added to Phase 2.5 after 0.3.0.
 
 **Scheduled on 2026-11-04 (P2.6-11):** the owner accepted ADR-0031, ADR-0033 and ADR-0034 and asked for work towards a
@@ -521,7 +523,7 @@ made-up mods, which is how it got through.)*
 
 - P2.6-18 Copies of a mod ([#146](https://github.com/arastella625/DAORework/issues/146)): add-ins with one UID and
   mods with the same files are noticed, each says so, and *Select all* picks one. Removing a copy from the library is
-  a separate decision: the library has no way to remove a mod yet.
+  a separate decision: the library has no way to remove a mod yet (since P2.6-40 and P2.6-81 it has).
 
 - P2.6-19 Arrange moves a mod far in one step ([#144](https://github.com/arastella625/DAORework/issues/144)): *To top*
   and *To bottom*, each with one preview. Dragging a mod to a place in the middle waits for the design pass's answer.
@@ -589,14 +591,20 @@ with a diagnosis and a way forward, not leave a player stuck. The owner saw a ra
 - P2.6-75 Mods that never reach the game: the game reads only the documents folder in Windows' Documents, and on 2026-11-10 the owner's profile named a copy on `D:` while the game read and remade the one on `C:`. When a profile names another folder and the game's exists, Home says so first, naming both, and opens *Game folders*. A junction or link counts as the folder it points at, and nothing is moved ([ADR-0046](adr/0046-the-game-reads-one-documents-folder.md)). *Done ([Home](screenshots/p2.6-75/01-home.png)).*
 - P2.6-76 Nothing on Home says all is well while the game reads another folder: with ADR-0046's warning, the readiness card read *Ready to play* and the strip *Everything is in place*. They now say *Ready to play, without your mods* and *Almost there*, found on scratch data on 2026-11-10.
 - P2.6-77 *Undo* that needs a removed copy reads plainly: it said "Couldn't undo it: This can't be undone" and asked for a `.mod.json` by no name. It now names the mod, and the two items to put back from the Recycle Bin by the names they have there.
-- P2.6-78 One answer to "is this the same folder?" ([#205](https://github.com/arastella625/DAORework/issues/205)): `SameFolder` follows junctions and symbolic links for both documents rules, which had their own comparisons. The OneDrive rule no longer says a folder is *somewhere else* when the profile reaches it through a link, which it could for a profile not yet saved. A relative path is compared as written.
-- P2.6-79 An install folder's override that can't be read is reported, not a stop ([#107](https://github.com/arastella625/DAORework/issues/107)): `InstallOverrideRule` read the folder itself, so a folder without permission threw out of the whole game check. It now reads through `ReadInstallOverride`, as the Mods page does, and says `DAO_INSTALL_OVERRIDE_UNREADABLE`.
+- P2.6-78 One answer to "is this the same folder?" ([#205](https://github.com/arastella625/DAORework/issues/205)): `SameFolder` follows junctions and symbolic links for both documents rules, which had their own comparisons. The OneDrive rule no longer says a folder is *somewhere else* when the profile reaches it through a link, which it could for a profile not yet saved. A relative path is compared as written. *Done (#213).*
+- P2.6-79 An install folder's override that can't be read is reported, not a stop ([#107](https://github.com/arastella625/DAORework/issues/107)): `InstallOverrideRule` read the folder itself, so a folder without permission threw out of the whole game check. It now reads through `ReadInstallOverride`, as the Mods page does, and says `DAO_INSTALL_OVERRIDE_UNREADABLE`. *Done (#214).*
+**Asked for on 0.6.0** *(added 2026-12-01, from comments on the Nexus page:
+[#265](https://github.com/arastella625/DAORework/issues/265), [#266](https://github.com/arastella625/DAORework/issues/266))*.
+
 - P2.6-81 Remove a mod from the Library ([#265](https://github.com/arastella625/DAORework/issues/265)): players on 0.6.0 had no way to, and deleting its folders by hand leaves records that name it. Each mod's details offer *Remove from Library*, with a preview that turns the mod off first when it is on, then sends it to the Recycle Bin as *Keep this one* does ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md) is extended). *Done ([the preview](screenshots/p2.6-81/01-remove-from-library.png), [at real scale](screenshots/p2.6-81/02-real-scale.png)).*
 - P2.6-82 `mods remove <MOD_ID>...` for the command line, with the same preview, `--dry-run` and `--yes` ([#265](https://github.com/arastella625/DAORework/issues/265)). *Done.*
 - P2.6-83 Options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266), [ADR-0053](adr/0053-options-inside-a-mod.md)): a file name in more than one folder of one mod is a choice, and the mod's page says how many options it has, naming each choice when there are several. *Done ([the note](screenshots/p2.6-83/01-options-note.png), [at real scale](screenshots/p2.6-83/02-real-scale.png)).*
 - P2.6-84 Pick when turning on: the *Turn on* preview asks for each choice, *Apply* waits for every pick, and the picks are kept with what is on in that profile. A mod already on keeps what it has. *Done ([the preview](screenshots/p2.6-84/01-pick-options.png), [at real scale](screenshots/p2.6-84/02-real-scale.png)). `mods activate` refuses such a mod and names its options until P2.6-86.*
-- P2.6-85 Change a pick later, from the mod's page, with a preview.
-- P2.6-86 `mods activate --option` for the command line. *Done: `--option CHOICE=OPTION`, or `MOD_ID:CHOICE=OPTION` when two mods share a choice's name, once for each choice. Naming a mod that is already on with another option swaps its copy, so the command line can change a pick before the window can (P2.6-85).*
+- P2.6-85 Change a pick later, from the mod's page, with a preview. *Done: *Change options* on the row of a mod that is on and has options opens the preview with what it has now; *Apply* waits for another pick and swaps only the copies that change ([the button](screenshots/p2.6-85/01-change-options-button.png), [the preview](screenshots/p2.6-85/02-change-options.png), [at real scale](screenshots/p2.6-85/03-real-scale.png)).*
+- P2.6-86 `mods activate --option` for the command line. *Done: `--option CHOICE=OPTION`, or `MOD_ID:CHOICE=OPTION` when two mods share a choice's name, once for each choice. Naming a mod that is already on with another option swaps its copy, so the command line can change a pick too.*
+- P2.6-87 Catch the docs up after the 0.6.0 requests: the changelog's *Unreleased*, the README, this roadmap's open
+  lists, and the roadmap page, where 0.6.x joins 0.7.0 and the release being built says so (ADR-0047 gains *Being
+  built*). The PR checklist asks for the changelog, as the Definition of Done does. *Done.*
 
 **Feeling quick** *(added 2026-11-06, the owner's wish, from clearing copies on a messy real library)*. Buttons don't
 always highlight, and during a wait it isn't clear whether to wait or press again. Measured on `RealScaleLibrary` (138 mods,
@@ -668,7 +676,8 @@ a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's 
 ## Phase 2.8: Mods that run inside the game
 
 **Status: in progress, for 0.7.0** ([the road to 1.0](#the-road-to-10)). P2.8-01 to P2.8-03 are in `v0.5.0`, so these mods are recognised and never half-installed;
-installing them is P2.8-04 onward. [ADR-0033](adr/0033-mods-that-run-inside-the-game.md) is accepted. Added
+P2.8-04 to P2.8-07, which install them, are on `main`. P2.8-08's website and Nexus text change when 0.7.0 is
+published, and the exit gate's real runs remain. [ADR-0033](adr/0033-mods-that-run-inside-the-game.md) is accepted. Added
 2026-11-03, after comparing DAORework with the tools on Nexus.
 The owner chose the same day to run it before Phase 2.7, so it comes first here; it keeps its number because Phase 2.7's
 task IDs were already published. Issues are opened when the phase is scheduled.
@@ -772,9 +781,10 @@ before conflicts from the inside.
 - P2.10-05 *About this mod* (ADR-0050 §3): a page for each mod with its pictures, description, author, what it adds, its
   switch, its warnings and *Open the mod's page*; kind, files, *wins/loses* and Priority go under *Details*. A mod with
   no picture shows a crest drawn in the theme's colours.
-  *Built while CI was down (2026-11-23), before P2.10-04's pictures: `AboutModViewModel` and `AboutModPanel` on the Mods
-  tab, reusing the row's switch, *Keep this one* and *Open the mod's page*; a crest per kind in `Shared.axaml`
-  ([screenshot](screenshots/p2.10-05/01-about-this-mod.png)). Pictures, description and author join it with P2.10-04.*
+  *Built while CI was down (2026-11-23), before P2.10-04's pictures: `AboutModViewModel` and `AboutModPanel` on the
+  Mods tab, reusing the row's switch, *Keep this one*, *Change options* (P2.6-85) and *Open the mod's page*; a crest
+  per kind in `Shared.axaml` ([screenshot](screenshots/p2.10-05/01-about-this-mod.png)). Pictures, description and
+  author join it with P2.10-04.*
 - P2.10-06 A calmer Mods list (ADR-0050 §2 and §5): rows show a thumbnail, the name, what the mod adds and the switch;
   kind, *wins/loses* and Priority move under *Details* on *About this mod*, and only *Could break quests* stays on it. A
   *List | Cards* switch shows the same mods as picture cards. The message after turning several mods on is one line and

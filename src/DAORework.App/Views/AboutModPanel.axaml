@@ -28,6 +28,16 @@
             <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Library.About.Mod.Warning, FallbackValue={x:Null}}" TextWrapping="Wrap" />
           </Grid>
+          <Button Name="ChangeOptionsButton" Content="Change options" HorizontalAlignment="Left" CommandParameter="{Binding Library.About.Mod}"
+                  ToolTip.Tip="Pick another of the options this mod comes with. You'll see a preview first."
+                  Command="{Binding Activation.ChangeOptionsCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="Library.About.Mod.IsActive" FallbackValue="False" />
+                <Binding Path="Library.About.Mod.HasOptions" FallbackValue="False" />
+              </MultiBinding>
+            </Button.IsVisible>
+          </Button>
           <Button Name="AboutModPage" Content="Open the mod's page" HorizontalAlignment="Left" CommandParameter="{Binding Library.About.Mod.PageLink, FallbackValue={x:Null}}"
                   IsVisible="{Binding Library.About.Mod.PageLink, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
                   Command="{Binding ModPage.OpenCommand}" />

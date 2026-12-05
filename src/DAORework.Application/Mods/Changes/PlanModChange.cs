@@ -51,7 +51,7 @@ public sealed class PlanModChange
         }
 
         // A mod with options goes in with its picked copies only (ADR-0053).
-        var picked = ModPicks.Apply(record, all, request.Picks, request.Change.Kind == ModChangeKind.Activate);
+        var picked = ModPicks.Apply(record, all, request.Picks, request.Change.Kind == ModChangeKind.Activate, request.Choosing);
         var targets = picked.Mods;
 
         // Copies of chargenmorphcfg.xml from several mods are combined into one file (ADR-0025).

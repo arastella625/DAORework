@@ -33,6 +33,9 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets its UID in <c>AddIns.xml</c> when it is an add-in, which its Priority is found by (P2.5-23).</summary>
     public string? AddInUid { get; private init; }
 
+    /// <summary>Gets a value indicating whether it comes with options, which can be changed while it is on (ADR-0053 §7).</summary>
+    public bool HasOptions { get; private init; }
+
     /// <summary>Gets a value indicating whether it runs inside the game, so it is turned on by itself (ADR-0033 §3).</summary>
     public bool RunsInGame { get; private init; }
 
@@ -116,7 +119,8 @@ public sealed partial class LibraryModRow : ObservableObject
         ArgumentNullException.ThrowIfNull(check);
         var imported = entry.ImportedAtUtc.ToLocalTime().ToString("d MMM yyyy", CultureInfo.InvariantCulture);
         var notes = new List<string> { LibraryEntryNotes.Scan(entry) };
-        notes.AddRange(new[] { LibraryEntryNotes.Programs(entry), ModOptions.Note(ModOptions.Find(entry.Mod)) }.OfType<string>());
+        var choices = ModOptions.Find(entry.Mod);
+        notes.AddRange(new[] { LibraryEntryNotes.Programs(entry), ModOptions.Note(choices) }.OfType<string>());
 
         if (entry.Origin.Kind == ModOriginKind.Adopted)
         {
@@ -151,6 +155,7 @@ public sealed partial class LibraryModRow : ObservableObject
         {
             IsAddIn = entry.Mod.AddInUid is not null,
             AddInUid = entry.Mod.AddInUid,
+            HasOptions = choices.Count > 0,
             RunsInGame = entry.Mod.Kind == ModKind.GameProgram,
             ModKind = entry.Mod.Kind,
             AddedAt = entry.ImportedAtUtc,

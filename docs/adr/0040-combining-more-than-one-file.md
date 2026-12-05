@@ -1,6 +1,7 @@
 # ADR-0040: What can be combined, and in what order
 
-- **Status:** Proposed
+- **Status:** Proposed. Its order's second step, options inside a mod, was decided by [ADR-0053](0053-options-inside-a-mod.md)
+  and built; combining tables is still open.
 - **Date:** 2026-11-06
 
 ## Context
