@@ -24,6 +24,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
     private readonly GetModStatus _status;
     private (string Documents, ModActivationPlan Plan)? _pending;
     private PlannedChange? _planned;
+    private int _asked;
 
     public ModActivationViewModel(GetProfile getProfile, PlanTurnOn plan, ChangeInProgress apply, GetModStatus status, ILogger<ModActivationViewModel> logger)
         : base(logger)
@@ -51,6 +52,9 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
     /// <summary>Gets the plan being previewed: a summary, its warnings, and its full text behind Show details (P2.5-18).</summary>
     public PlanPreview Preview { get; } = new();
+
+    /// <summary>Gets the choices of the mods being turned on, which <i>Apply</i> waits for (ADR-0053 §5).</summary>
+    public OptionPicks Options { get; } = new();
 
     /// <summary>Gets the plan's full text, as <c>mods activate --dry-run</c> prints it, with mods named.</summary>
     public ObservableCollection<string> PlanLines => Preview.Lines;
@@ -118,10 +122,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
                 }
 
                 await ReadActiveAsync(token);
-                if (AfterChangeAsync is not null)
-                {
-                    await AfterChangeAsync(token);
-                }
+                await (AfterChangeAsync?.Invoke(token) ?? Task.CompletedTask);
 
                 if (planned is { LeftOut.Count: > 0 })
                 {
@@ -149,10 +150,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
         }
 
         await ReadActiveAsync(cancellationToken);
-        if (AfterChangeAsync is not null)
-        {
-            await AfterChangeAsync(cancellationToken);
-        }
+        await (AfterChangeAsync?.Invoke(cancellationToken) ?? Task.CompletedTask);
 
         await PlanNowAsync(planned with { Mods = [.. planned.Mods.Except([failed])], LeftOut = [.. planned.LeftOut, new LeftOutMod(failed.Title, "One of its files couldn't be placed.", error.Cause)] }, cancellationToken);
         return true;
@@ -171,6 +169,16 @@ public sealed partial class ModActivationViewModel : PageViewModel
         var reasons = leftOut.Select(m => new LeftOutMod(m.Title, LeftOut.Why(pending.Plan, m.Id, Preview.NameOf)));
         return GuardAsync(token => PlanNowAsync(planned with { Mods = [.. planned.Mods.Except(leftOut)], LeftOut = [.. planned.LeftOut, .. reasons] }, token), cancellationToken);
     }
+
+    /// <summary>Plans again with the options picked so far, keeping the preview on screen; only the newest answer is shown.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task RepickAsync(CancellationToken cancellationToken) =>
+        _planned is { } planned ? GuardAsync(token => PlanNowAsync(planned with { Picks = Options.Picks }, token, keepShown: true), cancellationToken) : Task.CompletedTask;
+
+    /// <summary>Shows the choices of a mod that is on with what it has now, so a pick can be changed with a preview (ADR-0053 §7).</summary>
+    [RelayCommand]
+    private Task ChangeOptionsAsync(LibraryModRow mod, CancellationToken cancellationToken) =>
+        GuardAsync(token => PlanNowAsync(new PlannedChange(ModChangeKind.Activate, [mod], [], []) { ChangesOptions = true }, token), cancellationToken);
 
     [RelayCommand]
     private void CancelPlan()
@@ -203,10 +211,16 @@ public sealed partial class ModActivationViewModel : PageViewModel
         return GuardAsync(token => PlanNowAsync(new PlannedChange(kind, rest, restoredAddIns, ProgramsApart.LeftOut(kind, programs)), token), cancellationToken);
     }
 
-    private async Task PlanNowAsync(PlannedChange change, CancellationToken cancellationToken)
+    private async Task PlanNowAsync(PlannedChange change, CancellationToken cancellationToken, bool keepShown = false)
     {
-        ClearPlan();
-        ReportSuccess(string.Empty);
+        if (!keepShown)
+        {
+            ClearPlan();
+            ReportSuccess(string.Empty);
+        }
+
+        CanApply = CanLeaveOut = false;
+        var asked = ++_asked;
         if (change.Mods.Count == 0)
         {
             if (change.LeftOut.Count > 0)
@@ -218,17 +232,29 @@ public sealed partial class ModActivationViewModel : PageViewModel
         }
 
         var request = new ModChange(change.Kind, [.. change.Mods.Select(m => m.Id)]);
-        if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
-            || !(await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns }, cancellationToken)).TryGetValue(out var plan, out error))
+        var planned = (await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
+            ? await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns, Picks = change.Picks, Choosing = change.ChangesOptions ? [.. change.Mods.Select(m => m.Id)] : [] }, cancellationToken)
+            : Result.Failure<ModActivationPlan>(error);
+        if (asked != _asked || !planned.TryGetValue(out var plan, out error))
         {
-            ReportError(error);
+            if (asked == _asked)
+            {
+                ReportError(error!);
+            }
+
             return;
         }
 
-        var verb = change.Kind == ModChangeKind.Activate ? "Turn on" : "Turn off";
+        Show(change, folders.Documents, plan);
+    }
+
+    private void Show(PlannedChange change, string documents, ModActivationPlan plan)
+    {
+        var verb = change.ChangesOptions ? "Change the options of" : change.Kind == ModChangeKind.Activate ? "Turn on" : "Turn off";
         Preview.Show(PlanPreview.TitleFor(verb, [.. change.Mods.Select(m => m.Title)]), plan);
+        Options.Show(plan.Choices, Preview.NameOf, () => RepickCommand.Execute(null));
         LeftOut.Show(Preview, change.LeftOut, "in your Library, off");
-        _pending = (folders.Documents, plan);
+        _pending = (documents, plan);
         _planned = change;
         CanApply = !plan.IsBlocked && !plan.IsEmpty;
         var leftOut = change.Kind == ModChangeKind.Activate ? LeftOut.Of(plan, change.Mods) : [];
@@ -262,9 +288,11 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
     private void ClearPlan()
     {
+        _asked++; // A plan still being worked out is dropped when it arrives.
         _pending = null;
         _planned = null;
         Preview.Clear();
+        Options.Clear();
         CanApply = false;
         CanLeaveOut = false;
     }

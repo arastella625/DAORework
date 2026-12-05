@@ -13,13 +13,18 @@ namespace DAORework.Cli.Tests;
 
 /// <summary>
 /// The real composition (Program.cs minus Serilog) with the machine ports swapped for fakes:
-/// an in-memory file system for the game and mod folders, fake known folders, a fake process launcher and a fake
-/// antivirus.
+/// an in-memory file system for the game and mod folders, fake known folders, a fake process launcher, a fake
+/// antivirus and a fake Recycle Bin.
 /// Profiles and reports still go through the real JSON adapters into a temp directory.
 /// </summary>
 internal sealed class CliTestHost : IDisposable
 {
     private readonly string _appData = Path.Combine(Path.GetTempPath(), "DAORework.Tests", Guid.NewGuid().ToString("N"));
+
+    public CliTestHost()
+    {
+        RecycleBin = new FakeRecycleBin(FileSystem);
+    }
 
     public MockFileSystem FileSystem { get; } = new();
 
@@ -30,6 +35,9 @@ internal sealed class CliTestHost : IDisposable
     public FakeUriLauncher UriLauncher { get; } = new();
 
     public FakeMalwareScanner Scanner { get; } = new();
+
+    /// <summary>Gets the Recycle Bin: never the machine's, whose shell would be asked about paths that exist only in memory.</summary>
+    public FakeRecycleBin RecycleBin { get; }
 
     public CommandAppResult Run(params string[] args)
     {
@@ -45,6 +53,7 @@ internal sealed class CliTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IRegistry>(new EmptyRegistry()));
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
+        services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
 
         var tester = new CommandAppTester(new MicrosoftDependencyInjectionRegistrar(services));
         tester.Configure(CliConfiguration.Configure);

@@ -20,6 +20,12 @@ public sealed record DeploymentRecord(
     /// </summary>
     public string? BackupId { get; init; }
 
+    /// <summary>
+    /// Gets the option picked for each choice of a mod with options (ADR-0053 §4), kept while the mod is off too, so
+    /// turning it on again asks nothing. A record written before picks existed has none.
+    /// </summary>
+    public IReadOnlyList<ModPick> Picks { get; init; } = [];
+
     /// <summary>Gets the record of a documents folder DAORework has never deployed into.</summary>
     public static DeploymentRecord Empty { get; } = new([], [], []);
 }
