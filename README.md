@@ -50,7 +50,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   offered *Manage it* instead of a second copy. *Keep one of each* clears the copies a library builds up, into the
   Recycle Bin, and *Remove from Library* takes out any mod you no longer want (from 0.7.0).
 - **Asks which version you want** when a mod comes with options, such as a texture in two strengths, and puts only
-  that one in your game (from 0.7.0).
+  that one in your game. *Change options* on its row picks another later (from 0.7.0).
 - **Picks up new downloads, if you turn it on.** When you come back from your browser, the mods you downloaded are
   offered on the Mods page. Nothing is added without a click.
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
