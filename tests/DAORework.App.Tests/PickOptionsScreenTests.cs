@@ -1,5 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Common;
@@ -72,12 +74,46 @@ public sealed class PickOptionsScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task ChangingOptions_OfAModThatIsOn_SwapsOnlyThePickedCopies()
+    {
+        var (window, viewModel) = await OpenWithWeaponsAsync();
+        var activation = viewModel.ModsTab.Activation;
+        await activation.ActivateCommand.ExecuteAsync(Weapons(viewModel));
+        await PickAsync(activation, 0, "Combat Tweaks");
+        await PickAsync(activation, 1, "Vanilla");
+        await activation.ApplyCommand.ExecuteAsync(null);
+        Assert.True(Weapons(viewModel).IsActive && Weapons(viewModel).HasOptions);
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(Weapons(viewModel)); // Change options is on the mod's page (ADR-0050 §3).
+        ModsTabScenario.Show<AboutModPanel>(window);
+        Screenshots.Save(window, "52-change-options-button");
+        Assert.True(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ChangeOptionsButton").IsVisible);
+
+        await activation.ChangeOptionsCommand.ExecuteAsync(Weapons(viewModel));
+
+        Assert.Equal("Change the options of Two Handed Weapons", activation.PlanTitle);
+        Assert.Equal(["Combat Tweaks", "Vanilla"], activation.Options.Choices.Select(c => c.Pick?.Name));
+        Assert.False(activation.CanApply); // Nothing to change until another option is picked.
+        await PickAsync(activation, 0, "Combat Tweaks / Full Abilities");
+        Assert.True(activation.CanApply);
+        Screenshots.Save(window, "53-change-options");
+        await activation.ApplyCommand.ExecuteAsync(null);
+
+        Assert.False(activation.IsError, activation.StatusMessage);
+        Assert.Equal("full", _scenario.DeployedContent("rules_core.ncs"));
+        Assert.Equal("vanilla talent", _scenario.DeployedContent("talent_singletarget.ncs"));
+        await activation.ChangeOptionsCommand.ExecuteAsync(Weapons(viewModel));
+        Assert.Equal(["Combat Tweaks / Full Abilities", "Vanilla"], activation.Options.Choices.Select(c => c.Pick?.Name));
+    }
+
+    [AvaloniaFact]
     public async Task AModWithoutOptions_IsTurnedOnAsBefore()
     {
         var (_, viewModel) = await OpenWithWeaponsAsync();
         await _scenario.ImportHairPackAsync(viewModel);
 
         await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single(m => m.Title == "Hair Pack"));
+
+        Assert.False(viewModel.Library.Mods.Single(m => m.Title == "Hair Pack").HasOptions);
 
         Assert.Empty(viewModel.ModsTab.Activation.Options.Choices);
         Assert.True(viewModel.ModsTab.Activation.CanApply);

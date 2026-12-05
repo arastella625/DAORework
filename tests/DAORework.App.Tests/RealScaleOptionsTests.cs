@@ -10,7 +10,7 @@ using Xunit;
 
 namespace DAORework.App.Tests;
 
-/// <summary>Options inside a mod on a library the size of the owner's (ADR-0053, P2.6-83 and P2.6-84).</summary>
+/// <summary>Options inside a mod on a library the size of the owner's (ADR-0053, P2.6-83 to P2.6-85).</summary>
 public sealed class RealScaleOptionsTests : IDisposable
 {
     private readonly AppTestHost _host = new();
@@ -39,7 +39,7 @@ public sealed class RealScaleOptionsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task TurningItOn_AmongSevenOthers_ShowsThePicker_AndApplyInView()
+    public async Task TurningItOn_AndChangingIt_AmongSevenOthers_ShowsThePicker_AndApplyInView()
     {
         var (window, viewModel) = await OpenAsync();
         var activation = viewModel.ModsTab.Activation;
@@ -60,6 +60,17 @@ public sealed class RealScaleOptionsTests : IDisposable
         await activation.ApplyCommand.ExecuteAsync(null);
         Assert.False(activation.IsError, activation.StatusMessage);
         Assert.Contains("texture-options-1", activation.ActiveModIds);
+
+        await activation.ChangeOptionsCommand.ExecuteAsync(viewModel.Library.Mods.Single(m => m.Title == "Texture Options"));
+        choice = Assert.Single(activation.Options.Choices);
+        Assert.Equal("Soft", choice.Pick?.Name);
+        choice.Pick = choice.Options.Single(o => o.Name == "Sharp");
+        await activation.RepickCommand.ExecutionTask!;
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(activation.CanApply, string.Join(" | ", activation.Preview.Problems.Select(p => p.Title)));
+        Assert.InRange(apply.TranslatePoint(default, window)!.Value.Y + apply.Bounds.Height, 0, 480);
+        Screenshots.Save(window, "real-scale-09-change-options");
     }
 
     private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenAsync()

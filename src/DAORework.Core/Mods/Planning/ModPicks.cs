@@ -17,7 +17,8 @@ public static class ModPicks
     /// <param name="mods">The mods the change leaves on, lowest priority first.</param>
     /// <param name="asked">The picks made in this change's preview.</param>
     /// <param name="turningOn">Whether the player is turning mods on, so a new mod's choices are asked for.</param>
-    public static PickedMods Apply(DeploymentRecord current, IReadOnlyList<LibraryMod> mods, IReadOnlyList<ModPick> asked, bool turningOn)
+    /// <param name="choosing">Mods already on whose choices are shown too, to change a pick (ADR-0053 §7).</param>
+    public static PickedMods Apply(DeploymentRecord current, IReadOnlyList<LibraryMod> mods, IReadOnlyList<ModPick> asked, bool turningOn, IReadOnlyCollection<string>? choosing = null)
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(mods);
@@ -28,6 +29,7 @@ public static class ModPicks
         foreach (var mod in mods)
         {
             var isOn = current.ActiveModIds.Contains(mod.Id, _ids);
+            var shows = (turningOn && !isOn) || Choosing(choosing, mod.Id);
             var picked = new List<(ModChoice Choice, string Option)>();
             foreach (var choice in ModOptions.Find(mod))
             {
@@ -39,7 +41,7 @@ public static class ModPicks
                     picks.Add(new ModPick(mod.Id, choice.Key, option));
                 }
 
-                if (turningOn && !isOn)
+                if (shows)
                 {
                     choices.Add(new PlanChoice(mod.Id, choice, option));
                 }
@@ -84,6 +86,8 @@ public static class ModPicks
     /// <summary>The option asked for, else the one recorded, else, for a mod already on, the one it placed.</summary>
     private static string? PickFor(DeploymentRecord current, IReadOnlyList<ModPick> asked, string modId, bool isOn, ModChoice choice) =>
         Valid(choice, Find(asked, modId, choice) ?? Find(current.Picks, modId, choice) ?? (isOn ? Placed(current, modId, choice) : null));
+
+    private static bool Choosing(IReadOnlyCollection<string>? choosing, string modId) => choosing?.Contains(modId, _ids) ?? false;
 
     private static string? Find(IReadOnlyList<ModPick> picks, string modId, ModChoice choice) =>
         picks.LastOrDefault(p => _ids.Equals(p.ModId, modId) && _ids.Equals(p.Choice, choice.Key))?.Option;
