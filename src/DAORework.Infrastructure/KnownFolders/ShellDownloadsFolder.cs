@@ -23,10 +23,10 @@ internal static class ShellDownloadsFolder
         }
 
         var id = _downloads;
-        return SHGetKnownFolderPath(ref id, 0, IntPtr.Zero, out var path) == 0 ? path ?? string.Empty : string.Empty;
+        return SHGetKnownFolderPath(ref id, 0, nint.Zero, out var path) == 0 ? path ?? string.Empty : string.Empty;
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int SHGetKnownFolderPath(ref Guid folderId, uint flags, IntPtr token, [MarshalAs(UnmanagedType.LPWStr)] out string? path);
+    private static extern int SHGetKnownFolderPath(ref Guid folderId, uint flags, nint token, [MarshalAs(UnmanagedType.LPWStr)] out string? path);
 }

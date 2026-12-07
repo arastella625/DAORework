@@ -17,9 +17,11 @@ public static class SharedFileRank
     public static SharedFileImpact Of(string fileName)
     {
         var extension = Path.GetExtension(fileName);
-        return _quests.Contains(extension) ? SharedFileImpact.CouldBreakQuests
-            : GameDataFiles.Looks.Contains(extension) ? SharedFileImpact.Looks
-            : SharedFileImpact.Other;
+        return _quests.Contains(extension)
+            ? SharedFileImpact.CouldBreakQuests
+            : GameDataFiles.Looks.Contains(extension)
+                ? SharedFileImpact.Looks
+                : SharedFileImpact.Other;
     }
 
     /// <returns>A sentence counting each impact, or null when there are no files.</returns>

@@ -3,7 +3,7 @@ using DAORework.Core.Mods.Troubleshooting;
 
 namespace DAORework.App.ViewModels;
 
-/// <summary>Keeps the search in step with what is on (P2.6-69): a change made outside it, such as <i>Undo</i>, stops the answers.</summary>
+/// <content>Keeps the search in step with what is on (P2.6-69): a change made outside it, such as <i>Undo</i>, stops the answers.</content>
 public sealed partial class ProblemSearchViewModel
 {
     /// <summary>What a round says when its mods aren't the ones on.</summary>
