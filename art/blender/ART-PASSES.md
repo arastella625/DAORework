@@ -1102,8 +1102,15 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   round by a cutter that isn't rendered, so they came out as a square of boards on its point; and the heater and banner
   copies were first left where their originals stand, inside every Shield and Banner mark's frame, which the export's
   clip check caught (*Ready*'s clip no longer ended on its still).
-- **Exported**: 96 masks (four shapes' fields and rims, eight charges, each at 32, 48 and 128, 1x and 2x), 761 KB in
-  all. Every one of the 378 masks from before is within 8 levels in 255 of the last export.
+- **Sewn on the banner** (the owner's word, 2026-12-07: the solid charges looked stuck on to the linen): every charge
+  has a stitched drawing as well, as the Banner's own crests are, flat wool pieces each a hair above the last, edged in
+  cord (*stitched_charges.py*). The lantern, candle, door, signpost and oak leaf are cut as new pieces; the key, hammer
+  and wheel are copies of the Banner's own, freed from its cloth's drape and wind. The couching stitches are left off,
+  as on the Banner's crests since *Built properly*. The banner takes the stitched charges; the heater, round shield
+  and kite keep the solid ones, which suit wood and iron.
+- **Exported**: 144 masks, 1.1 MB: four shapes' fields and rims and eight charges at 32, 48 and 128, and the eight
+  stitched charges (their wool alone at 32 and 48, wool and cord at 128), all at 1x and 2x. Every one of the 378 masks
+  from before is within 8 levels in 255 of the last export.
 
 ## The window's own kit, and company (Passes 29 to 34)
 Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney
