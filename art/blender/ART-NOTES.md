@@ -111,6 +111,10 @@ and stops if a drawing is over):
 - The Banner hangs by *rig_banner_drape.py* (the gather and pleats are numbers at its top); run *rig_banner_cloth.py*
   after it, so the wind moves the hanging cloth. The Roundel's characters are made by *rig_roundel.py*: change
   *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
+- Your crest's parts kit (Pass 28) is *Crest kit (Pass 28)*, made by *rig_crest.py*: the heater and banner are linked
+  copies of the plain bodies, moved past every starter; the round shield, the kite and the oak leaf are made there.
+  Each part is marked *field*, *rim* or *charge*. *render_crest.py* renders it alone. Anything left inside a starter's
+  frame shows in every one of its marks, so keep the kit where it is.
 - Pass 27's pictures for empty places are a fifth starter, *Places*, made by *rig_places.py* (it runs
   *rig_moments.py* first). Places has no body: each mark is a whole small scene, fitted into the frame by the empty
   named *Places: <mark> (the scene)*. The bookcase, the keys and locks, the ledger and the compass on its map are made

@@ -1070,10 +1070,40 @@ panel at its real size with its words, in each look, quiet or gold, and the 2x m
   colour, so they sit back behind the words. The four scenes stay as they are. Korcari shows the words alone.
 
 ## Pass 28: Your crest (the parts kit)
-After its ADR and a place on the roadmap (see *Your crest* below).
+The kit first (the owner's go-ahead, 2026-12-07); the crest in the App waits for its ADR and a place on the roadmap
+(P2.12-01, proposed, after 1.0; see *Your crest* below).
 - Shield shapes from the Shield's family, the divisions as vector shapes, the charges from Pass 13's family (keys,
   hammers, wheels and more), and the headline marks hanging on it.
 - Every part reads at 24 px, and any crest made from the kit looks like the set.
+
+**Done (2026-12-07)**, previewed on the private *Pass 28 Your Crest* page: a crest maker that puts the real masks
+together the app's way, from a profile's name or by hand, in every look, at 32, 48 and 128 px, in a mock header.
+- **Four shapes**, each a *field* (what the division's two colours fill, under its own light and shade) and a *rim* laid
+  over it, so a division never covers the iron:
+  - the heater: linked copies of the Shield's plain body;
+  - a round shield and a kite, new, made the same way: a flat oak field and an iron band a tenth of its size;
+  - the banner: linked copies of the Banner's plain body, its cloth the field, its crossbar the rim.
+  Every shape is framed the same way, square on its whole outline with a little room, so a division drawn over that
+  square meets every shape alike.
+- **Ten divisions as vector shapes** (`crest-divisions.json`): plain, per pale, per fess, per bend, per bend sinister,
+  quarterly, per chevron, per saltire, a chief and a pale. Each is the part that takes the second colour, in a unit
+  square over the shape; the field's mask clips it.
+- **Eight charges**: an oak leaf, new (rounded lobes, its stalk and a midrib, in the marks' walnut); and the lantern,
+  the candle, the open door, the signpost, the key, the hammer and the wheel, the marks the set already draws bare.
+- **Colours from the look**: two metals (the look's gold, its silver) and three colours (its accent, its second accent,
+  black), a metal always beside a colour, and the charge in the one it doesn't sit on, as heraldry keeps it so a crest
+  reads from far off. The rim takes the look's strong border, iron. Korcari draws it flat. The same name always
+  makes the same crest; *Try another* rolls again.
+- **Made by** *rig_crest.py* in marks.blend, into *Crest kit (Pass 28)*, past every starter (from x = 11), so no mark's
+  frame sees it; *render_crest.py* renders it with only the kit shown and persistent data off, and puts everything
+  back. *export_crest.py* writes `crest-<shape>-field` and `-rim`, and `crest-charge-<charge>`, at 32, 48 and 128, 1x
+  and 2x, shaded against the plain shield like the marks.
+- **What the first tries got wrong**: the round shield began as copies of the Roundel's oak targe, whose boards are cut
+  round by a cutter that isn't rendered, so they came out as a square of boards on its point; and the heater and banner
+  copies were first left where their originals stand, inside every Shield and Banner mark's frame, which the export's
+  clip check caught (*Ready*'s clip no longer ended on its still).
+- **Exported**: 96 masks (four shapes' fields and rims, eight charges, each at 32, 48 and 128, 1x and 2x), 761 KB in
+  all. Every one of the 378 masks from before is within 8 levels in 255 of the last export.
 
 ## The window's own kit, and company (Passes 29 to 34)
 Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney
