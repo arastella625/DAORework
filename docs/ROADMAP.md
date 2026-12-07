@@ -606,6 +606,12 @@ with a diagnosis and a way forward, not leave a player stuck. The owner saw a ra
   lists, and the roadmap page, where 0.6.x joins 0.7.0 and the release being built says so (ADR-0047 gains *Being
   built*). The PR checklist asks for the changelog, as the Definition of Done does. *Done.*
 
+**Found in review** *(added 2026-12-07, from the security review of P2.10-04)*.
+
+- P2.6-88 A `.dazip`'s `Manifest.xml` with a DOCTYPE is refused, when the mod is added and when it is turned on, so its
+  entities can't grow in memory or reach `AddIns.xml` ([#279](https://github.com/arastella625/DAORework/issues/279),
+  [ADR-0018](adr/0018-mod-safety.md)). A mod's XML is read one way, `ModXml`. *Done.*
+
 **Feeling quick** *(added 2026-11-06, the owner's wish, from clearing copies on a messy real library)*. Buttons don't
 always highlight, and during a wait it isn't clear whether to wait or press again. Measured on `RealScaleLibrary` (138 mods,
 made-up files, no real disk, so a real library is slower):
