@@ -1222,7 +1222,7 @@ In stages, as the frames are on every page:
 - **29a, three frames to choose from** (below, done);
 - **29b, the pick made for every piece** (below, done): the card, the panel, the sheet, the header's lower edge, the
   change banner and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
-- **29c, the test**: no seam at 100, 150 and 200% in every look and a custom one, the screen of 70 mods squinted,
+- **29c, the test** (below, the squint open): no seam at 100, 150 and 200% in every look and a custom one, the screen of 70 mods squinted,
   and Korcari's hairlines;
 - **29d, the window kit's ADR** (Proposed).
 
@@ -1269,7 +1269,24 @@ beside today's lines, in every look and a custom one, at 100, 150 and 200%.
   other mask is within a level of before); the window kit's repeating iron sets it to 1. Routing the dents through
   the coordinates for everyone was tried first and moved the Shield's marks, which dent in the Shield's space.
 - **Exported**: 14 masks, 39 KB.
-- **For the owner**: the change banner in iron or the header's gilt; the divider's knot; panels with one rule.
+- **The change banner keeps the iron** (the owner's word, 2026-12-08). The divider's knot and the panels' one rule
+  stay as drawn, as nothing was said against them.
+
+**29c, the test (2026-12-08)**, on the same page (its third version), with a *Strength* switch:
+- **No seam, anywhere**: each repeating piece is laid along an awkward length at 100, 150 and 200%, its repeats eased
+  to fit, tinted in Witch of the Wilds, Blood and Shadow, The Fade and a custom look. Every join of the 72 steps at
+  most 0.3 levels in 255 more than the piece's own neighbouring columns do.
+- **Drawn as one tiled brush**: the first try drew each repeat on its own at its eased, fractional place, and every
+  join showed a seam of up to 35 levels, a half-covered pixel where two repeats meet. CSS's `border-image` and a
+  tiled brush sample across the wrap and show none, so the window must draw each edge as one tiled brush, never one
+  image per repeat (for P2.11-04 and the window kit's ADR).
+- **Korcari**: no masks; a frame is a 1 px hairline in the look's strong border colour, 4.0:1 against the surface.
+- **The squint fails as the plan wrote it.** With a 3 px blur, the Mods screen of 70 mods steps from pixel to pixel
+  74 to 89% more than today's (Witch 0.89 to 1.55 levels, Blood and Shadow 0.89 to 1.57, The Fade 0.90 to 1.71); 38%
+  more with the frames at 60% opacity, 19% more at 40%, 46% more tinted in the border colour instead of the gold.
+  Today's frames are 1 px lines, so any frame you can see is busier. The strength is the looks' ornament opacity, a
+  number per look, not the art: **for the owner**, which strength reads right, or whether the test should allow
+  some busyness.
 
 ## Pass 30: The window kit, controls and their states
 - **Made**: the main, plain, quiet and danger buttons; the switch with its gem knob; tabs; the scrollbar; a progress
