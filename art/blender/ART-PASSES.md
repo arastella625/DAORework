@@ -1070,10 +1070,136 @@ panel at its real size with its words, in each look, quiet or gold, and the 2x m
   colour, so they sit back behind the words. The four scenes stay as they are. Korcari shows the words alone.
 
 ## Pass 28: Your crest (the parts kit)
-After its ADR and a place on the roadmap (see *Your crest* below).
+The kit first (the owner's go-ahead, 2026-12-07); the crest in the App waits for its ADR and a place on the roadmap
+(P2.12-01, proposed, after 1.0; see *Your crest* below).
 - Shield shapes from the Shield's family, the divisions as vector shapes, the charges from Pass 13's family (keys,
   hammers, wheels and more), and the headline marks hanging on it.
 - Every part reads at 24 px, and any crest made from the kit looks like the set.
+
+**Done (2026-12-07)**, previewed on the private *Pass 28 Your Crest* page: a crest maker that puts the real masks
+together the app's way, from a profile's name or by hand, in every look, at 32, 48 and 128 px, in a mock header.
+- **Four shapes**, each a *field* (what the division's two colours fill, under its own light and shade) and a *rim* laid
+  over it, so a division never covers the iron:
+  - the heater: linked copies of the Shield's plain body;
+  - a round shield and a kite, new, made the same way: a flat oak field and an iron band a tenth of its size;
+  - the banner: linked copies of the Banner's plain body, its cloth the field, its crossbar the rim.
+  Every shape is framed the same way, square on its whole outline with a little room, so a division drawn over that
+  square meets every shape alike.
+- **Ten divisions as vector shapes** (`crest-divisions.json`): plain, per pale, per fess, per bend, per bend sinister,
+  quarterly, per chevron, per saltire, a chief and a pale. Each is the part that takes the second colour, in a unit
+  square over the shape; the field's mask clips it.
+- **Eight charges**: an oak leaf, new (rounded lobes, its stalk and a midrib, in the marks' walnut); and the lantern,
+  the candle, the open door, the signpost, the key, the hammer and the wheel, the marks the set already draws bare.
+- **Colours from the look**: two metals (the look's gold, its silver) and three colours (its accent, its second accent,
+  black), a metal always beside a colour, and the charge in the one it doesn't sit on, as heraldry keeps it so a crest
+  reads from far off. The rim takes the look's strong border, iron. Korcari draws it flat. The same name always
+  makes the same crest; *Try another* rolls again.
+- **Made by** *rig_crest.py* in marks.blend, into *Crest kit (Pass 28)*, past every starter (from x = 11), so no mark's
+  frame sees it; *render_crest.py* renders it with only the kit shown and persistent data off, and puts everything
+  back. *export_crest.py* writes `crest-<shape>-field` and `-rim`, and `crest-charge-<charge>`, at 32, 48 and 128, 1x
+  and 2x, shaded against the plain shield like the marks.
+- **What the first tries got wrong**: the round shield began as copies of the Roundel's oak targe, whose boards are cut
+  round by a cutter that isn't rendered, so they came out as a square of boards on its point; and the heater and banner
+  copies were first left where their originals stand, inside every Shield and Banner mark's frame, which the export's
+  clip check caught (*Ready*'s clip no longer ended on its still).
+- **Sewn on the banner** (the owner's word, 2026-12-07: the solid charges looked stuck on to the linen): every charge
+  has a stitched drawing as well, as the Banner's own crests are, flat wool pieces each a hair above the last, edged in
+  cord (*stitched_charges.py*). The lantern, candle, door, signpost and oak leaf are cut as new pieces; the key, hammer
+  and wheel are copies of the Banner's own, freed from its cloth's drape and wind. The couching stitches are left off,
+  as on the Banner's crests since *Built properly*. The banner takes the stitched charges; the heater, round shield
+  and kite keep the solid ones, which suit wood and iron.
+- **Part of the cloth** (the owner's word, 2026-12-07: sewn, they still looked to float on top): each stitched charge
+  was laid where the crest maker shows it and raised onto the hanging cloth as it rendered, with the cloth a shadow
+  catcher for its shade, and its wool lit half from within. Better, but the owner's next word was that an artist would
+  go much further, and that some fold shades looked like a line drawn through the charge. That work is Pass 28 in
+  stages, as the crest is custom art people will look at closely:
+  - **28a, sewn into the cloth** (below, done);
+  - **28b, what reads up close** (below, done; re-scoped on the owner's word, 2026-12-07);
+  - **28c, light and colour** (below, done);
+  - **28d, the whole check** (below, done).
+- **28a, sewn into the cloth** (the owner's go-ahead, 2026-12-07), previewed before and after on the private *Pass 28a:
+  Sewn into the cloth* page:
+  - **Why the line**: the crest's wool was the Banner's (grey 0.3), made for dark charges on pale linen. Shaded
+    against the plain shield like every mask, it sat below the middle, so hard light drew every charge darker than the
+    colour chosen and doubled its fold shade, to black at the darkest. And the banner's folds were narrow pleats on a
+    2 cm grid, lightened at render time, so each met the charge as a crease.
+  - **The wool is as light as the linen** (*Wool grey (the crest's charge)*, 0.75, a little sheen; the Banner keeps
+    its own), as two cloths dyed differently are, so both meet the light alike and the tint shows each at its colour:
+    the charge's middle tone is now the linen's (0.69 and 0.70) and its darkest fold about the linen's (0.24 and
+    0.20, where it was 0). The glow from within is gone.
+  - **The cloth hangs with the charge sewn on** (*sew_into_cloth.py*): for each charge the kit's banner is settled
+    again as *rig_banner_drape.py* settles the Banner, but five times stiffer where the wool doubles it, so the folds
+    soften round the charge and run through it. Each settling is the cloth's shape key *Hanging (charge)*; the kit's
+    cloth has its own mesh for them, drawn whole and smoothed once rather than lightened. Twice as stiff looked more
+    like cloth but bent the wheel's spokes into curves and the lantern's ring out of round.
+  - **The charge follows the cloth**: cut every 8 mm and bound to the flat cloth (Surface Deform), it follows the folds
+    in all three directions. The gather draws it in, so it is laid a little wider first, until it hangs its size and
+    where the crest maker shows it (within 3%).
+  - **One hanging, two masks**: *render_crest.py* draws the banner's field with that charge's folds and shade (the
+    charge unseen by the camera but casting its shade, so the field is whole under it: a hole cut for it left a dark
+    seam where the two soft edges met) and the charge with the cloth a holdout (not drawn, but shading it), both in the
+    plain banner's frame, so its rim lies over them. The charge's shade now falls in the field's own colour, not a grey
+    laid over it. The charges stay flat in the file and hang only while it renders.
+  - **marks.blend** grows from 1.6 to 2.1 MB (the eight hangings); a render of the kit takes about six minutes.
+- **28b, what reads up close**, its findings on the private *Pass 28b: What reads up close* page. At 128@2x, the
+  biggest the crest shows, a pixel is about 5 mm of banner: the cord is about a pixel wide and a couching thread a
+  third of one. Each detail planned was tried on the lantern, rendered at four times the size and brought down the
+  export's way:
+  - **left out**, and why, unless the crest is ever shown much bigger: padding under the wool (the cord covers every
+    edge it rolls), couching stitches (bristles close up, a muddy dashed outline at 256, as Pass 14 found on the
+    Banner), a twisted cord (under a pixel), felt and linen texture (the same), and the seam's pucker (at 3% it
+    wrinkled the cloth and broke the charge; at 1% it didn't read and put the signpost 4% off its size);
+  - **made**: the kit renders at four times the scene's size (*render_crest.py*, *SUPER*) and the export brings it
+    down, each mask pixel the mean of 16, so cords and edges come out crisp and the folds smooth: the one change
+    that showed at 128. It takes about three minutes more. The round outlines are cut finer (a ring 48 sides, not
+    20: the lantern's ring showed its corners in the cord; the flame 40, an arch 24) and every cord is rounder
+    (*CORD_ROUND*, three steps a quarter, not one: four times bigger, the flats showed).
+- **28c, light and colour** (the owner's go-ahead, 2026-12-07; 0.45 her pick from the measures and the side-by-side
+  sheets). Every crest drawn in all three looks with tints (Korcari is drawn flat), every charge on the banner and the
+  heater in every pair of a metal and a colour, measured as the app draws it: how far a fold's shade falls below its
+  middle (CIE L\*, the median less the darkest 2%) and the contrast between the charge's and the field's middles.
+  - **Each part toned against itself** (*export_crest.py*): ADR-0052 §3 makes 50% the middle of one fixed render per
+    piece, and the kit had used the plain shield's. The linen sat far above that middle and the bare charges below
+    it, so a banner's two colours washed out together and a gold charge came out dull: 125 of the 240 banner pairs
+    whose colours allow 3:1 fell below it, and 71 on the heater. Now a shape's field and rim, and a charge, are each
+    toned against their own render, and the banner's fields and sewn charges against the plain banner's field (one
+    cloth; the wool is as light as the linen). Below 3:1: 32 on the banner and 4 on the heater, every pair at 99% of
+    the contrast its flat colours allow.
+  - **A soft fill** (*render_crest.py*, *FILL*): a sun from the eye, soft (40°), at 0.45 of the key's strength,
+    reaching the kit alone (light linking), so no mark, scene or backdrop changes. The banner's deepest fold fell
+    from 92 L\* below its middle to 48 (median 61 to 31), the line through the fold the owner saw; pairs below 3:1 fell
+    to 3 on the banner. Tried at 0.3, 0.4, 0.45, 0.6 and 1: at 0.6 no pair fell short, but the pleats all but went
+    and the banner read as flat felt; 1 is flat.
+  - **What the colours can't do**: some pairs miss 3:1 even as flat colour, so no lighting can fix them: gold beside
+    green or the accent in Witch of the Wilds and Korcari (1.8 and 2.8 flat) and gold beside green in The Fade
+    (2.8). The three that miss it as drawn are a silver key, candle and hammer on Witch's green (2.82 to 2.87).
+    They stay, in every look (the owner's word, 2026-12-08; see 28d).
+  - **Left for 28d**: seven of the eight bare charges are the marks' own renders, not lit by the kit's fill; the
+    candle's holds the deepest shade in the kit (93 L\* below its middle).
+- **28d, the whole check** (started 2026-12-07), on the private *Pass 28d: The Whole Check* page: every charge on every
+  shape and every division on every shape, each in all four looks at 128, 48 and 32, in any of the twelve pairs of a
+  metal and a colour, with each crest's contrast measured as the page draws it (its charge's middle against the field
+  part it stands out from least) and those under 3:1 marked:
+  - **Over a division**, the crest maker gives the charge the metal the field doesn't use, which leaves it metal on
+    metal over one half: all 144 division crests read soft that way (1.3 to 1.8:1), in every look and pair. The sheet
+    offers the charge counterchanged instead (the opposite colour on each half, as heralds often draw it): in accent
+    and silver none read soft (3.8:1 the least), and in Witch's green and silver, 3.1 as flat colours, 27 still do.
+  - **Plain fields**: in accent and silver every charge on every shape reads (4.4:1 the least); in Witch's green and
+    silver four fall just short (2.8 to 3.0).
+  - **Over a division, both** (the owner's word, 2026-12-08: keep what's there as an option, and add the
+    counterchange): the crest maker offers the charge *counterchanged* (each part's charge in the other part's colour)
+    or *the other metal* (one charge in the metal the field doesn't use). Counterchanged comes first, as it reads on
+    both parts; on a plain field the choice is greyed out.
+  - **The soft pairs stay in every look** (the owner's word, 2026-12-08): gold beside green or the accent in Witch of
+    the Wilds and Korcari, and gold beside green in The Fade, can still be chosen; the sheet marks them as reading
+    soft.
+  - **Nothing looks wrong** (the owner's word, 2026-12-08): Pass 28 is done.
+- **Exported**: 192 masks, 1.1 MB (1.3 after 28b, 1.4 before): four shapes' fields and rims and eight charges at
+  32, 48 and 128, and for the banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`),
+  the wool alone at 32 and 48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its
+  eight stitched charges, its plain field, and its rim by a few edge pixels, the smoothed cloth moving the frame a
+  hair) moved more than 8 levels in 255. 28b's sharper renders then moved every crest mask, by under a level on
+  average and only at the edges; 28c's toning and fill moved every crest mask. No other mask moved.
 
 ## The window's own kit, and company (Passes 29 to 34)
 Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney
@@ -1118,8 +1244,8 @@ the owner's word: the window kit, page emblems, the familiar and sound.
 - **The test**: 24 px, then motion off.
 
 ## Pass 33: The familiar
-- **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5): a lantern-moth, a raven, a
-  hedge-fox, or her own idea.
+- **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5), from a ferret, a lantern-moth, a
+  raven, a hedge-fox, sheep, or other animals like Dragon Age's (the owner's list, 2026-12-08).
 - **For the one she picks**: at rest, speaking, pointing and asleep, each a still with a clip within ADR-0057's budget,
   about 64 and 96 px.
 - **The test**: it's never louder than the guide's words, and its idle counts as the one loop on screen.

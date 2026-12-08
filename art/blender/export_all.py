@@ -33,6 +33,9 @@ Pass 27's pictures for empty places (the Places starter) are written as place-<n
 the plain shield (the same oak, iron and light); they have no body, so no -small or -bare.
 Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders each look's three layers, and
 export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
+Pass 28's crest kit: marks.blend's render_crest.py renders it, and export_crest.py writes crest-<shape>-field/-rim and
+crest-charge-<charge> at 32, 48 and 128, and the banner's sewn pairs, crest-banner-field-<charge> and
+crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128).
 """
 import functools
 import os
@@ -44,7 +47,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 RENDERS, EXPORT = os.path.join(HERE, "renders"), os.path.join(HERE, "export")
 PIECES = (("clasp.blend", "render_corners.py"), ("band.blend", "render_band.py"), ("marks.blend", "render_all_marks.py"),
-          ("marks.blend", "render_clips.py"),
+          ("marks.blend", "render_clips.py"), ("marks.blend", "render_crest.py"),
           ("atmosphere.blend", "render_backdrops.py"))
 
 CLASP, BAND = (34,), (80,)  # where they show, in device-independent pixels
@@ -273,10 +276,15 @@ def export_everything():
                 written += save_sizes(load(f"{name}-bare"), "mark", bare, small_sizes + big_sizes, f"{name}-bare")
     for place in PLACES[0]:
         written += save_sizes(load(f"mark-places-{place}"), "mark", bare, PLACES[1], f"place-{place}")
-    backdrops, path = {"__name__": "export_backdrops"}, os.path.join(HERE, "export_backdrops.py")
-    exec(compile(open(path, encoding="utf-8").read(), path, "exec"), backdrops)  # noqa: S102 (our own file)
     return (written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
-            + backdrops["export"](load, make_mask, write_png))
+            + beside("export_backdrops", load, make_mask, write_png) + beside("export_crest", load, middle, save_sizes))
+
+
+def beside(name, *helpers):
+    """Runs export() in a module beside this file (Pass 26's backdrops, Pass 28's crest kit) with these helpers."""
+    module, path = {"__name__": name}, os.path.join(HERE, f"{name}.py")
+    exec(compile(open(path, encoding="utf-8").read(), path, "exec"), module)  # noqa: S102 (our own file)
+    return module["export"](*helpers)
 
 
 if "--no-render" not in sys.argv:
