@@ -1186,8 +1186,11 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
     and silver none read soft (3.8:1 the least), and in Witch's green and silver, 3.1 as flat colours, 27 still do.
   - **Plain fields**: in accent and silver every charge on every shape reads (4.4:1 the least); in Witch's green and
     silver four fall just short (2.8 to 3.0).
-  - **For the owner**: anything that looks wrong on the sheet; whether the soft pairs stay in those looks; and whether
-    a charge over a division is counterchanged.
+  - **Over a division, both** (the owner's word, 2026-12-08: keep what's there as an option, and add the
+    counterchange): the crest maker offers the charge *counterchanged* (each part's charge in the other part's colour)
+    or *the other metal* (one charge in the metal the field doesn't use). Counterchanged comes first, as it reads on
+    both parts; on a plain field the choice is greyed out.
+  - **For the owner**: anything that looks wrong on the sheet, and whether the soft pairs stay in those looks.
 - **Exported**: 192 masks, 1.1 MB (1.3 after 28b, 1.4 before): four shapes' fields and rims and eight charges at
   32, 48 and 128, and for the banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`),
   the wool alone at 32 and 48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its
