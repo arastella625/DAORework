@@ -28,6 +28,8 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
    stops before anything is backed up or written, and says the file changed after the plan was made. What is read again
    replaces what was remembered, so the plan made next sees each file as it is. A wrong remembered hash can therefore
    only make a plan that is then refused: it can never let a player's file be written over or recorded as a mod's.
+   A hash read from the file a moment ago, and not yet given out from memory, isn't read twice: it is as fresh as a plan
+   was before this decision, so a command that plans and applies at once reads each file once.
 4. **A hash is only remembered when the file has settled**: its last write is at least two seconds older than the
    moment it was hashed, and its length and time are the same after the read as before it. A file still being written,
    or written twice within one tick, is hashed every time until it has settled.
@@ -36,7 +38,7 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
 
 ## Consequences
 - A refresh after a change reads only the files that changed, and planning a change reads none it read before. The rest
-  cost one look at their size and time. Applying a change reads every file its plan relied on, as planning did before.
+  cost one look at their size and time. Applying a change reads again each file whose hash its plan took from memory.
 - A file changed in a way that keeps its size and time, after it settled, shows as it was until it changes again, a
   change reads it again, or DAORework starts again. *Found in your game* can then match it to the wrong Library mod,
   and a change planned from it is refused with "changed after the plan was made", which leaves everything as it was
@@ -45,7 +47,8 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
   clock runs behind, a file written a moment ago can look settled already; the check before a change still catches it.
 - Memory grows by one small entry for each file hashed, a few megabytes for tens of thousands of files, until
   DAORework closes. A file that is gone leaves its entry behind, which costs nothing but its size.
-- The command line runs one command a process, so it remembers nothing between commands: no gain there, and no risk.
+- The command line runs one command a process, so it remembers nothing between commands and reads each file once, as
+  before: no gain there, and no risk.
 - The second half of P2.6-50, a swap that moves files instead of copying and backing them up (ADR-0039), is not part
   of this decision.
 

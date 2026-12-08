@@ -9,7 +9,8 @@ namespace DAORework.Infrastructure.Mods;
 /// <summary>
 /// A file's hash, kept while its length and last-write time stay the same (ADR-0062), so reading an unchanged file again
 /// costs one look at its size and time. Only for reading and planning: right before a change, <see cref="ReadAgainAsync"/>
-/// reads every file the plan relied on and puts what it finds in place of what was kept.
+/// reads every file the plan relied on and puts what it finds in place of what was kept. A hash read a moment ago and
+/// never yet taken from memory isn't read twice, so a command that plans and applies at once reads each file once.
 /// </summary>
 public sealed class RememberedHashes(IFileSystem fileSystem, TimeProvider clock) : IFreshHashes
 {
@@ -50,8 +51,13 @@ public sealed class RememberedHashes(IFileSystem fileSystem, TimeProvider clock)
     private async Task<string> HashAsync(string path, bool readAgain, CancellationToken cancellationToken)
     {
         var before = Stamp(path);
-        if (!readAgain && _hashes.TryGetValue(path, out var known) && known.Stamp == before)
+        if (_hashes.TryGetValue(path, out var known) && known.Stamp == before && !(readAgain && known.Taken))
         {
+            if (!readAgain && !known.Taken)
+            {
+                _hashes[path] = known with { Taken = true };
+            }
+
             return known.Sha256;
         }
 
@@ -76,5 +82,6 @@ public sealed class RememberedHashes(IFileSystem fileSystem, TimeProvider clock)
 
     private readonly record struct FileStamp(long Length, DateTime Written);
 
-    private sealed record Remembered(FileStamp Stamp, string Sha256);
+    // Taken: whether the hash has been given out from memory since it was read; only then is it read again.
+    private sealed record Remembered(FileStamp Stamp, string Sha256, bool Taken = false);
 }

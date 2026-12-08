@@ -83,10 +83,11 @@ public sealed class RememberedHashesTests
     }
 
     [Fact]
-    public async Task ReadingAgain_ReadsTheFileWhateverIsRemembered_AndPutsWhatItFindsInItsPlace()
+    public async Task ReadingAgain_AHashTakenFromMemory_IsReadAgain_AndWhatItFindsTakesItsPlace()
     {
         Write("hair v1", _anHourAgo);
         await HashAsync();
+        await HashAsync(); // Taken from memory.
         Write("hair v2", _anHourAgo);
 
         var folder = _fileSystem.Path.GetDirectoryName(_path)!;
@@ -94,6 +95,18 @@ public sealed class RememberedHashesTests
 
         Assert.Equal(Sha("hair v2"), Assert.Single(readAgain).Value);
         Assert.Equal(Sha("hair v2"), await HashAsync());
+    }
+
+    [Fact]
+    public async Task ReadingAgain_AHashJustReadAndNeverTakenFromMemory_IsNotReadTwice()
+    {
+        Write("hair v1", _anHourAgo);
+        await HashAsync(); // Read, as a command plans.
+        Write("hair v2", _anHourAgo);
+
+        var readAgain = await _hashes.ReadAgainAsync(_fileSystem.Path.GetDirectoryName(_path)!, ["hair.dds"], CancellationToken.None);
+
+        Assert.Equal(Sha("hair v1"), readAgain.Value["hair.dds"]); // The same guarantee as before ADR-0062: read once, at planning.
     }
 
     [Fact]
