@@ -7,6 +7,7 @@ using DAORework.Application;
 using DAORework.Application.Abstractions;
 using DAORework.Core.Common;
 using DAORework.Infrastructure;
+using DAORework.Infrastructure.Mods;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -39,6 +40,7 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
+        services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
     }
 
@@ -48,6 +50,9 @@ internal sealed class AppTestHost : IDisposable
     public static string InstallDirectory { get; } = Path.Combine(SteamLibrary, "steamapps", "common", "Dragon Age Ultimate Edition");
 
     public FakeRecycleBin RecycleBin { get; }
+
+    /// <summary>Gets how many times the Library was read in full, once anything has asked for it.</summary>
+    public CountingModLibrary? LibraryReads { get; private set; }
 
     public MockFileSystem FileSystem { get; } = new();
 

@@ -56,7 +56,10 @@ public static class DependencyInjection
         services.AddSingleton<IApplyJournalStore, FileApplyJournalStore>();
         services.AddSingleton<IDeploymentWriter, DocumentsDeploymentWriter>();
         services.AddSingleton<ILibraryFileReader, LibraryFileReader>();
-        services.AddSingleton<IModLibrary, FolderModLibrary>();
+        services.AddSingleton<FolderModLibrary>();
+        services.AddSingleton(sp => new SharedLibraryReading(sp.GetRequiredService<FolderModLibrary>()));
+        services.AddSingleton<IModLibrary>(sp => sp.GetRequiredService<SharedLibraryReading>());
+        services.AddSingleton<ILibraryReading>(sp => sp.GetRequiredService<SharedLibraryReading>());
         services.AddSingleton<IModRemover, LibraryRemover>();
         services.AddSingleton<IRecycleBin, ShellRecycleBin>();
         services.AddSingleton<IWindowLock, DataFolderWindowLock>();
