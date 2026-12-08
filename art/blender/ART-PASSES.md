@@ -1115,8 +1115,7 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   stages, as the crest is custom art people will look at closely:
   - **28a, sewn into the cloth** (below, done);
   - **28b, what reads up close** (below, done; re-scoped on the owner's word, 2026-12-07);
-  - **28c, light and colour**: a soft fill that lights only the kit (light linking), and a measured test that no fold
-    goes too dark under any two colours in any look;
+  - **28c, light and colour** (below, done);
   - **28d, the whole check**: every charge on every shape, division, look and size on one sheet, for the owner's word.
 - **28a, sewn into the cloth** (the owner's go-ahead, 2026-12-07), previewed before and after on the private *Pass 28a:
   Sewn into the cloth* page:
@@ -1155,12 +1154,34 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
     that showed at 128. It takes about three minutes more. The round outlines are cut finer (a ring 48 sides, not
     20: the lantern's ring showed its corners in the cord; the flame 40, an arch 24) and every cord is rounder
     (*CORD_ROUND*, three steps a quarter, not one: four times bigger, the flats showed).
-- **Exported**: 192 masks, 1.3 MB (1.4 before 28b's sharper renders): four shapes' fields and rims and eight charges at 32, 48 and 128, and for the
-  banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`), the wool alone at 32 and
-  48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its eight stitched charges,
-  its plain field, and its rim by a few edge pixels, the smoothed cloth moving the frame a hair) moved more than 8
-  levels in 255. 28b's sharper renders then moved every crest mask, by under a level on average and only at the
-  edges; no other mask moved.
+- **28c, light and colour** (the owner's go-ahead, 2026-12-07; 0.45 her pick from the measures and the side-by-side
+  sheets). Every crest drawn in all three looks with tints (Korcari is drawn flat), every charge on the banner and the
+  heater in every pair of a metal and a colour, measured as the app draws it: how far a fold's shade falls below its
+  middle (CIE L\*, the median less the darkest 2%) and the contrast between the charge's and the field's middles.
+  - **Each part toned against itself** (*export_crest.py*): ADR-0052 §3 makes 50% the middle of one fixed render per
+    piece, and the kit had used the plain shield's. The linen sat far above that middle and the bare charges below
+    it, so a banner's two colours washed out together and a gold charge came out dull: 125 of the 240 banner pairs
+    whose colours allow 3:1 fell below it, and 71 on the heater. Now a shape's field and rim, and a charge, are each
+    toned against their own render, and the banner's fields and sewn charges against the plain banner's field (one
+    cloth; the wool is as light as the linen). Below 3:1: 32 on the banner and 4 on the heater, every pair at 99% of
+    the contrast its flat colours allow.
+  - **A soft fill** (*render_crest.py*, *FILL*): a sun from the eye, soft (40°), at 0.45 of the key's strength,
+    reaching the kit alone (light linking), so no mark, scene or backdrop changes. The banner's deepest fold fell
+    from 92 L\* below its middle to 48 (median 61 to 31), the line through the fold the owner saw; pairs below 3:1 fell
+    to 3 on the banner. Tried at 0.3, 0.4, 0.45, 0.6 and 1: at 0.6 no pair fell short, but the pleats all but went
+    and the banner read as flat felt; 1 is flat.
+  - **What the colours can't do**: some pairs miss 3:1 even as flat colour, so no lighting can fix them: gold beside
+    green or the accent in Witch of the Wilds (1.7 to 2.9) and gold beside green in The Fade (2.6 to 2.9). The three
+    that miss it as drawn are a silver key, candle and hammer on Witch's green (2.82 to 2.87). Whether those pairs
+    stay is the owner's call (the crest maker's colour question).
+  - **Left for 28d**: seven of the eight bare charges are the marks' own renders, not lit by the kit's fill; the
+    candle's holds the deepest shade in the kit (93 L\* below its middle).
+- **Exported**: 192 masks, 1.1 MB (1.3 after 28b, 1.4 before): four shapes' fields and rims and eight charges at
+  32, 48 and 128, and for the banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`),
+  the wool alone at 32 and 48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its
+  eight stitched charges, its plain field, and its rim by a few edge pixels, the smoothed cloth moving the frame a
+  hair) moved more than 8 levels in 255. 28b's sharper renders then moved every crest mask, by under a level on
+  average and only at the edges; 28c's toning and fill moved every crest mask. No other mask moved.
 
 ## The window's own kit, and company (Passes 29 to 34)
 Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney

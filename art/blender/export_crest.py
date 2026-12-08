@@ -7,8 +7,8 @@ already draws bare. For the banner, each charge is sewn into the cloth and hangs
 from one hanging in the banner's own frame: crest-banner-field-<charge>, the banner's field with that charge's folds
 and shade (drawn whole under the charge), and crest-charge-<charge>-stitched, the charge, laid over it as it is,
 not placed like the others. Both with the wool alone at 32 and 48 and whole at 128 (ADR-0052 §4). Every size at 1x and
-2x, shaded against the plain shield like the marks, since the kit is the same oak, iron and linen. The divisions are
-vector shapes, in crest-divisions.json beside this file."""
+2x, each part shaded against its own plain render (see export()). The divisions are vector shapes, in
+crest-divisions.json beside this file."""
 SIZES = (32, 48, 128)  # beside the profile's name, in the header, and on *Make it mine*
 SMALL, BIG = (32, 48), (128,)
 SHAPES = ("heater", "round", "kite", "banner")
@@ -25,15 +25,21 @@ CHARGES = {  # charge: its render, in renders/
 
 
 def export(load, middle, save_sizes):
-    """Writes every part at every size with export_all.py's own load, middle and save_sizes."""
-    ref, written = middle("mark-shield-plain"), []
+    """Writes every part at every size with export_all.py's own load, middle and save_sizes. Each part is shaded
+    against its own plain render (ADR-0052 §3: 50% is the middle of one fixed render per piece), so the colour chosen
+    is the colour its middle tone shows: a shape's field and rim against themselves, a charge against itself, and the
+    banner's fields and sewn charges against the plain banner's field (one cloth, one tone; the wool is as light as
+    the linen). Shaded against the plain shield, the linen sat far above the middle and the bare charges below it,
+    so a banner's two colours washed out together and a gold charge came out dull."""
+    written, cloth = [], middle("crest/shape-banner-field")
     for shape in SHAPES:
         for part in ("field", "rim"):
-            written += save_sizes(load(f"crest/shape-{shape}-{part}"), "mark", ref, SIZES, f"crest-{shape}-{part}")
+            drawn = f"crest/shape-{shape}-{part}"
+            written += save_sizes(load(drawn), "mark", middle(drawn), SIZES, f"crest-{shape}-{part}")
     for charge, render in CHARGES.items():
-        written += save_sizes(load(render), "mark", ref, SIZES, f"crest-charge-{charge}")
+        written += save_sizes(load(render), "mark", middle(render), SIZES, f"crest-charge-{charge}")
         for drawn, name in ((f"crest/stitched-{charge}", f"crest-charge-{charge}-stitched"),
                             (f"crest/stitched-{charge}-field", f"crest-banner-field-{charge}")):
-            written += save_sizes(load(f"{drawn}-small"), "mark", ref, SMALL, name)
-            written += save_sizes(load(drawn), "mark", ref, BIG, name)
+            written += save_sizes(load(f"{drawn}-small"), "mark", cloth, SMALL, name)
+            written += save_sizes(load(drawn), "mark", cloth, BIG, name)
     return written

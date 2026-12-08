@@ -112,15 +112,18 @@ and stops if a drawing is over):
   after it, so the wind moves the hanging cloth. The Roundel's characters are made by *rig_roundel.py*: change
   *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
 - Your crest's parts kit (Pass 28) is *Crest kit (Pass 28)*, made by *rig_crest.py*: the heater and banner are linked
-  copies of the plain bodies (the banner's cloth its own copy), moved past every starter; the round shield, the kite
-  and the oak leaf are made there. Each part is marked *field*, *rim* or *charge*; the stitched charges for the banner
-  (*stitched_charges.py*) are marked *wool* or *cord*, each charge's pieces a list of outlines there, laid flat over
-  the kit's banner. *sew_into_cloth.py* settles the kit's cloth again with each charge sewn on, into its shape key
-  *Hanging (charge)* (change *STIFF* there for how much a charge bends with the folds), and lays the charge a little
-  wider so it hangs its size. *render_crest.py* renders the kit alone, at four times the scene's size (*SUPER*; the
-  export brings it down), and hangs each charge with its cloth only while it renders (kept hanging, its cut meshes
-  made the file 4 MB larger), so in the file the charges lie flat above the folds and the cloth shows its first
-  hanging. Anything left inside a starter's frame shows in every one of its marks, so keep the kit where it is.
+  copies of the plain bodies (the banner's cloth its own copy), moved past every starter; the round shield, the kite and
+  the oak leaf are made there. Each part is marked *field*, *rim* or *charge*; the stitched charges for the banner
+  (*stitched_charges.py*) are marked *wool* or *cord*, each charge's pieces a list of outlines there, laid flat over the
+  kit's banner. *sew_into_cloth.py* settles the kit's cloth again with each charge sewn on, into its shape key *Hanging
+  (charge)* (change *STIFF* there for how much a charge bends with the folds), and lays the charge a little wider so it
+  hangs its size. *render_crest.py* renders the kit alone, at four times the scene's size (*SUPER*; the export brings it
+  down) with a soft fill from the eye that lights the kit alone (*FILL*: higher, the folds go flat; lower, their shade
+  goes near black once tinted), and hangs each charge with its cloth only while it renders (kept hanging, its cut meshes
+  made the file 4 MB larger), so in the file the charges lie flat above the folds and the cloth shows its first hanging.
+  Anything left inside a starter's frame shows in every one of its marks, so keep the kit where it is. *export_crest.py*
+  tones each part against its own plain render, and the banner's fields and sewn charges against the plain banner's
+  field.
 - Pass 27's pictures for empty places are a fifth starter, *Places*, made by *rig_places.py* (it runs
   *rig_moments.py* first). Places has no body: each mark is a whole small scene, fitted into the frame by the empty
   named *Places: <mark> (the scene)*. The bookcase, the keys and locks, the ledger and the compass on its map are made
