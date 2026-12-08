@@ -48,8 +48,8 @@ public sealed partial class AddInPriorityViewModel : PageViewModel
                     return;
                 }
 
-                if (!(await _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token)).TryGetValue(out var profile, out var error)
-                    || !(await _findAddInClashes.ExecuteAsync(profile.UserDocumentsDirectory, token)).TryGetValue(out var report, out error))
+                if (!(await Task.Run(() => _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token), token)).TryGetValue(out var profile, out var error)
+                    || !(await Task.Run(() => _findAddInClashes.ExecuteAsync(profile.UserDocumentsDirectory, token), token)).TryGetValue(out var report, out error))
                 {
                     if (profileName == _profileName)
                     {

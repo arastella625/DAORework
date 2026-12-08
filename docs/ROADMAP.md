@@ -276,7 +276,7 @@ platform item was carried into Phase 2.*
 
 **Status: in progress.** Releases `v0.3.1` to `v0.6.0` came from this work (see [CHANGELOG.md](../CHANGELOG.md)). Open:
 P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)),
-P2.6-44, P2.6-48 and P2.6-50, and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
+P2.6-44 and P2.6-50, and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
 been added to Phase 2.5 after 0.3.0.
 
 **Scheduled on 2026-11-04 (P2.6-11):** the owner accepted ADR-0031, ADR-0033 and ADR-0034 and asked for work towards a
@@ -642,7 +642,11 @@ Each stage is worth having alone, and they go in this order, so the wait is expl
   *Done ([ADR-0059](adr/0059-one-reading-of-the-library.md)): turning one mod on read the whole Library 5 times and now reads it
   twice, once for the backup and once for every panel; picking a profile went from 4 reads to 1. The documents folder is
   still read by more than one panel.*
-- P2.6-48 Keep the window free: reading, comparing and planning run off the window's thread.
+- P2.6-48 Keep the window free: reading, comparing and planning run off the window's thread. *Done
+  ([ADR-0061](adr/0061-the-windows-thread-only-shows.md)): every view model runs its use cases off the window's thread, and
+  changes too. Picking a profile, and planning, applying and refreshing after turning a mod on, reach no file on it at real
+  scale; before, about 60 places in 35 view models did. The Mods tab's refreshes run one at a time, so the latest shows.
+  Comparing done inside a view model, such as finding copies, still runs on the window's thread.*
 - P2.6-49 Long lists: only the rows on screen are built, and a row is kept when its mod hasn't changed, so search and
   scrolling don't depend on how many mods there are. *Done for your mods' list: a search keystroke went from about 0.35 s to
   0.03 s, and reading an unchanged Library from about 0.6 s to 0.17 s. The owner tried both on a real library: scrolling is fine, though

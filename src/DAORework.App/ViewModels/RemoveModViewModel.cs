@@ -52,7 +52,7 @@ public sealed partial class RemoveModViewModel : PageViewModel
             ReportSuccess(string.Empty);
             var folders = await ProfileDocuments.FoldersAsync(_getProfile, _profileName, token);
             var request = new PlanRemoveModRequest(row.Id, folders.IsSuccess ? folders.Value.Documents : null, folders.IsSuccess ? folders.Value.Install : null);
-            if ((await _plan.ExecuteAsync(request, token)).TryGetValue(out var preview, out var error))
+            if ((await Task.Run(() => _plan.ExecuteAsync(request, token), token)).TryGetValue(out var preview, out var error))
             {
                 Show(preview, request);
             }
@@ -107,7 +107,7 @@ public sealed partial class RemoveModViewModel : PageViewModel
     /// <returns>Whether the preview was shown again, or an error, so nothing goes.</returns>
     private async Task<bool> ChangedAsync((RemoveModPreview Preview, PlanRemoveModRequest Request) pending, CancellationToken cancellationToken)
     {
-        if (!(await _plan.ExecuteAsync(pending.Request, cancellationToken)).TryGetValue(out var fresh, out var error))
+        if (!(await Task.Run(() => _plan.ExecuteAsync(pending.Request, cancellationToken), cancellationToken)).TryGetValue(out var fresh, out var error))
         {
             Clear();
             ReportError(error);

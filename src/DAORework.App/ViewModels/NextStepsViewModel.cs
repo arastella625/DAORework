@@ -60,7 +60,7 @@ public sealed partial class NextStepsViewModel : PageViewModel
                     return;
                 }
 
-                if (!(await _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token)).TryGetValue(out var profile, out var error))
+                if (!(await Task.Run(() => _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token), token)).TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
                     HasContent = true;
@@ -106,7 +106,7 @@ public sealed partial class NextStepsViewModel : PageViewModel
 
     private async Task<Error?> AddDxvkStepAsync(RuntimeProfile profile, CancellationToken cancellationToken)
     {
-        if (!(await _detectKnownItems.ExecuteAsync(new DetectKnownItemsRequest(profile), cancellationToken)).TryGetValue(out var scan, out var error))
+        if (!(await Task.Run(() => _detectKnownItems.ExecuteAsync(new DetectKnownItemsRequest(profile), cancellationToken), cancellationToken)).TryGetValue(out var scan, out var error))
         {
             return error;
         }
@@ -131,7 +131,7 @@ public sealed partial class NextStepsViewModel : PageViewModel
             return null;
         }
 
-        if (!(await _readHandover.ExecuteAsync(profile.UserDocumentsDirectory, cancellationToken)).TryGetValue(out var handover, out var error))
+        if (!(await Task.Run(() => _readHandover.ExecuteAsync(profile.UserDocumentsDirectory, cancellationToken), cancellationToken)).TryGetValue(out var handover, out var error))
         {
             return error;
         }

@@ -241,6 +241,7 @@ Initial catalog (matching today's features):
 ### 9.2 GUI (Phase 1, [ADR-0010](adr/0010-gui-avalonia-in-phase-1.md))
 - A separate `DAORework.App` project on **Avalonia**, so a later Linux port stays possible. It starts as the first Phase 1 task and is the primary way to use the tool; the CLI remains for scripting, support bundles and CI.
 - View models hold presentation state only. Each page maps user input to one use case and renders its `Result`, exactly as a CLI command does.
+- The window's thread only shows things ([ADR-0061](adr/0061-the-windows-thread-only-shows.md)). A view model runs each use case with `Task.Run`, builds its request first from what the window shows, and changes its rows only after the await. The Mods tab's refreshes run one at a time (`PanelRefreshes`).
 - `DAORework.App.Tests` runs on the Avalonia headless platform: screenshot tests for each page and interaction tests for the main flows.
 - It consumes **the same Application use cases**. If the GUI needs logic that the CLI does not have, that logic goes into a use case, never into the view model.
 - Colors, fonts and motifs come from theme tokens only ([ADR-0016](adr/0016-gui-themes.md)). Views use `{DynamicResource ...}` and never name a color. *Witch of the Wilds* is the default theme, and the user can choose another on the Settings page. A user's own look (a background picture and an accent color over a theme) can be set app-wide or per launch profile ([ADR-0017](adr/0017-custom-looks.md)).

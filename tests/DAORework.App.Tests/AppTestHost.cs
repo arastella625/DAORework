@@ -54,7 +54,7 @@ internal sealed class AppTestHost : IDisposable
     /// <summary>Gets how many times the Library was read in full, once anything has asked for it.</summary>
     public CountingModLibrary? LibraryReads { get; private set; }
 
-    public MockFileSystem FileSystem { get; } = new();
+    public WatchedFileSystem FileSystem { get; } = new();
 
     public FakeKnownFolders KnownFolders { get; } = new();
 

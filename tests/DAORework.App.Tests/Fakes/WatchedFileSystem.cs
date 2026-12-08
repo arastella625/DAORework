@@ -1,0 +1,47 @@
+using System.Diagnostics;
+using System.IO.Abstractions;
+using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Threading;
+
+namespace DAORework.App.Tests.Fakes;
+
+/// <summary>
+/// A made-up disk that, while <see cref="Watching"/>, notes the window's code that reached a file on the window's thread
+/// (ADR-0061). Every file, folder and stream is reached through one of the members below.
+/// </summary>
+public sealed class WatchedFileSystem : MockFileSystem
+{
+    private readonly HashSet<string> _onWindowThread = new(StringComparer.Ordinal);
+
+    public bool Watching { get; set; }
+
+    /// <summary>Gets the methods of the window's code that reached a file on its thread while watched, by name.</summary>
+    public IReadOnlyCollection<string> OnWindowThread => _onWindowThread;
+
+    public override IFile File => Note(base.File);
+
+    public override IDirectory Directory => Note(base.Directory);
+
+    public override IFileInfoFactory FileInfo => Note(base.FileInfo);
+
+    public override IDirectoryInfoFactory DirectoryInfo => Note(base.DirectoryInfo);
+
+    public override IFileStreamFactory FileStream => Note(base.FileStream);
+
+    private T Note<T>(T member)
+    {
+        if (Watching && Dispatcher.UIThread.CheckAccess())
+        {
+            _onWindowThread.Add(WindowCode());
+        }
+
+        return member;
+    }
+
+    // The nearest of the window's own methods: an async method shows as its state machine, named after the method.
+    private static string WindowCode() =>
+        new StackTrace().GetFrames()
+            .Select(f => f.GetMethod()?.DeclaringType?.FullName)
+            .FirstOrDefault(t => t?.StartsWith("DAORework.App.", StringComparison.Ordinal) == true && !t.StartsWith("DAORework.App.Tests", StringComparison.Ordinal))
+            ?? "somewhere outside the window's code";
+}

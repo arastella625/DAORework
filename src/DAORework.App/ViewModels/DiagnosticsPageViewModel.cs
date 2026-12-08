@@ -73,7 +73,8 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _exportSupportBundle.ExecuteAsync(new ExportSupportBundleRequest(ProfileName), token);
+                var request = new ExportSupportBundleRequest(ProfileName); // Read here, on the window's thread.
+                var result = await Task.Run(() => _exportSupportBundle.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var path, out var error))
                 {
                     ReportError(error);
@@ -95,15 +96,16 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var profileResult = await _getProfile.ExecuteAsync(new GetProfileRequest(ProfileName), token);
+                var request = new GetProfileRequest(ProfileName); // Read here, on the window's thread.
+                var profileResult = await Task.Run(() => _getProfile.ExecuteAsync(request, token), token);
                 if (!profileResult.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
-                var report = (await _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), token)).Value;
-                ReportPath = await _reportWriter.WriteAsync(report, token);
+                var report = (await Task.Run(() => _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), token), token)).Value;
+                ReportPath = await Task.Run(() => _reportWriter.WriteAsync(report, token), token);
 
                 Issues.Clear();
                 foreach (var issue in report.Issues)

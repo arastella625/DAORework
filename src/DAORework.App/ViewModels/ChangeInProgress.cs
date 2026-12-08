@@ -66,7 +66,8 @@ public sealed partial class ChangeInProgress : ObservableObject
         IsRunning = true;
         try
         {
-            return await work(new Progress<ChangeSteps>(Show));
+            var progress = new Progress<ChangeSteps>(Show); // Made here, so its reports come back to the window.
+            return await Task.Run(() => work(progress)); // Off the window's thread (ADR-0061).
         }
         finally
         {
