@@ -1116,7 +1116,7 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   - **28a, sewn into the cloth** (below, done);
   - **28b, what reads up close** (below, done; re-scoped on the owner's word, 2026-12-07);
   - **28c, light and colour** (below, done);
-  - **28d, the whole check** (below, with the owner).
+  - **28d, the whole check** (below, done).
 - **28a, sewn into the cloth** (the owner's go-ahead, 2026-12-07), previewed before and after on the private *Pass 28a:
   Sewn into the cloth* page:
   - **Why the line**: the crest's wool was the Banner's (grey 0.3), made for dark charges on pale linen. Shaded
@@ -1193,7 +1193,7 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   - **The soft pairs stay in every look** (the owner's word, 2026-12-08): gold beside green or the accent in Witch of
     the Wilds and Korcari, and gold beside green in The Fade, can still be chosen; the sheet marks them as reading
     soft.
-  - **For the owner**: anything that looks wrong on the sheet.
+  - **Nothing looks wrong** (the owner's word, 2026-12-08): Pass 28 is done.
 - **Exported**: 192 masks, 1.1 MB (1.3 after 28b, 1.4 before): four shapes' fields and rims and eight charges at
   32, 48 and 128, and for the banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`),
   the wool alone at 32 and 48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its
