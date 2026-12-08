@@ -1,6 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.Security.Cryptography;
 using System.Text;
+using DAORework.Core.Diagnostics;
 using DAORework.Infrastructure.Mods;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -79,6 +80,30 @@ public sealed class RememberedHashesTests
         Write("hair v2", _now.AddDays(1));
 
         Assert.Equal(Sha("hair v2"), await HashAsync());
+    }
+
+    [Fact]
+    public async Task ReadingAgain_ReadsTheFileWhateverIsRemembered_AndPutsWhatItFindsInItsPlace()
+    {
+        Write("hair v1", _anHourAgo);
+        await HashAsync();
+        Write("hair v2", _anHourAgo);
+
+        var folder = _fileSystem.Path.GetDirectoryName(_path)!;
+        var readAgain = (await _hashes.ReadAgainAsync(folder, ["hair.dds", "gone.dds"], CancellationToken.None)).Value;
+
+        Assert.Equal(Sha("hair v2"), Assert.Single(readAgain).Value);
+        Assert.Equal(Sha("hair v2"), await HashAsync());
+    }
+
+    [Fact]
+    public async Task ReadingAgain_AFileThatCanNotBeRead_Fails()
+    {
+        _fileSystem.AddFile(_path, new MockFileData("hair") { AllowedFileShare = FileShare.None });
+
+        var result = await _hashes.ReadAgainAsync(_fileSystem.Path.GetDirectoryName(_path)!, ["hair.dds"], CancellationToken.None);
+
+        Assert.Equal(DiagnosticCodes.ModApplyFailed, result.Error!.Code);
     }
 
     [Fact]

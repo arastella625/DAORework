@@ -21,20 +21,28 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
 2. **Only reading and planning use it:** `DocumentsScanner` (*Found in your game*, planning a change or an adoption) and
    `InstallFolderFiles.HashAsync` (the Fixes tab). Every check made right before a file is written, moved, deleted,
    backed up or restored hashes it fresh, as before: `DocumentsDeploymentWriter`, `DocumentsFileMover`,
-   `FolderDeploymentBackupStore`, `BackupRestorer`, `MovedFileRestorer`, the Library and the importer. A plan records
-   the hash each target must still have, and the change refuses a file that no longer has it, so a wrong remembered hash
-   can only make a plan that is then refused. It can never let a player's file be written over.
-3. **A hash is only remembered when the file has settled**: its last write is at least two seconds older than the
+   `FolderDeploymentBackupStore`, `BackupRestorer`, `MovedFileRestorer`, the Library and the importer.
+3. **Before a change starts, every file its plan relied on is read again** (`PlanHashesCheck`, through
+   `IFreshHashes`). A writer checks the files it changes, but a plan also records files it leaves alone: those already as
+   the mod has them, and those adopted where they are. If one of those no longer has the hash the plan took, the change
+   stops before anything is backed up or written, and says the file changed after the plan was made. What is read again
+   replaces what was remembered, so the plan made next sees each file as it is. A wrong remembered hash can therefore
+   only make a plan that is then refused: it can never let a player's file be written over or recorded as a mod's.
+4. **A hash is only remembered when the file has settled**: its last write is at least two seconds older than the
    moment it was hashed, and its length and time are the same after the read as before it. A file still being written,
    or written twice within one tick, is hashed every time until it has settled.
-4. **Nothing is saved.** The first read after DAORework starts hashes every file, as before, so a change made while
+5. **Nothing is saved.** The first read after DAORework starts hashes every file, as before, so a change made while
    DAORework was closed is always seen.
 
 ## Consequences
-- A refresh after a change reads only the files that changed. The rest cost one look at their size and time.
-- A file changed in a way that keeps its size and time, after it settled, shows as it was until it changes again or
-  DAORework starts again. *Found in your game* can then match it to the wrong Library mod, and a change planned from
-  it is refused with "changed after the plan was made", which leaves everything as it was.
+- A refresh after a change reads only the files that changed, and planning a change reads none it read before. The rest
+  cost one look at their size and time. Applying a change reads every file its plan relied on, as planning did before.
+- A file changed in a way that keeps its size and time, after it settled, shows as it was until it changes again, a
+  change reads it again, or DAORework starts again. *Found in your game* can then match it to the wrong Library mod,
+  and a change planned from it is refused with "changed after the plan was made", which leaves everything as it was
+  and puts the right hash in memory for the next plan.
+- Settling is measured with this PC's clock against the time the file's own drive stamped. On a network drive whose
+  clock runs behind, a file written a moment ago can look settled already; the check before a change still catches it.
 - Memory grows by one small entry for each file hashed, a few megabytes for tens of thousands of files, until
   DAORework closes. A file that is gone leaves its entry behind, which costs nothing but its size.
 - The command line runs one command a process, so it remembers nothing between commands: no gain there, and no risk.

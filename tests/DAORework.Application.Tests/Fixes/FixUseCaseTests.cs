@@ -221,7 +221,7 @@ public sealed class FixUseCaseTests
         new PlanFix(_stores, _stores, _library, new ReadInstallState(_files), [new LargeAddressAwareFix(_files)]).ExecuteAsync(new PlanFixRequest(Install, fix, kind));
 
     private ApplyFix ApplyFix() =>
-        new(_library, new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)), _stores);
+        new(_library, new ApplyModPlan(new PlanHashesCheck(_files), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)), _stores);
 
     private Task<Result<FixStatus>> Status() => new GetFixStatus(_stores, _stores, _backups, _library, _files).ExecuteAsync(Install);
 }
