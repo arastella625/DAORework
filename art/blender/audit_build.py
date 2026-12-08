@@ -26,6 +26,12 @@ DRAWINGS = (
     ("marks.blend", "Banner", "small", 4_000),  # a crest in a Mods row, 40 px
     ("marks.blend", "Hall", "big", 12_000),  # the setup hall, 80 px tall (Pass 25)
     ("marks.blend", "Places", None, 12_000),  # a picture where a list or page is empty, 120 px (Pass 27)
+    ("frames.blend", "Frame: card (gilt rules)", None, 4_000),  # the window kit (Pass 29): corners of 16 and 24 px
+    ("frames.blend", "Frame: panel (one gilt rule)", None, 4_000),
+    ("frames.blend", "Frame: sheet (smith's iron)", None, 4_000),
+    ("frames.blend", "Edge: header (gilt rules)", None, 4_000),
+    ("frames.blend", "Edge: change banner (smith's iron)", None, 4_000),
+    ("frames.blend", "Divider (gilt rule, a knot)", None, 4_000),
 )
 SHAPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 

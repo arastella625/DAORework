@@ -1218,6 +1218,83 @@ the owner's word: the window kit, page emblems, the familiar and sound.
   licence file go.
 - **Shows**: every card and sheet in the window.
 
+In stages, as the frames are on every page:
+- **29a, three frames to choose from** (below, done);
+- **29b, the pick made for every piece** (below, done): the card, the panel, the sheet, the header's lower edge, the
+  change banner and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
+- **29c, the test** (below, done): no seam at 100, 150 and 200% in every look and a custom one, the screen of
+  70 mods squinted, and Korcari's hairlines;
+- **29d, the window kit's ADR** (below, done).
+
+**29a, done (2026-12-08)**, previewed on the private *Pass 29 Frames* page: each frame tinted live by the look, cut
+as the window would draw it, beside today's frames, at 100, 150 and 200%, on a Mods screen of 70 mods with the preview
+sheet over it (cards and sheets can wear different frames), squinted, and up close with its edge repeated.
+- **Three frames**, each at a card's size (a 16 px corner) and a sheet's (24 px):
+  - *gilt rules*: a broad rule at the edge and a fine one inside it, mitred, with a lozenge in each corner: the gilded
+    tome's double rule, tooled;
+  - *smith's iron*: a forged strap round the edge, a square plate at each corner held by one rose-head nail: the
+    clasp, brought down to a card, in the set's own iron (*Smith's iron* and the *Rose head nail*, linked from
+    `materials.blend`);
+  - *stitched leather*: a binding folded over the edge and mitred at the corners, saddle-stitched along its middle,
+    four stitches to a card's repeat and six to a sheet's.
+- **Made by** *rig_frames.py* in the new `frames.blend`, which links the light from `rig.blend` like every piece;
+  *render_frames.py* renders each alone. A frame is four strips running round it the same way, each strip's surface
+  repeating along its own length (*Repeats along the edge*: the coordinates wrapped round a circle), and two corners
+  and three repeats a side, so the export cuts a corner and the middle repeat, and the window lays that repeat along
+  any length without a seam (whole repeats, eased to fit, as CSS's `border-image: round` does).
+- **What the first tries got wrong**: the leather's stitches sat on it like grains of rice, and the leather was flat;
+  they are now sunk to half their depth, the thread darker, the binding rounded over the edge.
+- **Gilt cards, iron sheets** (the owner's word, 2026-12-08): the many cards keep the quiet gilt, and a sheet, which
+  comes up only for a moment, wears the iron. The leather goes. The corners stay as drawn, the lozenge and the plate
+  and nail, as nothing was said against them.
+
+**29b, done (2026-12-08)**, on the same page (its second version): the window drawn whole, its header, a change
+being made, Mods with the divider under its title, cards with a panel inside one, and the preview sheet over it,
+beside today's lines, in every look and a custom one, at 100, 150 and 200%.
+- **Six pieces** in `frames.blend`, each its own collection: gilt rules on a *card* (as 29a) and along the *header's
+  lower edge*; one gilt rule and no corners on a *panel*, so it sits back from the cards; a *divider* under a page's
+  title, a fine gilt rule with a knot of two rings passing through each other and a lozenge either side, as on the
+  cards' corners; and the smith's iron on a *sheet* (as 29a) and along the *change banner*, which shows only while a
+  change is being made, like a sheet.
+- **The export**: `export_frames.py`, run by `export_all.py`, writes `frame-card@16`, `frame-panel@16`,
+  `frame-sheet@24`, `edge-header@6`, `edge-change-banner@6`, `divider-knot@12` and `divider-rule@12`, each at 1x and
+  2x. A frame is cut as a nine-slice (its corners, and the middle period of each edge between them); an edge is one
+  period; the divider is its knot with the rule through it, and one period of rule. The gilt is shaded against the
+  card's render and the iron against the sheet's, so each is one tone wherever it shows. Every drawing is within
+  4,000 triangles (`audit_build.py`; the divider, the heaviest, is 1,860).
+- **Each repeat is checked as it's exported**: its last column must meet its first as smoothly as its own neighbouring
+  columns meet, to within the backdrops' limit, or the export stops. It caught the iron: the *Smith's iron* group
+  dents each part in that part's own space, not in the coordinates fed to it, so the strap's dents didn't repeat.
+  `materials.blend` now has *Dents follow the Coordinates*: at 0, as every piece so far has it, nothing changes (every
+  other mask is within a level of before); the window kit's repeating iron sets it to 1. Routing the dents through
+  the coordinates for everyone was tried first and moved the Shield's marks, which dent in the Shield's space.
+- **Exported**: 14 masks, 39 KB.
+- **The change banner keeps the iron** (the owner's word, 2026-12-08). The divider's knot and the panels' one rule
+  stay as drawn, as nothing was said against them.
+
+**29c, the test (2026-12-08)**, on the same page (its third version), with a *Strength* switch:
+- **No seam, anywhere**: each repeating piece is laid along an awkward length at 100, 150 and 200%, its repeats eased
+  to fit, tinted in Witch of the Wilds, Blood and Shadow, The Fade and a custom look. Every join of the 72 steps at
+  most 0.3 levels in 255 more than the piece's own neighbouring columns do.
+- **Drawn as one tiled brush**: the first try drew each repeat on its own at its eased, fractional place, and every
+  join showed a seam of up to 35 levels, a half-covered pixel where two repeats meet. CSS's `border-image` and a
+  tiled brush sample across the wrap and show none, so the window must draw each edge as one tiled brush, never one
+  image per repeat (for P2.11-04 and the window kit's ADR).
+- **Korcari**: no masks; a frame is a 1 px hairline in the look's strong border colour, 4.0:1 against the surface.
+- **The squint fails as the plan wrote it.** With a 3 px blur, the Mods screen of 70 mods steps from pixel to pixel 74
+  to 89% more than today's (Witch 0.89 to 1.55 levels, Blood and Shadow 0.89 to 1.57, The Fade 0.90 to 1.71); 38% more
+  with the frames at 60% opacity, 19% more at 40%, 46% more tinted in the border colour instead of the gold. Today's
+  frames are 1 px lines, so any frame you can see is busier. The strength would be the window's ornament opacity (1
+  today, 0 in a look with no glow, as Korcari), not the art.
+- **Full strength, and the window may be busier** (the owner's word, 2026-12-08): the frames stay at full
+  ornament opacity. The test becomes that the words stay what you read first, not that a squint is no busier.
+
+**29d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), *The window kit, its frames*,
+Proposed, amending ADR-0026 §4 and §5: which piece wears gilt and which iron, the masks tinted by `Heading` at full
+ornament opacity, Korcari's hairlines, the corners as drawn and the edges repeated whole as one tiled brush, the
+export's seam check, and the Kenney pack, its notice and its licence file going with P2.11-04. Passes 30 and 31 add
+the controls and the emblems to it before the owner accepts it. **Pass 29 is done.**
+
 ## Pass 30: The window kit, controls and their states
 - **Made**: the main, plain, quiet and danger buttons; the switch with its gem knob; tabs; the scrollbar; a progress
   band; a check box, a radio button, a text field and a dropdown. Each in every state: at rest, hovered, pressed,
