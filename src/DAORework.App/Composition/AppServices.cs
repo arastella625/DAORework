@@ -27,6 +27,7 @@ public static class AppServices
         services.AddTransient<ModAdoptionViewModel>();
         services.AddTransient<HandInstalledViewModel>();
         services.AddTransient<LibraryViewModel>();
+        services.AddTransient<PanelRefreshes>();
         services.AddTransient<ModListsViewModel>();
         services.AddSingleton<ChangeInProgress>();
         services.AddSingleton<StallWatch>();

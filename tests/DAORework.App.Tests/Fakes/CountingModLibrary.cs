@@ -9,10 +9,18 @@ internal sealed class CountingModLibrary(IModLibrary library) : IModLibrary
 {
     public int Reads { get; set; }
 
-    public Task<IReadOnlyList<LibraryEntry>> ListAsync(CancellationToken cancellationToken = default)
+    /// <summary>Gets or sets what every read waits for before it reads, so a test can hold a refresh part-way.</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    public async Task<IReadOnlyList<LibraryEntry>> ListAsync(CancellationToken cancellationToken = default)
     {
         Reads++;
-        return library.ListAsync(cancellationToken);
+        if (Hold is { } hold)
+        {
+            await hold.Task;
+        }
+
+        return await library.ListAsync(cancellationToken);
     }
 
     public Task<Result<LibraryImport>> ImportAsync(string sourcePath, CancellationToken cancellationToken = default) =>

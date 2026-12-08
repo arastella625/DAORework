@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.Input;
-using DAORework.Application.Abstractions;
 using DAORework.Application.Mods.Library;
 using DAORework.Core.Mods.Adoption;
 using DAORework.Core.Mods.Library;
@@ -10,7 +9,7 @@ namespace DAORework.App.ViewModels;
 /// <summary>The Mods tab's panels, grouped so the pages stay within five dependencies (ENGINEERING_STANDARDS §3).</summary>
 public sealed class ModsTabViewModel
 {
-    private readonly ILibraryReading _reading;
+    private readonly PanelRefreshes _refreshes;
 
     public ModsTabViewModel(
         ModsPageViewModel folders,
@@ -22,7 +21,7 @@ public sealed class ModsTabViewModel
         ArgumentNullException.ThrowIfNull(deployed);
         ArgumentNullException.ThrowIfNull(actions);
         var (library, handInstalled) = (lists.Library, lists.HandInstalled);
-        _reading = lists.Reading;
+        _refreshes = lists.Refreshes;
         Folders = folders;
         ModPage = actions.ModPage;
         LookFirst = actions.LookFirst;
@@ -152,10 +151,9 @@ public sealed class ModsTabViewModel
     /// <summary>Gets the one next step, here and on Home (P2.6-27).</summary>
     public NextMoveCard NextMove { get; }
 
-    /// <summary>Points the panels at <paramref name="profileName"/> and reads the library, which every profile shares.</summary>
-    public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
+    /// <summary>Points the panels at <paramref name="profileName"/> and reads the library, which every profile shares, after any refresh before it (ADR-0061).</summary>
+    public Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default) => _refreshes.RunAsync(async () =>
     {
-        using var reading = _reading.Begin(); // The panels below read the Library once between them (ADR-0059).
         Folders.Load(profileName);
         KeepCopy.Load(profileName);
         KeepEach.Load(profileName);
@@ -173,7 +171,7 @@ public sealed class ModsTabViewModel
         await NewDownloads.LoadAsync(cancellationToken);
         await ProblemSearch.LoadAsync(profileName, cancellationToken);
         await LastGame.LoadAsync(profileName, cancellationToken);
-    }
+    });
 
     /// <summary>Only one can be open: a preview made before another ran could remove the copy the other keeps (ADR-0039).</summary>
     private void WireKeepPreviews()
@@ -280,9 +278,8 @@ public sealed class ModsTabViewModel
     private string NameOf(string modId) =>
         Library.Mods.FirstOrDefault(m => string.Equals(m.Id, modId, StringComparison.OrdinalIgnoreCase))?.Title ?? ModIds.ReadableName(modId);
 
-    private async Task RefreshAfterChangeAsync(CancellationToken cancellationToken)
+    private Task RefreshAfterChangeAsync(CancellationToken cancellationToken) => _refreshes.RunAsync(async () =>
     {
-        using var reading = _reading.Begin(); // The panels below read the Library once between them (ADR-0059).
         await Activation.RefreshActiveAsync(cancellationToken); // First, since what is on decides which mods are parts of others.
         await Programs.RefreshActiveAsync(cancellationToken);
         await Library.LoadAsync(cancellationToken);
@@ -293,5 +290,5 @@ public sealed class ModsTabViewModel
         await Handover.RefreshAsync(cancellationToken);
         await LastGame.RefreshAsync(cancellationToken);
         ProblemSearch.Recheck();
-    }
+    });
 }
