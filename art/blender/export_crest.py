@@ -4,7 +4,9 @@ kit into renders/crest/, and render_all_marks.py the bare marks.
 Writes crest-<shape>-field@<size> and crest-<shape>-rim@<size> for each shape (the field takes the division's two
 colours, the rim is laid over it), and crest-charge-<charge>@<size> for each charge: the new oak leaf, and marks the set
 already draws bare. And crest-charge-<charge>-stitched for the banner: each charge sewn on as wool edged in cord,
-its wool alone at 32 and 48 and whole at 128 (ADR-0052 §4). Every size at 1x and 2x, shaded against the plain shield
+hanging in the cloth's folds and drawn in the banner's own frame with the shade it throws on the cloth, so it is laid
+over the banner's field as it is, not placed like the others; its wool alone at 32 and 48 and whole at 128 (ADR-0052
+§4). Every size at 1x and 2x, shaded against the plain shield
 like the marks, since the kit is the same oak, iron and linen. The divisions are vector shapes, in
 crest-divisions.json beside this file."""
 SIZES = (32, 48, 128)  # beside the profile's name, in the header, and on *Make it mine*

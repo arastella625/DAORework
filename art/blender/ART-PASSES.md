@@ -1108,7 +1108,19 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   and wheel are copies of the Banner's own, freed from its cloth's drape and wind. The couching stitches are left off,
   as on the Banner's crests since *Built properly*. The banner takes the stitched charges; the heater, round shield
   and kite keep the solid ones, which suit wood and iron.
-- **Exported**: 144 masks, 1.1 MB: four shapes' fields and rims and eight charges at 32, 48 and 128, and the eight
+- **Part of the cloth** (the owner's word, 2026-12-07: sewn, they still looked to float on top): each stitched charge
+  is now laid where the crest maker shows it on the banner and hangs in the cloth's folds: *render_crest.py* cuts its
+  pieces every 8 mm (a filled outline has points only along its edge, so its face lay flat across the folds and the
+  cloth showed through) and raises or lowers every point onto the plain cloth as a render draws it hanging, 2 mm above
+  it. It does that only while it renders: kept hanging, the cut meshes made *marks.blend* 4 MB larger, so the file
+  keeps each charge flat over the banner. The outline is kept, as a sewn piece stiffens the cloth it covers; the first
+  try moved each point with the cloth under it and pinched the charges into the pleats. It renders in the banner's own frame with the cloth as a shadow
+  catcher, so the mask carries the soft shade the charge throws on the linen and lies over the field as it is. The
+  cloth throws no shade on the charge, and the crest's wool (*Wool grey (the crest's charge)*, the Banner keeps its
+  own) is lit half from within, as felt scatters light: tinted, the matte dark wool's slopes away from the sun went
+  near black, while the pale linen's same folds stayed soft. Its mean is kept (0.65); its darkest folds went from 0.42
+  to 0.55.
+- **Exported**: 144 masks, 1.0 MB: four shapes' fields and rims and eight charges at 32, 48 and 128, and the eight
   stitched charges (their wool alone at 32 and 48, wool and cord at 128), all at 1x and 2x. Every one of the 378 masks
   from before is within 8 levels in 255 of the last export.
 

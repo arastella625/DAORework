@@ -114,8 +114,10 @@ and stops if a drawing is over):
 - Your crest's parts kit (Pass 28) is *Crest kit (Pass 28)*, made by *rig_crest.py*: the heater and banner are linked
   copies of the plain bodies, moved past every starter; the round shield, the kite and the oak leaf are made there.
   Each part is marked *field*, *rim* or *charge*; the stitched charges for the banner (*stitched_charges.py*) are
-  marked *wool* or *cord*, each charge's pieces a list of outlines there. *render_crest.py* renders it alone. Anything left inside a starter's
-  frame shows in every one of its marks, so keep the kit where it is.
+  marked *wool* or *cord*, each charge's pieces a list of outlines there, laid flat over the kit's banner.
+  *render_crest.py* renders the kit alone, and hangs each stitched charge in the banner's folds only while it renders
+  (kept hanging, its cut meshes made the file 4 MB larger), so in the file they lie flat above the folds. Anything
+  left inside a starter's frame shows in every one of its marks, so keep the kit where it is.
 - Pass 27's pictures for empty places are a fifth starter, *Places*, made by *rig_places.py* (it runs
   *rig_moments.py* first). Places has no body: each mark is a whole small scene, fitted into the frame by the empty
   named *Places: <mark> (the scene)*. The bookcase, the keys and locks, the ledger and the compass on its map are made
