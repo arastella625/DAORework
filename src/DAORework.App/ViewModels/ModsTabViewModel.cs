@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
+using DAORework.Application.Abstractions;
 using DAORework.Application.Mods.Library;
 using DAORework.Core.Mods.Adoption;
 using DAORework.Core.Mods.Library;
@@ -9,17 +10,19 @@ namespace DAORework.App.ViewModels;
 /// <summary>The Mods tab's panels, grouped so the pages stay within five dependencies (ENGINEERING_STANDARDS §3).</summary>
 public sealed class ModsTabViewModel
 {
+    private readonly ILibraryReading _reading;
+
     public ModsTabViewModel(
         ModsPageViewModel folders,
-        HandInstalledViewModel handInstalled,
-        LibraryViewModel library,
+        ModListsViewModel lists,
         DeployedModsViewModel deployed,
         LibraryActionsViewModel actions)
     {
-        ArgumentNullException.ThrowIfNull(handInstalled);
+        ArgumentNullException.ThrowIfNull(lists);
         ArgumentNullException.ThrowIfNull(deployed);
-        ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(actions);
+        var (library, handInstalled) = (lists.Library, lists.HandInstalled);
+        _reading = lists.Reading;
         Folders = folders;
         ModPage = actions.ModPage;
         LookFirst = actions.LookFirst;
@@ -152,6 +155,7 @@ public sealed class ModsTabViewModel
     /// <summary>Points the panels at <paramref name="profileName"/> and reads the library, which every profile shares.</summary>
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
+        using var reading = _reading.Begin(); // The panels below read the Library once between them (ADR-0059).
         Folders.Load(profileName);
         KeepCopy.Load(profileName);
         KeepEach.Load(profileName);
@@ -278,6 +282,7 @@ public sealed class ModsTabViewModel
 
     private async Task RefreshAfterChangeAsync(CancellationToken cancellationToken)
     {
+        using var reading = _reading.Begin(); // The panels below read the Library once between them (ADR-0059).
         await Activation.RefreshActiveAsync(cancellationToken); // First, since what is on decides which mods are parts of others.
         await Programs.RefreshActiveAsync(cancellationToken);
         await Library.LoadAsync(cancellationToken);
