@@ -1303,6 +1303,92 @@ the controls and the emblems to it before the owner accepts it. **Pass 29 is don
 - **The test**: every state told apart with motion off and in Korcari; red only for danger.
 - **Out of it**: the same ADR as Pass 29.
 
+In stages:
+- **30a, three ways to choose from** (below, done);
+- **30b, the pick made for every control**: the scrollbar, the progress band, the text field and the dropdown too,
+  at today's sizes, exported at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
+- **30c, the test**: every state told apart with motion off and in Korcari, red only for danger, at 100, 150 and
+  200% (below, done);
+- **30d, added to ADR-0059** (Proposed) (below, done).
+
+**30a, done (2026-12-08)**, previewed on the private *Pass 30 Controls* page: the main, plain, quiet and danger
+buttons, the switch, the check box, the radio button and the tabs, each at rest, pointed at, pressed, with the
+keyboard on it and disabled, tinted live by the look beside today's, at 100, 150 and 200%, and on a gilt card and the
+iron preview sheet.
+- **Three ways**:
+  - *inlaid*: today's fine lines stay; only the jewels are drawn, a rose-cut gem for the switch's knob, a smooth
+    cabochon for a chosen radio button, a gilt wire tick, and a gilt lozenge under the open tab;
+  - *gilt-edged*, as the cards: a gilt rule round every button (two round the main one), the check box, the radio
+    button and the switch's groove, the gem in a gilt bezel, a gilt rule with a lozenge under the open tab;
+  - *iron-bound*, as the sheets: the smith's iron strap instead, a rose-head nail at each corner of the main button,
+    the gem in an iron boss, an iron bar with a nail under the open tab.
+- **Made by** *rig_controls.py* in `frames.blend`, below the frames, with *rig_frames.py*'s own helpers. A button is
+  cut for a nine-slice as a frame is (8 px corners, the middle 8 px repeated), and passes the frames' seam and
+  corner checks; the rest are drawn whole at their one size.
+- **One mesh to a rule**: the first tries built each rule from straight pieces and corner arcs, and each piece was
+  rounded at its own ends, so a notch showed at every join. Each rule is now one mesh, and its surface repeats every
+  period along x and y alike (*Repeats both ways*: the coordinates laid round a torus), so its sides repeat whichever
+  way they run.
+- **Pressed** turns the drawn edge half round, so its light comes from below and the button reads as pushed in. The
+  keyboard's ring stays a vector, and Korcari keeps today's lines.
+- **Each control follows its frame** (the owner's word, 2026-12-08): gilt on a card and everywhere else in the
+  window, iron on a sheet and the change banner. Pressed (the edge turned half round) and the two jewels (a cut gem
+  for the switch, a smooth stone for a chosen radio button) stay as drawn, as nothing was said against them.
+
+**30b, done (2026-12-08)**, on the same page: every control drawn twice, gilt and iron, at today's sizes, and each
+shown in every state beside today's, on a gilt card and the iron preview sheet, in every look and a custom one.
+- **The pieces**: the main and plain buttons, the switch's groove and knob, the check box and its tick, the radio
+  button's ring, the open tab's marker, the dropdown's chevron, the scrollbar's thumb and the progress band's
+  groove, each as `<control>-gilt` and `-iron`, and `radio-dot`, the chosen radio button's stone, the same in both.
+  The quiet button has no edge, and danger is the plain button's edge tinted the look's danger colour.
+- **The text field and the dropdown** take the plain button's edge turned half round, tinted the quieter
+  `BorderStrong`, so they read as sunk in; the dropdown adds the chevron.
+- **The scrollbar's thumb** is a solid gilt rod. In iron it's a strap round the raised surface the window fills: a
+  solid iron rod, wider than any strap, shaded in a slow wave that doesn't repeat with its surface, and its repeats
+  met with a step the export's check stopped.
+- **Cut** as the window draws them: the buttons as frames are (8 px corners), the tab's marker as the divider is, the
+  thumb and the groove as three-slices (two ends and the 8 px between, along the longer side), the rest whole.
+  50 masks, 75 KB. For the solid iron thumb, the export's corner check had compared each cut's row means; with the
+  thumb a strap, the review put back the pixel-by-pixel check, which every cut passes (worst 0.0035 of 0.006).
+- **Smith's iron**: *Dents follow the Coordinates* now moves its fine grain too, not only its dents, so a repeating
+  piece of iron repeats all through. At 0 nothing changes: every mask outside the kit is within one level in 255 of
+  Pass 29's, and the frames, edges and divider are the same to the byte.
+- **Triangles**: each control within the kit's 4,000; the heaviest, the gilt main button, is 1,728.
+- **Both kept** (the owner's word, 2026-12-08): text fields and dropdowns sunk in, and the drawn thumb, a gilt rod
+  and an iron strap.
+
+**30c, the test (2026-12-08)**, on the same page (its third version):
+- **How**: the page's every control in every state, opened headless in Edge for each look (Witch of the Wilds, Blood
+  and Shadow, The Fade, a custom look and Korcari) at 100, 150 and 200%, each cell's place read once the fonts are
+  in. Two states are told apart when the area whose colour changes at a glance (CIELAB delta E 10 or more; 2.3 is
+  the least anyone notices) is at least a ring 1 px thick round the control. The keyboard's ring is held to WCAG
+  2.4.13 instead: a 2 px ring changing by 3:1. A first try held every state to 3:1, and today's window failed it
+  nearly everywhere: being pointed at, pressed and can't be used are changes of tone, not lines.
+- **At least as well as today**: of 1,632 pairs in the four looks with art, the kit tells 1,005 apart better than
+  today, 205 less, and none falls below the bar where today is above it. The text field and the dropdown now show
+  being pointed at; today's don't.
+- **Every control glows when pointed at**, not only the buttons and the switch: Blood and Shadow's pointed-at colour
+  (`FocusGlow`, #D4A86A) is within a delta E of 5 of its gold (`Heading`, #C9A96E), so a gilt edge that only changes
+  colour shows nothing there, nor did today's on check box. With the glow, being pointed at clears the bar in every
+  look. For P2.11-05: being pointed at never rests on the tint alone.
+- **Pressed** clears the bar from pointed at, where every press starts. From at rest it doesn't, today or in the kit:
+  a gilt rule looks much the same turned half round (at most 0.4 of the bar on the small controls), iron a little
+  better (up to 0.8).
+- **Red only for danger**: none anywhere else, in any look, state or scale; every danger control carries at least
+  8.9 rings of it. A first count found red at the letters' edges: headless Edge smooths text with LCD colour fringes,
+  so the test turns that off.
+- **Motion off**: no state moves, so turning motion off changes none.
+- **Korcari** draws no art, so its controls are today's to within 0.02: being pointed at shows as a 1 px line
+  changing colour, under the bar at 150% (0.67), as today. The keyboard's ring round the switch is 0.95 of WCAG's bar
+  in every look, as today: it's the window's line, the same with the kit or without.
+
+**30d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), now *The window kit, its frames and
+controls*, still Proposed. It adds each control following its frame, with a table of every control's drawing, masks
+and tints; the cuts; the states (pointed at tinted and glowing on every control, pressed as the edge turned half
+round, the keyboard's ring and Korcari as today, nothing moving); 30c's test; what P2.11-05 builds and tests; and the
+choices the owner made along the way. Pass 31 adds the emblems and icons before the owner accepts it. **Pass 30 is
+done.**
+
 ## Pass 31: Page emblems and small icons
 - **Made**: an emblem for each of the six tabs, at 20 px (the tab) and 32 px (beside the page's title); icons at 16 and
   20 px: search, filter, sort, undo, warning, information, opens outside, folder, close and the like. The small drawing

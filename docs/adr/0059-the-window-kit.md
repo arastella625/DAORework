@@ -1,10 +1,10 @@
-# ADR-0059: The window kit, its frames
+# ADR-0059: The window kit, its frames and controls
 
 - **Status:** Proposed
 - **Date:** 2026-12-08
-- **Amends:** [ADR-0026](0026-workflow-first-layout.md) §4 (the frames are our own, drawn in Blender, and *Korcari*
-  gets hairlines; its marks stay as [ADR-0052](0052-our-own-art.md) §6 says) and §5 (the Kenney pack goes, so no
-  third-party art is left in the App)
+- **Amends:** [ADR-0026](0026-workflow-first-layout.md) §4 (the frames and the controls' edges are our own, drawn in
+  Blender, and *Korcari* gets hairlines; its marks stay as [ADR-0052](0052-our-own-art.md) §6 says) and §5 (the
+  Kenney pack goes, so no third-party art is left in the App)
 
 ## Context
 ADR-0026 §4 gave the cards a double rule and Home's cards a stretched border from Kenney's *Fantasy UI Borders*
@@ -20,7 +20,17 @@ all on the private *Pass 29 Frames* page. Along the way it found:
 - Any frame you can see is busier than a 1 px line: squinted, the Mods screen of 70 mods steps from pixel to pixel
   74 to 89% more than today's, 38% more at 60% strength, 19% at 40%.
 
-No ADR says which piece wears which frame, how the window draws one, or what happens to the Kenney pack.
+Pass 30 made the controls the same way: three ways to dress them (30a), the pick drawn for every control (30b) and
+tested (30c), on the private *Pass 30 Controls* page. Along the way it found:
+- A gilt rule looks much the same turned half round, so pressed, drawn as the edge turned, is told apart from being
+  pointed at (where every press starts) but hardly from at rest. Iron shows it a little more.
+- *Blood and Shadow*'s pointed-at colour (`FocusGlow`, #D4A86A) is within a CIELAB delta E of 5 of its `Heading`
+  (#C9A96E), so a gilt edge that only changes colour when pointed at shows nothing there.
+- A solid face of iron as wide as the scrollbar's thumb shades in a slow wave that doesn't repeat with its surface,
+  so its repeats meet with a step; a strap, as narrow as the frames' iron, repeats cleanly.
+
+No ADR says which piece wears which frame, how the window draws one, how its controls are dressed and show their
+states, or what happens to the Kenney pack.
 
 ## Decision
 1. **Two surfaces, six pieces, all from `art/blender/frames.blend`.**
@@ -59,22 +69,60 @@ No ADR says which piece wears which frame, how the window draws one, or what hap
    (ADR-0058 §3). The 14 masks weigh 39 KB.
 5. **The Kenney pack goes** with P2.11-04: `Assets/Kenney/`, its licence file, and its line in
    `THIRD-PARTY-NOTICES.md`. ADR-0026 §5's rules for third-party art still hold for anything added later.
-6. **Passes 30 and 31 add to this ADR** (the controls and their states; the page emblems and icons) before it is
-   accepted, so the kit is decided once.
+6. **Each control follows its frame** (the owner's word, 2026-12-08): gilt on a card and everywhere else in the
+   window, iron on a sheet and the change banner. Each is drawn in both, `<control>-gilt` and `-iron`, at today's size.
+
+   | Control | Drawn | Mask (at 100%) | Tinted by |
+   |---|---|---|---|
+   | Main button | two rules | `button-main-*@8` | `Heading` |
+   | Plain button | one rule | `button-*@8` | `Heading` |
+   | Danger button | the plain button's rule | `button-*@8` | `DangerText` |
+   | Quiet button | no edge | none | (its words, as today) |
+   | Text field, dropdown | the plain button's rule turned half round, so it reads as sunk in; the dropdown adds a chevron | `button-*@8`, `chevron-*@10` | `BorderStrong`; the chevron `Heading` |
+   | Switch | a groove and a rose-cut gem for its knob | `switch-groove-*@26`, `switch-knob-*@18` | groove `Heading` on, `BorderStrong` off; knob `AccentText` on, `TextSecondary` off |
+   | Check box | a box and a wire tick | `check-box-*@20`, `check-tick-*@20` | box as the groove; tick `Heading` |
+   | Radio button | a ring and, chosen, a smooth stone | `radio-ring-*@20`, `radio-dot@8` | ring as the groove; stone `AccentText` |
+   | Open tab | a marker under its word: a rule with a lozenge | `tab-*-knot@8`, `tab-*-rule@8` | `Heading` |
+   | Scrollbar's thumb | a gilt rod; in iron, a strap round the raised surface the window fills | `scroll-thumb-*@8` | `Heading` |
+   | Progress band | a groove round the fill | `progress-*@8` | `Heading` |
+
+   - Cut as the window draws them: buttons as frames are (8 px corners, the 8 px between repeated as §3 says), the
+     tab's marker as the divider is, the thumb and the groove as three-slices (two ends and the 8 px between, along the
+     longer side), the rest whole at their one size. The radio button's stone is the same in both.
+7. **The states.**
+   - *Pointed at*: the edge is tinted `FocusGlow` and every control glows (`GlowShadow`), not only the buttons and
+     the switch, so being pointed at never rests on the tint alone.
+   - *Pressed*: the drawn edge, groove or box turned half round, so its light comes from below and it reads as pushed
+     in; the fill darkens too.
+   - *The keyboard on it*: the window's own 2 px ring, as today (ADR-0016's 3:1), never art.
+   - *Can't be used*: faded to 0.55, as today. *On* and *off*: the tints in §6, and the switch's words stay beside it.
+   - No state moves, so turning motion off changes none.
+   - *Korcari* draws no masks for the controls either: they keep today's lines.
+8. **The test the controls passed** (30c): every look at 100, 150 and 200%, each control in each state measured
+   against today's. Two states are told apart when the area whose colour changes at a glance (delta E 10 or more) is
+   at least a ring 1 px thick round the control; the keyboard's ring is held to WCAG 2.4.13. The kit tells states
+   apart at least as well as today wherever today does, and red shows only on danger. The controls are 50 more masks,
+   75 KB, checked by the same export as the frames.
+9. **Pass 31 adds to this ADR** (the page emblems and icons) before it is accepted, so the kit is decided once.
 
 ## Consequences
 - The window's frames become ours, in the same light and materials as the marks, and the App ships no third-party
   art. `scripts/publish-release.ps1` stops copying `Kenney-License.txt` into the release zip, and the App's project
   file stops including `Assets/Kenney/`.
-- Every page's screenshot changes when P2.11-04 lands.
+- Every page's screenshot changes when P2.11-04 lands, and again with P2.11-05.
 - App, when P2.11-04 takes this:
   - `NineSliceFrame` gains a tile mode (whole repeats, eased, one tiled brush per edge) and picks 1x or 2x by the
     display scale; `Card` and the sheets use it, and the edge and divider pieces get a control or template each;
   - the masks join the asset manifest and its test (P2.10-08): grey with alpha, a 1x/2x pair;
   - headless tests: no seam at 100, 150 and 200%, and *Korcari* draws hairlines, no masks.
-- Art: `materials.blend`'s *Smith's iron* gains *Dents follow the Coordinates* (0 keeps every piece as before; the
-  kit's repeating iron sets 1). `frames.blend`, `export_frames.py` and the six entries in `audit_build.py` are kept
-  with the rest of the set.
+- App, when P2.11-05 takes this: each control's template draws its masks (a nine-slice, the divider's knot and rule,
+  or a three-slice, which `NineSliceFrame` gains), turns its edge half round when pressed, and glows when pointed at;
+  a headless test held to 30c's bar (§8) for being pointed at, pressed from pointed at, the keyboard's ring and
+  can't be used, in every look with art; *Korcari*, which draws none, is held to today's values.
+- Art: `materials.blend`'s *Smith's iron* gains *Dents follow the Coordinates*, which moves its dents and its fine
+  grain (0 keeps every piece as before; the kit's repeating iron sets 1). `frames.blend` (its frames and controls,
+  built by `rig_frames.py` and `rig_controls.py`), `export_frames.py` and `audit_build.py`'s check of every piece in
+  it are kept with the rest of the set.
 - The window is busier than ADR-0050's calm one. That the words stay what you read first is how M10, the whole
   window's mock pass, judges it.
 - No App code is written until a roadmap task takes this.
@@ -87,3 +135,10 @@ No ADR says which piece wears which frame, how the window draws one, or what hap
 - **Iron on the change banner traded for gilt:** asked in 29b; the owner kept the iron.
 - **Frames at 60% or 40% strength:** a calmer squint, but the owner chose full strength.
 - **One image per repeat:** a seam at every join, at every scale.
+- **Controls inlaid** (30a: today's lines, only the jewels drawn), **all gilt-edged** or **all iron-bound**: the owner
+  chose each control following its frame.
+- **Pressed as a darker fill alone:** the owner kept the edge turned half round; the fill darkens as well.
+- **One jewel for both the switch and the radio button:** the owner kept a cut gem and a smooth stone.
+- **Today's plain line for text fields and dropdowns, and a plain scrollbar thumb:** the owner kept them drawn.
+- **A solid iron thumb:** its repeats met with a step.
+- **Being pointed at shown by the tint alone:** in *Blood and Shadow* it showed nothing.

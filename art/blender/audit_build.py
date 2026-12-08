@@ -15,7 +15,7 @@ import sys
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# (file, collection holding the drawing, detail level, budget in triangles)
+# (file, collection holding the drawing (* for each one with a Piece property), detail level, budget in triangles)
 DRAWINGS = (
     ("clasp.blend", "Clasp", None, 4_000),
     ("band.blend", "Band", None, 12_000),
@@ -26,12 +26,7 @@ DRAWINGS = (
     ("marks.blend", "Banner", "small", 4_000),  # a crest in a Mods row, 40 px
     ("marks.blend", "Hall", "big", 12_000),  # the setup hall, 80 px tall (Pass 25)
     ("marks.blend", "Places", None, 12_000),  # a picture where a list or page is empty, 120 px (Pass 27)
-    ("frames.blend", "Frame: card (gilt rules)", None, 4_000),  # the window kit (Pass 29): corners of 16 and 24 px
-    ("frames.blend", "Frame: panel (one gilt rule)", None, 4_000),
-    ("frames.blend", "Frame: sheet (smith's iron)", None, 4_000),
-    ("frames.blend", "Edge: header (gilt rules)", None, 4_000),
-    ("frames.blend", "Edge: change banner (smith's iron)", None, 4_000),
-    ("frames.blend", "Divider (gilt rule, a knot)", None, 4_000),
+    ("frames.blend", "*", None, 4_000),  # every piece of the window kit (Passes 29 and 30), each at most 26 px tall
 )
 SHAPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 
@@ -75,9 +70,21 @@ def cost(objs):
     return sorted(parts, reverse=True)
 
 
-over = []
-for blend, name, level, budget in DRAWINGS:
+def pieces(blend, name):
+    """The drawing named, or with *, every collection in the file with a Piece property (the window kit's pieces)."""
+    if name != "*":
+        return [name]
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, blend))
+    found = [c.name for c in bpy.data.collections if "Piece" in c]
+    if not found:
+        raise SystemExit(f"{blend} has no pieces to check: no collection has a Piece property")
+    return found
+
+
+over = []
+for blend, name, level, budget in ((b, n, lv, bu) for b, each, lv, bu in DRAWINGS for n in pieces(b, each)):
+    if bpy.data.filepath != os.path.join(HERE, blend):
+        bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, blend))
     coll = bpy.data.collections[name]
     marks = [k for k in coll.children if " body: " not in k.name and not excluded(k)] or [None]
     worst = max(((sum(t for t, _ in cost(drawn(coll, level, m))), m) for m in marks), key=lambda x: x[0])
