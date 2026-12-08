@@ -1244,8 +1244,8 @@ the owner's word: the window kit, page emblems, the familiar and sound.
 - **The test**: 24 px, then motion off.
 
 ## Pass 33: The familiar
-- **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5): a lantern-moth, a raven, a
-  hedge-fox, or her own idea.
+- **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5), from a ferret, a lantern-moth, a
+  raven, a hedge-fox, sheep, or other animals like Dragon Age's (the owner's list, 2026-12-08).
 - **For the one she picks**: at rest, speaking, pointing and asleep, each a still with a clip within ADR-0057's budget,
   about 64 and 96 px.
 - **The test**: it's never louder than the guide's words, and its idle counts as the one loop on screen.
