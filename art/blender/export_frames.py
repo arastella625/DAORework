@@ -10,7 +10,8 @@ the rule running through it, and divider-rule, one period of rule, repeated out 
 
 Before writing, each cut is checked: a period laid after itself must meet as smoothly as its own neighbouring pixel
 columns do (to within the backdrops' limit), or the window would show a seam where one repeat ends and the next
-begins."""
+begins; and the period beside each corner (and right of the knot) must match the one cut, or a corner would meet its
+edge with a step. A render that isn't the length rig_frames.py builds (five periods, the divider eight) stops it too."""
 import numpy as np
 
 K = 1.5  # how strongly light and shade are kept: the clasp's, the window's other small iron
@@ -23,6 +24,7 @@ PIECES = {  # piece: (kind, its period at 100%, the render its surface is shaded
     "edge-change-banner": ("edge", 24, "frame-sheet"),  # iron, toned as the sheet's iron
     "divider": ("divider", 16, "frame-card"),
 }
+LONG = {"frame": 5, "edge": 5, "divider": 8}  # periods along a render, as rig_frames.py builds it
 
 
 def seamless(tile, name):
@@ -33,6 +35,23 @@ def seamless(tile, name):
     join = np.abs(a[:, -1] - a[:, 0]).mean()
     if join > inside + SEAM:
         raise ValueError(f"{name}: a repeat's join differs {join:.4f} where its own columns differ {inside:.4f}")
+
+
+def alike(a, b, name):
+    """Stops the export if two cuts the window lays end to end differ by more than render noise."""
+    step = np.abs(a[..., 0] * a[..., 3] - b[..., 0] * b[..., 3]).mean()
+    if step > SEAM:
+        raise ValueError(f"{name}: a corner or the knot meets its edge with a step of {step:.4f}")
+
+
+def beside(kind, p, mask):
+    """The period next to each corner and the knot's right, each paired with the period the window repeats there."""
+    if kind == "divider":
+        return [(mask[:, 6 * p:7 * p], mask[:, p:2 * p])]
+    if kind == "edge":
+        return []
+    mid, row = mask[:, 2 * p:3 * p], mask[2 * p:3 * p]
+    return [(mask[:, p:2 * p], mid), (mask[:, 3 * p:4 * p], mid), (mask[p:2 * p], row), (mask[3 * p:4 * p], row)]
 
 
 def cuts(kind, period, mask, scale):
@@ -58,9 +77,13 @@ def export(load, middle, make_mask, write_png):
     for piece, (kind, period, toned_as) in PIECES.items():
         rgba, ref = load(f"frames/{piece}"), middle(f"frames/{toned_as}")
         h, w = rgba.shape[:2]
+        if w // 8 != LONG[kind] * period:
+            raise ValueError(f"renders/frames/{piece}.png is {w // 8} px long, not {LONG[kind]} periods of {period}")
         size = period if kind == "frame" else h // 8  # renders are 8 pixels to one at 100%
         for scale, suffix in ((1, ""), (2, "@2x")):
             mask = make_mask(rgba, K, ref, w // 8 * scale, h // 8 * scale)
+            for a, b in beside(kind, period * scale, mask):
+                alike(a, b, f"{piece}{suffix}")
             for part, image, repeats in cuts(kind, period, mask, scale):
                 for repeat in repeats:
                     seamless(repeat, f"{piece}{part}{suffix}")

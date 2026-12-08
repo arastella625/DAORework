@@ -56,7 +56,7 @@ and stops if a drawing is over):
 | Shield, big / small | up to 128 / 46 px | 12,000 / 4,000 |
 | Roundel (the Mods tiles) | 32 px | 4,000 |
 | Banner, big / small | up to 160 / 40 px | 12,000 / 4,000 |
-| Each frame, edge and the divider (the window kit) | corners of 16 and 24 px, edges 6 px tall | 4,000 |
+| Each frame, edge and the divider (the window kit) | corners of 16 and 24 px, edges 6 px tall, the divider 12 | 4,000 |
 
 - **Nothing thinner than a pixel at the largest size** it's exported at; it becomes surface or goes. Strokes that
   only read together as a texture (a darned grid, a frayed hem, a crack) may stay, and say so in the object property

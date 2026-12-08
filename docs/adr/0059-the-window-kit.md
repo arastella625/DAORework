@@ -3,7 +3,8 @@
 - **Status:** Proposed
 - **Date:** 2026-12-08
 - **Amends:** [ADR-0026](0026-workflow-first-layout.md) §4 (the frames are our own, drawn in Blender, and *Korcari*
-  gets hairlines) and §5 (the Kenney pack goes, so no third-party art is left in the App)
+  gets hairlines; its marks stay as [ADR-0052](0052-our-own-art.md) §6 says) and §5 (the Kenney pack goes, so no
+  third-party art is left in the App)
 
 ## Context
 ADR-0026 §4 gave the cards a double rule and Home's cards a stretched border from Kenney's *Fantasy UI Borders*
@@ -37,8 +38,9 @@ No ADR says which piece wears which frame, how the window draws one, or what hap
    - Each mask is grey with alpha at 1x and 2x (`@2x`), like every mark (ADR-0052 §3). The window picks the pair by
      the display scale.
 2. **Tinted by `Heading`, at full ornament opacity.**
-   - Laid in hard light over the look's `Heading`, as the Kenney border is tinted today, so every look and every
-     custom look (ADR-0017) recolours them.
+   - Tinted by the look's `Heading`, as the Kenney border is today, and laid in hard light as ADR-0052 §3 says
+     (alpha through `OpacityMask`, grey over the tint), so every look and every custom look (ADR-0017) recolours
+     them.
    - At the theme's `OrnamentOpacity`: 1 in every look with a glow. The frames are not turned down to make the
      window calmer (the owner's word, 2026-12-08). The test is that the words stay what you read first, not that a
      squint is no busier.
