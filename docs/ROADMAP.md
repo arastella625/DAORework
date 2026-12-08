@@ -654,6 +654,11 @@ Each stage is worth having alone, and they go in this order, so the wait is expl
   *Found in your game* and *Arrange* still build every row: *Arrange*'s drag needs each row to exist, so it needs its own look.*
 - P2.6-50 Less disk work: don't hash a file again when its size and time haven't changed, and let a swap move files instead
   of copying and backing them up (ADR-0039's known cost). A saved hash can be wrong, so this needs its own ADR first.
+  *Hashing done ([ADR-0062](adr/0062-a-files-hash-is-remembered.md)): reading and planning hash a file again only when its
+  size or time changed, and only once it has settled; a change reads every file its plan relied on again before it
+  starts, and every write still hashes fresh. At real scale, picking a profile again and planning one mod each read
+  none of the 258 files they used to, and picking a profile after turning that mod on read only the 63 files the change
+  had just written. A swap still copies and backs up.*
 
 **Done when:** with 140 mods, a press shows a response within 0.1 s, the window's thread is never held for over 0.2 s, and
 a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's library.

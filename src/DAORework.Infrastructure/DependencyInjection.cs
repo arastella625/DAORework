@@ -63,6 +63,8 @@ public static class DependencyInjection
         services.AddSingleton<IModRemover, LibraryRemover>();
         services.AddSingleton<IRecycleBin, ShellRecycleBin>();
         services.AddSingleton<IWindowLock, DataFolderWindowLock>();
+        services.AddSingleton<RememberedHashes>();
+        services.AddSingleton<IFreshHashes>(sp => sp.GetRequiredService<RememberedHashes>());
         services.AddSingleton<IDocumentsScanner, DocumentsScanner>();
         services.AddSingleton<IHandInstalledModsReader, HandInstalledModsReader>();
         services.AddSingleton<IDocumentsAddInsReader, DocumentsAddInsReader>();

@@ -197,7 +197,7 @@ public sealed class GameProgramModTests
             .ExecuteAsync(new PlanGameProgramModRequest(Install, modId, kind));
 
     private Task<Result<FixApplyOutcome>> Apply(PlannedGameProgramMod planned, bool accepted) =>
-        new ApplyGameProgramMod(new ApplyFix(new FakeFixLibrary(), new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)), _stores))
+        new ApplyGameProgramMod(new ApplyFix(new FakeFixLibrary(), new ApplyModPlan(new PlanHashesCheck(_files), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)), _stores, new PlanHashesCheck(_files)))
             .ExecuteAsync(new ApplyGameProgramModRequest(Install, planned, accepted));
 
     private sealed class ProgramLibrary : IModLibrary
