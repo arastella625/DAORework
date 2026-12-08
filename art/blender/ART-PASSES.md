@@ -1331,6 +1331,31 @@ iron preview sheet.
   way they run.
 - **Pressed** turns the drawn edge half round, so its light comes from below and the button reads as pushed in. The
   keyboard's ring stays a vector, and Korcari keeps today's lines.
+- **Each control follows its frame** (the owner's word, 2026-12-08): gilt on a card and everywhere else in the
+  window, iron on a sheet and the change banner. Pressed (the edge turned half round) and the two jewels (a cut gem
+  for the switch, a smooth stone for a chosen radio button) stay as drawn, as nothing was said against them.
+
+**30b, done (2026-12-08)**, on the same page: every control drawn twice, gilt and iron, at today's sizes, and each
+shown in every state beside today's, on a gilt card and the iron preview sheet, in every look and a custom one.
+- **The pieces**: the main and plain buttons, the switch's groove and knob, the check box and its tick, the radio
+  button's ring, the open tab's marker, the dropdown's chevron, the scrollbar's thumb and the progress band's
+  groove, each as `<control>-gilt` and `-iron`, and `radio-dot`, the chosen radio button's stone, the same in both.
+  The quiet button has no edge, and danger is the plain button's edge tinted the look's danger colour.
+- **The text field and the dropdown** take the plain button's edge turned half round, tinted the quieter
+  `BorderStrong`, so they read as sunk in; the dropdown adds the chevron.
+- **The scrollbar's thumb** is a solid gilt rod. In iron it's a strap round the raised surface the window fills: a
+  solid iron rod, wider than any strap, shaded in a slow wave that doesn't repeat with its surface, and its repeats
+  met with a step the export's check stopped.
+- **Cut** as the window draws them: the buttons as frames are (8 px corners), the tab's marker as the divider is, the
+  thumb and the groove as three-slices (two ends and the 8 px between, along the longer side), the rest whole.
+  50 masks, 75 KB. The export's corner check now compares each cut's profile across its edge (every row's mean
+  along the repeat), as pixel noise on a solid face of iron alone reached its limit.
+- **Smith's iron**: *Dents follow the Coordinates* now moves its fine grain too, not only its dents, so a repeating
+  piece of iron repeats all through. At 0 nothing changes: every mask outside the kit is within one level in 255 of
+  Pass 29's, and the frames, edges and divider are the same to the byte.
+- **Triangles**: each control within the kit's 4,000; the heaviest, the gilt main button, is 1,728.
+- **For the owner**: the text field and dropdown sunk in, or today's plain line; and the thumb, gilt rod and iron
+  strap, or today's plain bar.
 
 ## Pass 31: Page emblems and small icons
 - **Made**: an emblem for each of the six tabs, at 20 px (the tab) and 32 px (beside the page's title); icons at 16 and
