@@ -1173,7 +1173,7 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   - **What the colours can't do**: some pairs miss 3:1 even as flat colour, so no lighting can fix them: gold beside
     green or the accent in Witch of the Wilds and Korcari (1.8 and 2.8 flat) and gold beside green in The Fade
     (2.8). The three that miss it as drawn are a silver key, candle and hammer on Witch's green (2.82 to 2.87).
-    Whether those pairs stay is the owner's call (the crest maker's colour question).
+    They stay, in every look (the owner's word, 2026-12-08; see 28d).
   - **Left for 28d**: seven of the eight bare charges are the marks' own renders, not lit by the kit's fill; the
     candle's holds the deepest shade in the kit (93 L\* below its middle).
 - **28d, the whole check** (started 2026-12-07), on the private *Pass 28d: The Whole Check* page: every charge on every
@@ -1190,7 +1190,10 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
     counterchange): the crest maker offers the charge *counterchanged* (each part's charge in the other part's colour)
     or *the other metal* (one charge in the metal the field doesn't use). Counterchanged comes first, as it reads on
     both parts; on a plain field the choice is greyed out.
-  - **For the owner**: anything that looks wrong on the sheet, and whether the soft pairs stay in those looks.
+  - **The soft pairs stay in every look** (the owner's word, 2026-12-08): gold beside green or the accent in Witch of
+    the Wilds and Korcari, and gold beside green in The Fade, can still be chosen; the sheet marks them as reading
+    soft.
+  - **For the owner**: anything that looks wrong on the sheet.
 - **Exported**: 192 masks, 1.1 MB (1.3 after 28b, 1.4 before): four shapes' fields and rims and eight charges at
   32, 48 and 128, and for the banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`),
   the wool alone at 32 and 48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its
