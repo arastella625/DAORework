@@ -117,10 +117,10 @@ and stops if a drawing is over):
   (*stitched_charges.py*) are marked *wool* or *cord*, each charge's pieces a list of outlines there, laid flat over
   the kit's banner. *sew_into_cloth.py* settles the kit's cloth again with each charge sewn on, into its shape key
   *Hanging (charge)* (change *STIFF* there for how much a charge bends with the folds), and lays the charge a little
-  wider so it hangs its size. *render_crest.py* renders the kit alone, and hangs each charge with its cloth only while
-  it renders (kept hanging, its cut meshes made the file 4 MB larger), so in the file the charges lie flat above the
-  folds and the cloth shows its first hanging. Anything
-  left inside a starter's frame shows in every one of its marks, so keep the kit where it is.
+  wider so it hangs its size. *render_crest.py* renders the kit alone, at four times the scene's size (*SUPER*; the
+  export brings it down), and hangs each charge with its cloth only while it renders (kept hanging, its cut meshes
+  made the file 4 MB larger), so in the file the charges lie flat above the folds and the cloth shows its first
+  hanging. Anything left inside a starter's frame shows in every one of its marks, so keep the kit where it is.
 - Pass 27's pictures for empty places are a fifth starter, *Places*, made by *rig_places.py* (it runs
   *rig_moments.py* first). Places has no body: each mark is a whole small scene, fitted into the frame by the empty
   named *Places: <mark> (the scene)*. The bookcase, the keys and locks, the ledger and the compass on its map are made

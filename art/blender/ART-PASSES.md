@@ -1114,10 +1114,9 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   go much further, and that some fold shades looked like a line drawn through the charge. That work is Pass 28 in
   stages, as the crest is custom art people will look at closely:
   - **28a, sewn into the cloth** (below, done);
-  - **28b, up close**: felt and linen that read as cloth at 128, a twisted cord, couching stitches, a slight pucker
-    along the seam;
-  - **28c, light and colour**: a soft fill that lights only the kit (light linking), renders made larger and brought
-    down, and a measured test that no fold goes too dark under any two colours in any look;
+  - **28b, what reads up close** (below, done; re-scoped on the owner's word, 2026-12-07);
+  - **28c, light and colour**: a soft fill that lights only the kit (light linking), and a measured test that no fold
+    goes too dark under any two colours in any look;
   - **28d, the whole check**: every charge on every shape, division, look and size on one sheet, for the owner's word.
 - **28a, sewn into the cloth** (the owner's go-ahead, 2026-12-07), previewed before and after on the private *Pass 28a:
   Sewn into the cloth* page:
@@ -1143,11 +1142,25 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
     plain banner's frame, so its rim lies over them. The charge's shade now falls in the field's own colour, not a grey
     laid over it. The charges stay flat in the file and hang only while it renders.
   - **marks.blend** grows from 1.6 to 2.1 MB (the eight hangings); a render of the kit takes about six minutes.
-- **Exported**: 192 masks, 1.4 MB: four shapes' fields and rims and eight charges at 32, 48 and 128, and for the
+- **28b, what reads up close**, its findings on the private *Pass 28b: What reads up close* page. At 128@2x, the
+  biggest the crest shows, a pixel is about 5 mm of banner: the cord is about a pixel wide and a couching thread a
+  third of one. Each detail planned was tried on the lantern, rendered at four times the size and brought down the
+  export's way:
+  - **left out**, and why, unless the crest is ever shown much bigger: padding under the wool (the cord covers every
+    edge it rolls), couching stitches (bristles close up, a muddy dashed outline at 256, as Pass 14 found on the
+    Banner), a twisted cord (under a pixel), felt and linen texture (the same), and the seam's pucker (at 3% it
+    wrinkled the cloth and broke the charge; at 1% it didn't read and put the signpost 4% off its size);
+  - **made**: the kit renders at four times the scene's size (*render_crest.py*, *SUPER*) and the export brings it
+    down, each mask pixel the mean of 16, so cords and edges come out crisp and the folds smooth: the one change
+    that showed at 128. It takes about three minutes more. The round outlines are cut finer (a ring 48 sides, not
+    20: the lantern's ring showed its corners in the cord; the flame 40, an arch 24) and every cord is rounder
+    (*CORD_ROUND*, three steps a quarter, not one: four times bigger, the flats showed).
+- **Exported**: 192 masks, 1.3 MB (1.4 before 28b's sharper renders): four shapes' fields and rims and eight charges at 32, 48 and 128, and for the
   banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`), the wool alone at 32 and
   48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its eight stitched charges,
   its plain field, and its rim by a few edge pixels, the smoothed cloth moving the frame a hair) moved more than 8
-  levels in 255.
+  levels in 255. 28b's sharper renders then moved every crest mask, by under a level on average and only at the
+  edges; no other mask moved.
 
 ## The window's own kit, and company (Passes 29 to 34)
 Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney
