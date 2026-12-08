@@ -1397,6 +1397,37 @@ done.**
   for anyone who reads words first.
 - **Out of it**: nothing new to decide; the window kit's ADR covers it.
 
+In stages:
+- **31a, three ways to choose from** (below, done);
+- **31b, the pick made for every drawing**: the six emblems at 20 and 32 px and every icon at 16 and 20 px, exported
+  at 1x and 2x by `export_all.py`, within a triangle budget;
+- **31c, the test**: each read at 16 px, no two sharing a silhouette, every tab keeping its word, in every look and
+  Korcari, at 100, 150 and 200%;
+- **31d, added to ADR-0059** (Proposed).
+
+**31a, done (2026-12-08)**, previewed on the private *Pass 31 Emblems and Icons* page: the tabs and a page's title,
+every drawing at its sizes, and a card of 70 mods with its search, filter, sort, status icons, folder and close,
+tinted live by the look beside today's, at 100, 150 and 200%.
+- **The six emblems**, on a 32 px grid: a hall's gable for Home, a book with a clasp for Mods, a hammer over an anvil
+  for Fixes, a coffer for Saves, an hourglass for History and a cogwheel for Settings.
+- **Fifteen icons**, on a 16 px grid: today's eight (undo, warning, information, error, done, lock, shield, move)
+  redrawn, and search, filter, sort, minus, opens outside, folder and close.
+- **Three ways**:
+  - *wrought*: round gilt wire, as the check box's tick; the closest to today's line icons;
+  - *cast*: the same drawing with bolder lines, flattened into a relief, as if struck from a mould;
+  - *medallions and lines*: each emblem cast in gilt on a small medallion of dark iron in a gilt rim, and the icons
+    left as the window's own lines, drawn from the same drawings.
+- **Made by** *rig_emblems.py* in `frames.blend`, below the controls, with *rig_frames.py*'s own helpers. Each drawing
+  is a list of lines, arcs, dots and fills on its grid; Blender sweeps the lines as wire and the page draws the same
+  list as vector lines, so the two cannot drift apart.
+- **Colour**: every tab keeps its word; an emblem takes the tab's text colour, and the open tab's and the title's take
+  the heading's. Every icon keeps today's colour where it has one (green for done, amber for a warning, red for an
+  error, the accent for information); the plain ones are shown in the quiet text colour or in gold.
+- **Korcari** shows each drawing flat, as it shows the marks; a medallion flat is only a disc, so there it shows the
+  cast drawing.
+- **For the owner**: which way, or one for the emblems and another for the icons; the six subjects, or a swap
+  (a hearth for Home, a chest for Mods, a scroll for History); and the plain icons' colour.
+
 ## Pass 32: The other pages, and the ideas left over
 - **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
 - **Saves**: how a backup looks, kept and restored.
