@@ -1222,9 +1222,9 @@ In stages, as the frames are on every page:
 - **29a, three frames to choose from** (below, done);
 - **29b, the pick made for every piece** (below, done): the card, the panel, the sheet, the header's lower edge, the
   change banner and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
-- **29c, the test** (below, the squint open): no seam at 100, 150 and 200% in every look and a custom one, the screen of
+- **29c, the test** (below, done): no seam at 100, 150 and 200% in every look and a custom one, the screen of
   70 mods squinted, and Korcari's hairlines;
-- **29d, the window kit's ADR** (Proposed).
+- **29d, the window kit's ADR** (below, done).
 
 **29a, done (2026-12-08)**, previewed on the private *Pass 29 Frames* page: each frame tinted live by the look, cut
 as the window would draw it, beside today's frames, at 100, 150 and 200%, on a Mods screen of 70 mods with the preview
@@ -1281,12 +1281,19 @@ beside today's lines, in every look and a custom one, at 100, 150 and 200%.
   tiled brush sample across the wrap and show none, so the window must draw each edge as one tiled brush, never one
   image per repeat (for P2.11-04 and the window kit's ADR).
 - **Korcari**: no masks; a frame is a 1 px hairline in the look's strong border colour, 4.0:1 against the surface.
-- **The squint fails as the plan wrote it.** With a 3 px blur, the Mods screen of 70 mods steps from pixel to pixel
-  74 to 89% more than today's (Witch 0.89 to 1.55 levels, Blood and Shadow 0.89 to 1.57, The Fade 0.90 to 1.71); 38%
-  more with the frames at 60% opacity, 19% more at 40%, 46% more tinted in the border colour instead of the gold.
-  Today's frames are 1 px lines, so any frame you can see is busier. The strength is the looks' ornament opacity, a
-  number per look, not the art: **for the owner**, which strength reads right, or whether the test should allow
-  some busyness.
+- **The squint fails as the plan wrote it.** With a 3 px blur, the Mods screen of 70 mods steps from pixel to pixel 74
+  to 89% more than today's (Witch 0.89 to 1.55 levels, Blood and Shadow 0.89 to 1.57, The Fade 0.90 to 1.71); 38% more
+  with the frames at 60% opacity, 19% more at 40%, 46% more tinted in the border colour instead of the gold. Today's
+  frames are 1 px lines, so any frame you can see is busier. The strength would be the window's ornament opacity (1
+  today, 0 in a look with no glow, as Korcari), not the art.
+- **Full strength, and the window may be busier** (the owner's word, 2026-12-08): the frames stay at full
+  ornament opacity. The test becomes that the words stay what you read first, not that a squint is no busier.
+
+**29d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), *The window kit, its frames*,
+Proposed, amending ADR-0026 §4 and §5: which piece wears gilt and which iron, the masks tinted by `Heading` at full
+ornament opacity, Korcari's hairlines, the corners as drawn and the edges repeated whole as one tiled brush, the
+export's seam check, and the Kenney pack, its notice and its licence file going with P2.11-04. Passes 30 and 31 add
+the controls and the emblems to it before the owner accepts it. **Pass 29 is done.**
 
 ## Pass 30: The window kit, controls and their states
 - **Made**: the main, plain, quiet and danger buttons; the switch with its gem knob; tabs; the scrollbar; a progress
