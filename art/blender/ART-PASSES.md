@@ -1222,8 +1222,8 @@ In stages, as the frames are on every page:
 - **29a, three frames to choose from** (below, done);
 - **29b, the pick made for every piece** (below, done): the card, the panel, the sheet, the header's lower edge, the
   change banner and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
-- **29c, the test** (below, the squint open): no seam at 100, 150 and 200% in every look and a custom one, the screen of 70 mods squinted,
-  and Korcari's hairlines;
+- **29c, the test** (below, the squint open): no seam at 100, 150 and 200% in every look and a custom one, the screen of
+  70 mods squinted, and Korcari's hairlines;
 - **29d, the window kit's ADR** (Proposed).
 
 **29a, done (2026-12-08)**, previewed on the private *Pass 29 Frames* page: each frame tinted live by the look, cut
