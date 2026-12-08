@@ -1109,20 +1109,45 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   as on the Banner's crests since *Built properly*. The banner takes the stitched charges; the heater, round shield
   and kite keep the solid ones, which suit wood and iron.
 - **Part of the cloth** (the owner's word, 2026-12-07: sewn, they still looked to float on top): each stitched charge
-  is now laid where the crest maker shows it on the banner and hangs in the cloth's folds: *render_crest.py* cuts its
-  pieces every 8 mm (a filled outline has points only along its edge, so its face lay flat across the folds and the
-  cloth showed through) and raises or lowers every point onto the plain cloth as a render draws it hanging, 2 mm above
-  it. It does that only while it renders: kept hanging, the cut meshes made *marks.blend* 4 MB larger, so the file
-  keeps each charge flat over the banner. The outline is kept, as a sewn piece stiffens the cloth it covers; the first
-  try moved each point with the cloth under it and pinched the charges into the pleats. It renders in the banner's own frame with the cloth as a shadow
-  catcher, so the mask carries the soft shade the charge throws on the linen and lies over the field as it is. The
-  cloth throws no shade on the charge, and the crest's wool (*Wool grey (the crest's charge)*, the Banner keeps its
-  own) is lit half from within, as felt scatters light: tinted, the matte dark wool's slopes away from the sun went
-  near black, while the pale linen's same folds stayed soft. Its mean is kept (0.65); its darkest folds went from 0.42
-  to 0.55.
-- **Exported**: 144 masks, 1.0 MB: four shapes' fields and rims and eight charges at 32, 48 and 128, and the eight
-  stitched charges (their wool alone at 32 and 48, wool and cord at 128), all at 1x and 2x. Every one of the 378 masks
-  from before is within 8 levels in 255 of the last export.
+  was laid where the crest maker shows it and raised onto the hanging cloth as it rendered, with the cloth a shadow
+  catcher for its shade, and its wool lit half from within. Better, but the owner's next word was that an artist would
+  go much further, and that some fold shades looked like a line drawn through the charge. That work is Pass 28 in
+  stages, as the crest is custom art people will look at closely:
+  - **28a, sewn into the cloth** (below, done);
+  - **28b, up close**: felt and linen that read as cloth at 128, a twisted cord, couching stitches, a slight pucker
+    along the seam;
+  - **28c, light and colour**: a soft fill that lights only the kit (light linking), renders made larger and brought
+    down, and a measured test that no fold goes too dark under any two colours in any look;
+  - **28d, the whole check**: every charge on every shape, division, look and size on one sheet, for the owner's word.
+- **28a, sewn into the cloth** (the owner's go-ahead, 2026-12-07), previewed before and after on the private *Pass 28a:
+  Sewn into the cloth* page:
+  - **Why the line**: the crest's wool was the Banner's (grey 0.3), made for dark charges on pale linen. Shaded
+    against the plain shield like every mask, it sat below the middle, so hard light drew every charge darker than the
+    colour chosen and doubled its fold shade, to black at the darkest. And the banner's folds were narrow pleats on a
+    2 cm grid, lightened at render time, so each met the charge as a crease.
+  - **The wool is as light as the linen** (*Wool grey (the crest's charge)*, 0.75, a little sheen; the Banner keeps
+    its own), as two cloths dyed differently are, so both meet the light alike and the tint shows each at its colour:
+    the charge's middle tone is now the linen's (0.69 and 0.70) and its darkest fold about the linen's (0.24 and
+    0.20, where it was 0). The glow from within is gone.
+  - **The cloth hangs with the charge sewn on** (*sew_into_cloth.py*): for each charge the kit's banner is settled
+    again as *rig_banner_drape.py* settles the Banner, but five times stiffer where the wool doubles it, so the folds
+    soften round the charge and run through it. Each settling is the cloth's shape key *Hanging (charge)*; the kit's
+    cloth has its own mesh for them, drawn whole and smoothed once rather than lightened. Twice as stiff looked more
+    like cloth but bent the wheel's spokes into curves and the lantern's ring out of round.
+  - **The charge follows the cloth**: cut every 8 mm and bound to the flat cloth (Surface Deform), it follows the folds
+    in all three directions. The gather draws it in, so it is laid a little wider first, until it hangs its size and
+    where the crest maker shows it (within 3%).
+  - **One hanging, two masks**: *render_crest.py* draws the banner's field with that charge's folds and shade (the
+    charge unseen by the camera but casting its shade, so the field is whole under it: a hole cut for it left a dark
+    seam where the two soft edges met) and the charge with the cloth a holdout (not drawn, but shading it), both in the
+    plain banner's frame, so its rim lies over them. The charge's shade now falls in the field's own colour, not a grey
+    laid over it. The charges stay flat in the file and hang only while it renders.
+  - **marks.blend** grows from 1.6 to 2.1 MB (the eight hangings); a render of the kit takes about six minutes.
+- **Exported**: 192 masks, 1.4 MB: four shapes' fields and rims and eight charges at 32, 48 and 128, and for the
+  banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`), the wool alone at 32 and
+  48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its eight stitched charges,
+  its plain field, and its rim by a few edge pixels, the smoothed cloth moving the frame a hair) moved more than 8
+  levels in 255.
 
 ## The window's own kit, and company (Passes 29 to 34)
 Every piece so far is a mark or a scene; the window itself (its frames, buttons, tabs and icons) is still the Kenney
