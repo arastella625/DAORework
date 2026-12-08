@@ -40,6 +40,9 @@ applying a change. Nothing in the SDD says which thread a use case runs on, so t
 - A preview can read while a change is writing, as it already could between a change's awaits. DAORework's records are
   replaced whole (`AtomicWrite`, `AtomicJsonFile`), so a reader sees one before or after, and the change's own refresh
   follows and shows where it ended.
+- A profile picked while a refresh runs reaches the Mods tab when that refresh ends, under a second at real scale. Until
+  then the tab shows, and acts on, the profile it shows: its panels point at a profile as they read it, so pointing some
+  of them at once would leave the tab split between two.
 - The command line has no window and is unchanged.
 - Every new call from a view model to a use case follows rule 1. A new flow that the tests don't watch could still
   reach a file on the window's thread; a test that watches it is how to be sure.

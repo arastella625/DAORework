@@ -53,6 +53,43 @@ public sealed class PanelRefreshesTests
     }
 
     [Fact]
+    public async Task WorkARefreshStarted_ThatAsksForOneAfterItEnds_WaitsItsTurn()
+    {
+        var refreshes = new PanelRefreshes(_reading);
+        var later = new TaskCompletionSource();
+        var next = new TaskCompletionSource();
+        var order = new List<string>();
+        Task? outliving = null;
+
+        await refreshes.RunAsync(() =>
+        {
+            outliving = Task.Run(async () =>
+            {
+                await later.Task;
+                await refreshes.RunAsync(() =>
+                {
+                    order.Add("asked for by work that outlived its refresh");
+                    return Task.CompletedTask;
+                });
+            });
+            return Task.CompletedTask;
+        });
+        var running = refreshes.RunAsync(async () =>
+        {
+            await next.Task;
+            order.Add("the refresh running now");
+        });
+
+        later.SetResult();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        Assert.Empty(order);
+
+        next.SetResult();
+        await Task.WhenAll(running, outliving!);
+        Assert.Equal(["the refresh running now", "asked for by work that outlived its refresh"], order);
+    }
+
+    [Fact]
     public async Task ARefreshThatFailed_StillLetsTheNextRun_AndItsCallerHearsWhy()
     {
         var refreshes = new PanelRefreshes(_reading);
