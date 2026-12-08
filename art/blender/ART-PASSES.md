@@ -1453,8 +1453,9 @@ shows on, in every look and a custom one, at 100, 150 and 200%, opened headless 
   1x and 2x: no two emblems share more than they don't (the closest, the book and the coffer at 20 px, 0.42). Lock
   and shield are now far apart (0.15; today's icons share 0.57). Three icons share one round outline, as today's do:
   information and minus 0.84 (today's 0.81), error and minus 0.68 (0.61), error and information 0.65 (0.60).
-- **For the owner**: keep the three round icons, told apart by the mark inside and their colour; or draw minus as a
-  bare bar (today's window doesn't use it); or give error an outline of its own as well.
+- **Minus as a bare bar** (the owner's word, 2026-12-08): it now shares at most 0.29 with any icon, and reads in
+  every look and scale. Information and error stay a round pair, as today's are, told apart by the mark inside and
+  their colour. Only minus's four masks changed; the 84 are now 146 KB.
 
 ## Pass 32: The other pages, and the ideas left over
 - **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
