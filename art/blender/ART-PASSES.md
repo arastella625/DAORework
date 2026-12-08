@@ -1303,6 +1303,35 @@ the controls and the emblems to it before the owner accepts it. **Pass 29 is don
 - **The test**: every state told apart with motion off and in Korcari; red only for danger.
 - **Out of it**: the same ADR as Pass 29.
 
+In stages:
+- **30a, three ways to choose from** (below, done);
+- **30b, the pick made for every control**: the scrollbar, the progress band, the text field and the dropdown too,
+  at today's sizes, exported at 1x and 2x by `export_all.py`, within a triangle budget;
+- **30c, the test**: every state told apart with motion off and in Korcari, red only for danger, at 100, 150 and
+  200%;
+- **30d, added to ADR-0059** (Proposed).
+
+**30a, done (2026-12-08)**, previewed on the private *Pass 30 Controls* page: the main, plain, quiet and danger
+buttons, the switch, the check box, the radio button and the tabs, each at rest, pointed at, pressed, with the
+keyboard on it and disabled, tinted live by the look beside today's, at 100, 150 and 200%, and on a gilt card and the
+iron preview sheet.
+- **Three ways**:
+  - *inlaid*: today's fine lines stay; only the jewels are drawn, a rose-cut gem for the switch's knob, a smooth
+    cabochon for a chosen radio button, a gilt wire tick, and a gilt lozenge under the open tab;
+  - *gilt-edged*, as the cards: a gilt rule round every button (two round the main one), the check box, the radio
+    button and the switch's groove, the gem in a gilt bezel, a gilt rule with a lozenge under the open tab;
+  - *iron-bound*, as the sheets: the smith's iron strap instead, a rose-head nail at each corner of the main button,
+    the gem in an iron boss, an iron bar with a nail under the open tab.
+- **Made by** *rig_controls.py* in `frames.blend`, below the frames, with *rig_frames.py*'s own helpers. A button is
+  cut for a nine-slice as a frame is (8 px corners, the middle 8 px repeated), and passes the frames' seam and
+  corner checks; the rest are drawn whole at their one size.
+- **One mesh to a rule**: the first tries built each rule from straight pieces and corner arcs, and each piece was
+  rounded at its own ends, so a notch showed at every join. Each rule is now one mesh, and its surface repeats every
+  period along x and y alike (*Repeats both ways*: the coordinates laid round a torus), so its sides repeat whichever
+  way they run.
+- **Pressed** turns the drawn edge half round, so its light comes from below and the button reads as pushed in. The
+  keyboard's ring stays a vector, and Korcari keeps today's lines.
+
 ## Pass 31: Page emblems and small icons
 - **Made**: an emblem for each of the six tabs, at 20 px (the tab) and 32 px (beside the page's title); icons at 16 and
   20 px: search, filter, sort, undo, warning, information, opens outside, folder, close and the like. The small drawing
