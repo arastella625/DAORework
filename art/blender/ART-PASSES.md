@@ -1402,7 +1402,7 @@ In stages:
 - **31b, the pick made for every drawing**: the six emblems at 20 and 32 px and every icon at 16 and 20 px, exported
   at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **31c, the test**: each read at 16 px, no two sharing a silhouette, every tab keeping its word, in every look and
-  Korcari, at 100, 150 and 200%;
+  Korcari, at 100, 150 and 200% (below, done);
 - **31d, added to ADR-0059** (Proposed).
 
 **31a, done (2026-12-08)**, previewed on the private *Pass 31 Emblems and Icons* page: the tabs and a page's title,
@@ -1437,8 +1437,24 @@ page's title and in the card, beside today's, in every look and a custom one.
   `@2x`, toned as the cards' gilt. 84 masks, 151 KB. A render not on its grid stops the export.
 - **Light**: the heaviest, the Settings cog, is 1,536 triangles of the kit's 4,000 a piece.
 - **Nothing else moved**: the kit's other 634 masks came out the same, byte for byte.
-- **For the owner**: whether a tab's emblem, its 32 px drawing brought down to 20, reads well enough, or wants a
-  lighter drawing of its own at 20.
+- **The tabs at 20 px read** (the owner's word, 2026-12-08): each tab's emblem stays its 32 px drawing brought down.
+
+**31c, done (2026-12-08)**, on the same page: every drawing at each of its sizes, in the colour and on the surface it
+shows on, in every look and a custom one, at 100, 150 and 200%, opened headless in Edge, photographed and measured.
+- **Each reads, 720 of 720**: beside each drawing, the same drawing as the window's crisp lines; along that line the
+  gilt drawing keeps a pixel at 3:1 against its surface within a pixel's reach (WCAG 1.4.11), or at its colour's own
+  contrast where that is less, for at least 98% of its length. The bar was 90%.
+- **Korcari draws the lines**: shown flat, the wire's soft edges fell under 3:1 along its slopes at 100% (warning,
+  filter, folder and lock, 80 to 86%). Korcari keeps today's lines for the controls (ADR-0059), so it draws the same
+  drawings as crisp lines too, which pass as they are the measure.
+- **Red only for an error**, in every look and scale. **Every tab keeps its word**, and the emblems carry no name of
+  their own, so a screen reader reads the word alone.
+- **Silhouettes**, on the masks' alpha (what any look draws), shared ink over all ink, every pair at each size and
+  1x and 2x: no two emblems share more than they don't (the closest, the book and the coffer at 20 px, 0.42). Lock
+  and shield are now far apart (0.15; today's icons share 0.57). Three icons share one round outline, as today's do:
+  information and minus 0.84 (today's 0.81), error and minus 0.68 (0.61), error and information 0.65 (0.60).
+- **For the owner**: keep the three round icons, told apart by the mark inside and their colour; or draw minus as a
+  bare bar (today's window doesn't use it); or give error an outline of its own as well.
 
 ## Pass 32: The other pages, and the ideas left over
 - **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
