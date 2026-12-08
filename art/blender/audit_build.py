@@ -26,7 +26,7 @@ DRAWINGS = (
     ("marks.blend", "Banner", "small", 4_000),  # a crest in a Mods row, 40 px
     ("marks.blend", "Hall", "big", 12_000),  # the setup hall, 80 px tall (Pass 25)
     ("marks.blend", "Places", None, 12_000),  # a picture where a list or page is empty, 120 px (Pass 27)
-    ("frames.blend", "*", None, 4_000),  # every piece of the window kit (Passes 29 and 30), each at most 26 px tall
+    ("frames.blend", "*", None, 4_000),  # every piece of the window kit: frames, controls, emblems, icons
 )
 SHAPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 

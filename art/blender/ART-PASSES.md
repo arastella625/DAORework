@@ -1400,7 +1400,7 @@ done.**
 In stages:
 - **31a, three ways to choose from** (below, done);
 - **31b, the pick made for every drawing**: the six emblems at 20 and 32 px and every icon at 16 and 20 px, exported
-  at 1x and 2x by `export_all.py`, within a triangle budget;
+  at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **31c, the test**: each read at 16 px, no two sharing a silhouette, every tab keeping its word, in every look and
   Korcari, at 100, 150 and 200%;
 - **31d, added to ADR-0059** (Proposed).
@@ -1425,8 +1425,20 @@ tinted live by the look beside today's, at 100, 150 and 200%.
   error, the accent for information); the plain ones are shown in the quiet text colour or in gold.
 - **Korcari** shows each drawing flat, as it shows the marks; a medallion flat is only a disc, so there it shows the
   cast drawing.
-- **For the owner**: which way, or one for the emblems and another for the icons; the six subjects, or a swap
-  (a hearth for Home, a chest for Mods, a scroll for History); and the plain icons' colour.
+- **Wrought** (the owner's word, 2026-12-08), for the emblems and the icons alike. The six subjects and the plain
+  icons in the quieter text colour stay as drawn, as nothing was said against them.
+
+**31b, done (2026-12-08)**, on the same page: every drawing wrought, from the kit's own export, in the tabs, beside a
+page's title and in the card, beside today's, in every look and a custom one.
+- **As pieces**: *rig_emblems.py* now builds each drawing once, wrought, as a collection with a *Piece* property, as
+  the frames and controls are (31a's studies out), so `render_frames.py` renders it on its grid and the audit counts
+  it.
+- **Brought down to size** by `export_frames.py`: `emblem-<name>@20` and `@32`, `icon-<name>@16` and `@20`, each with
+  `@2x`, toned as the cards' gilt. 84 masks, 151 KB. A render not on its grid stops the export.
+- **Light**: the heaviest, the Settings cog, is 1,536 triangles of the kit's 4,000 a piece.
+- **Nothing else moved**: the kit's other 634 masks came out the same, byte for byte.
+- **For the owner**: whether a tab's emblem, its 32 px drawing brought down to 20, reads well enough, or wants a
+  lighter drawing of its own at 20.
 
 ## Pass 32: The other pages, and the ideas left over
 - **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
