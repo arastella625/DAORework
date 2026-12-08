@@ -53,6 +53,14 @@ Where the pictures come from (retaken for 0.6.0, all from the App tests with mad
 
 They show the gilded-tome style (P2.5-28). If the window's look changes again, retake them as above.
 
+**The roadmap picture**, `roadmap.jpg`, is [roadmap.html](roadmap.html): the road on
+`site/public/roadmap.html` as banners on a rod, drawn from the art passes' masks in `art/blender/export/` (run
+`export_all.py` first if that folder is empty). Remake it whenever the page's road changes, in the same PR:
+`msedge --headless --allow-file-access-from-files --window-size=1920,1080
+--screenshot=site/public/images/nexus/roadmap.jpg docs/release/nexus/roadmap.html` (the flag lets the page read the
+masks; a `.jpg` name gives a JPEG, about 200 KB).
+Upload it to the gallery second, after the cover, with its line from [captions.txt](captions.txt).
+
 ## On upload day
 
 Also choose: the category (Utilities), the AI-use disclosure, and the file: the same zip as
