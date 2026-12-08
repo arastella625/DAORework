@@ -1218,6 +1218,35 @@ the owner's word: the window kit, page emblems, the familiar and sound.
   licence file go.
 - **Shows**: every card and sheet in the window.
 
+In stages, as the frames are on every page:
+- **29a, three frames to choose from** (below, started);
+- **29b, the pick made for every piece**: the card, the panel, the sheet, the header's lower edge, the change banner
+  and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
+- **29c, the test**: no seam at 100, 150 and 200% in every look and a custom one, the screen of 70 mods squinted,
+  and Korcari's hairlines;
+- **29d, the window kit's ADR** (Proposed).
+
+**29a, started (2026-12-08)**, previewed on the private *Pass 29 Frames* page: each frame tinted live by the look, cut
+as the window would draw it, beside today's frames, at 100, 150 and 200%, on a Mods screen of 70 mods with the preview
+sheet over it (cards and sheets can wear different frames), squinted, and up close with its edge repeated.
+- **Three frames**, each at a card's size (a 16 px corner) and a sheet's (24 px):
+  - *gilt rules*: a broad rule at the edge and a fine one inside it, mitred, with a lozenge in each corner: the gilded
+    tome's double rule, tooled;
+  - *smith's iron*: a forged strap round the edge, a square plate at each corner held by one rose-head nail: the
+    clasp, brought down to a card, in the set's own iron (*Smith's iron* and the *Rose head nail*, linked from
+    `materials.blend`);
+  - *stitched leather*: a binding folded over the edge and mitred at the corners, saddle-stitched along its middle,
+    four stitches to a card's repeat and six to a sheet's.
+- **Made by** *rig_frames.py* in the new `frames.blend`, which links the light from `rig.blend` like every piece;
+  *render_frames.py* renders each alone. A frame is four strips running round it the same way, each strip's surface
+  repeating along its own length (*Repeats along the edge*: the coordinates wrapped round a circle), and two corners
+  and three repeats a side, so the export cuts a corner and the middle repeat, and the window lays that repeat along
+  any length without a seam (whole repeats, eased to fit, as CSS's `border-image: round` does).
+- **What the first tries got wrong**: the leather's stitches sat on it like grains of rice, and the leather was flat;
+  they are now sunk to half their depth, the thread darker, the binding rounded over the edge.
+- **For the owner**: which frame edges the window; whether sheets wear the cards' frame or a richer one; and whether
+  the corners stay (the lozenge, the plate and nail) or go plainer.
+
 ## Pass 30: The window kit, controls and their states
 - **Made**: the main, plain, quiet and danger buttons; the switch with its gem knob; tabs; the scrollbar; a progress
   band; a check box, a radio button, a text field and a dropdown. Each in every state: at rest, hovered, pressed,
