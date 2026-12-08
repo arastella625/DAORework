@@ -1306,9 +1306,9 @@ the controls and the emblems to it before the owner accepts it. **Pass 29 is don
 In stages:
 - **30a, three ways to choose from** (below, done);
 - **30b, the pick made for every control**: the scrollbar, the progress band, the text field and the dropdown too,
-  at today's sizes, exported at 1x and 2x by `export_all.py`, within a triangle budget;
+  at today's sizes, exported at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **30c, the test**: every state told apart with motion off and in Korcari, red only for danger, at 100, 150 and
-  200%;
+  200% (below, done);
 - **30d, added to ADR-0059** (Proposed).
 
 **30a, done (2026-12-08)**, previewed on the private *Pass 30 Controls* page: the main, plain, quiet and danger
@@ -1354,8 +1354,33 @@ shown in every state beside today's, on a gilt card and the iron preview sheet, 
   piece of iron repeats all through. At 0 nothing changes: every mask outside the kit is within one level in 255 of
   Pass 29's, and the frames, edges and divider are the same to the byte.
 - **Triangles**: each control within the kit's 4,000; the heaviest, the gilt main button, is 1,728.
-- **For the owner**: the text field and dropdown sunk in, or today's plain line; and the thumb, gilt rod and iron
-  strap, or today's plain bar.
+- **Both kept** (the owner's word, 2026-12-08): text fields and dropdowns sunk in, and the drawn thumb, a gilt rod
+  and an iron strap.
+
+**30c, the test (2026-12-08)**, on the same page (its third version):
+- **How**: the page's every control in every state, opened headless in Edge for each look (Witch of the Wilds, Blood
+  and Shadow, The Fade, a custom look and Korcari) at 100, 150 and 200%, each cell's place read once the fonts are
+  in. Two states are told apart when the area whose colour changes at a glance (CIELAB delta E 10 or more; 2.3 is
+  the least anyone notices) is at least a ring 1 px thick round the control. The keyboard's ring is held to WCAG
+  2.4.13 instead: a 2 px ring changing by 3:1. A first try held every state to 3:1, and today's window failed it
+  nearly everywhere: being pointed at, pressed and can't be used are changes of tone, not lines.
+- **At least as well as today**: of 1,632 pairs in the four looks with art, the kit tells 1,005 apart better than
+  today, 205 less, and none falls below the bar where today is above it. The text field and the dropdown now show
+  being pointed at; today's don't.
+- **Every control glows when pointed at**, not only the buttons and the switch: Blood and Shadow's pointed-at colour
+  (`FocusGlow`, #D4A86A) is within a delta E of 5 of its gold (`Heading`, #C9A96E), so a gilt edge that only changes
+  colour shows nothing there, nor did today's on check box. With the glow, being pointed at clears the bar in every
+  look. For P2.11-05: being pointed at never rests on the tint alone.
+- **Pressed** clears the bar from pointed at, where every press starts. From at rest it doesn't, today or in the kit:
+  a gilt rule looks much the same turned half round (at most 0.4 of the bar on the small controls), iron a little
+  better (up to 0.8).
+- **Red only for danger**: none anywhere else, in any look, state or scale; every danger control carries at least
+  8.9 rings of it. A first count found red at the letters' edges: headless Edge smooths text with LCD colour fringes,
+  so the test turns that off.
+- **Motion off**: no state moves, so turning motion off changes none.
+- **Korcari** draws no art, so its controls are today's to within 0.02: being pointed at shows as a 1 px line
+  changing colour, under the bar at 150% (0.67), as today. The keyboard's ring round the switch is 0.95 of WCAG's bar
+  in every look, as today: it's the window's line, the same with the kit or without.
 
 ## Pass 31: Page emblems and small icons
 - **Made**: an emblem for each of the six tabs, at 20 px (the tab) and 32 px (beside the page's title); icons at 16 and
