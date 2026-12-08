@@ -12,7 +12,7 @@ Starting shapes for the medieval touch, to shape however you like. Nothing here 
 | `rig.blend` | The light every piece shares: *Light: top left* (clasp, marks), *Light: from above (band)*, and the world *Soft ambient*. The pieces link it, so change the light here | nothing to render |
 | `materials.blend` | The surfaces one maker would share (ADR-0056): *Smith's iron* and *Hewn oak: adze scoops* (node groups) and the *Rose head nail* mesh. marks.blend and clasp.blend link them, so change them here | nothing to render |
 | `atmosphere.blend` | Pass 22's studies in air, for the bigger set pieces (never behind a mark): four scenes, *Light through a window* (two shafts with dust drifting in them), *Mist at a forest's edge*, *Embers rising* (over a burning keep's wall) and *Wisps in the Fade* (floating islands). Pick a scene at the top of the window to see it. Also each look's backdrop for behind the header (Pass 26, ADR-0058): three scenes a look, *Backdrop: <look> (far)*, *(air)* and *(near)*, each one tile of a band that repeats sideways | `render_atmosphere.py` (each study's still; add `-- loops` for every frame of its 4-second loop) and `render_backdrops.py` (every backdrop layer; `export_all.py` runs it) |
-| `frames.blend` | Pass 29's frame studies for the window's cards and sheets: *gilt rules*, *smith's iron* and *stitched leather*, each at a card's size and a sheet's, in *Frame study <frame> (<size>)*. Each edge repeats (*Repeats along the edge*), so the window repeats it without a seam. `rig_frames.py` builds them afresh | `render_frames.py` (each study alone, into `renders/frames/`) |
+| `frames.blend` | Pass 29's window kit, its frames: gilt rules for a card, one for a panel, along the header's lower edge, and a divider with a knot of two rings; the smith's iron for a sheet and along the change banner. Each is its own collection, and each edge repeats (*Repeats along the edge*), so the window repeats it without a seam. `rig_frames.py` builds them afresh | `render_frames.py` (each piece alone, into `renders/frames/`; `export_frames.py` cuts the masks) |
 | `export_all.py` | Renders every piece, then writes the shading masks the app tints to `export/` (`<piece>@<size>.png` and `@<size>@2x.png`, size in device-independent pixels) | `blender -b --factory-startup --python-exit-code 1 --python export_all.py` |
 
 To run one: open the Scripting tab, pick the script in the text editor's list, then Run Script. Renders land in
@@ -35,8 +35,10 @@ book or a smith's work, and nobody has to look at it to use the app.
   own; to change the light, change it there.
 - **Take the shared surfaces from `materials.blend`** (ADR-0056). A piece's iron is a thin material: the linked
   *Smith's iron* group with this piece's values (*Time and use*, *Polish* and *Shine on the edges*, *Rub brightness*,
-  *Lightness*, *Roughness*). Change the values in the piece; change the recipe in `materials.blend`. Never make a
-  linked group local: that's a copy, and copies drift. `export_all.py` stops if a piece can't find what it links.
+  *Lightness*, *Roughness*). Its hammer dents are in each part's own space; *Dents follow the Coordinates* at 1 puts
+  them in the coordinates the piece feeds it, for a piece that repeats (the window kit's edges). Change the values in
+  the piece; change the recipe in `materials.blend`. Never make a linked group local: that's a copy, and copies drift.
+  `export_all.py` stops if a piece can't find what it links.
 - **Check it small.** The clasp shows at about 34 px, a mark at about 24 to 46 px, the band at 80 px tall. Detail
   under about 1/40 of the piece disappears. Bold shapes and a clear silhouette read best.
 - **Nothing from Dragon Age.** No griffons, Grey Warden heraldry, Chantry sunburst or anything traced from the games
@@ -54,6 +56,7 @@ and stops if a drawing is over):
 | Shield, big / small | up to 128 / 46 px | 12,000 / 4,000 |
 | Roundel (the Mods tiles) | 32 px | 4,000 |
 | Banner, big / small | up to 160 / 40 px | 12,000 / 4,000 |
+| Each frame, edge and the divider (the window kit) | corners of 16 and 24 px, edges 6 px tall | 4,000 |
 
 - **Nothing thinner than a pixel at the largest size** it's exported at; it becomes surface or goes. Strokes that
   only read together as a texture (a darned grid, a frayed hem, a crack) may stay, and say so in the object property

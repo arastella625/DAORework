@@ -1219,14 +1219,14 @@ the owner's word: the window kit, page emblems, the familiar and sound.
 - **Shows**: every card and sheet in the window.
 
 In stages, as the frames are on every page:
-- **29a, three frames to choose from** (below, started);
-- **29b, the pick made for every piece**: the card, the panel, the sheet, the header's lower edge, the change banner
-  and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
+- **29a, three frames to choose from** (below, done);
+- **29b, the pick made for every piece** (below, done): the card, the panel, the sheet, the header's lower edge, the
+  change banner and the divider with its knot, exported at 1x and 2x by `export_all.py`, within a triangle budget;
 - **29c, the test**: no seam at 100, 150 and 200% in every look and a custom one, the screen of 70 mods squinted,
   and Korcari's hairlines;
 - **29d, the window kit's ADR** (Proposed).
 
-**29a, started (2026-12-08)**, previewed on the private *Pass 29 Frames* page: each frame tinted live by the look, cut
+**29a, done (2026-12-08)**, previewed on the private *Pass 29 Frames* page: each frame tinted live by the look, cut
 as the window would draw it, beside today's frames, at 100, 150 and 200%, on a Mods screen of 70 mods with the preview
 sheet over it (cards and sheets can wear different frames), squinted, and up close with its edge repeated.
 - **Three frames**, each at a card's size (a 16 px corner) and a sheet's (24 px):
@@ -1244,8 +1244,32 @@ sheet over it (cards and sheets can wear different frames), squinted, and up clo
   any length without a seam (whole repeats, eased to fit, as CSS's `border-image: round` does).
 - **What the first tries got wrong**: the leather's stitches sat on it like grains of rice, and the leather was flat;
   they are now sunk to half their depth, the thread darker, the binding rounded over the edge.
-- **For the owner**: which frame edges the window; whether sheets wear the cards' frame or a richer one; and whether
-  the corners stay (the lozenge, the plate and nail) or go plainer.
+- **Gilt cards, iron sheets** (the owner's word, 2026-12-08): the many cards keep the quiet gilt, and a sheet, which
+  comes up only for a moment, wears the iron. The leather goes. The corners stay as drawn, the lozenge and the plate
+  and nail, as nothing was said against them.
+
+**29b, done (2026-12-08)**, on the same page (its second version): the window drawn whole, its header, a change
+being made, Mods with the divider under its title, cards with a panel inside one, and the preview sheet over it,
+beside today's lines, in every look and a custom one, at 100, 150 and 200%.
+- **Six pieces** in `frames.blend`, each its own collection: gilt rules on a *card* (as 29a) and along the *header's
+  lower edge*; one gilt rule and no corners on a *panel*, so it sits back from the cards; a *divider* under a page's
+  title, a fine gilt rule with a knot of two rings passing through each other and a lozenge either side, as on the
+  cards' corners; and the smith's iron on a *sheet* (as 29a) and along the *change banner*, which shows only while a
+  change is being made, like a sheet.
+- **The export**: `export_frames.py`, run by `export_all.py`, writes `frame-card@16`, `frame-panel@16`,
+  `frame-sheet@24`, `edge-header@6`, `edge-change-banner@6`, `divider-knot@12` and `divider-rule@12`, each at 1x and
+  2x. A frame is cut as a nine-slice (its corners, and the middle period of each edge between them); an edge is one
+  period; the divider is its knot with the rule through it, and one period of rule. The gilt is shaded against the
+  card's render and the iron against the sheet's, so each is one tone wherever it shows. Every drawing is within
+  4,000 triangles (`audit_build.py`; the divider, the heaviest, is 1,860).
+- **Each repeat is checked as it's exported**: its last column must meet its first as smoothly as its own neighbouring
+  columns meet, to within the backdrops' limit, or the export stops. It caught the iron: the *Smith's iron* group
+  dents each part in that part's own space, not in the coordinates fed to it, so the strap's dents didn't repeat.
+  `materials.blend` now has *Dents follow the Coordinates*: at 0, as every piece so far has it, nothing changes (every
+  other mask is within a level of before); the window kit's repeating iron sets it to 1. Routing the dents through
+  the coordinates for everyone was tried first and moved the Shield's marks, which dent in the Shield's space.
+- **Exported**: 14 masks, 39 KB.
+- **For the owner**: the change banner in iron or the header's gilt; the divider's knot; panels with one rule.
 
 ## Pass 30: The window kit, controls and their states
 - **Made**: the main, plain, quiet and danger buttons; the switch with its gem knob; tabs; the scrollbar; a progress

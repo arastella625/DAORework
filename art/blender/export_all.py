@@ -35,7 +35,7 @@ Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders e
 export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
 Pass 28's crest kit: marks.blend's render_crest.py renders it, and export_crest.py writes crest-<shape>-field/-rim and
 crest-charge-<charge> at 32, 48 and 128, and the banner's sewn pairs, crest-banner-field-<charge> and
-crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128).
+crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128). Pass 29's frames: export_frames.py.
 """
 import functools
 import os
@@ -48,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RENDERS, EXPORT = os.path.join(HERE, "renders"), os.path.join(HERE, "export")
 PIECES = (("clasp.blend", "render_corners.py"), ("band.blend", "render_band.py"), ("marks.blend", "render_all_marks.py"),
           ("marks.blend", "render_clips.py"), ("marks.blend", "render_crest.py"),
-          ("atmosphere.blend", "render_backdrops.py"))
+          ("atmosphere.blend", "render_backdrops.py"), ("frames.blend", "render_frames.py"))
 
 CLASP, BAND = (34,), (80,)  # where they show, in device-independent pixels
 # Which marks go to the app, per body: the picks from ART-PASSES.md, the sizes drawn from its -small render (below 48)
@@ -277,11 +277,12 @@ def export_everything():
     for place in PLACES[0]:
         written += save_sizes(load(f"mark-places-{place}"), "mark", bare, PLACES[1], f"place-{place}")
     return (written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
-            + beside("export_backdrops", load, make_mask, write_png) + beside("export_crest", load, middle, save_sizes))
+            + beside("export_backdrops", load, make_mask, write_png) + beside("export_crest", load, middle, save_sizes)
+            + beside("export_frames", load, middle, make_mask, write_png))
 
 
 def beside(name, *helpers):
-    """Runs export() in a module beside this file (Pass 26's backdrops, Pass 28's crest kit) with these helpers."""
+    """Runs export() in a module beside this file (the backdrops, the crest kit, the frames) with these helpers."""
     module, path = {"__name__": name}, os.path.join(HERE, f"{name}.py")
     exec(compile(open(path, encoding="utf-8").read(), path, "exec"), module)  # noqa: S102 (our own file)
     return module["export"](*helpers)
