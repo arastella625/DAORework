@@ -69,5 +69,7 @@ the GitHub release (the release workflow uploads it by itself once set up, [nexu
 
 **AI-use disclosure.** Since 2026-11-03 Nexus asks every mod to say whether generative AI was used to make it, and
 existing mods must say so by 2027-01-02 or risk warnings or removal. DAORework's code is written with an AI coding
-assistant, so the page says so. Its pictures are screenshots of the app, so they aren't AI-made. If AI-made art is ever
-added (ADR-0026 §5), update the disclosure in the same release.
+assistant, so the page says so. Its pictures are screenshots of the app, except the roadmap picture, whose banners
+are 3D models made in Blender from scripts the assistant wrote; the description's *The short version* says so, and the
+disclosure on Nexus should cover art as well as code. If more art made that way is added (ADR-0026 §5), say so in the
+same release.
