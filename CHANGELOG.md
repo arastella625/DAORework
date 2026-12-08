@@ -18,6 +18,7 @@ All notable changes to DAORework are recorded here. The format follows
 - On Mods, each add-in shows its Priority, and whether it wins or loses a file it shares with another add-in. Its row names those files, and the *Add-ins sharing files* chip shows only those add-ins (P2.5-23).
 
 ### Fixed
+- A `.dazip` whose `Manifest.xml` has a DOCTYPE is refused, and says so, when it's added or turned on, instead of expanding what it declares. A file like that could take a lot of memory and time, and its expanded text could reach `AddIns.xml`; add-ins made with the game's toolset never have one. Turning on an add-in whose library manifest is broken now names that manifest, not `AddIns.xml` (P2.6-88, [#279](https://github.com/arastella625/DAORework/issues/279)).
 - *Check the game* reports an install folder's `override` it can't read (`DAO_INSTALL_OVERRIDE_UNREADABLE`) instead of stopping the whole check (P2.6-79, [#107](https://github.com/arastella625/DAORework/issues/107)).
 - A profile that reaches its documents folder through a link no longer reads as *somewhere else* (P2.6-78, [#205](https://github.com/arastella625/DAORework/issues/205)).
 

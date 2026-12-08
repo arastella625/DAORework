@@ -3,6 +3,7 @@ using System.Xml;
 using System.Xml.Linq;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Safety;
 
 namespace DAORework.Core.Mods.Combining;
 
@@ -58,9 +59,10 @@ public static class ChargenMorphCombiner
 
     private static Result<XElement> Parse(ChargenMorphCopy copy)
     {
-        // No DTDs and no external resources: a mod's file can never make DAORework read anything else.
         // Whitespace is dropped on reading, so the combined file is indented the same throughout.
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxCharacters, IgnoreWhitespace = true };
+        var settings = ModXml.Settings();
+        settings.MaxCharactersInDocument = MaxCharacters;
+        settings.IgnoreWhitespace = true;
         try
         {
             using var reader = XmlReader.Create(new StringReader(copy.Xml), settings);
