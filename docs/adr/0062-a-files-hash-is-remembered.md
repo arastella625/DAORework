@@ -23,7 +23,7 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
    backed up or restored hashes it fresh, as before: `DocumentsDeploymentWriter`, `DocumentsFileMover`,
    `FolderDeploymentBackupStore`, `BackupRestorer`, `MovedFileRestorer`, the Library and the importer.
 3. **Before a change starts, every file its plan relied on is read again** (`PlanHashesCheck`, through
-   `IFreshHashes`). A writer checks the files it changes, but a plan also records files it leaves alone: those already as
+   `IFreshHashes`, in `ApplyModPlan` and before `ApplyFix` saves the record of a fix plan that changes no file). A writer checks the files it changes, but a plan also records files it leaves alone: those already as
    the mod has them, and those adopted where they are. If one of those no longer has the hash the plan took, the change
    stops before anything is backed up or written, and says the file changed after the plan was made. What is read again
    replaces what was remembered, so the plan made next sees each file as it is. A wrong remembered hash can therefore
