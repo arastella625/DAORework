@@ -1403,15 +1403,15 @@ In stages:
   at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **31c, the test**: each read at 16 px, no two sharing a silhouette, every tab keeping its word, in every look and
   Korcari, at 100, 150 and 200% (below, done);
-- **31d, added to ADR-0059** (Proposed).
+- **31d, added to ADR-0059** (Proposed) (below, done).
 
 **31a, done (2026-12-08)**, previewed on the private *Pass 31 Emblems and Icons* page: the tabs and a page's title,
 every drawing at its sizes, and a card of 70 mods with its search, filter, sort, status icons, folder and close,
 tinted live by the look beside today's, at 100, 150 and 200%.
 - **The six emblems**, on a 32 px grid: a hall's gable for Home, a book with a clasp for Mods, a hammer over an anvil
   for Fixes, a coffer for Saves, an hourglass for History and a cogwheel for Settings.
-- **Fifteen icons**, on a 16 px grid: today's eight (undo, warning, information, error, done, lock, shield, move)
-  redrawn, and search, filter, sort, minus, opens outside, folder and close.
+- **Fifteen icons**, on a 16 px grid: today's eight (information, warning, error, done, lock, shield, move, minus)
+  redrawn, and search, filter, sort, undo, opens outside, folder and close.
 - **Three ways**:
   - *wrought*: round gilt wire, as the check box's tick; the closest to today's line icons;
   - *cast*: the same drawing with bolder lines, flattened into a relief, as if struck from a mould;
@@ -1456,6 +1456,11 @@ shows on, in every look and a custom one, at 100, 150 and 200%, opened headless 
 - **Minus as a bare bar** (the owner's word, 2026-12-08): it now shares at most 0.29 with any icon, and reads in
   every look and scale. Information and error stay a round pair, as today's are, told apart by the mark inside and
   their colour. Only minus's four masks changed; the 84 are now 146 KB.
+
+**31d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), now *The window kit: frames,
+controls, emblems and icons*, still Proposed. It adds Pass 31's findings; the emblems and icons wrought, with a table of
+every drawing's masks and tints; every tab keeping its word; *Korcari* drawing them as crisp lines; 31c's test; what
+P2.11-06 builds and tests; and the owner's choices as alternatives. **Pass 31 is done.**
 
 ## Pass 32: The other pages, and the ideas left over
 - **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).

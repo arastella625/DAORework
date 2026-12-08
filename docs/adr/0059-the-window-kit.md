@@ -1,10 +1,10 @@
-# ADR-0059: The window kit, its frames and controls
+# ADR-0059: The window kit: frames, controls, emblems and icons
 
 - **Status:** Proposed
 - **Date:** 2026-12-08
-- **Amends:** [ADR-0026](0026-workflow-first-layout.md) §4 (the frames and the controls' edges are our own, drawn in
-  Blender, and *Korcari* gets hairlines; its marks stay as [ADR-0052](0052-our-own-art.md) §6 says) and §5 (the
-  Kenney pack goes, so no third-party art is left in the App)
+- **Amends:** [ADR-0026](0026-workflow-first-layout.md) §4 (the frames, the controls' edges, the page emblems and
+  the small icons are our own, drawn in Blender, and *Korcari* gets hairlines and lines; its marks stay as
+  [ADR-0052](0052-our-own-art.md) §6 says) and §5 (the Kenney pack goes, so no third-party art is left in the App)
 
 ## Context
 ADR-0026 §4 gave the cards a double rule and Home's cards a stretched border from Kenney's *Fantasy UI Borders*
@@ -29,8 +29,15 @@ tested (30c), on the private *Pass 30 Controls* page. Along the way it found:
 - A solid face of iron as wide as the scrollbar's thumb shades in a slow wave that doesn't repeat with its surface,
   so its repeats meet with a step; a strap, as narrow as the frames' iron, repeats cleanly.
 
+Pass 31 drew an emblem for each tab and the window's small icons: three ways (31a), the pick drawn for every one
+(31b) and tested (31c), on the private *Pass 31 Emblems and Icons* page. Along the way it found:
+- A 1.5 px wire shown flat, as *Korcari* shows a mask, has soft edges along its slopes: at 100% four icons kept 3:1
+  along only 80 to 86% of their line. With the drawn light, in every other look, all kept it along 98% or more.
+- Today's information, error and minus icons share one round outline (0.60 to 0.81 of their ink in common), and so
+  did their redrawn ones; today's lock and shield share 0.57.
+
 No ADR says which piece wears which frame, how the window draws one, how its controls are dressed and show their
-states, or what happens to the Kenney pack.
+states, what the tabs and icons look like, or what happens to the Kenney pack.
 
 ## Decision
 1. **Two surfaces, six pieces, all from `art/blender/frames.blend`.**
@@ -103,13 +110,33 @@ states, or what happens to the Kenney pack.
    at least a ring 1 px thick round the control; the keyboard's ring is held to WCAG 2.4.13. The kit tells states
    apart at least as well as today wherever today does, and red shows only on danger. The controls are 50 more masks,
    75 KB, checked by the same export as the frames.
-9. **Pass 31 adds to this ADR** (the page emblems and icons) before it is accepted, so the kit is decided once.
+9. **The page emblems and small icons are wrought** (the owner's word, 2026-12-08): round gilt wire, as the check
+   box's tick, its fills thin plates. Each is drawn once, on its grid, and brought down to each size it shows at.
+
+   | Drawing | Drawn | Masks (at 100%) | Tinted by |
+   |---|---|---|---|
+   | Home, Mods, Fixes, Saves, History, Settings | a hall's gable, a book with a clasp, a hammer over an anvil, a coffer, an hourglass, a cogwheel, on 32 px | `emblem-<name>@20` (a tab), `@32` (beside a page's title) | in a tab, its word's colour (`TextSecondary`, the open tab's `Heading`); beside a title, `Heading` |
+   | information, warning, error, done | today's four, redrawn | `icon-<name>@16`, `@20` | as today (`Status.axaml`): `AccentText`, `Warning`, `DangerText`, `Success` |
+   | lock, shield, move, minus | today's four, redrawn; minus a bare bar, no longer in a ring | `icon-<name>@16`, `@20` | `TextSecondary` |
+   | search, filter, sort, undo, opens outside, folder, close | new, on 16 px | `icon-<name>@16`, `@20` | `TextSecondary` |
+
+   - Every tab keeps its word. An emblem has no name of its own, so a screen reader reads the word alone.
+   - Red shows only for an error.
+   - *Korcari* draws each emblem and icon as crisp lines, from the same drawing, not its mask: shown flat, the wire's
+     soft edges fall under 3:1. Its controls keep today's lines too (§7).
+   - The header's feather is not one of these; M1, the shell's mock pass, settles the header.
+10. **The test the emblems and icons passed** (31c): each at each of its sizes, in the colour and on the surface it
+    shows on, in every look and a custom one, at 100, 150 and 200%. Each reads: along the same drawing as crisp
+    lines, the drawing keeps a pixel at 3:1 against its surface (WCAG 1.4.11), or its colour's own contrast where that
+    is less, within a pixel's reach for at least 90% of its length; all 720 kept it along 98% or more. No two emblems,
+    and no two icons but information and error (a round pair, as today's), share more of their ink than they don't.
+    They are 84 more masks, 146 KB, checked by the same export as the frames.
 
 ## Consequences
 - The window's frames become ours, in the same light and materials as the marks, and the App ships no third-party
   art. `scripts/publish-release.ps1` stops copying `Kenney-License.txt` into the release zip, and the App's project
   file stops including `Assets/Kenney/`.
-- Every page's screenshot changes when P2.11-04 lands, and again with P2.11-05.
+- Every page's screenshot changes when P2.11-04 lands, and again with P2.11-05 and P2.11-06.
 - App, when P2.11-04 takes this:
   - `NineSliceFrame` gains a tile mode (whole repeats, eased, one tiled brush per edge) and picks 1x or 2x by the
     display scale; `Card` and the sheets use it, and the edge and divider pieces get a control or template each;
@@ -119,10 +146,15 @@ states, or what happens to the Kenney pack.
   or a three-slice, which `NineSliceFrame` gains), turns its edge half round when pressed, and glows when pointed at;
   a headless test held to 30c's bar (§8) for being pointed at, pressed from pointed at, the keyboard's ring and
   can't be used, in every look with art; *Korcari*, which draws none, is held to today's values.
+- App, when P2.11-06 takes this: each tab draws its emblem left of its word, a page's title its emblem at 32, and
+  the `PathIcon`s drawn from `Shared.axaml`'s eight `Icon*` geometries draw the masks instead, picking 1x or 2x by
+  the display scale. *Korcari* draws the same drawings as lines: the export gains writing them as path data from
+  the lists in `rig_emblems.py`, so the lines and the masks can't drift apart. A headless test held to 31c's bar
+  (§10).
 - Art: `materials.blend`'s *Smith's iron* gains *Dents follow the Coordinates*, which moves its dents and its fine
-  grain (0 keeps every piece as before; the kit's repeating iron sets 1). `frames.blend` (its frames and controls,
-  built by `rig_frames.py` and `rig_controls.py`), `export_frames.py` and `audit_build.py`'s check of every piece in
-  it are kept with the rest of the set.
+  grain (0 keeps every piece as before; the kit's repeating iron sets 1). `frames.blend` (its frames, controls,
+  emblems and icons, built by `rig_frames.py`, `rig_controls.py` and `rig_emblems.py`), `export_frames.py` and
+  `audit_build.py`'s check of every piece in it are kept with the rest of the set.
 - The window is busier than ADR-0050's calm one. That the words stay what you read first is how M10, the whole
   window's mock pass, judges it.
 - No App code is written until a roadmap task takes this.
@@ -142,3 +174,9 @@ states, or what happens to the Kenney pack.
 - **Today's plain line for text fields and dropdowns, and a plain scrollbar thumb:** the owner kept them drawn.
 - **A solid iron thumb:** its repeats met with a step.
 - **Being pointed at shown by the tint alone:** in *Blood and Shadow* it showed nothing.
+- **Emblems and icons cast** (a bolder relief) **or emblems on iron medallions with plain line icons** (31a): the
+  owner chose wrought, for both.
+- **A lighter drawing of each emblem for the tabs' 20 px:** the 32 px drawing brought down reads.
+- **The plain icons in gold:** the owner kept the quieter text colour.
+- **Minus in a ring, as today:** it shared the information icon's outline.
+- **Korcari showing the emblems and icons flat, as it shows the marks:** under 3:1 along their slopes at 100%.
