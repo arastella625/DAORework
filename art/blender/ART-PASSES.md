@@ -1309,7 +1309,7 @@ In stages:
   at today's sizes, exported at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **30c, the test**: every state told apart with motion off and in Korcari, red only for danger, at 100, 150 and
   200% (below, done);
-- **30d, added to ADR-0059** (Proposed).
+- **30d, added to ADR-0059** (Proposed) (below, done).
 
 **30a, done (2026-12-08)**, previewed on the private *Pass 30 Controls* page: the main, plain, quiet and danger
 buttons, the switch, the check box, the radio button and the tabs, each at rest, pointed at, pressed, with the
@@ -1381,6 +1381,13 @@ shown in every state beside today's, on a gilt card and the iron preview sheet, 
 - **Korcari** draws no art, so its controls are today's to within 0.02: being pointed at shows as a 1 px line
   changing colour, under the bar at 150% (0.67), as today. The keyboard's ring round the switch is 0.95 of WCAG's bar
   in every look, as today: it's the window's line, the same with the kit or without.
+
+**30d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), now *The window kit, its frames and
+controls*, still Proposed. It adds each control following its frame, with a table of every control's drawing, masks
+and tints; the cuts; the states (pointed at tinted and glowing on every control, pressed as the edge turned half
+round, the keyboard's ring and Korcari as today, nothing moving); 30c's test; what P2.11-05 builds and tests; and the
+choices the owner made along the way. Pass 31 adds the emblems and icons before the owner accepts it. **Pass 30 is
+done.**
 
 ## Pass 31: Page emblems and small icons
 - **Made**: an emblem for each of the six tabs, at 20 px (the tab) and 32 px (beside the page's title); icons at 16 and
