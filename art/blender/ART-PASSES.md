@@ -1348,8 +1348,8 @@ shown in every state beside today's, on a gilt card and the iron preview sheet, 
   met with a step the export's check stopped.
 - **Cut** as the window draws them: the buttons as frames are (8 px corners), the tab's marker as the divider is, the
   thumb and the groove as three-slices (two ends and the 8 px between, along the longer side), the rest whole.
-  50 masks, 75 KB. The export's corner check now compares each cut's profile across its edge (every row's mean
-  along the repeat), as pixel noise on a solid face of iron alone reached its limit.
+  50 masks, 75 KB. For the solid iron thumb, the export's corner check had compared each cut's row means; with the
+  thumb a strap, the review put back the pixel-by-pixel check, which every cut passes (worst 0.0035 of 0.006).
 - **Smith's iron**: *Dents follow the Coordinates* now moves its fine grain too, not only its dents, so a repeating
   piece of iron repeats all through. At 0 nothing changes: every mask outside the kit is within one level in 255 of
   Pass 29's, and the frames, edges and divider are the same to the byte.

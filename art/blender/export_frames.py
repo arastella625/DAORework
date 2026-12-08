@@ -54,11 +54,8 @@ def seamless(tile, name):
 
 
 def alike(a, b, name):
-    """Stops the export if two cuts the window lays end to end differ by more than render noise. Each is taken as its
-    profile across the edge (every row's mean along the repeat), so noise, which differs pixel to pixel, averages out
-    and a real step, which shifts a whole row, doesn't (as the backdrops' check takes 8 by 8 means): a solid iron
-    rod is rough enough that two of its periods differ by the limit pixel by pixel."""
-    step = np.abs((a[..., 0] * a[..., 3]).mean(axis=1) - (b[..., 0] * b[..., 3]).mean(axis=1)).mean()
+    """Stops the export if two cuts the window lays end to end differ by more than render noise."""
+    step = np.abs(a[..., 0] * a[..., 3] - b[..., 0] * b[..., 3]).mean()
     if step > SEAM:
         raise ValueError(f"{name}: a corner or the knot meets its edge with a step of {step:.4f}")
 
@@ -113,9 +110,9 @@ def export(load, middle, make_mask, write_png):
     for piece, (kind, period, toned_as) in PIECES.items():
         rgba, ref = load(f"frames/{piece}"), middle(f"frames/{toned_as}")
         h, w = rgba.shape[:2]
-        if kind in LONG and max(w, h) // 8 != LONG[kind] * period:
-            raise ValueError(f"renders/frames/{piece}.png is {max(w, h) // 8} px long, "
-                             f"not {LONG[kind]} periods of {period}")
+        if kind in LONG and max(w, h) // 8 != LONG[kind] * period or kind == "frame" and w != h:
+            raise ValueError(f"renders/frames/{piece}.png is {w // 8} by {h // 8} px, "
+                             f"not {LONG[kind]} periods of {period} long" + (" and square" if kind == "frame" else ""))
         size = period if kind == "frame" else min(w, h) // 8  # renders are 8 pixels to one at 100%
         for scale, suffix in ((1, ""), (2, "@2x")):
             mask = make_mask(rgba, K, ref, w // 8 * scale, h // 8 * scale)

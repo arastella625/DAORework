@@ -117,7 +117,8 @@ states, or what happens to the Kenney pack.
   - headless tests: no seam at 100, 150 and 200%, and *Korcari* draws hairlines, no masks.
 - App, when P2.11-05 takes this: each control's template draws its masks (a nine-slice, the divider's knot and rule,
   or a three-slice, which `NineSliceFrame` gains), turns its edge half round when pressed, and glows when pointed at;
-  a headless test that every state differs from at rest, or from pointed at for pressed, in every look.
+  a headless test held to 30c's bar (§8) for being pointed at, pressed from pointed at, the keyboard's ring and
+  can't be used, in every look with art; *Korcari*, which draws none, is held to today's values.
 - Art: `materials.blend`'s *Smith's iron* gains *Dents follow the Coordinates*, which moves its dents and its fine
   grain (0 keeps every piece as before; the kit's repeating iron sets 1). `frames.blend` (its frames and controls,
   built by `rig_frames.py` and `rig_controls.py`), `export_frames.py` and `audit_build.py`'s check of every piece in

@@ -26,7 +26,7 @@ DRAWINGS = (
     ("marks.blend", "Banner", "small", 4_000),  # a crest in a Mods row, 40 px
     ("marks.blend", "Hall", "big", 12_000),  # the setup hall, 80 px tall (Pass 25)
     ("marks.blend", "Places", None, 12_000),  # a picture where a list or page is empty, 120 px (Pass 27)
-    ("frames.blend", "*", None, 4_000),  # every piece of the window kit (Passes 29 and 30), each at most 24 px tall
+    ("frames.blend", "*", None, 4_000),  # every piece of the window kit (Passes 29 and 30), each at most 26 px tall
 )
 SHAPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 
@@ -75,7 +75,10 @@ def pieces(blend, name):
     if name != "*":
         return [name]
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, blend))
-    return [c.name for c in bpy.data.collections if "Piece" in c]
+    found = [c.name for c in bpy.data.collections if "Piece" in c]
+    if not found:
+        raise SystemExit(f"{blend} has no pieces to check: no collection has a Piece property")
+    return found
 
 
 over = []
