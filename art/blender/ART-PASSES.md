@@ -1116,7 +1116,7 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
   - **28a, sewn into the cloth** (below, done);
   - **28b, what reads up close** (below, done; re-scoped on the owner's word, 2026-12-07);
   - **28c, light and colour** (below, done);
-  - **28d, the whole check**: every charge on every shape, division, look and size on one sheet, for the owner's word.
+  - **28d, the whole check** (below, with the owner).
 - **28a, sewn into the cloth** (the owner's go-ahead, 2026-12-07), previewed before and after on the private *Pass 28a:
   Sewn into the cloth* page:
   - **Why the line**: the crest's wool was the Banner's (grey 0.3), made for dark charges on pale linen. Shaded
@@ -1171,11 +1171,23 @@ together the app's way, from a profile's name or by hand, in every look, at 32, 
     to 3 on the banner. Tried at 0.3, 0.4, 0.45, 0.6 and 1: at 0.6 no pair fell short, but the pleats all but went
     and the banner read as flat felt; 1 is flat.
   - **What the colours can't do**: some pairs miss 3:1 even as flat colour, so no lighting can fix them: gold beside
-    green or the accent in Witch of the Wilds (1.7 to 2.9) and gold beside green in The Fade (2.6 to 2.9). The three
-    that miss it as drawn are a silver key, candle and hammer on Witch's green (2.82 to 2.87). Whether those pairs
-    stay is the owner's call (the crest maker's colour question).
+    green or the accent in Witch of the Wilds and Korcari (1.8 and 2.8 flat) and gold beside green in The Fade
+    (2.8). The three that miss it as drawn are a silver key, candle and hammer on Witch's green (2.82 to 2.87).
+    Whether those pairs stay is the owner's call (the crest maker's colour question).
   - **Left for 28d**: seven of the eight bare charges are the marks' own renders, not lit by the kit's fill; the
     candle's holds the deepest shade in the kit (93 L\* below its middle).
+- **28d, the whole check** (started 2026-12-07), on the private *Pass 28d: The Whole Check* page: every charge on every
+  shape and every division on every shape, each in all four looks at 128, 48 and 32, in any of the twelve pairs of a
+  metal and a colour, with each crest's contrast measured as the page draws it (its charge's middle against the field
+  part it stands out from least) and those under 3:1 marked:
+  - **Over a division**, the crest maker gives the charge the metal the field doesn't use, which leaves it metal on
+    metal over one half: all 144 division crests read soft that way (1.3 to 1.8:1), in every look and pair. The sheet
+    offers the charge counterchanged instead (the opposite colour on each half, as heralds often draw it): in accent
+    and silver none read soft (3.8:1 the least), and in Witch's green and silver, 3.1 as flat colours, 27 still do.
+  - **Plain fields**: in accent and silver every charge on every shape reads (4.4:1 the least); in Witch's green and
+    silver four fall just short (2.8 to 3.0).
+  - **For the owner**: anything that looks wrong on the sheet; whether the soft pairs stay in those looks; and whether
+    a charge over a division is counterchanged.
 - **Exported**: 192 masks, 1.1 MB (1.3 after 28b, 1.4 before): four shapes' fields and rims and eight charges at
   32, 48 and 128, and for the banner each of the eight sewn charges with its own field (`crest-banner-field-<charge>`),
   the wool alone at 32 and 48 and whole at 128, all at 1x and 2x. Of the 522 masks from before, only the banner's (its
