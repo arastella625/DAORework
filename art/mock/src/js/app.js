@@ -1,0 +1,81 @@
+/* Which tab shows, what a click does, and the switches above the window. */
+const VIEWS = { home: homeView, mods: modsView, overlaps: overlapsView, fixes: fixesView, saves: savesView, history: historyView, settings: settingsView };
+function route() {
+  const h = location.hash.slice(1) || "home", mod = h.startsWith("mod-") && MODS.find((m) => m.id === h.slice(4));
+  const tab = h.startsWith("mod-") || h === "overlaps" ? "mods" : h;
+  for (const a of document.querySelectorAll("nav.tabs a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${tab}`);
+  for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
+  view.innerHTML = mod ? aboutView(mod) : (VIEWS[tab] || homeView)();
+  for (const el of view.querySelectorAll(".mrow, .mcard")) el.tabIndex = 0;
+}
+function showHome(state) { choose("state", state); S.hall = 0; guideStart(); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+let moment; // a moment that passes on its own, as a change or a game starting does
+function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => showHome(state), ms); }
+
+const BUTTONS = { // what Home's headline button does
+  welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
+  first: () => { showHome("checking"); then("ready", 2200); },
+  notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); if (m) m.on = true; showHome("ready"); },
+};
+const ACTS = {
+  toggle: (t) => { const m = MODS.find((x) => x.id === t.dataset.id); preview([m], !m.on); },
+  select: (t) => { t.checked ? S.selected.add(t.dataset.id) : S.selected.delete(t.dataset.id); route(); },
+  batch: () => preview(MODS.filter((m) => S.selected.has(m.id) && !m.on), true),
+  open: (t) => { location.hash = `#mod-${t.dataset.id}`; },
+  apply, cancel: closeSheet,
+  files: () => { const f = document.getElementById("files"); f.hidden = !f.hidden; },
+  lead: (t) => { S.lead[t.dataset.id] = +t.dataset.i; route(); },
+  as: (t) => { S.list = t.dataset.as; try { localStorage.setItem("mock-list", S.list); } catch (e) { /* private browsing */ } route(); },
+  filter: (t) => { S.filter = S.filter === t.dataset.kind ? null : t.dataset.kind; route(); },
+  ...GUIDE_ACTS, guide: () => showHome("guide"),
+  hall: () => { if (S.hall < 3) { S.hall++; route(); } else showHome("guide"); },
+  hero: () => BUTTONS[S.state](),
+  play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } showHome("playing"); then("ready", 4000); },
+  lift: (t) => liftBar(t.dataset.i),
+  "own-starter": () => ownHeader(STARTER()),
+  look: (t) => set("look", t.dataset.look),
+  nolink: (t, e) => e.preventDefault(),
+};
+document.addEventListener("click", (e) => {
+  if (e.target.matches(".sheet-back")) { closeSheet(); return; }
+  const t = e.target.closest("[data-act]");
+  if (t) ACTS[t.dataset.act](t, e);
+});
+document.addEventListener("change", (e) => { if (e.target.dataset.choice) set(e.target.dataset.choice, e.target.value); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeSheet();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".mrow, .mcard")) { e.preventDefault(); location.hash = `#mod-${e.target.dataset.id}`; }
+});
+
+/* A custom look: its two colours, and the rest mixed from them. */
+function custom() {
+  const heading = document.getElementById("c-tint").value, surface = document.getElementById("c-surface").value;
+  const own = { heading, surface, raised: `color-mix(in srgb, ${surface} 80%, white)`, bg: `color-mix(in srgb, ${surface} 70%, black)`,
+    border: `color-mix(in srgb, ${heading} 40%, ${surface})`, "border-strong": `color-mix(in srgb, ${heading} 60%, ${surface})`, metal: heading };
+  for (const [k, v] of Object.entries(own)) S.look === "custom" ? app.style.setProperty(`--${k}`, v) : app.style.removeProperty(`--${k}`);
+}
+function set(key, value) {
+  choose(key, value);
+  if (key === "state") { showHome(value); return; }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; }
+  if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
+  dress(); route();
+}
+function dress() { // the window itself: its look, its size, and which of each mask's two sizes it draws
+  app.dataset.look = S.look;
+  document.getElementById("custom").hidden = S.look !== "custom";
+  custom();
+  app.style.zoom = S.scale / 100;
+  app.parentElement.toggleAttribute("data-zoomed", S.scale !== "100");
+  app.dataset.dpi = S.scale / 100 * devicePixelRatio > 1 ? 2 : 1;
+  dressHeader();
+}
+for (const [key, options] of Object.entries(CHOICES)) {
+  const el = document.getElementById(key);
+  el.innerHTML = Object.entries(options).map(([v, w]) => `<option value="${v}">${w}</option>`).join("");
+  el.value = S[key];
+  el.addEventListener("change", () => set(key, el.value));
+}
+for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventListener("input", dress);
+window.addEventListener("hashchange", () => { closeSheet(); route(); });
+dress(); route();

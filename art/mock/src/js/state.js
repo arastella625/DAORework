@@ -1,0 +1,16 @@
+/* What the mock remembers, and what its switches offer. */
+const S = { look: "witch", state: "ready", library: "some", motion: "follow", scale: "100",
+  shown: null, list: "list", filter: null, selected: new Set(), lead: {}, hall: 0, msg: "", lift: null,
+  header: "look", colours: "own", own: null, ownError: "", strength: 1 };
+const CHOICES = {
+  look: { witch: "Witch of the Wilds", blood: "Blood and Shadow", fade: "The Fade", korcari: "Korcari", custom: "Custom" },
+  state: { ready: "Ready to play", guide: "The cozy guide", hall: "The first run", nogame: "No game found yet", welcome: "Welcome",
+    first: "One thing first", notready: "Not ready yet", checking: "Checking your game", without: "Without your mods",
+    applying: "Making your changes", applied: "Changes made", playing: "Play pressed" },
+  library: { some: "A few", real: "70, as a real player's", none: "None yet" },
+  motion: { follow: "Follow Windows", on: "On", off: "Off" },
+  scale: { 100: "100%", 150: "150%", 200: "200%" },
+};
+try { S.list = localStorage.getItem("mock-list") || "list"; } catch (e) { /* private browsing */ }
+const app = document.getElementById("app"), view = document.getElementById("view"), sheet = document.getElementById("sheet");
+function choose(key, value) { S[key] = value; document.getElementById(key).value = value; }

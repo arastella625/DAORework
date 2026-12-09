@@ -1,0 +1,26 @@
+/* ---------- About this mod ---------- */
+.back { color: var(--accent-text); text-decoration: none; }
+.about-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.about-head h2 { margin: 0; font: 700 24px/1.2 var(--display); letter-spacing: .04em; color: var(--heading); text-wrap: balance; }
+.about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; align-items: start; }
+.lead { aspect-ratio: 16 / 10; border-radius: 2px; -webkit-mask: var(--deckle) center / 100% 100% no-repeat; mask: var(--deckle) center / 100% 100% no-repeat; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.thumbs button { padding: 0; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; width: 64px; height: 40px; cursor: pointer; background: var(--raised); }
+.thumbs button[aria-pressed="true"] { border-color: var(--heading); box-shadow: 0 0 0 1px var(--heading); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.desc { margin: 0; max-width: 62ch; }
+.desc::first-letter { /* the illuminated initial */
+  float: left; font: 700 30px/1 var(--display); color: var(--heading); margin: 2px 10px 0 0; padding: 6px 8px 4px;
+  border: 1px solid var(--heading); border-radius: 3px; background: color-mix(in srgb, var(--accent) 45%, var(--raised));
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+.facts { display: grid; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 13px; background: var(--raised); }
+.chip svg { width: 15px; height: 15px; color: var(--heading); }
+.chip.warnc { border-color: color-mix(in srgb, var(--warning) 60%, transparent); color: var(--warning); }
+details.det { border-top: 1px solid var(--border); padding-top: 10px; }
+details.det summary { cursor: pointer; color: var(--accent-text); font-weight: 500; list-style: none; display: flex; align-items: center; gap: 10px; }
+details.det summary::before { content: ""; width: 56px; height: 10px; background: var(--heading);  -webkit-mask: var(--rune) center / contain no-repeat; mask: var(--rune) center / contain no-repeat; }
+dl.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 0; font-size: 13px; }
+dl.kv dt { color: var(--text2); } dl.kv dd { margin: 0; overflow-wrap: anywhere; }

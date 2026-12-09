@@ -1,0 +1,47 @@
+/* Our own art. Every piece is a grey mask with alpha, drawn one way only: the look's colour, cut to the mask, with the
+   mask's own grey laid over it in hard light (ADR-0052 section 3), as the app will. Each .m-* class names a mask;
+   art.js makes the elements. A repeat, a clip's frame or a drifting layer is this same drawing, moved by --x and --y. */
+@property --f { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ink { display: inline-block; position: relative; isolation: isolate; flex: none; width: var(--w); height: var(--h); }
+.ink::before, .ink::after { content: ""; position: absolute; inset: 0; }
+.ink::before {
+  background: var(--t, var(--heading));
+  -webkit-mask: var(--m) var(--x, 0) var(--y, 0) / var(--bw, 100%) var(--bh, 100%) var(--rep, no-repeat);
+  mask: var(--m) var(--x, 0) var(--y, 0) / var(--bw, 100%) var(--bh, 100%) var(--rep, no-repeat);
+}
+.ink::after {
+  background: var(--m) var(--x, 0) var(--y, 0) / var(--bw, 100%) var(--bh, 100%) var(--rep, no-repeat);
+  mix-blend-mode: hard-light;
+}
+.ink.flat::after { display: none; } /* Korcari's bare marks have no shading (ADR-0052 section 6) */
+
+/* a clip: one strip, a frame at a time, 12 a second; -arrive and -undo play once, -idle loops (ADR-0057) */
+.ink.clip { --bw: calc(var(--n) * var(--w)); --x: calc(var(--f) * var(--w) * -1); }
+.ink.arrive, .ink.undo { animation: once calc(var(--n) / 12 * 1s) steps(var(--k)) forwards; }
+.ink.idle { animation: loop calc(var(--n) / 12 * 1s) steps(var(--n)) infinite; }
+@keyframes once { from { --f: 0; } to { --f: var(--k); } }
+@keyframes loop { from { --f: 0; } to { --f: var(--n); } }
+
+/* the window kit's frames (ADR-0059): a nine-slice, its edges repeated whole */
+.fr { position: absolute; inset: 0; pointer-events: none; isolation: isolate; --w: 16px; --s: 16; }
+.fr.fr-sheet { --w: 24px; --s: 24; }
+.app[data-dpi="2"] .fr { --s: 32; } .app[data-dpi="2"] .fr.fr-sheet { --s: 48; }
+.fr::before { content: ""; position: absolute; inset: 0; background: var(--heading); -webkit-mask-box-image: var(--m) var(--s) / var(--w) round; }
+.fr::after { content: ""; position: absolute; inset: 0; border: var(--w) solid transparent; border-image: var(--m) var(--s) / var(--w) round; mix-blend-mode: hard-light; }
+.edge { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 6px; --bw: 16px; --bh: 6px; --rep: round no-repeat; pointer-events: none; }
+.divider { display: grid; grid-template-columns: 1fr 64px 1fr; width: min(360px, 100%); height: 12px; mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.divider .ink { width: auto; height: 12px; --bh: 12px; }
+.divider .rule { --bw: 16px; --rep: round no-repeat; }
+
+/* a backdrop behind the header (ADR-0058): three layers at the band's bottom, drifting; app.js moves them */
+.hdr { isolation: isolate; }
+.drop { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--surface); }
+.drop .ink { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 64px; --bw: 1024px; --bh: 64px; --rep: repeat-x; }
+.drop .embers { --rep: repeat; mask: linear-gradient(transparent, #000 25%, #000 70%, transparent); }
+
+/* an empty place, or a small picture beside words (Passes 27 and 32): in the quiet text colour, words still saying it */
+.place { display: grid; justify-items: center; gap: 12px; padding: 26px 16px; text-align: center; }
+.place p { margin: 0; max-width: 44ch; }
+.app[data-look="korcari"] :is(.fr, .edge, .divider, .drop .ink) { display: none; }
+.app[data-look="korcari"] .hdr { border-bottom: 1px solid var(--border-strong); }
+.app[data-look="korcari"] .card { border: 1px solid var(--border-strong); }

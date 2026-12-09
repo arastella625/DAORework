@@ -1,0 +1,8 @@
+/* ---------- Where mods overlap ---------- */
+.ovl { display: grid; gap: 14px; }
+.ovl .card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.ovl ul { margin: 8px 0 0; padding-left: 18px; color: var(--text2); }
+.ovl table { border-collapse: collapse; font-size: 13px; margin-top: 10px; width: 100%; }
+.ovl td, .ovl th { text-align: left; padding: 5px 10px 5px 0; border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
+.ovl th { color: var(--text2); font-weight: 500; }
+.icon32 { width: 32px; height: 32px; color: var(--heading); }

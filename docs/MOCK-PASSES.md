@@ -21,9 +21,31 @@ owner decides how it looks before it's built.
   places, all tinted by one hard-light function, the App's way (ADR-0052 §3).
 - Switches for the look, *Motion*, the display scaling and a library of 70 mods (`RealScaleLibrary`'s shape).
 
+**Done (2026-12-09)**, on the private *DAORework Window Mock* page. The owner: looking great so far, and three things
+to change, drawn in the mock the same day (M1 and M8 have what they settle).
+- **Split by tab** (`art/mock/src/`), every part under 100 lines. It reads the looks' colours from the app's themes as
+  it's built, so it can't drift from them.
+- **Real art**: the eight headline marks with their clips and the two flames' loops, the Hall, the empty places, each
+  look's backdrop drifting, the crests and roundels. The window kit's frames are on every card, sheet and the header
+  (ADR-0059), as every tab shares them; its controls, and the tabs' emblems, wait for M1.
+- **ADR-0057 and ADR-0058 as written**: a clip plays when the headline changes, not each time Home shows; one loop at
+  a time, so the backdrop holds still while a flame burns; *Motion: Off* and Korcari draw stills. Checked in a browser
+  in every look and a custom one, with a few mods, 70 and none, at 100 and 200%, and on a phone's width.
+
 ## M1: The shell
 - The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0058).
 - The six tabs with their emblems (Art Pass 31), the footer's promise, the change banner, the kit's frames.
+- **Your own header** (the owner, 2026-12-09: people could make the header's animation in Aseprite and upload it, in
+  1.0; the owner will draw one another night). [ADR-0065](adr/0065-your-own-header.md), Proposed.
+  Drawn in the mock, under Settings › *Header*: *The look's own*, *Your own* or *Nothing*.
+  - It takes the `.aseprite` file itself, so nothing needs exporting, or a GIF or PNG; up to 64 pixels tall, drawn
+    larger by whole numbers so pixels stay square. *Start from ours* gives a file to paint over
+    (`art/mock/starter/`).
+  - A layer named *far*, *near* or *air* drifts and repeats at ADR-0058's pace; any other stays in the middle. Frames
+    play at the file's own timing.
+  - Its colours are its own, or the look's (ADR-0052 §3's hard light over the picture's greys).
+  - ADR-0058's rules hold: still with motion off or another clip playing, none in Korcari. Where its §5 dims the whole
+    band for a look's backdrop, this fades only behind the words, so the rest shows as painted.
 - **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
 
 ## M2: Home
@@ -52,11 +74,18 @@ owner decides how it looks before it's built.
   game folders, troubleshooting, new downloads.
 
 ## M8: The first run
-- The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps with its own drawings
-  (ADR-0051 §4), the compass on the map when no game is found yet.
+- The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps, the compass on
+  the map when no game is found yet.
+- **The guide, done by hand** (the owner, 2026-12-09: its icons look odd beside everything else, and it could be more
+  interactive). ADR-0051 §4's vector drawings go; M10's ADR amends it. Drawn in the mock:
+  - Each step's picture is our finished art, and the thing itself: the compass; the bookcase that downloads are
+    dragged onto (or pressed), where their crests appear; those crests, lifting as their switches turn on (each with
+    its preview); the doors that swing open on *Play*.
+  - Four lanterns along the bottom, one a step. Each lights when its step is done, and pressing one goes to it.
 
 ## M9: Room for after 1.0
-- The crest maker, saved sets, the companions, the music control, Nexus *Mod Manager Download* links arriving, *Look
+- The crest maker, saved sets, the companions, *Try it on* (a character built from the mods' hair and faces, P2.12-15
+  to P2.12-17), the music control, Nexus *Mod Manager Download* links arriving, *Look
   inside*, and Linux's words; each marked *later*.
 - **Settles**: each fits without a seventh tab.
 
