@@ -10,7 +10,6 @@ nav.tabs { gap: 4px 22px; }
 nav.tabs a { --tab: var(--text2); position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 2px 2px 13px; border: 0; font-size: 19px; }
 nav.tabs a:hover { --tab: var(--text); color: var(--text); }
 nav.tabs a[aria-current="page"] { --tab: var(--heading); color: var(--heading); border: 0; }
-.lines { width: 20px; height: 20px; color: var(--tab); }
 .marker { position: absolute; left: -8px; right: -8px; bottom: 0; height: 8px; display: none; grid-template-columns: 1fr 32px 1fr; }
 nav.tabs a[aria-current="page"] .marker { display: grid; }
 .marker .ink { width: auto; height: 8px; --bh: 8px; --bw: 8px; --rep: round no-repeat; }

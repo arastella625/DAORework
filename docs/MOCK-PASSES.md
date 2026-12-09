@@ -65,6 +65,16 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - *Play*'s moment, *Last change · Undo*, *Worth a look*, and the guide's place.
 - **Settles**: the clips' timing; can *Play*'s moment be skipped?
 
+**Drawn (2026-12-09)**, on the same page, for the owner to settle:
+- **Home's picture** at 64, as the app draws it, or 96: a switch. Every clip plays at either.
+- **Pressing *Play***, in the headline's card, or filling the window: the doors swing open as light spreads behind
+  them, 2.6 seconds, and a click or any key skips it. With motion off, or in Korcari, it's always the card.
+- ***Last change*** shows the mod's own picture or crest. *Undo* asks first, on the same sheet as any change, and then
+  the bar lifts off the doors (the `-undo` clip).
+- ***Worth a look*** has an icon a row (Art Pass 31). *Checking your game* takes History's hourglass and the progress
+  band, in place of a drawing the mock had made up.
+- The guide's place is the headline's card, as M0 drew it.
+
 ## M3: Mods
 - *List | Cards*, *About this mod*, *Where mods overlap* (crossed banners), *Arrange* as banners on a rail, search and
   sort, the preview sheet, and the four pictures for empty places.

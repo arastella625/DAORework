@@ -25,7 +25,7 @@ function headlineCard(fresh) {
   const words = S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
     : "Your game is ready as it came. Add your first mod whenever you like.";
   return `<section class="card hero" data-state="${S.state}" aria-live="polite">${frame("card")}
-    <div class="seat">${ink(`mark-shield-${mark}`, 64, tint, { clip: fresh ? "arrive" : flame, then: flame })}</div>
+    <div class="seat" style="--seat:${+S.mark_size + 12}px">${ink(`mark-shield-${mark}`, 64, tint, { clip: fresh ? "arrive" : flame, then: flame, at: +S.mark_size })}</div>
     <div><h2>${h}</h2><p>${words}</p>${b ? `<button class="btn main" type="button" data-act="hero">${b}</button>` : ""}</div></section>`;
 }
 function heroCard(fresh) {
@@ -33,8 +33,8 @@ function heroCard(fresh) {
   if (S.state === "hall") return hallCard(fresh);
   if (S.state === "nogame") return `<section class="card hero" data-state="nogame">${frame("card")}${place("no-game-found-yet-compass-on-a-map",
     `<h2>No game found yet</h2><p>Show DAORework where Dragon Age: Origins is, and it will remember.</p><button class="btn main" type="button">Choose the folder</button>`)}</section>`;
-  if (S.state === "checking") return `<section class="card hero" data-state="checking">${frame("card")}<div class="seat"><svg class="hourglass" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><g><path d="M18 8h28M18 56h28M22 8c0 14 20 16 20 24S22 42 22 56M42 8c0 14-20 16-20 24s20 10 20 24"/><path class="sand" d="M32 30v8"/></g></svg></div>
-    <div><h2>Checking your game</h2><p>This takes a moment on a large install. You can carry on meanwhile.</p></div></section>`;
+  if (S.state === "checking") return `<section class="card hero" data-state="checking">${frame("card")}<div class="seat">${emblem("history", 32, "var(--heading)", 52)}</div>
+    <div><h2>Checking your game</h2><p>This takes a moment on a large install. You can carry on meanwhile.</p><div class="band" role="progressbar" aria-label="Checking your game"><span></span></div></div></section>`;
   return headlineCard(fresh);
 }
 function homeView() {
@@ -42,10 +42,33 @@ function homeView() {
   S.shown = key;
   if (["hall", "nogame", "guide", "welcome"].includes(S.state)) return heroCard(fresh);
   const look = [
-    S.state !== "notready" ? ["2 new downloads", "Two mods in your Downloads folder aren't added yet.", "Add them"] : ["Find the problem mod", "If the game crashes, this finds the mod behind it in a few tries.", "Find it"],
-    ["Turn on the 4 GB patch", "The game can use only 2 GB of memory, which large mods and texture packs run out of.", "Preview"],
+    S.state !== "notready" ? ["icon-folder", "--text2", "2 new downloads", "Two mods in your Downloads folder aren't added yet.", "Add them"]
+      : ["icon-search", "--text2", "Find the problem mod", "If the game crashes, this finds the mod behind it in a few tries.", "Find it"],
+    ["icon-info", "--accent-text", "Turn on the 4 GB patch", "The game can use only 2 GB of memory, which large mods and texture packs run out of.", "Preview"],
   ];
-  return `<div class="home-top">${heroCard(fresh)}
-    <section class="card last" aria-label="Last change">${frame("card")}<div class="eyebrow">Last change</div><p><b>Turned on Hair Pack</b><br><span class="dim">10 Nov, 20:33</span></p><button class="btn" type="button">Undo</button></section></div>
-    <section class="card wal">${frame("card")}<h3>Worth a look</h3>${look.map(([b, p, a]) => `<div class="row"><div><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button">${a}</button></div>`).join("")}</section>`;
+  return `<div class="${MODS.length ? "home-top" : ""}">${heroCard(fresh)}${MODS.length ? lastCard() : ""}</div>
+    <section class="card wal">${frame("card")}<h3>Worth a look</h3>${look.map(([pic, tint, b, p, a]) => `<div class="row">${ink(pic, 20, `var(${tint})`)}<div class="grow"><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button">${a}</button></div>`).join("")}</section>`;
 }
+/* The last change, and its undo: the bar lifts off the doors once it's undone. */
+const lastMod = () => MODS.find((m) => m.name === "Hair Pack") || MODS.find((m) => m.on) || MODS[0];
+function lastCard() {
+  const m = lastMod(), fresh = S.undone === "now";
+  if (S.undone) S.undone = "then";
+  return `<section class="card last" aria-label="Last change">${frame("card")}<div class="eyebrow">Last change</div>
+    <div class="what">${S.undone ? ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 46, clip: fresh ? "undo" : "" }) : thumb(m)}
+    <p><b>${S.undone ? `Undone. ${m.name} is off again.` : `Turned on ${m.name}`}</b><br><span class="dim">${S.undone ? "A moment ago" : "10 Nov, 20:33"}</span></p></div>
+    ${S.undone ? '<a class="btn" href="#history">See History</a>' : `<button class="btn" type="button" data-act="undo-last">${ink("icon-undo", 16, "var(--text2)")}Undo</button>`}</section>`;
+}
+function undoLast() {
+  const m = lastMod();
+  preview([m], false, () => { m.on = false; S.undone = "now"; route(); });
+  document.getElementById("sh").textContent = `Undo turning on ${m.name}`;
+}
+/* Play's moment, over the whole window: the doors swing open and the light comes in. Any key or a click skips it. */
+function playMoment() {
+  if (S.play_moment === "card" || still()) { playing(); return; }
+  sheet.innerHTML = `<div class="moment" role="status">${ink("mark-shield-play-doors-flung-open", 64, "var(--heading)", { at: 176, clip: "arrive" })}<h2>Starting your game</h2><p class="dim">Click or press any key to skip</p></div>`;
+  clearTimeout(moment); moment = setTimeout(playing, 2600);
+}
+function playing() { closeSheet(); showHome("playing"); then("ready", 4000); }
+function skipMoment() { if (sheet.querySelector(".moment")) playing(); }

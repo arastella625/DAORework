@@ -10,7 +10,7 @@ function route() {
   for (const el of view.querySelectorAll(".mrow, .mcard")) el.tabIndex = 0;
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
-function showHome(state) { choose("state", state); S.hall = 0; guideStart(); clearTimeout(moment); if (state === "applying") moment = setTimeout(() => { choose("state", "applied"); route(); }, 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+function showHome(state) { choose("state", state); S.hall = 0; S.undone = null; guideStart(); clearTimeout(moment); if (state === "applying") moment = setTimeout(() => { choose("state", "applied"); route(); }, 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
 function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => showHome(state), ms); }
 
 const BUTTONS = { // what Home's headline button does
@@ -31,19 +31,22 @@ const ACTS = {
   ...GUIDE_ACTS, guide: () => showHome("guide"),
   hall: () => { if (S.hall < 3) { S.hall++; route(); } else showHome("guide"); },
   hero: () => BUTTONS[S.state](),
-  play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } showHome("playing"); then("ready", 4000); },
+  play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
+  "undo-last": undoLast,
   lift: (t) => liftBar(t.dataset.i),
   "own-starter": () => ownHeader(STARTER()),
   look: (t) => set("look", t.dataset.look),
   nolink: (t, e) => e.preventDefault(),
 };
 document.addEventListener("click", (e) => {
+  if (e.target.closest(".moment")) { skipMoment(); return; }
   if (e.target.matches(".sheet-back")) { closeSheet(); return; }
   const t = e.target.closest("[data-act]");
   if (t) ACTS[t.dataset.act](t, e);
 });
 document.addEventListener("change", (e) => { if (e.target.dataset.choice) set(e.target.dataset.choice, e.target.value); });
 document.addEventListener("keydown", (e) => {
+  skipMoment();
   if (e.key === "Escape") closeSheet();
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".mrow, .mcard")) { e.preventDefault(); location.hash = `#mod-${e.target.dataset.id}`; }
 });
@@ -58,7 +61,7 @@ function custom() {
 function set(key, value) {
   choose(key, value);
   if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.undone = null; }
   if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
   dress(); route();
 }

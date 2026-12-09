@@ -50,6 +50,7 @@ def masks():
               "divider-knot@12", "divider-rule@12", "edge-change-banner@6", "switch-groove-gilt@26",
               "switch-knob-gilt@18", "check-box-gilt@20", "check-tick-gilt@20", "chevron-gilt@10", "tab-gilt-knot@8",
               "tab-gilt-rule@8", "crest-heater-field@48", "crest-heater-rim@48", "crest-charge-oak-leaf-stitched@48"]
+    names += ["icon-folder@20", "icon-search@20", "icon-info@20", "icon-undo@16", "emblem-history@32"]
     names += [f"emblem-{tab}@20" for tab in ("home", "mods", "fixes", "saves", "history", "settings")]
     return names + [f"backdrop-{look}-{layer}@64" for look in ("witch", "blood", "fade")
                     for layer in ("far", "near", "air")]
