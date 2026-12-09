@@ -1,11 +1,12 @@
 /* The preview sheet, and the words after a change. */
 let fadeTimer;
 function say(text) {
-  S.msg = text; const el = document.getElementById("msg");
-  if (el) { el.dataset.fading = "false"; el.innerHTML = text; }
+  S.msg = text;
+  for (const el of document.querySelectorAll("[data-msg]")) { el.dataset.fading = "false"; el.innerHTML = text; }
   clearTimeout(fadeTimer);
-  fadeTimer = setTimeout(() => { S.msg = ""; const e = document.getElementById("msg"); if (e) e.dataset.fading = "true"; }, 7000);
+  fadeTimer = setTimeout(() => { S.msg = ""; for (const el of document.querySelectorAll("[data-msg]")) el.dataset.fading = "true"; }, 7000);
 }
+const inWords = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
 function gained(mods) {
   const total = {}; let uncounted = false;
   for (const m of mods) {
@@ -13,18 +14,38 @@ function gained(mods) {
     if (m.adds.uncounted) uncounted = true;
     else for (const [k, n] of Object.entries(m.adds)) total[k] = (total[k] || 0) + n;
   }
-  const parts = Object.entries(total).map(([k, n]) => `${n} more ${ADDW[k][1]}`);
-  return parts.length ? ` Character creation has ${parts.join(" and ")}.` : uncounted ? " Adds to character creation." : "";
+  const parts = Object.entries(total).map(([k, n]) => `${n} more ${k}`);
+  return parts.length ? ` Character creation has ${inWords(parts)}.` : uncounted ? " Adds to character creation." : "";
 }
-function preview(mods, on, then) { // then: what Apply does instead, as the guide's own switches have it
-  const one = mods.length === 1;
+/* What a change will do, and Apply. opts.mods shows whose change it is; opts.picks has each choice a mod's options
+   leave (ADR-0053 section 5), and Apply waits for them all; opts.then makes the change. */
+function ask(title, points, { mods = [], picks = [], then }) {
   openSheet(`<div class="sheet-back"><div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
-    <h3 id="sh">${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}</h3>
-    <ul><li>${on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game."}</li><li>Nothing else in your game changes.</li><li>You can undo it in History.</li></ul>
-    <div class="acts"><button class="btn main" type="button" data-act="apply">Apply</button><button class="btn" type="button" data-act="cancel">Cancel</button><button class="btn quiet" type="button" data-act="files">Details</button></div>
-    <div class="files" id="files" hidden>${mods.map(m => m.from).join("<br>")}</div></div></div>`);
-  S.pending = { mods, on, then };
-  sheet.querySelector(".btn.main").focus();
+    <div class="ask-head">${mods.slice(0, 5).map(thumb).join("")}<h3 id="sh">${title}</h3></div>
+    ${picks.map(pickFrom).join("")}<ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul>
+    <div class="acts"><button class="btn main" type="button" data-act="apply">Apply</button><button class="btn" type="button" data-act="cancel">Cancel</button>${mods.length ? '<button class="btn quiet" type="button" data-act="files">Details</button>' : ""}</div>
+    <div class="files" id="files" hidden>${mods.map((m) => m.from).join("<br>")}</div></div></div>`);
+  S.pending = then;
+  waitForPicks();
+  sheet.querySelector("input:not(:checked), .btn.main:not(:disabled)").focus();
+}
+const picksFor = (m, all) => Object.keys(m.options || {}).filter((choice) => all || !m.pick[choice]).map((choice) => ({ m, choice }));
+const pickFrom = ({ m, choice }) => `<fieldset class="choice" data-mod="${m.id}" data-of="${choice}"><legend>${choice}: pick one</legend>${m.options[choice].map((option) =>
+  `<label class="radio"><input type="radio" name="${m.id}-${choice}" value="${option}" ${m.pick[choice] === option ? "checked" : ""}><span class="ring">${ink("radio-ring-iron", 20, "var(--groove)")}${ink("radio-dot", 8, "var(--heading)")}</span>${option}</label>`).join("")}</fieldset>`;
+const picked = (set) => set.querySelector(":checked")?.value;
+function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [...sheet.querySelectorAll(".choice")].some((set) => !picked(set)); }
+document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
+
+function preview(mods, on, then = () => turned(mods, on)) {
+  const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
+  ask(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
+    [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
+      ...(on ? mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`) : []), "Nothing else in your game changes.", "You can undo it in History."],
+    { mods, picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
+}
+function changeOptions(m) {
+  ask(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
+    { mods: [m], picks: picksFor(m, true), then: () => { route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
 function openSheet(html) { opener = document.activeElement; sheet.innerHTML = html; hold(); }
@@ -37,13 +58,22 @@ function closeSheet() {
 function hold() { // only a sheet takes the mouse and keys while it's up, and nothing does while a change runs
   for (const el of app.children) el.inert = el !== sheet && (!!sheet.firstChild || (S.state === "applying" && el.id !== "banner"));
 }
+function dismiss() { // Escape, Cancel or a click outside: back to what was under it
+  const drawer = sheet.querySelector(".drawer");
+  closeSheet();
+  if (drawer) location.hash = "#mods"; else if (S.about_as === "sheet" && location.hash.startsWith("#mod-")) route();
+}
 function apply() {
-  const { mods, on, then } = S.pending;
-  if (then) { closeSheet(); then(); return; }
+  const then = S.pending;
+  for (const set of sheet.querySelectorAll(".choice")) MODS.find((m) => m.id === set.dataset.mod).pick[set.dataset.of] = picked(set);
+  closeSheet(); then();
+}
+function turned(mods, on) {
   for (const m of mods) m.on = on;
-  closeSheet(); S.selected.clear();
+  S.selected.clear();
   S.lift = on && mods.length === 1 ? mods[0].id : null;  // a crest lifts once when its mod is turned on (ADR-0057 section 1)
-  if (!location.hash.startsWith("#mods")) location.hash = "#mods";
+  if (!/^#(mod|overlaps)/.test(location.hash)) location.hash = "#mods";
   route(); S.lift = null;
-  say(mods.length === 1 ? `${on ? "Turned on" : "Turned off"} ${mods[0].name}.${on ? gained(mods) : ""}` : `Turned on ${mods.length} mods.${gained(mods)}`);
+  const look = on && mods.filter(needsLook).length;
+  say(`${on ? "Turned on" : "Turned off"} ${mods.length === 1 ? mods[0].name : `${mods.length} mods`}.${on ? gained(mods) : ""}${look && mods.length > 1 ? ` <a href="#mods" data-act="show-look">${look} need${look > 1 ? "" : "s"} a look.</a>` : ""}`);
 }

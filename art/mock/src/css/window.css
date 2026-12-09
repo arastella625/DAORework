@@ -40,3 +40,5 @@ footer.foot a { color: var(--accent-text); }
 .sheet ul { margin: 8px 0 14px; padding-left: 18px; }
 .sheet .acts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .files { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text2); margin-top: 10px; overflow-x: auto; }
+.ask-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .ask-head h3 { margin: 0; flex: 1 1 200px; }
+.choice { border: 0; margin: 14px 0 0; padding: 0; } .choice legend { font-weight: 600; padding: 0; margin-bottom: 8px; }

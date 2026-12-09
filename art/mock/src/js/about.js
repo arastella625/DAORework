@@ -1,24 +1,50 @@
-/* About this mod (settled in M3). */
-function aboutView(m) {
+/* About this mod (M3): its own page, or a sheet over the list. */
+function aboutMod(m) {
   const i = S.lead[m.id] || 0;
   const lead = m.pics.length ? picBox(m, "lead", i) : `<div class="pic lead">${crest(m, 96)}</div>`;
   const thumbs = m.pics.length > 1 ? `<div class="thumbs">${m.pics.map((p, j) => `<button type="button" aria-pressed="${i === j}" aria-label="Picture ${j + 1}" data-act="lead" data-id="${m.id}" data-i="${j}"><img src="${picture(...p)}" alt=""></button>`).join("")}</div>` : "";
-  const shares = { "hairs-1": "Hair Pack (both change 3 textures; Hair Pack's copy shows)", "party": "Extra Dog Slot v1.41 (party_planner_core.ncs; Party Slots v2's copy is used)", "dog": "Party Slots v2 (party_planner_core.ncs; Party Slots v2's copy is used)" }[m.id] || "No other mod";
-  return `${back()}
-    <div class="about-head"><h2>${m.name}</h2><span style="display:flex;gap:10px;align-items:center"><span class="dim">${m.on ? "On" : "Off"}</span>${sw(m)}</span></div>
-    ${divider()}
-    <div class="about">
-      <div><div>${lead}</div>${thumbs}
-        <div style="margin-top:10px"><button class="btn quiet" type="button">Add a picture</button></div></div>
-      <div class="facts">
-        ${m.desc ? `<p class="desc">${m.desc}</p>` : `<p class="dim" style="margin:0">This mod came without a description.</p>`}
-        ${m.author ? `<div class="dim">By ${m.author}</div>` : ""}
-        ${m.adds ? `<div><div class="eyebrow" style="margin-bottom:6px">What it adds</div><div class="chips">${m.adds.uncounted ? `<span class="chip">${icon("mirror")}Adds to character creation</span>` : Object.entries(m.adds).map(([k, n]) => `<span class="chip">${icon(ADDW[k][0])}${n} ${ADDW[k][1]}</span>`).join("")}</div></div>` : ""}
-        ${(m.quests || m.warn) ? `<div class="chips">${m.quests ? `<span class="chip warnc">${icon("warn")}Could break quests</span>` : ""}${m.warn ? `<span class="chip warnc">${icon("warn")}${m.warn}</span>` : ""}</div>` : ""}
-        <div><a class="back" href="#mods" data-act="nolink">Open the mod's page</a> <span class="dim" style="font-size:12px">(opens your browser)</span></div>
-        <details class="det"><summary>Details</summary><dl class="kv">
-          <dt>Kind</dt><dd>${KIND[m.kind]}</dd><dt>Files</dt><dd>${m.files}</dd><dt>From</dt><dd>${m.from}</dd>
-          <dt>Antivirus</dt><dd>No threats found (Microsoft Defender)</dd><dt>Shares files with</dt><dd>${shares}</dd>
-          ${m.kind === "addin" ? `<dt>Priority</dt><dd>${m.id === "party" ? "109 · wins" : "100 · loses"}</dd>` : ""}</dl></details>
-      </div></div>`;
+  return `<div class="about-head"><h2 id="sh">${m.name}</h2><span class="switched"><span class="dim">${m.on ? "On" : "Off"}</span>${sw(m)}</span></div>
+    <div class="status" role="status" data-msg>${S.msg}</div>
+    <div class="about"><div>${lead}${thumbs}<button class="btn quiet" type="button">Add a picture</button></div>
+      <div class="facts">${needsLook(m) ? `<div class="signs">${signs(m)}</div>` : ""}
+        ${m.desc ? `<p class="desc">${m.desc}</p>` : '<p class="dim">This mod came without a description.</p>'}
+        ${m.author ? `<div class="dim">By ${m.author}</div>` : ""}${adds(m)}${options(m)}
+        <div><a class="back" href="#mods" data-act="nolink">Open the mod's page ${icon("opens-outside", "var(--accent-text)")}</a></div>
+        ${details(m)}</div></div>`;
+}
+function adds(m) {
+  if (!m.adds) return "";
+  const words = m.adds.uncounted ? "Adds to character creation" : addsList(m).join(" and ");
+  const rows = S.later === "on" && !m.adds.uncounted ? `<details class="adds-all"><summary>See what it adds</summary><table>${addsFor(m)
+    .map(([what, who, n, names]) => `<tr><th>${who}</th><td>${n} ${what}<br><span class="dim">${names}</span></td></tr>`).join("")}</table></details>` : "";
+  return `<div><div class="eyebrow">What it adds</div><p>${words}</p>${rows}</div>`;
+}
+function options(m) {
+  if (!m.options) return "";
+  const picks = Object.keys(m.options).map((choice) => m.pick[choice] ? `${choice}: <b>${m.pick[choice]}</b>` : `${choice}: ${m.options[choice].join(" or ")}`);
+  return `<div><div class="eyebrow">Options</div><p>${picks.join("<br>")}</p>${m.on ? `<button class="btn" type="button" data-act="options" data-id="${m.id}">Change options</button>`
+    : '<p class="dim">Turning it on asks which you want.</p>'}</div>`;
+}
+function details(m) {
+  const share = shared().filter((s) => s.mods.includes(m)), wins = share.filter((s) => s.mods.at(-1) === m).length;
+  const others = [...new Set(share.flatMap((s) => s.mods).filter((x) => x !== m).map((x) => x.name))];
+  const words = others.length ? `${others.join(", ")}. ${wins === share.length ? "This mod's copy is used." : wins ? `This mod's copy is used for ${wins} of ${share.length}.` : "The other's copy is used."}` : clashes(m) ? "Another add-in. Party Slots v2's copy is used." : "No other mod";
+  return `<details class="det"><summary>Details</summary><dl class="kv"><dt>Kind</dt><dd>${KIND[m.kind]}</dd><dt>Files</dt><dd>${m.files}</dd><dt>From</dt><dd>${m.from}</dd>
+    <dt>Antivirus</dt><dd>No threats found (Microsoft Defender)</dd><dt>Shares files with</dt><dd>${words}</dd>
+    ${m.kind === "addin" ? `<dt>Priority</dt><dd>${clashes(m) ? (/Party/.test(m.name) ? "109 · wins" : "100 · loses") : "100"}</dd>` : ""}</dl></details>`;
+}
+function neighbours(m) { // the mods either side of it in the list, to look through them all
+  const all = listed(), at = all.indexOf(m);
+  const to = (x, words) => x ? `<a class="back" href="#mod-${x.id}">${words}</a>` : "";
+  return at < 0 ? "" : `<span class="beside">${to(all[at - 1], "‹ Previous")}${to(all[at + 1], "Next ›")}</span>`;
+}
+const aboutView = (m) => `<div class="about-nav">${back()}${neighbours(m)}</div>${aboutMod(m)}`;
+function aboutSheet(m) {
+  const moved = sheet.querySelector(".drawer") || S.beside; // looking through them, it doesn't slide in again
+  openSheet(`<div class="sheet-back side"><div class="card sheet drawer" ${moved ? "" : 'data-new=""'} role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
+    <div class="about-nav">${neighbours(m)}<button class="btn" type="button" data-act="cancel" aria-label="Close">${icon("close") || "Close"}</button></div>
+    <div class="within">${aboutMod(m)}</div></div></div>`);
+  const top = Math.max(0, -app.getBoundingClientRect().top) / (S.scale / 100);
+  sheet.querySelector(".drawer").style.cssText = `margin-top:${top}px;height:${Math.min(innerHeight / (S.scale / 100), app.clientHeight - top)}px`;
+  sheet.querySelector("[data-act=cancel]").focus({ preventScroll: true });
 }

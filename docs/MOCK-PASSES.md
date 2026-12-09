@@ -84,6 +84,26 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - Runs before P2.10-06 builds the calmer list, so it's built once.
 - **Settles**: now that rows have pictures, do they still open in place, or as a sheet? *Arrange* as banners?
 
+**Drawn (2026-12-09)**, on the same page, for the owner to settle:
+- **A mod opens** as its own page, as ADR-0050 §3 has it, or as a sheet down the window's right with the list still
+  beside it: a switch. Either has *Previous* and *Next*, and closing it returns to the mod's place in the list.
+- ***Arrange*** as a list, or as each mod's banner, the rods joined into a rail: a switch. Both drag, both have arrows
+  for the keyboard, and one preview covers every move. It shows only the mods that share files, as the rest can go in
+  any order, and beneath them who wins each file, with the crossed banners (Art Pass 32).
+- **The list**: rows or cards, with search, *Show* (all, on, off, needs a look) and sort. The message after turning
+  several on is one line, and what needs a look is a click away (ADR-0050 §2).
+- **The preview** shows the mod's picture, what character creation gains, and its options, which *Apply* waits for
+  (ADR-0053 §5). It's in the window's middle, not docked under the list as
+  ADR-0038 has it, since nothing under it can be used while it's up; *Arrange* has its own bar for a move.
+- ***Where mods overlap*** says what to do about two mods that could break quests: turn one off. *Arrange* can't
+  settle that one, as an add-in's order is its Priority.
+- **The small icons** are Art Pass 31's, in place of the mock's stand-ins, and Korcari draws them as lines
+  (ADR-0059 §9). What a mod adds is words alone.
+- **After 1.0**, behind its switch: *Set*, for saved sets, and *See what it adds* (P2.12-16), the first small step of
+  *Try it on*. It needs only the files *What you got* reads already, so it could come in 1.0.
+- **Fixed on the way**: in the taller header, the backdrop's far layer ended in a hard line under the sky; it fades
+  out there now. The app needs the same (ADR-0058).
+
 ## M4: Fixes
 - A card for each fix with its picture (Art Pass 32), what's on now, *Find the problem mod*, the last setup that worked.
 

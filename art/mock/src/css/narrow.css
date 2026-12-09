@@ -8,4 +8,6 @@
   .hero { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 440px) { .tiles { grid-template-columns: minmax(0, 1fr); } .mrow { grid-template-columns: auto minmax(0, 1fr) auto; } .mrow .ck { display: none; }
-  .wal .row { flex-wrap: wrap; } .wal .row > div { flex: 1 0 100% !important; } }
+  .wal .row { flex-wrap: wrap; } .wal .row > div { flex: 1 0 100% !important; } 
+  .arow { grid-template-columns: auto minmax(0, 1fr) auto; } .arow .grip { display: none; }
+  .ovl { grid-template-columns: minmax(0, 1fr); } .ovl .sign { justify-items: start; } }
