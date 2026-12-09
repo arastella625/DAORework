@@ -184,7 +184,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
 
         var documents = folders.Documents;
         var change = order is null ? new ModChange(ModChangeKind.Activate, []) : new ModChange(ModChangeKind.Set, order);
-        if (!(await _plan.ExecuteAsync(new PlanModChangeRequest(documents, change, folders.Install), cancellationToken)).TryGetValue(out var plan, out error))
+        if (!(await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(documents, change, folders.Install), cancellationToken), cancellationToken)).TryGetValue(out var plan, out error))
         {
             ReportError(error);
             return;
@@ -196,7 +196,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
             ConflictMarks = Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods);
         }
 
-        var details = await _details.ExecuteAsync(plan.TargetModIds, cancellationToken);
+        var details = await Task.Run(() => _details.ExecuteAsync(plan.TargetModIds, cancellationToken), cancellationToken);
         var names = details.Names.ToDictionary(n => n.Key, n => ModDisplayName.For(n.Value), StringComparer.OrdinalIgnoreCase);
         Show(plan.TargetModIds.Select((id, i) => new LoadOrderRow(id, names.TryGetValue(id, out var name) ? name : id, i + 1)).ToList(), plan, names);
         ShowPacked(details, names);

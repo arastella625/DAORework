@@ -15,10 +15,12 @@ namespace DAORework.Infrastructure.Fixes;
 public sealed class InstallFolderFiles : IInstallFiles
 {
     private readonly IFileSystem _fileSystem;
+    private readonly RememberedHashes _hashes;
 
-    public InstallFolderFiles(IFileSystem fileSystem)
+    public InstallFolderFiles(IFileSystem fileSystem, RememberedHashes hashes)
     {
         _fileSystem = fileSystem;
+        _hashes = hashes;
     }
 
     public async Task<Result<byte[]>> ReadAsync(string installDirectory, string relativePath, CancellationToken cancellationToken = default)
@@ -46,7 +48,7 @@ public sealed class InstallFolderFiles : IInstallFiles
                 var path = DocumentsPaths.Resolve(_fileSystem, installDirectory, relative);
                 if (_fileSystem.File.Exists(path))
                 {
-                    hashes[relative] = await FileHashes.ComputeAsync(_fileSystem, path, cancellationToken);
+                    hashes[relative] = await _hashes.HashAsync(path, cancellationToken); // Only to read and plan (ADR-0062).
                 }
             }
         }

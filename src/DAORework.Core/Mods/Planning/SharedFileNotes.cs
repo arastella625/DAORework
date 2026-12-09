@@ -42,12 +42,14 @@ public static class SharedFileNotes
     {
         ArgumentNullException.ThrowIfNull(conflicts);
         ArgumentNullException.ThrowIfNull(nameOf);
-        return [.. conflicts
-            .GroupBy(c => $"{c.Winner.ModId}\n{string.Join('\n', c.OtherModIds.Order(StringComparer.OrdinalIgnoreCase))}", StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(g => g.Any(IsBehaviour))
-            .ThenByDescending(g => g.Count())
-            .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(g => Group([.. g], nameOf))];
+        return [
+            .. conflicts
+                .GroupBy(c => $"{c.Winner.ModId}\n{string.Join('\n', c.OtherModIds.Order(StringComparer.OrdinalIgnoreCase))}", StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Any(IsBehaviour))
+                .ThenByDescending(g => g.Count())
+                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(g => Group([.. g], nameOf))
+        ];
     }
 
     private static SharedFileGroup Group(List<OverrideConflict> group, Func<string, string> nameOf)

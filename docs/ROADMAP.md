@@ -276,7 +276,7 @@ platform item was carried into Phase 2.*
 
 **Status: in progress.** Releases `v0.3.1` to `v0.6.0` came from this work (see [CHANGELOG.md](../CHANGELOG.md)). Open:
 P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)),
-P2.6-44, P2.6-47, P2.6-48 and P2.6-50, and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
+P2.6-44 and P2.6-50, and the two items carried from Phase 2.5's exit gate. Opened on 2026-11-03 for the work that had
 been added to Phase 2.5 after 0.3.0.
 
 **Scheduled on 2026-11-04 (P2.6-11):** the owner accepted ADR-0031, ADR-0033 and ADR-0034 and asked for work towards a
@@ -606,6 +606,12 @@ with a diagnosis and a way forward, not leave a player stuck. The owner saw a ra
   lists, and the roadmap page, where 0.6.x joins 0.7.0 and the release being built says so (ADR-0047 gains *Being
   built*). The PR checklist asks for the changelog, as the Definition of Done does. *Done.*
 
+**Found in review** *(added 2026-12-07, from the security review of P2.10-04)*.
+
+- P2.6-88 A `.dazip`'s `Manifest.xml` with a DOCTYPE is refused, when the mod is added and when it is turned on, so its
+  entities can't grow in memory or reach `AddIns.xml` ([#279](https://github.com/arastella625/DAORework/issues/279),
+  [ADR-0018](adr/0018-mod-safety.md)). A mod's XML is read one way, `ModXml`. *Done.*
+
 **Feeling quick** *(added 2026-11-06, the owner's wish, from clearing copies on a messy real library)*. Buttons don't
 always highlight, and during a wait it isn't clear whether to wait or press again. Measured on `RealScaleLibrary` (138 mods,
 made-up files, no real disk, so a real library is slower):
@@ -633,7 +639,14 @@ Each stage is worth having alone, and they go in this order, so the wait is expl
   reading the Library only from about 0.8 s to 0.6 s and search not at all. Laying out every row is the real cost, so
   P2.6-49 matters more than this list first suggested, and should come next.*
 - P2.6-47 Read once: a change refreshes the panels from one reading of the Library, instead of each reading it again.
-- P2.6-48 Keep the window free: reading, comparing and planning run off the window's thread.
+  *Done ([ADR-0059](adr/0059-one-reading-of-the-library.md)): turning one mod on read the whole Library 5 times and now reads it
+  twice, once for the backup and once for every panel; picking a profile went from 4 reads to 1. The documents folder is
+  still read by more than one panel.*
+- P2.6-48 Keep the window free: reading, comparing and planning run off the window's thread. *Done
+  ([ADR-0061](adr/0061-the-windows-thread-only-shows.md)): every view model runs its use cases off the window's thread, and
+  changes too. Picking a profile, and planning, applying and refreshing after turning a mod on, reach no file on it at real
+  scale; before, about 60 places in 35 view models did. The Mods tab's refreshes run one at a time, so the latest shows.
+  Comparing done inside a view model, such as finding copies, still runs on the window's thread.*
 - P2.6-49 Long lists: only the rows on screen are built, and a row is kept when its mod hasn't changed, so search and
   scrolling don't depend on how many mods there are. *Done for your mods' list: a search keystroke went from about 0.35 s to
   0.03 s, and reading an unchanged Library from about 0.6 s to 0.17 s. The owner tried both on a real library: scrolling is fine, though
@@ -641,6 +654,11 @@ Each stage is worth having alone, and they go in this order, so the wait is expl
   *Found in your game* and *Arrange* still build every row: *Arrange*'s drag needs each row to exist, so it needs its own look.*
 - P2.6-50 Less disk work: don't hash a file again when its size and time haven't changed, and let a swap move files instead
   of copying and backing them up (ADR-0039's known cost). A saved hash can be wrong, so this needs its own ADR first.
+  *Hashing done ([ADR-0062](adr/0062-a-files-hash-is-remembered.md)): reading and planning hash a file again only when its
+  size or time changed, and only once it has settled; a change reads every file its plan relied on again before it
+  starts, and every write still hashes fresh. At real scale, picking a profile again and planning one mod each read
+  none of the 258 files they used to, and picking a profile after turning that mod on read only the 63 files the change
+  had just written. A swap still copies and backs up.*
 
 **Done when:** with 140 mods, a press shows a response within 0.1 s, the window's thread is never held for over 0.2 s, and
 a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's library.

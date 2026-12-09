@@ -86,7 +86,7 @@ public sealed partial class FixChangeViewModel : PageViewModel
                 }
 
                 ClearPlan();
-                var result = await _apply.ExecuteAsync(new ApplyFixRequest(pending.Install, pending.Planned), token);
+                var result = await Task.Run(() => _apply.ExecuteAsync(new ApplyFixRequest(pending.Install, pending.Planned), token), token);
                 if (AfterChangeAsync is not null)
                 {
                     await AfterChangeAsync(token);
@@ -118,7 +118,7 @@ public sealed partial class FixChangeViewModel : PageViewModel
                 ClearPlan();
                 ReportSuccess(string.Empty);
                 if (!(await ProfileInstall.ForAsync(_getProfile, ProfileName, token)).TryGetValue(out var install, out var error)
-                    || !(await _plan.ExecuteAsync(new PlanFixRequest(install, fix, kind, source), token)).TryGetValue(out var planned, out error))
+                    || !(await Task.Run(() => _plan.ExecuteAsync(new PlanFixRequest(install, fix, kind, source), token), token)).TryGetValue(out var planned, out error))
                 {
                     ReportError(error);
                     return;

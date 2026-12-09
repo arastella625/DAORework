@@ -47,15 +47,19 @@ public sealed class SteamProtectedExecutableRule : IDiagnosticRule
         }
 
         return PortableExecutable.IsLargeAddressAware(bytes).TryGetValue(out var patched, out _) && patched
-            ? [new DiagnosticIssue(
-                DiagnosticSeverity.Warning,
-                DiagnosticCodes.SteamExecutablePatched,
-                "Steam will not start the game: its protected daorigins.exe has been changed by the 4 GB patch.",
-                "Steam stops a changed copy with \"Application load error 3:0000065432\". Remove the patch on the Fixes tab (fixes remove laa), or let Steam restore the file with Verify integrity of game files.")]
-            : [new DiagnosticIssue(
-                DiagnosticSeverity.Info,
-                DiagnosticCodes.SteamExecutableProtected,
-                "daorigins.exe is Steam's protected copy, so the 4 GB patch is not applied to it.",
-                "Steam refuses to start a changed copy. DXVK helps with the game's memory crashes without touching the executable.")];
+            ? [
+                new DiagnosticIssue(
+                    DiagnosticSeverity.Warning,
+                    DiagnosticCodes.SteamExecutablePatched,
+                    "Steam will not start the game: its protected daorigins.exe has been changed by the 4 GB patch.",
+                    "Steam stops a changed copy with \"Application load error 3:0000065432\". Remove the patch on the Fixes tab (fixes remove laa), or let Steam restore the file with Verify integrity of game files.")
+              ]
+            : [
+                new DiagnosticIssue(
+                    DiagnosticSeverity.Info,
+                    DiagnosticCodes.SteamExecutableProtected,
+                    "daorigins.exe is Steam's protected copy, so the 4 GB patch is not applied to it.",
+                    "Steam refuses to start a changed copy. DXVK helps with the game's memory crashes without touching the executable.")
+              ];
     }
 }

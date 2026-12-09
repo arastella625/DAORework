@@ -42,7 +42,7 @@ public sealed partial class NewDownloadsSettingsViewModel : PageViewModel
     public Task LoadAsync(CancellationToken cancellationToken = default) => GuardAsync(
         async token =>
         {
-            if ((await _get.ExecuteAsync(token)).TryGetValue(out var settings, out var error))
+            if ((await Task.Run(() => _get.ExecuteAsync(token), token)).TryGetValue(out var settings, out var error))
             {
                 Enabled = settings.Enabled;
                 Folder = settings.Folder;
@@ -73,7 +73,7 @@ public sealed partial class NewDownloadsSettingsViewModel : PageViewModel
     private Task SetAsync(bool enabled, string? folder, CancellationToken cancellationToken) => GuardAsync(
         async token =>
         {
-            if (!(await _set.ExecuteAsync(enabled, folder, token)).TryGetValue(out var settings, out var error))
+            if (!(await Task.Run(() => _set.ExecuteAsync(enabled, folder, token), token)).TryGetValue(out var settings, out var error))
             {
                 ReportError(error);
                 return;
