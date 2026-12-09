@@ -1463,13 +1463,71 @@ every drawing's masks and tints; every tab keeping its word; *Korcari* drawing t
 P2.11-06 builds and tests; and the owner's choices as alternatives. **Pass 31 is done.**
 
 ## Pass 32: The other pages, and the ideas left over
-- **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
-- **Saves**: how a backup looks, kept and restored.
+- **Fixes**: a small picture for each fix. Today there are two, the 4 GB patch and DXVK. (Left plain: see 32a.)
+- **Saves**: how a backup looks. A backup has no states yet (kept or restored), so it has one picture.
 - **History**: an undo mark for each entry, from the barred door's `-undo` clip (Pass 25).
 - **Settings**: a small picture of each look.
-- **Mods**, the two ideas for 1.0 no pass took yet: **banners in a row**, add-ins' priority as banners hung on a rail
-  in *Arrange*; and **crossed banners** for *Where mods overlap*, the one that wins in front.
+- **Mods**, the two ideas for 1.0 no pass took yet: **banners in a row**, hung on a rail beside *Arrange* (the order
+  mods load in, which you change; an add-in's priority is only shown, so the rail moved there); and **crossed
+  banners** beside each file more than one mod changes, the one that wins in front.
 - **The test**: 24 px, then motion off.
+
+In stages:
+- **32a, first drawings of each subject** (below, done);
+- **32b, the picks made**: each picture at its size, exported at 1x and 2x by `export_all.py` (below, done);
+- **32c, the test**: each read at its size in every look and a custom look, at 100, 150 and 200%, and History's
+  undo with motion off (below, done).
+
+**32a, done (2026-12-08)**, previewed on the private *Pass 32 The Other Pages* page: each picture at 48, 32 and 24 px,
+then today's Fixes, Saves, History, Settings, *Arrange* and the files more than one mod changes, with the pictures in,
+tinted live by the look, at 100, 150 and 200%.
+- **Five new pictures**, in the set's oak, iron, linen, parchment, wax and stone, each a whole small scene like
+  Pass 27's:
+  - *the 4 GB patch*: an oak chest, iron-bound, its domed lid thrown back and nothing inside: room for more;
+  - *DXVK*: a stone bridge over one arch: it carries the game's drawing across to Vulkan;
+  - *a backup*: a scroll of parchment, tied with a cord and sealed in wax;
+  - *Arrange*: three pennants on an oak rail between iron finials, the middle one lifted off to be rehung;
+  - *a file more than one mod changes*: two banners crossed on their poles, the one that wins in front.
+- **Two reused**: History's entries carry the barred door (the *applied* mark, small), and *Undo to here* plays its
+  `-undo` clip, the bar lifting (Pass 25). Each look in Settings shows its own backdrop's three layers (Pass 26) in a
+  small window, at ADR-0058's colours and strengths; Korcari has no backdrop, so its window is plain.
+- **Made by** *rig_pictures.py* in `marks.blend`: a sixth starter, *Pictures*, beside Places at x 11, with
+  *rig_places.py*'s own helpers. Like Places it has no body. The study renders and masks were made outside the kit;
+  32b adds Pictures to *render_all_marks.py* and *export_all.py*.
+- **Korcari** shows the pictures flat, as every mark: the bridge, the scroll and the banners keep their shape, the
+  chest becomes a block, so 32b draws Korcari's as lines, as Pass 31 did.
+- **The owner's answers** (2026-12-08): the two fixes' pictures go; the fixes stay words alone. The scroll, the
+  barred door, the pennants, the crossed banners and the looks' pictures stay as drawn.
+
+**32b, done (2026-12-08)**, on the same page.
+- **Three pictures, each at the size its page shows it**: the scroll beside each backup (24 px), the crossed banners
+  beside each "<mod> wins" (24) and the pennants beside *Arrange* (48). `export_pictures.py`, beside `export_all.py`
+  like the crest's and the frames', writes `picture-<name>@<size>.png` and `@2x`, shaded against the plain shield as
+  the places are: 1 to 5 KB each, 15 KB in all. *render_all_marks.py* renders the Pictures starter with the others.
+- **Quiet, and none in Korcari**, as the owner had the empty places: tinted `TextSecondary` so they sit back behind
+  the words, and Korcari shows the words alone (ADR-0052 §6: no ornaments but the headline marks). History's barred
+  door follows them.
+- **Within budget**: *audit_build.py* holds Pictures to 4,000 triangles, as a mark up to 48 px. The first build was
+  12,380: the cord loops on the rail used Blender's default 12 steps a span (2,112 triangles each, for 2 px at 48),
+  and the scroll's rolled edges, too small to see at 24, cost 6,000. Coarser loops and no rolled edges: the rail is
+  now 3,140.
+- **A fault found on the way**: since Pass 29a, `frames.blend` linked `materials.blend` and `rig.blend` by an absolute
+  path into the Pass 29 worktree, so the kit rendered with Pass 29's `materials.blend`, without Pass 30's iron grain
+  fix, and a fresh clone would have rendered it with no materials at all. Both now point at their siblings. Rendered
+  again, only the eight iron pieces the fix touches change (0.8% on average at most), so 30c's and 31c's results
+  hold. Every other mask of the 724 is byte for byte the same.
+
+**32c, done (2026-12-08)**, on the same page. Each picture at its size on a card, in every look and a custom one, at
+100, 150 and 200%, opened in Edge, photographed and measured as 31c was, its own flat silhouette as the stencil.
+- **Each reads**: along at least 92% of its silhouette, a pixel at 3:1 against the card within a pixel's reach (the
+  scroll, custom look, 100%, is the lowest); the bar was 90%. The barred door, drawn small: 95%.
+- **Told apart**: the scroll, the crossed banners and the barred door share at most 0.38 of their ink. No red.
+- **Korcari** shows none of them. **Motion off**: *Undo to here* plays no clip and the door stays still; with motion
+  on, the bar lifts.
+- **To reach the window**, each needs its own roadmap task, as the places do: the barred door's undo also wants a
+  24 px clip, as the only one today is 64 px (the page shrinks it).
+
+**Pass 32 is done.**
 
 ## Pass 33: The familiar
 - **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5), from a ferret, a lantern-moth, a

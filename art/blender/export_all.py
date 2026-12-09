@@ -29,15 +29,14 @@ must also last at least 3 seconds (36 frames), start on exactly its still, and f
 Pass 25's moments: the Shield's door marks (applying, applied, play) are marks like the others, with -arrive clips;
 applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
 lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
-Pass 27's pictures for empty places (the Places starter) are written as place-<name>@120.png and @2x, shaded against
-the plain shield (the same oak, iron and light); they have no body, so no -small or -bare.
+Pass 27's pictures for empty places (Places) are written as place-<name>@120.png and @2x, and Pass 32's for the other
+pages (Pictures, by export_pictures.py) as picture-<name>; both shaded against the plain shield, no -small or -bare.
 Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders each look's three layers, and
 export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
 Pass 28's crest kit: marks.blend's render_crest.py renders it, and export_crest.py writes crest-<shape>-field/-rim and
 crest-charge-<charge> at 32, 48 and 128, and the banner's sewn pairs, crest-banner-field-<charge> and
 crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128). Pass 29's frames, Pass 30's controls and
-Pass 31's emblems and icons: export_frames.py.
-"""
+Pass 31's emblems and icons: export_frames.py."""
 import functools
 import os
 import sys
@@ -279,11 +278,12 @@ def export_everything():
         written += save_sizes(load(f"mark-places-{place}"), "mark", bare, PLACES[1], f"place-{place}")
     return (written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
             + beside("export_backdrops", load, make_mask, write_png) + beside("export_crest", load, middle, save_sizes)
-            + beside("export_frames", load, middle, make_mask, write_png))
+            + beside("export_frames", load, middle, make_mask, write_png)
+            + beside("export_pictures", load, middle, save_sizes))
 
 
 def beside(name, *helpers):
-    """Runs export() in a module beside this file (the backdrops, the crest kit, the frames) with these helpers."""
+    """Runs export() in a module beside this file (the backdrops, crest kit, frames, pictures) with these helpers."""
     module, path = {"__name__": name}, os.path.join(HERE, f"{name}.py")
     exec(compile(open(path, encoding="utf-8").read(), path, "exec"), module)  # noqa: S102 (our own file)
     return module["export"](*helpers)
