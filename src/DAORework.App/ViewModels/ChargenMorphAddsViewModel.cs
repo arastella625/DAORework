@@ -23,6 +23,14 @@ public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, Cou
     /// <summary>Gets the last count, for the mods the Library last read.</summary>
     public ChargenMorphTally Tally { get; private set; } = ChargenMorphTally.Empty;
 
+    /// <summary>Counts as the Library reads its mods, notes each change to what's on, and says what a combined file adds.</summary>
+    public void Attach(LibraryViewModel library, ModActivationViewModel activation, LoadOrderViewModel loadOrder)
+    {
+        library.CountChargenMorph = CountAsync;
+        activation.ActiveModsChanged += (_, _) => NoteActive(activation.ActiveModIds);
+        loadOrder.DescribeCombined = modIds => Gained([], modIds);
+    }
+
     public void Load(string? profileName)
     {
         _profileName = profileName;

@@ -34,9 +34,7 @@ public sealed class ModsTabViewModel
         LastGame = actions.Troubleshooting.LastGame;
         AddIns = actions.Troubleshooting.AddIns;
         ChargenAdds = actions.Troubleshooting.ChargenAdds;
-        library.CountChargenMorph = ChargenAdds.CountAsync;
-        deployed.Activation.ActiveModsChanged += (_, _) => ChargenAdds.NoteActive(deployed.Activation.ActiveModIds);
-        deployed.LoadOrder.DescribeCombined = modIds => ChargenAdds.Gained([], modIds);
+        ChargenAdds.Attach(library, deployed.Activation, deployed.LoadOrder);
         HandInstalled = handInstalled;
         Library = library;
         Activation = deployed.Activation;
