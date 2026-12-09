@@ -1507,7 +1507,7 @@ tinted live by the look, at 100, 150 and 200%.
 - **Quiet, and none in Korcari**, as the owner had the empty places: tinted `TextSecondary` so they sit back behind
   the words, and Korcari shows the words alone (ADR-0052 §6: no ornaments but the headline marks). History's barred
   door follows them.
-- **Within budget**: *audit_build.py* holds Pictures to 4,000 triangles, as a mark under 48 px. The first build was
+- **Within budget**: *audit_build.py* holds Pictures to 4,000 triangles, as a mark up to 48 px. The first build was
   12,380: the cord loops on the rail used Blender's default 12 steps a span (2,112 triangles each, for 2 px at 48),
   and the scroll's rolled edges, too small to see at 24, cost 6,000. Coarser loops and no rolled edges: the rail is
   now 3,140.

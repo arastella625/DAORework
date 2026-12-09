@@ -2,8 +2,8 @@
 marks.blend's render_all_marks.py has rendered the Pictures starter (made by rig_pictures.py) into renders/.
 
 Each is written as export/picture-<name>@<size>.png and @2x, at the size its page shows it beside words that still
-say it. Like Pass 27's places they have no body, so no -small or -bare (Korcari shows them flat), and they're shaded
-against the plain shield's middle: the same oak, iron and light."""
+say it. Like Pass 27's places they have no body, so no -small; and no -bare, as Korcari shows the words alone
+(ART-PASSES 32b, ADR-0052 §6). They're shaded against the plain shield's middle: the same oak, iron and light."""
 
 PICTURES = {  # the render's name after mark-pictures-, and the sizes it shows at
     "a-backup-sealed-scroll": (24,),  # each backup on Saves
