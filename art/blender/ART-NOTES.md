@@ -154,6 +154,8 @@ and stops if a drawing is over):
   them (the camera looks 30 degrees round). Its fur is a texture on *Generated* coordinates; others would slide as a
   clip's keys move it. Tinted in hard light, any grey under about 0.29 falls below 3:1 on every look's card, so a dark
   surface at its outline (a sable's tail and legs) or the side the light leaves in shadow sinks into the card (33c).
+  So its legs, feet and tail are their own material at 0.4, the second on *Its mask, legs and tail*: `ferret_meshes`
+  puts every face of that mesh not made by `head` on it. The mask and nose stay at 0.16, so its face keeps its mask.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's

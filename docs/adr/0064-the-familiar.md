@@ -20,10 +20,10 @@ test (33c) put it on the card in every look. Along the way it found:
   look and scale.
 - Asleep shares at most 0.12 of its ink at 64 px with any other pose. The three sitting poses share 0.65 to 0.85:
   one ferret sitting up, told apart by its head and forepaw, and by the step's words.
-- On a dark card it doesn't read at 3:1 as the marks and pictures do: 58 to 82% of it does, where they reached 90%.
-  Its dark tail and legs, and the side the set's one light leaves in shadow, sink into the card. Lighter legs and
-  tail with a second, softer light from behind reach 93%. Which way it goes is the owner's pick, and this ADR takes
-  it before it's accepted.
+- On a dark card it didn't read at 3:1 as the marks and pictures do: 58 to 82% of it did, where they reached 90%.
+  Its dark tail and legs, and the side the set's one light leaves in shadow, sank into the card. Lighter legs and tail
+  reach 78% and 69% of its outline (from 46%); a second, softer light from behind as well reaches 93%, but breaks the
+  set's one light. The owner picked lighter legs and tail alone.
 
 ## Decision
 1. **One familiar, a ferret,** is the guide's drawing (amends ADR-0051 §1). It's our own animal, from no game or mod
@@ -49,9 +49,10 @@ test (33c) put it on the card in every look. Along the way it found:
 5. **Never louder than the words.** Less than 1% of the familiar is brighter against the card than the card's text;
    it's never bigger than 64 px on the card or 96 px on the first run, and it never stands in for the step's words: a
    screen reader hears the step, not the ferret. It isn't held to 3:1 as a mark is, since it carries no meaning the
-   words don't, but it's lit so its shape reads on every look's card (Pass 33c, the owner's pick).
+   words don't. Its legs, feet and tail are a lighter grey (0.4) than its mask (0.16), so its outline reads on every
+   look's card, and it keeps the set's one light (Pass 33c, the owner's pick).
 6. **A budget.** *Familiars* stays under 12,000 triangles a pose in `audit_build.py`. Every clip keeps ADR-0057 §6's
-   budget. The guide card's art is about 0.5 MB in the App at 64 px; the first run's clips at 96 px add about 0.9 MB,
+   budget. The guide card's art is about 0.55 MB in the App at 64 px; the first run's clips at 96 px add about 1.1 MB,
    or the first run shows stills only.
 
 ## Consequences
@@ -68,5 +69,8 @@ test (33c) put it on the card in every look. Along the way it found:
 - *Vector drawings, as ADR-0051 said:* the one piece in the window drawn differently, and none of the other art's light.
 - *A raven or a lantern-moth* (33a's other candidates): the owner picked the ferret.
 - *Carved in oak, as the marks' maker would whittle it:* the owner saw no reason for it (33a).
+- *A rim of light from behind as well* (93% at 3:1): a second light only the familiar has, against ADR-0052's one
+  light; the owner found lighter legs and tail enough (33c).
+- *Its points as light as 0.35, the mask too:* its face loses the sable's dark mask (33c).
 - *No familiar, the guide's words alone:* the cozy guide loses the warmth the owner asked for, and every look but
   Korcari already shows art.

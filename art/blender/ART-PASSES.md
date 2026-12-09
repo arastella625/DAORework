@@ -1679,6 +1679,20 @@ in Edge, photographed and measured as 32c was, its own flat silhouette as the st
   clips at 96 px.
 - **Out of it**: [ADR-0064](../../docs/adr/0064-the-familiar.md), *The familiar*, Proposed. It takes her pick before
   it's accepted.
+- **Her answer (2026-12-09)**: just the lighter legs and tail. Nothing said on tufts or clips at 96 px, so the fur
+  and eyes stay as they are and the first run keeps its clips.
+
+### 33c, applied: lighter legs and tail (done 2026-12-09)
+- `rig_familiars.py` gives the familiar a fourth fur, *Fur grey, legs and tail (the familiar)* at 0.4, on the legs,
+  feet and tail of *Its mask, legs and tail*. The mask and nose stay at 0.16 (*Fur grey, dark (the familiar's
+  mask)*), so its face keeps the sable's mask. Still one light. Installed in `marks.blend`, the stills and clips
+  rendered again.
+- **Measured again in Edge**, every look, size and scale: 71 to 88% of it reads at 3:1 (it was 58 to 82%), 80% on
+  average, and 69% of its outline (it was 46%). Still at most 0.8% brighter than the words; poses told apart as
+  before.
+- **Sizes**: the guide card's art at 64 px is 539 KB with its 2x, and the first run's at 96 px adds 1,088 KB. The
+  biggest strip, the 2x idle at 96 px, is 290 KB of 400.
+- [ADR-0064](../../docs/adr/0064-the-familiar.md) says so, and is ready for her to accept.
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
