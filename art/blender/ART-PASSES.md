@@ -1541,6 +1541,165 @@ it, since the guide has its own drawings (ADR-0051 §4). It's P2.12-12 to P2.12-
 - **Out of it**: an ADR, *The familiar*, amending ADR-0051 §1 and §4 (the guide's drawings rendered, not vector).
 - **Shows**: the cozy guide's card and the first run.
 
+### 33a: three candidates (done 2026-12-08)
+- **A seventh starter, *Familiars***, at x 13.2 in `marks.blend`, made by *rig_familiars.py* with *rig_places.py*'s
+  helpers. Each candidate is drawn at rest, alive.
+  - **A ferret** sitting up, its tail curled round its feet, a dark mask across its eyes, its head turned toward you.
+  - **A raven** on a branch, its wings folded and its heavy beak toward you.
+  - **A lantern-moth** seen from above with its wings open. Its body is lit from inside like a horn lantern (turned
+    low), and each forewing has a small lantern for an eyespot.
+- **Made as the set is**: the one light, smooth bodies drawn as a tube along a spine (`tube()`), with eggs of fur or
+  feathers (`blob()`) for the head, legs and wings. The fur, the feathers and the eyes are the familiar's own surfaces
+  (copies of the wool and the wax with their own lightness, ADR-0056 rule 2).
+- **The private page** shows each at 96 px (the first run) and 64 px (the guide's card), in every look and a custom
+  one, at 100, 150 and 200%. It's tinted quiet by default, with a switch for the heading's colour. Korcari shows the
+  words alone (ADR-0052 §6).
+- **Owner's answer (2026-12-08)**: alive only. 33a also carved each in oak, as the maker of the marks would whittle
+  it, and she saw no reason for it, so it's gone.
+- **Owner's answers (2026-12-08)**: the ferret, tinted with the heading's colour, so it reads as the guide's own
+  voice.
+
+### 33b: the ferret's poses and clips (done 2026-12-08)
+- **Four poses, each a mark of *Familiars*** (the raven and the lantern-moth are gone from the rig):
+  - *at rest*: sitting up, its tail round its feet;
+  - *speaking*: its chin up and its jaw dropped;
+  - *pointing*: its near forepaw raised toward the words beside it, its head turned that way;
+  - *asleep*: curled up on the ground, its tail's tip by its nose, its eyes shut.
+- **A pose is a handful of numbers** in *rig_familiars.py*: where the spine runs, where the neck is, how far the head
+  turns and nods, the jaw, the eyes, the ears, the legs. Every pose is the same ferret, vertex for vertex, drawn at one
+  scale, so it never grows or shrinks between poses.
+- **The clips** (ADR-0057) are shape keys made by *rig_familiar_clips.py*, each key the ferret drawn in another pose:
+  - an *-arrive* clip for speaking, pointing and asleep, frames -36 to 0, from at rest to the pose's still. It runs
+    along a curve through the pose halfway between the two, so a turning head stays a head. Speaking arrives in a
+    second and then says two short words;
+  - the *-idle* loop at rest, frames 200 to 296: two breaths and a blink in four seconds. It's the one loop on screen.
+- **Where each shows** (the private page): pointing for *Find your game* and *Turn them on*, speaking for *Add mods*
+  and the welcome card, at rest for *Play*, asleep once *You're set*.
+- **The export**: *export_familiar.py* (beside *export_all.py*) writes `familiar-<pose>@64` and `@96` with their 2x,
+  and the clips' strips, `familiar-<pose>@<size>-arrive` and `familiar-at-rest@<size>-idle`. Every clip passes the
+  export's checks. The biggest 2x strip is 212 KB (the idle at 96), under ADR-0057's 400 KB. Together they come to
+  about 0.5 MB at 64 and 0.9 MB at 96.
+- **The audit** holds *Familiars* to 12,000 triangles, as it does the Hall and the places. The heaviest pose (at rest)
+  is 5,948.
+- **Tinted** with the heading's colour; **Korcari** shows the words alone; **motion off** shows each pose's still.
+- **For the owner**: do the poses fit their moments; clips at 96 px too, or the first run's stills only; anything about
+  the ferret itself.
+- **Owner's answers (2026-12-08)**: the poses fit their moments. Lying down needs a better motion, and the ferret must
+  look much more like a ferret (she has photos and videos to share if they help).
+
+### 33b again: a truer ferret, and lying down (done 2026-12-08)
+- **Redrawn from a ferret's build**: a long, even body on short legs, a long neck, a small flat wedge of a head with
+  low round ears, a tail half as long as its body. A sable's colours, three surfaces of its own (ADR-0056 rule 2): a
+  dark mask across its eyes, dark legs and tail, a pale muzzle, cheeks and ears. At rest it sits up on its haunches
+  with its forepaws dangling, as a ferret stands up to look round.
+- **The poses are numbers in *familiar_poses.py*** (plain Python, like *weight.py*): where its hips are, which way its
+  back sets off, how it pitches and bends, where its legs and tail go, how its head turns. *rig_familiars.py* draws
+  them; every pose is the same ferret, vertex for vertex, and one scale fits every pose the clips pass through.
+- **Lying down passes through real poses** (*LYING_DOWN*): leaning, down on all fours, lying in a C, two stages of
+  curling, then asleep in a tight ball, seen a little from above, its face tucked in. A smooth curve through them
+  (Catmull-Rom) carries the clip, so it never stops at one and never squashes between two. The head turns at most 75
+  degrees from one pose to the next, so it never shrinks on the way.
+- **It still takes 1.5 seconds** (ADR-0057 §1). The private page also has a 2.5-second cut to compare; only the
+  familiar's ADR could allow it.
+- **Sizes**: the biggest 2x strip is 159 KB (lying down at 96), the idle at 96 is 157 KB. The audit's heaviest pose is
+  at rest, 6,688 of 12,000 triangles.
+- **Found on the way**: *render_clips.py* leaves an older, longer render's frames in `renders/clips`, and the export
+  counts them. Shortening a clip needs its old frames deleted first.
+- **For the owner**: lying down in 1.5 or 2.5 seconds; clips at 96 px too; closer to a ferret now (if not, a few of
+  her photos: side-on, sitting up, curled asleep, its face).
+- **Owner's answers (2026-12-08)**: lying down keeps 1.5 seconds. It still looks a little weird, with no character
+  or personality, and nothing cute about it. She shared photos of her own ferrets to draw from. They're kept off the
+  repo and off every page.
+
+### 33b from her photos: a face and a personality (done 2026-12-08)
+- **Its face, as her ferrets look at the camera**: a round head a little big for its neck; big dark eyes, each with
+  a light caught in it (a pale dot that shrinks away as the eyes shut); the mask a band across them; wide pale cheeks;
+  a short, narrower muzzle and a small dark nose. Its ears are small, round and set wide, each with a darker inside.
+- **A softer body**: fuller, with a bushier tail and a pale throat and chest (`bib()`).
+- **A personality**: at rest it cocks its head at you (*roll*, a new number in `pose()`) and turns three-quarters
+  toward you. The idle loop gains a *Head cocked* key: once each loop it tips its head the other way and back.
+  Speaking cocks it the other way.
+- **Asleep as hers sleep**: a ball, its neck laid over its own back (*pillow*), its head on its side on top, eyes shut
+  in the mask.
+- **Sizes**: the biggest 2x strip is the idle at 96, 228 KB of 400. The heaviest pose is at rest, 7,456 of 12,000
+  triangles.
+- **For the owner**: does it have some character now; cuter (toward a soft toy) or truer to life; clips at 96 px too.
+- **Owner's answers (2026-12-08)**: it's cute now. Add realistic features (fur, eyes), and curl inward instead of off
+  to the left: ferrets are bendy, but the lie-down looked off.
+
+### 33b: fur, eyes, and curling in (done 2026-12-08)
+- **Fur**: the coat's surfaces keep wool's grain, made fine clumps pinned to the body (its *Generated* coordinates,
+  from before any clip's key, so the fur never slides as it moves), with a velvet sheen so its edges are soft.
+- **Eyes**: smooth and wet under a clear coat, the caught light smaller. **Whiskers**, three a side (`whiskers()`),
+  thin enough to be only a hint at 64 px.
+- **Lying down curls in place**: its nose dips to the floor in front of it, it turns round on the spot, and it winds
+  inward into a ball, its head resting on top in the middle and its tail wrapped round the outside. Two new numbers
+  in `pose()`: *spiral* (the curl tightens toward its end, so the head winds into the middle) and a floor no point
+  goes below. Its curl's middle is where it sat.
+- **Sizes**: the biggest 2x strip is the idle at 96, 256 KB of 400; the heaviest pose is at rest, 7,744 of 12,000
+  triangles.
+- **For the owner**: does the curl look right now; fur and eyes enough, or soft tufts on the outline; clips at 96 px.
+- **Her answer (2026-12-09)**: the curl still looks off.
+
+### 33b: lying down, a pose on every frame (done 2026-12-09)
+- **Why it looked off**: the clip blended six poses, and between two of them every point moved in a straight line.
+  A body turning round cut across its own curl and shrank on the way, then sat nearly still for the last nine frames.
+  It also curled away from you, so for most of the turn it was a log with its head hidden behind it.
+- **Now**: lying down is drawn afresh on each of its 19 frames, from tracks in *familiar_poses.py*'s *CURL*, one per
+  part with its own timing. Its front drops and its nose dips to the floor; then its front stays put and its back end
+  swings round behind it, toward you, so its face stays in sight the whole way and its head hardly turns. Its hind
+  legs fold late, its tail stays wrapped, and it winds a little past its curl and settles back with a sigh, its eyes
+  closing slowly at the end.
+- **Asleep, flipped**: the same ball as before, seen from the other side (so it curls toward you), and curled where
+  it sat. At rest, speaking and pointing are unchanged, but every pose's body and tail now have rounded ends, where
+  they had flat ones that showed as its hips swung round.
+- **Sizes**: marks.blend grows by about 570 KB (a shape for each frame).
+- **Her answer (2026-12-09)**: lying down looks right now; on to 33c.
+
+### 33c: on the guide's card, in every look (done 2026-12-09)
+Each pose's still at 64 and 96 px on the card's surface, in every look and a custom one, at 100, 150 and 200%, opened
+in Edge, photographed and measured as 32c was, its own flat silhouette as the stencil.
+- **Never louder than the words**: at most 0.8% of it is brighter against the card than the card's text, and its
+  brightest twentieth stays below the text's contrast in every look (9.4 to the text's 13.3 in *Witch of the Wilds*).
+- **Motion off**: with Windows' reduced motion, the guide's card and the first run show stills and nothing plays. With
+  motion on, one clip plays at a time: the guide's ferret, breathing at *Play*. **Korcari** shows the words alone.
+- **Told apart**: asleep shares at most 0.12 of its ink at 64 px with any other pose; the three sitting poses share
+  0.65 to 0.85, as they're one ferret sitting up, told apart by its head and forepaw.
+- **It doesn't read at 3:1 as the pictures do**: only 58 to 82% of it reaches 3:1 against the card within a pixel
+  (the bar was 90%), and 46% of its outline. Its dark points (tail, legs, the mask) and the side the one light leaves
+  in shadow sink into the dark card; at 64 px its tail and back legs almost vanish. Under hard light, any grey below
+  about 0.29 falls under 3:1 on every look's card.
+- **Ways it could read**, rendered in a scratch copy and tinted as the page does (the browser's numbers for today's
+  ferret match within a point). The share reaching 3:1 across every look and size, its lowest in brackets:
+  - as it is: 66% (57%);
+  - the points as light as 0.35 (today 0.16): 78% (69%), but its face loses the dark mask;
+  - a floor on the export's shadows (greys below 0.5 lifted to start at 0.33): flat and washed out;
+  - lighter legs and tail (0.4), the mask kept dark: 78% (70%);
+  - a rim of light, a second sun grazing it from behind, opposite the key light, at 4: 81% (72%);
+  - lighter legs and tail and the rim: 93% (87%), and 89% of its outline. None is louder than the words.
+- **For the owner**: which way on a dark card (as it is, lighter legs and tail, or those and a rim of light; the rim
+  breaks the set's one light, so the familiar's ADR would say why); fur and eyes enough, or soft tufts on the outline;
+  clips at 96 px.
+- **Out of it**: [ADR-0064](../../docs/adr/0064-the-familiar.md), *The familiar*, Proposed. It takes her pick before
+  it's accepted.
+- **Her answer (2026-12-09)**: just the lighter legs and tail. Nothing said on tufts or clips at 96 px, so the fur
+  and eyes stay as they are and the first run keeps its clips.
+
+### 33c, applied: lighter legs and tail (done 2026-12-09)
+- `rig_familiars.py` gives the familiar a fourth fur, *Fur grey, legs and tail (the familiar)* at 0.4, on the legs,
+  feet and tail of *Its mask, legs and tail*. The mask and nose stay at 0.16 (*Fur grey, dark (the familiar's
+  mask)*), so its face keeps the sable's mask. Still one light. Installed in `marks.blend`, the stills and clips
+  rendered again.
+- **Measured again in Edge**, every look, size and scale: 71 to 88% of it reads at 3:1 (it was 58 to 82%), 80% on
+  average, and 69% of its outline (it was 46%). Still at most 0.8% brighter than the words; poses told apart as
+  before.
+- **Sizes**: the guide card's art at 64 px is 539 KB with its 2x, and the first run's at 96 px adds 1,088 KB. The
+  biggest strip, the 2x idle at 96 px, is 290 KB of 400.
+- [ADR-0064](../../docs/adr/0064-the-familiar.md) says so.
+- **Her answer (2026-12-09)**: come back to the companions after 1.0, with more charm and a cuter look. ADR-0064 stays
+  Proposed. To pick it up again, start from this branch's `marks.blend`: its *familiar_poses.py*, *rig_familiars.py*
+  and *rig_familiar_clips.py* texts are the ferret's only source.
+
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
 - Each under 400 ms, all at one loudness, our own recordings or CC0, under 30 KB each.
