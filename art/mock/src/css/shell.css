@@ -1,7 +1,7 @@
 /* The shell (M1). */
 .bar { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
-.hdr[data-tall="tall"] { min-height: 104px; }
-.hdr[data-tall="tall"] .quill { width: 30px; height: 30px; }
+.hdr { min-height: 104px; }
+.quill { width: 30px; height: 30px; }
 .bar .box { width: 200px; background: var(--bg); }
 .arms { position: relative; width: 40px; height: 40px; }
 .arms .ink { position: absolute; inset: 0; }

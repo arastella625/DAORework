@@ -9,7 +9,6 @@ const emblem = (key, size, tint, at = size) => S.look !== "korcari" ? ink(`emble
 
 function drawShell() {
   const later = S.later === "on";
-  document.querySelector(".hdr").dataset.tall = S.header_height;
   document.getElementById("bar").innerHTML = `${later && S.look !== "korcari" ? CREST() : QUILL}<label for="profile">Profile</label>
     ${box(`<select id="profile" class="field" aria-label="Profile">${S.profiles.map((p) => `<option ${p === S.profile ? "selected" : ""}>${clean(p)}</option>`).join("")}<option value="+">New profile…</option></select>`, true)}
     <span class="spacer"></span>
