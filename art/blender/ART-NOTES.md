@@ -136,8 +136,10 @@ and stops if a drawing is over):
   file name keeps them.
 - Pass 32's pictures for the other pages are a sixth starter, *Pictures*, at x 11, made by *rig_pictures.py* with
   *rig_places.py*'s helpers (its part above `def build():`). Like Places it has no body; one function draws each
-  scene (`chest()`, `bridge()`, `scroll()`, `rail()`, `crossed()`), fitted by the empty *Pictures: <mark> (the
-  picture)*.
+  scene (`scroll()`, `rail()`, `crossed()`), fitted by the empty *Pictures: <mark> (the picture)*. Keep curves coarse
+  (cord a pixel or two wide needs 3 steps a span, no bevel steps): the audit holds Pictures to 4,000 triangles.
+- Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
+  made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's
   lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by empties:
   edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is
