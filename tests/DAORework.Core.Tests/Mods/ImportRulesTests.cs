@@ -54,6 +54,18 @@ public sealed class ImportRulesTests
     }
 
     [Fact]
+    public void AddInManifest_WithADtd_IsRefused_WithoutExpandingItsEntities()
+    {
+        // Nested entities grow tenfold at each level, as a "billion laughs" file does with more of them (#279).
+        const string xml = "<?xml version=\"1.0\"?><!DOCTYPE Manifest [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]>"
+            + "<Manifest><AddInsList><AddInItem UID=\"&b;\" /></AddInsList></Manifest>";
+
+        Assert.False(AddInManifest.Parse(xml).TryGetValue(out var read, out var error), $"The manifest was read, with the UID {read?.Uid}.");
+        Assert.Equal(DiagnosticCodes.ModImportInvalid, error.Code);
+        Assert.Equal("This is not a usable .dazip: its Manifest.xml has a DOCTYPE, which add-ins made with the game's toolset never have.", error.Message);
+    }
+
+    [Fact]
     public void Classify_ManifestAndContents_IsAnAddIn()
     {
         Assert.Equal(new ArchiveClassification(ArchiveShape.AddIn), ArchiveClassifier.Classify(["manifest.xml", "Contents/addins/u/x.gda"]).Value);

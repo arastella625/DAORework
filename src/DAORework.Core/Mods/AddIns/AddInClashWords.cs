@@ -16,10 +16,10 @@ public static class AddInClashWords
         var why = clash.Others.All(o => o.Priority == clash.Winner.Priority)
             ? $"they have the same Priority ({clash.Winner.Priority}) and it comes first in AddIns.xml"
             : clash.WonOnPosition
-            ? $"its Priority is the lowest ({clash.Winner.Priority}), and it comes first in AddIns.xml"
-            : clash.Others.Count == 1
-                ? $"its Priority is lower ({clash.Winner.Priority}, against {clash.Others[0].Priority})"
-                : $"its Priority is the lowest ({clash.Winner.Priority})";
+                ? $"its Priority is the lowest ({clash.Winner.Priority}), and it comes first in AddIns.xml"
+                : clash.Others.Count == 1
+                    ? $"its Priority is lower ({clash.Winner.Priority}, against {clash.Others[0].Priority})"
+                    : $"its Priority is the lowest ({clash.Winner.Priority})";
         var meaning = SharedFileMeaning.For(clash.FileName) is { } said ? " " + said : string.Empty;
         return $"{clash.FileName} is in {who}. The game uses {clash.Winner.Title}'s copy, because {why}.{meaning}";
     }

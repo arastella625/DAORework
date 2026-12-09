@@ -19,9 +19,11 @@ public static class NeedsCheck
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(missing);
-        return [.. (item.Needs ?? [])
-            .Where(need => missing.Contains(need.Item))
-            .Select(need => Warning(modName, need.Item, catalog.Items.FirstOrDefault(i => i.Id.Equals(need.Item, StringComparison.OrdinalIgnoreCase)), steamProtected))];
+        return [
+            .. (item.Needs ?? [])
+                .Where(need => missing.Contains(need.Item))
+                .Select(need => Warning(modName, need.Item, catalog.Items.FirstOrDefault(i => i.Id.Equals(need.Item, StringComparison.OrdinalIgnoreCase)), steamProtected))
+        ];
     }
 
     /// <summary>Said instead when the game couldn't be checked: the preview still goes ahead, since a need is only a warning.</summary>

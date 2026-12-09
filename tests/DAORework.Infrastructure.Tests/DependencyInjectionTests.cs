@@ -1,10 +1,12 @@
 using DAORework.Application;
+using DAORework.Application.Abstractions;
 using DAORework.Application.Diagnostics;
 using DAORework.Application.Documents;
 using DAORework.Application.Installations;
 using DAORework.Application.Launching;
 using DAORework.Application.Mods;
 using DAORework.Application.Profiles;
+using DAORework.Infrastructure.Mods;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -44,5 +46,18 @@ public sealed class DependencyInjectionTests : IDisposable
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.NotNull(services.GetRequiredService(useCase));
+    }
+
+    [Fact]
+    public void TheCheckBeforeAChange_PutsRightTheSameMemoryTheScannerReads()
+    {
+        using var services = new ServiceCollection()
+            .AddLogging()
+            .AddApplication()
+            .AddInfrastructure(options => options.AppDataDirectory = _directory)
+            .BuildServiceProvider();
+
+        // Two memories would leave a wrong hash for every next plan, which the check would then refuse again (ADR-0062).
+        Assert.Same(services.GetRequiredService<RememberedHashes>(), services.GetRequiredService<IFreshHashes>());
     }
 }

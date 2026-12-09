@@ -28,9 +28,11 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
         }
 
         var named = Named(static (count, words) => $"{count} {words}");
-        return named is not null ? "Adds " + named
-            : Counts.GetValueOrDefault(ChargenMorphKind.Other) > 0 ? "Adds to character creation"
-            : null;
+        return named is not null
+            ? "Adds " + named
+            : Counts.GetValueOrDefault(ChargenMorphKind.Other) > 0
+                ? "Adds to character creation"
+                : null;
     }
 
     /// <summary>After a change: <i>Character creation has 48 more hairstyles</i>; null when nothing can be said in counts.</summary>

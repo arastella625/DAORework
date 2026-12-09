@@ -49,7 +49,7 @@ public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, Cou
     {
         var profileName = _profileName;
         var install = (await ProfileInstall.ForAsync(getProfile, profileName, cancellationToken)).TryGetValue(out var folder, out _) ? folder : null;
-        var tally = await count.ExecuteAsync(mods, install, cancellationToken);
+        var tally = await Task.Run(() => count.ExecuteAsync(mods, install, cancellationToken), cancellationToken); // Off the window's thread (ADR-0061).
         if (profileName == _profileName)
         {
             Tally = tally; // A count for a profile left meanwhile is dropped.
