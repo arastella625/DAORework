@@ -199,7 +199,7 @@ public sealed class GameProgramScreenTests : IDisposable
 
         var mod = viewModel.Library.Mods.Single();
         Assert.True(mod.IsActive);
-        Assert.Equal("Not as DAORework placed it, so the game may not load this mod: bin_ship/dinput8.dll. Turn it off and on again to put it back.", mod.NotInEffect);
+        Assert.Equal("Gone or changed since DAORework placed it, so the game may not load this mod: bin_ship/dinput8.dll. Turn it off and on again to put it back.", mod.NotInEffect);
         mod.IsExpanded = true;
         ModsTabScenario.Show<LibraryPanel>(window);
         Screenshots.Save(window, "54-game-program-not-in-effect");

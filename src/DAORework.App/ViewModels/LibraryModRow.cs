@@ -109,7 +109,7 @@ public sealed partial class LibraryModRow : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(files);
         var them = files.Count == 1 ? "it" : "them";
-        return $"Not as DAORework placed {them}, so the game may not load this mod: {string.Join(", ", files)}. Turn it off and on again to put {them} back.";
+        return $"Gone or changed since DAORework placed {them}, so the game may not load this mod: {string.Join(", ", files)}. Turn it off and on again to put {them} back.";
     }
 
     /// <summary>Whether this row says all that <paramref name="other"/> does, so the row on screen can stay (P2.6-49).</summary>
