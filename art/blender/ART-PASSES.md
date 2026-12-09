@@ -1463,13 +1463,42 @@ every drawing's masks and tints; every tab keeping its word; *Korcari* drawing t
 P2.11-06 builds and tests; and the owner's choices as alternatives. **Pass 31 is done.**
 
 ## Pass 32: The other pages, and the ideas left over
-- **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
-- **Saves**: how a backup looks, kept and restored.
+- **Fixes**: a small picture for each fix. Today there are two, the 4 GB patch and DXVK.
+- **Saves**: how a backup looks. A backup has no states yet (kept or restored), so it has one picture.
 - **History**: an undo mark for each entry, from the barred door's `-undo` clip (Pass 25).
 - **Settings**: a small picture of each look.
-- **Mods**, the two ideas for 1.0 no pass took yet: **banners in a row**, add-ins' priority as banners hung on a rail
-  in *Arrange*; and **crossed banners** for *Where mods overlap*, the one that wins in front.
+- **Mods**, the two ideas for 1.0 no pass took yet: **banners in a row**, hung on a rail beside *Arrange* (the order
+  mods load in, which you change; an add-in's priority is only shown, so the rail moved there); and **crossed
+  banners** beside each file more than one mod changes, the one that wins in front.
 - **The test**: 24 px, then motion off.
+
+In stages:
+- **32a, first drawings of each subject** (below, done);
+- **32b, the picks made**: each picture at its sizes, Korcari's drawn as lines, exported at 1x and 2x by
+  `export_all.py`;
+- **32c, the test**: each read at 24 px in every look, Korcari and a custom look, at 100, 150 and 200%, and History's
+  undo with motion off.
+
+**32a, done (2026-12-08)**, previewed on the private *Pass 32 The Other Pages* page: each picture at 48, 32 and 24 px,
+then today's Fixes, Saves, History, Settings, *Arrange* and the files more than one mod changes, with the pictures in,
+tinted live by the look, at 100, 150 and 200%.
+- **Five new pictures**, in the set's oak, iron, linen, parchment, wax and stone, each a whole small scene like
+  Pass 27's:
+  - *the 4 GB patch*: an oak chest, iron-bound, its domed lid thrown back and nothing inside: room for more;
+  - *DXVK*: a stone bridge over one arch: it carries the game's drawing across to Vulkan;
+  - *a backup*: a scroll of parchment, tied with a cord and sealed in wax;
+  - *Arrange*: three pennants on an oak rail between iron finials, the middle one lifted off to be rehung;
+  - *a file more than one mod changes*: two banners crossed on their poles, the one that wins in front.
+- **Two reused**: History's entries carry the barred door (the *applied* mark, small), and *Undo to here* plays its
+  `-undo` clip, the bar lifting (Pass 25). Each look in Settings shows its own backdrop's three layers (Pass 26) in a
+  small window, at ADR-0058's colours and strengths; Korcari has no backdrop, so its window is plain.
+- **Made by** *rig_pictures.py* in `marks.blend`: a sixth starter, *Pictures*, beside Places at x 11, with
+  *rig_places.py*'s own helpers. Like Places it has no body. The study renders and masks were made outside the kit;
+  32b adds Pictures to *render_all_marks.py* and *export_all.py*.
+- **Korcari** shows the pictures flat, as every mark: the bridge, the scroll and the banners keep their shape, the
+  chest becomes a block, so 32b draws Korcari's as lines, as Pass 31 did.
+- **For the owner**: the two fixes' subjects (some others: a barrel with a new hoop; a cut crystal); the scroll and
+  the barred door on every row, or plain rows as today; the pennants and the crossed banners, both or one.
 
 ## Pass 33: The familiar
 - **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5), from a ferret, a lantern-moth, a

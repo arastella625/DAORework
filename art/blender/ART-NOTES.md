@@ -134,6 +134,10 @@ and stops if a drawing is over):
   by *build_places.py*, one function each (`bookcase()`, `keys_and_locks()`, `ledger()`, `compass()`), from numbers at
   the top of each. The export shades them against the plain shield. Keep commas out of a mark's name: the render's
   file name keeps them.
+- Pass 32's pictures for the other pages are a sixth starter, *Pictures*, at x 11, made by *rig_pictures.py* with
+  *rig_places.py*'s helpers (its part above `def build():`). Like Places it has no body; one function draws each
+  scene (`chest()`, `bridge()`, `scroll()`, `rail()`, `crossed()`), fitted by the empty *Pictures: <mark> (the
+  picture)*.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's
   lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by empties:
   edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is
