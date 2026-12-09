@@ -1581,6 +1581,29 @@ tinted live by the look, at 100, 150 and 200%.
 - **Tinted** with the heading's colour; **Korcari** shows the words alone; **motion off** shows each pose's still.
 - **For the owner**: do the poses fit their moments; clips at 96 px too, or the first run's stills only; anything about
   the ferret itself.
+- **Owner's answers (2026-12-08)**: the poses fit their moments. Lying down needs a better motion, and the ferret must
+  look much more like a ferret (she has photos and videos to share if they help).
+
+### 33b again: a truer ferret, and lying down (done 2026-12-08)
+- **Redrawn from a ferret's build**: a long, even body on short legs, a long neck, a small flat wedge of a head with
+  low round ears, a tail half as long as its body. A sable's colours, three surfaces of its own (ADR-0056 rule 2): a
+  dark mask across its eyes, dark legs and tail, a pale muzzle, cheeks and ears. At rest it sits up on its haunches
+  with its forepaws dangling, as a ferret stands up to look round.
+- **The poses are numbers in *familiar_poses.py*** (plain Python, like *weight.py*): where its hips are, which way its
+  back sets off, how it pitches and bends, where its legs and tail go, how its head turns. *rig_familiars.py* draws
+  them; every pose is the same ferret, vertex for vertex, and one scale fits every pose the clips pass through.
+- **Lying down passes through real poses** (*LYING_DOWN*): leaning, down on all fours, lying in a C, two stages of
+  curling, then asleep in a tight ball, seen a little from above, its face tucked in. A smooth curve through them
+  (Catmull-Rom) carries the clip, so it never stops at one and never squashes between two. The head turns at most 75
+  degrees from one pose to the next, so it never shrinks on the way.
+- **It still takes 1.5 seconds** (ADR-0057 §1). The private page also has a 2.5-second cut to compare; only the
+  familiar's ADR could allow it.
+- **Sizes**: the biggest 2x strip is 159 KB (lying down at 96), the idle at 96 is 157 KB. The audit's heaviest pose is
+  at rest, 6,688 of 12,000 triangles.
+- **Found on the way**: *render_clips.py* leaves an older, longer render's frames in `renders/clips`, and the export
+  counts them. Shortening a clip needs its old frames deleted first.
+- **For the owner**: lying down in 1.5 or 2.5 seconds; clips at 96 px too; closer to a ferret now (if not, a few of
+  her photos: side-on, sitting up, curled asleep, its face).
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
