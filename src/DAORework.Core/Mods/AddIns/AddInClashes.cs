@@ -19,15 +19,17 @@ public static class AddInClashes
         ArgumentNullException.ThrowIfNull(addIns);
         var core = addIns.SelectMany(a => a.CoreNames.Select(name => (Scope: "core", Name: name, a.AddIn)));
         var module = addIns.SelectMany(a => a.ModuleNames.Select(name => (Scope: "module:" + Campaign(a.AddIn), Name: name, a.AddIn)));
-        return [.. core.Concat(module)
-            .Where(f => !_ignored.Contains(f.Name))
-            .GroupBy(f => (Scope: f.Scope.ToUpperInvariant(), Name: f.Name.ToUpperInvariant()))
-            .Select(g => (Name: g.First().Name, AddIns: g.Select(f => f.AddIn).DistinctBy(a => a.Uid, _names).ToList()))
-            .Where(g => g.AddIns.Count > 1 && g.AddIns.Any(a => !a.IsOfficial))
-            .Select(g => Clash(g.Name, g.AddIns))
-            .DistinctBy(c => (c.FileName.ToUpperInvariant(), Uids(c)))
-            .OrderBy(c => SharedFileRank.Of(c.FileName))
-            .ThenBy(c => c.FileName, _names)];
+        return [
+            .. core.Concat(module)
+                .Where(f => !_ignored.Contains(f.Name))
+                .GroupBy(f => (Scope: f.Scope.ToUpperInvariant(), Name: f.Name.ToUpperInvariant()))
+                .Select(g => (Name: g.First().Name, AddIns: g.Select(f => f.AddIn).DistinctBy(a => a.Uid, _names).ToList()))
+                .Where(g => g.AddIns.Count > 1 && g.AddIns.Any(a => !a.IsOfficial))
+                .Select(g => Clash(g.Name, g.AddIns))
+                .DistinctBy(c => (c.FileName.ToUpperInvariant(), Uids(c)))
+                .OrderBy(c => SharedFileRank.Of(c.FileName))
+                .ThenBy(c => c.FileName, _names)
+        ];
     }
 
     /// <summary>The campaign an add-in's module files belong to: the one it adds to, or, with none, its own (as Awakening is).</summary>

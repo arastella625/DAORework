@@ -1,5 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
+using DAORework.Core.Mods.Safety;
 
 namespace DAORework.Core.Mods.Combining;
 
@@ -16,7 +17,9 @@ internal static class ChargenMorphXml
     /// <exception cref="XmlException">The text isn't well-formed XML.</exception>
     public static XElement? Load(string xml)
     {
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxCharacters, IgnoreWhitespace = true };
+        var settings = ModXml.Settings();
+        settings.MaxCharactersInDocument = MaxCharacters;
+        settings.IgnoreWhitespace = true;
         using var reader = XmlReader.Create(new StringReader(xml), settings);
         return XDocument.Load(reader).Root;
     }

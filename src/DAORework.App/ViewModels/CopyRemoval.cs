@@ -22,12 +22,12 @@ public sealed class CopyRemoval(RemoveCopies remove, RecordSwap recordSwap, Chan
             }
         }
 
-        return (await change.RunAsync(title, _ => Task.Run(() => remove.ExecuteAsync(modIds, cancellationToken), cancellationToken))).Error;
+        return (await change.RunAsync(title, _ => remove.ExecuteAsync(modIds, cancellationToken))).Error;
     }
 
     private async Task<Error?> SwapAsync(string title, ModActivationPlan swap, string documents, CancellationToken cancellationToken)
     {
-        if ((await recordSwap.CheckAsync(documents, swap, cancellationToken)).Error is { } stale)
+        if ((await Task.Run(() => recordSwap.CheckAsync(documents, swap, cancellationToken), cancellationToken)).Error is { } stale)
         {
             return stale;
         }
@@ -37,7 +37,7 @@ public sealed class CopyRemoval(RemoveCopies remove, RecordSwap recordSwap, Chan
             return (await change.ApplyAsync(title, new ApplyModPlanRequest(documents, swap), cancellationToken)).Error;
         }
 
-        await recordSwap.ExecuteAsync(documents, swap, cancellationToken);
+        await Task.Run(() => recordSwap.ExecuteAsync(documents, swap, cancellationToken), cancellationToken);
         return null;
     }
 }

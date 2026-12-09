@@ -137,7 +137,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     {
         try
         {
-            return await _importMod.ExecuteAsync(new ImportModRequest(path), cancellationToken);
+            return await Task.Run(() => _importMod.ExecuteAsync(new ImportModRequest(path), cancellationToken), cancellationToken);
         }
 
         // STANDARDS-EXCEPTION: one download is the boundary of a batch. The failure is logged and named, never lost.
@@ -184,7 +184,7 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        if (!(await _listLibrary.ExecuteAsync(cancellationToken)).TryGetValue(out var entries, out var error))
+        if (!(await Task.Run(() => _listLibrary.ExecuteAsync(cancellationToken), cancellationToken)).TryGetValue(out var entries, out var error))
         {
             ReportError(error);
             return;
@@ -193,7 +193,8 @@ public sealed partial class LibraryViewModel : PageViewModel
         // Nothing of a mod like a folder of Mac leftovers reaches the game (ADR-0036), so it isn't one; if it is on, it can still be turned off.
         var shown = entries.Where(e => _active.Contains(e.Mod.Id) || !e.Mod.Files.All(f => NonModFiles.Is(f.RelativePath))).ToList();
         var copies = ModCopies.Find(shown, _active);
-        var inside = FindInside?.Invoke(shown) ?? new Dictionary<string, ModInside>();
+        var findInside = FindInside;
+        var inside = findInside is null ? new Dictionary<string, ModInside>() : await Task.Run(() => findInside(shown), cancellationToken);
         var chargen = await CountChargenAsync(shown, cancellationToken);
         var sets = copies.Values.GroupBy(c => c.Group, StringComparer.OrdinalIgnoreCase).ToList();
         CopySets = sets.Count;
