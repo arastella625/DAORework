@@ -48,6 +48,18 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
     band for a look's backdrop, this fades only behind the words, so the rest shows as painted.
 - **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
 
+**Drawn (2026-12-09)**, on the same page, for the owner to settle:
+- **The kit's controls in every tab** (ADR-0059 §6 and §7): buttons, fields and dropdowns, switches, check boxes and
+  the open tab's marker, gilt, and iron on a sheet; they glow when pointed at and turn when pressed. Korcari keeps
+  plain lines.
+- **The tabs** with their emblems and words (the owner, 2026-12-09).
+- **The header** at today's height (about 57), or 104, which shows the whole backdrop with sky above it: a switch.
+- **A new profile is the profile menu's last entry**, opening a small sheet, in place of *New*, its box and *Create*
+  in the header: made once in a while, they take a third of a row seen every day.
+- **The change banner** under the tabs, over every page, with the progress band; nothing else can be pressed until
+  it's done.
+- **After 1.0's places**: the profile's crest where the feather is, and the music control beside *Play*.
+
 ## M2: Home
 - The seven headlines, each with its clip arriving and the flame's loop; the backdrop holding still while it burns.
 - *Play*'s moment, *Last change · Undo*, *Worth a look*, and the guide's place.

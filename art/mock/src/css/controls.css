@@ -1,0 +1,41 @@
+/* The window kit's controls (ADR-0059 sections 6 and 7): each edge a nine-slice like the frames', gilt everywhere but
+   iron on a sheet; tinted and glowing when pointed at, turned half round when pressed. Korcari keeps plain lines. */
+.app { --edge: var(--k-button-gilt-8); --edge-main: var(--k-button-main-gilt-8); --cut: 8; }
+.app .sheet { --edge: var(--k-button-iron-8); --edge-main: var(--k-button-main-iron-8); }
+.app[data-dpi="2"] { --cut: 16; }
+.btn.main { --edge: var(--edge-main); }
+.box { position: relative; display: inline-flex; align-items: center; min-width: 0; border: 1px solid var(--border-strong); border-radius: 4px; background: color-mix(in srgb, var(--bg) 88%, transparent); --edge-t: var(--border-strong); }
+.box .field { flex: 1; width: 100%; border: 0; background: none; border-radius: 4px; }
+.box select.field { appearance: none; padding-right: 30px; }
+.box option { background: var(--raised); color: var(--text); }
+.chev { position: absolute; right: 11px; top: 50%; translate: 0 -50%; pointer-events: none; display: grid; color: var(--heading); font-size: 11px; }
+
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet), .box, .seg) { position: relative; isolation: isolate; border-color: transparent; box-shadow: none; border-radius: 4px; }
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet), .box, .seg)::before,
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet), .box, .seg)::after { content: ""; position: absolute; inset: -1px; pointer-events: none; }
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet), .box, .seg)::before { background: var(--edge-t, var(--heading)); -webkit-mask-box-image: var(--edge) var(--cut) / 8px round; }
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet), .box, .seg)::after { border: 8px solid transparent; border-image: var(--edge) var(--cut) / 8px round; mix-blend-mode: hard-light; }
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet):active, .box)::before, .app:not([data-look="korcari"]) :is(.btn:not(.quiet):active, .box)::after { transform: rotate(180deg); }
+.app:not([data-look="korcari"]) :is(.btn:not(.quiet):not(:disabled), .box):hover { --edge-t: var(--focus); box-shadow: 0 0 9px color-mix(in srgb, var(--focus) 45%, transparent); }
+.btn:not(.quiet):active { filter: brightness(.85); }
+.btn:disabled { opacity: .55; cursor: default; }
+
+/* the switch: a groove, and a cut gem for its knob */
+.app:not([data-look="korcari"]) .sw { --groove: var(--border-strong); --knob: var(--text2); width: 48px; border: 0; }
+.app:not([data-look="korcari"]) .sw::after { content: none; }
+.app:not([data-look="korcari"]) .sw[aria-checked="true"] { --groove: var(--heading); --knob: var(--accent-text); }
+.sw .ink { position: absolute; left: 0; top: 0; }
+.sw .ink + .ink { left: 4px; top: 4px; transition: left .15s; }
+.sw[aria-checked="true"] .ink + .ink { left: 26px; filter: drop-shadow(0 0 3px var(--focus)); }
+.app:not([data-look="korcari"]) .sw:hover { --groove: var(--focus); box-shadow: 0 0 9px color-mix(in srgb, var(--focus) 45%, transparent); }
+.app:not([data-look="korcari"]) .sw:active .ink:first-child { transform: rotate(180deg); }
+
+/* the check box: a box, and a wire tick */
+.ck { position: relative; display: grid; width: 20px; height: 20px; --groove: var(--border-strong); background: var(--bg); border-radius: 3px; }
+.ck .check { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.ck .ink { position: absolute; inset: 0; }
+.ck .check:not(:checked) ~ .tick { visibility: hidden; }
+.ck:has(:checked) { --groove: var(--heading); }
+.ck:hover { --groove: var(--focus); box-shadow: 0 0 9px color-mix(in srgb, var(--focus) 45%, transparent); }
+.ck:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.app[data-look="korcari"] .ck .check { opacity: 1; }

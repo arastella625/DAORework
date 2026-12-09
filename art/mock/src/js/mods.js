@@ -6,7 +6,7 @@ function modsView() {
       <span><b>${title}</b><small>${on(k)} on · <span class="${ok ? "ok" : "look"}">${ok ? "Ready" : "Needs a look"}</span></small></span></button>`;
   const shown = MODS.filter(m => !S.filter || m.kind === S.filter);
   const rows = shown.map(m => `<div class="mrow" data-act="open" data-id="${m.id}">
-      <input class="check" type="checkbox" aria-label="Select ${m.name}" data-act="select" data-id="${m.id}" ${S.selected.has(m.id) ? "checked" : ""}>
+      <label class="ck"><input class="check" type="checkbox" aria-label="Select ${m.name}" data-act="select" data-id="${m.id}" ${S.selected.has(m.id) ? "checked" : ""}>${ink("check-box-gilt", 20, "var(--groove)")}${ink("check-tick-gilt", 20, "var(--heading)").replace('class="', 'class="tick ')}</label>
       ${thumb(m)}
       <div style="min-width:0"><div class="name">${m.name}</div><div class="sub">${addsText(m)}${m.quests ? `<span class="warn">${icon("warn")}Could break quests</span>` : ""}${m.warn ? `<span class="warn">${icon("warn")}${m.warn}</span>` : ""}</div></div>
       ${sw(m)}</div>`).join("");
@@ -21,7 +21,7 @@ function modsView() {
       <a class="tile" href="#overlaps" style="text-decoration:none;color:inherit">${icon("knot", "icon32")}<span><b>Where mods overlap</b><small>2 could break quests · 1 combined</small></span></a></div>
     <section class="card">${frame("card")}<h3>Your mods</h3>
       <div class="toolbar"><button class="btn" type="button">Add mods</button><button class="btn" type="button">Add a folder</button>
-        <input class="field" type="search" id="q" placeholder="Search your mods" aria-label="Search your mods" style="flex:1 1 160px">
+        ${box('<input class="field" type="search" id="q" placeholder="Search your mods" aria-label="Search your mods">', false, "flex:1 1 160px")}
         <div class="seg" role="group" aria-label="Show as"><button type="button" aria-pressed="${S.list === "list"}" data-act="as" data-as="list">List</button><button type="button" aria-pressed="${S.list === "cards"}" data-act="as" data-as="cards">Cards</button></div>
         ${S.list === "list" && sel ? `<button class="btn main" type="button" data-act="batch">Turn on ${sel} selected</button>` : ""}</div>
       <div class="status" role="status" id="msg">${S.msg}</div>

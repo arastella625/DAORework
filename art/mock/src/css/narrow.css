@@ -4,7 +4,8 @@
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   nav.tabs { gap: 4px 16px; } nav.tabs a { font-size: 17px; }
   main { padding: 14px 14px 20px; }
+  .bar label, .bar .spacer { display: none; } .bar .box { flex: 1 1 110px; width: auto; }
   .hero { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 440px) { .tiles { grid-template-columns: minmax(0, 1fr); } .mrow { grid-template-columns: auto minmax(0, 1fr) auto; } .mrow .check { display: none; }
+@media (max-width: 440px) { .tiles { grid-template-columns: minmax(0, 1fr); } .mrow { grid-template-columns: auto minmax(0, 1fr) auto; } .mrow .ck { display: none; }
   .wal .row { flex-wrap: wrap; } .wal .row > div { flex: 1 0 100% !important; } }

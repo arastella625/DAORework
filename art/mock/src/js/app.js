@@ -5,11 +5,12 @@ function route() {
   const tab = h.startsWith("mod-") || h === "overlaps" ? "mods" : h;
   for (const a of document.querySelectorAll("nav.tabs a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${tab}`);
   for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
+  drawBanner();
   view.innerHTML = mod ? aboutView(mod) : (VIEWS[tab] || homeView)();
   for (const el of view.querySelectorAll(".mrow, .mcard")) el.tabIndex = 0;
 }
-function showHome(state) { choose("state", state); S.hall = 0; guideStart(); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
-let moment; // a moment that passes on its own, as a change or a game starting does
+let moment; // what comes after a moment that passes on its own, as a change or a game starting does
+function showHome(state) { choose("state", state); S.hall = 0; guideStart(); clearTimeout(moment); if (state === "applying") moment = setTimeout(() => { choose("state", "applied"); route(); }, 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
 function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => showHome(state), ms); }
 
 const BUTTONS = { // what Home's headline button does
@@ -68,7 +69,7 @@ function dress() { // the window itself: its look, its size, and which of each m
   app.style.zoom = S.scale / 100;
   app.parentElement.toggleAttribute("data-zoomed", S.scale !== "100");
   app.dataset.dpi = S.scale / 100 * devicePixelRatio > 1 ? 2 : 1;
-  dressHeader();
+  drawShell(); dressHeader();
 }
 for (const [key, options] of Object.entries(CHOICES)) {
   const el = document.getElementById(key);

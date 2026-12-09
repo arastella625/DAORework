@@ -34,7 +34,7 @@ const BODIES = [
     return `<button class="pick" type="button" draggable="${!in_}" data-act="guide-add" data-id="${m.id}" ${in_ ? "disabled" : ""}><b>${m.name}</b><span class="dim">${in_ ? "✓ On your shelf" : m.file}</span></button>`;
   }).join("")}</div>`,
   () => G.shelf.size ? `<p>Flip a switch. You see what changes first, and you can undo it in History.</p>${onShelf().map((m) =>
-    `<div class="flip"><b>${m.name}</b><button class="sw" type="button" role="switch" aria-checked="${m.on}" aria-label="${m.on ? "Turn off" : "Turn on"} ${m.name}" data-act="guide-flip" data-id="${m.id}"></button></div>`).join("")}`
+    `<div class="flip"><b>${m.name}</b>${sw(m, "guide-flip")}</div>`).join("")}`
     : `<p>Your shelf is empty. Add a mod first, or play the game as it comes.</p><button class="btn" type="button" data-act="guide-to" data-i="1">Add a mod</button>`,
   () => G.open ? "<p>Every change can be undone in History.</p>"
     : "<p>Press Play, or push the doors. If the game misbehaves, Find the problem mod tracks down the mod behind it.</p>",
