@@ -1695,7 +1695,10 @@ in Edge, photographed and measured as 32c was, its own flat silhouette as the st
   before.
 - **Sizes**: the guide card's art at 64 px is 539 KB with its 2x, and the first run's at 96 px adds 1,088 KB. The
   biggest strip, the 2x idle at 96 px, is 290 KB of 400.
-- [ADR-0064](../../docs/adr/0064-the-familiar.md) says so, and is ready for her to accept.
+- [ADR-0064](../../docs/adr/0064-the-familiar.md) says so.
+- **Her answer (2026-12-09)**: come back to the companions after 1.0, with more charm and a cuter look. ADR-0064 stays
+  Proposed. To pick it up again, start from this branch's `marks.blend`: its *familiar_poses.py*, *rig_familiars.py*
+  and *rig_familiar_clips.py* texts are the ferret's only source.
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.

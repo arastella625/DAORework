@@ -1,6 +1,7 @@
 # ADR-0064: The familiar
 
-- **Status:** Proposed
+- **Status:** Proposed, and set aside until after 1.0 (the owner, 2026-12-09): she wants more charm and a cuter look
+  first. Until it's accepted, ADR-0051 and ADR-0057 stand as they are.
 - **Date:** 2026-12-09
 - **Amends:** [ADR-0051](0051-the-cozy-guide.md) §1 and §4 (the guide's drawing is one familiar, a ferret, rendered
   in Blender as grey masks like the marks, not vector drawings) and [ADR-0057](0057-motion.md) §2 (the ferret's
