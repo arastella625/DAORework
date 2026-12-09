@@ -145,7 +145,9 @@ and stops if a drawing is over):
   mesh: the clips are shape keys (*rig_familiar_clips.py*), each key the ferret in another pose, so a part added to
   one pose must be added to all. Between two poses a vertex moves in a straight line, so keep a turn between two
   neighbouring poses under about 75 degrees, or add a pose between. Its character is mostly in its head: `look`
-  turns it toward you, `roll` cocks it, and a sleeping head reads best rolled onto its side.
+  turns it toward you, `roll` cocks it, and a sleeping head reads best rolled onto its side. A curl that turns away
+  from you reads as a straight line from the camera's height: tip it toward you (`tilt`) and let it wind in
+  (`spiral`). Its fur is a texture on *Generated* coordinates; others would slide as a clip's keys move it.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's

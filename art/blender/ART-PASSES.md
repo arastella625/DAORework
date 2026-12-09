@@ -1621,6 +1621,21 @@ tinted live by the look, at 100, 150 and 200%.
 - **Sizes**: the biggest 2x strip is the idle at 96, 228 KB of 400. The heaviest pose is at rest, 7,456 of 12,000
   triangles.
 - **For the owner**: does it have some character now; cuter (toward a soft toy) or truer to life; clips at 96 px too.
+- **Owner's answers (2026-12-08)**: it's cute now. Add realistic features (fur, eyes), and curl inward instead of off
+  to the left: ferrets are bendy, but the lie-down looked off.
+
+### 33b: fur, eyes, and curling in (done 2026-12-08)
+- **Fur**: the coat's surfaces keep wool's grain, made fine clumps pinned to the body (its *Generated* coordinates,
+  from before any clip's key, so the fur never slides as it moves), with a velvet sheen so its edges are soft.
+- **Eyes**: smooth and wet under a clear coat, the caught light smaller. **Whiskers**, three a side (`whiskers()`),
+  thin enough to be only a hint at 64 px.
+- **Lying down curls in place**: its nose dips to the floor in front of it, it turns round on the spot, and it winds
+  inward into a ball, its head resting on top in the middle and its tail wrapped round the outside. Two new numbers
+  in `pose()`: *spiral* (the curl tightens toward its end, so the head winds into the middle) and a floor no point
+  goes below. Its curl's middle is where it sat.
+- **Sizes**: the biggest 2x strip is the idle at 96, 256 KB of 400; the heaviest pose is at rest, 7,744 of 12,000
+  triangles.
+- **For the owner**: does the curl look right now; fur and eyes enough, or soft tufts on the outline; clips at 96 px.
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
