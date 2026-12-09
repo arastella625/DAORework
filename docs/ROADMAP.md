@@ -806,7 +806,7 @@ anything is built.
 **Task IDs:** `P2.11-`.
 
 - P2.11-01 Decide it: the ADR *The window, made* (from M10, amending ADR-0026 and ADR-0050), the window kit's ADR (from
-  Art Passes 29 to 31), and ADR-0056, ADR-0057 and ADR-0058 accepted.
+  Art Passes 29 to 31), and ADR-0056, ADR-0057, ADR-0058 and ADR-0065 accepted.
 - P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
   that reads Windows' animation setting, and the still while the window is in the background.
 - P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim
@@ -1003,7 +1003,8 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 ## Phase 2.12: Yours to keep (proposed)
 
 **Status: proposed for after 1.0, for the owner (2026-12-02; the companions and *Try it on*,
-2026-12-09).** Wishes that make a setup feel like the player's own. Each needs its ADR before any code; the mock makes room for them (MOCK-PASSES M9).
+2026-12-09).** Wishes that make a setup feel like the player's own. Each needs its ADR before any code; the mock makes
+room for them (MOCK-PASSES M9).
 
 **Task IDs:** `P2.12-`.
 

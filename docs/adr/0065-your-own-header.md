@@ -2,6 +2,8 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-09
+- **Amends:** [ADR-0058](0058-a-backdrop-for-each-look.md) §1 (the player can choose what's behind the header) and §5
+  (a picture of their own fades behind the words, not over the whole band)
 
 ## Context
 The owner would like players to put their own animation behind the header, made in Aseprite, in place of the look's
@@ -13,10 +15,13 @@ nothing that moves. The mock ([MOCK-PASSES.md](../MOCK-PASSES.md), M0) shows it 
 1. **One choice in Settings › *Header***: *The look's own* (the default), *Your own* or *Nothing*. It's one
    preference, kept with the others, not per look or per profile. *Korcari* keeps its header plain whatever is chosen.
 2. **It takes the Aseprite file itself** (`.aseprite` or `.ase`), a GIF or a PNG, chosen or dropped on the card.
-   - At most 4 MB, 2048 by 64 pixels and 64 frames. It's drawn larger by whole numbers, never smoothed.
+   - At most 4 MB, 2048 by 64 pixels, 64 frames, and 32 million pixels over all its layers and frames. It's drawn
+     larger by whole numbers, never smoothed.
    - The app copies it into its own data folder and never changes or reads the original again.
    - A file it can't read, or one past a limit, returns a failure with its own diagnostic code and changes nothing:
      the header stays as it was. A layer it can't draw (a tilemap) is named, with what to do in Aseprite.
+   - A hidden or reference layer isn't drawn. Blend modes, a group's opacity and cels moved out of their layer's order
+     aren't followed.
    - The file comes from anywhere, so every length in it is checked against what's left of the file, and a picture's
      pixels are unpacked only up to the size its width and height call for.
    - No new package: .NET unpacks Aseprite's pixels, and Skia, which Avalonia already brings, reads GIF and PNG.
@@ -26,9 +31,9 @@ nothing that moves. The mock ([MOCK-PASSES.md](../MOCK-PASSES.md), M0) shows it 
    (ADR-0052 §3).
 5. **ADR-0058's rules for motion hold**: its first frame whenever the still wins, and it eases to a stop while a clip or
    another loop plays.
-6. **The words stay readable.** The app measures the whole band as ADR-0058 §5 says, and fades the picture behind the
-   header's words, and behind a status line while one shows, until they pass. The rest shows as painted, as the
-   controls keep their own backgrounds.
+6. **The words stay readable.** The app measures the whole band as ADR-0058 §5 says, in its brightest frame, and fades
+   the picture behind the header's words, and behind a status line while one shows, until they pass. The rest shows as
+   painted, as the controls keep their own backgrounds.
 7. **A starter** comes with the app, saved from the same card, to open in Aseprite and paint over. The mock's
    (`art/mock/starter/`) stands in until the owner has drawn one.
 
@@ -36,7 +41,8 @@ nothing that moves. The mock ([MOCK-PASSES.md](../MOCK-PASSES.md), M0) shows it 
 - A new reader for Aseprite's format in Infrastructure, with tests on files cut short, oversized and lying about their
   lengths. P2.11-15 builds it, after P2.11-03's backdrop.
 - Someone's picture can clash with a look. That's theirs to choose, and *The look's own* is one click away.
-- Pictures from a game's art are the player's own business on their computer; DAORework ships and shares none.
+- Pictures from a game's art are the player's own business on their computer; DAORework ships and shares none. A support
+  bundle never holds it, or its name (ADR-0017).
 
 ## Alternatives considered
 - **A sprite sheet with its JSON**: two files and an export, where the file they already have will do.

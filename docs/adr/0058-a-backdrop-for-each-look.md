@@ -37,7 +37,8 @@ No ADR says:
    - Each layer is one tile, 1024 by 64 (2048 by 128 at 2x). It repeats sideways without a seam, so it covers any
      window width.
    - The band sits at the bottom of the header. Above it is clear sky, so a header made taller by a status line shows
-     more plain `Surface`. A header shorter than 64 (about 57 with no status line) cuts the band's top off.
+     more plain `Surface`. A header shorter than 64 (about 57 with no status line) cuts the band's top off; at the 104
+     the owner chose for the new window (2026-12-09, [MOCK-PASSES.md](../MOCK-PASSES.md) M1) all of it shows.
    - The layers, bottom to top, with their colours and strengths. At these strengths every built-in look keeps its
      header's words at 4.5:1 or better without the check in 5 stepping in:
 
