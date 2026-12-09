@@ -11,8 +11,7 @@ nothing that moves. The mock ([MOCK-PASSES.md](../MOCK-PASSES.md), M0) shows it 
 
 ## Decision
 1. **One choice in Settings › *Header***: *The look's own* (the default), *Your own* or *Nothing*. It's one
-preference,
-   kept with the others, not per look or per profile. *Korcari* keeps its header plain whatever is chosen.
+   preference, kept with the others, not per look or per profile. *Korcari* keeps its header plain whatever is chosen.
 2. **It takes the Aseprite file itself** (`.aseprite` or `.ase`), a GIF or a PNG, chosen or dropped on the card.
    - At most 4 MB, 2048 by 64 pixels and 64 frames. It's drawn larger by whole numbers, never smoothed.
    - The app copies it into its own data folder and never changes or reads the original again.

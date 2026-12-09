@@ -84,7 +84,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   - Four lanterns along the bottom, one a step. Each lights when its step is done, and pressing one goes to it.
 
 ## M9: Room for after 1.0
-- The crest maker, saved sets, the companions, the music control, Nexus *Mod Manager Download* links arriving, *Look
+- The crest maker, saved sets, the companions, *Try it on* (a character built from the mods' hair and faces, P2.12-15
+  to P2.12-17), the music control, Nexus *Mod Manager Download* links arriving, *Look
   inside*, and Linux's words; each marked *later*.
 - **Settles**: each fits without a seventh tab.
 

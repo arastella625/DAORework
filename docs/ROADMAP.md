@@ -1002,8 +1002,8 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 
 ## Phase 2.12: Yours to keep (proposed)
 
-**Status: proposed for after 1.0, for the owner (2026-12-02; the companions, 2026-12-09).** Three wishes that make a
-setup feel like the player's own. Each needs its ADR before any code; the mock makes room for them (MOCK-PASSES M9).
+**Status: proposed for after 1.0, for the owner (2026-12-02; the companions and *Try it on*,
+2026-12-09).** Wishes that make a setup feel like the player's own. Each needs its ADR before any code; the mock makes room for them (MOCK-PASSES M9).
 
 **Task IDs:** `P2.12-`.
 
@@ -1031,6 +1031,18 @@ and a cuter look than there's time for before 1.0):
 - P2.12-12 The art again, charm and cuteness first, shaped by the owner.
 - P2.12-13 Their ADR, amending ADR-0051 §1 and §4, accepted once she's happy with them.
 - P2.12-14 On the guide's card and the first run, in place of the guide's own drawings.
+
+**Try it on** (the owner, 2026-12-09: mods like *Additional Hairs* add many choices, and people would like to see them
+first; "almost like a build your own Dragon Age character with mods, to see if you like the style"):
+- P2.12-15 Its ADR, after a spike: which of a mod's hair, faces, beards, tattoos and skins can be drawn from the files
+  on the player's own computer. It needs readers for the game's models, textures and face shapes beyond P3-01's,
+  clean-room as `LEGAL_BOUNDARIES.md` says, and a way to show a model in the window. It shares the remaster track's
+  first step, a model and texture viewer. Nothing from the game or a mod is shipped or sent anywhere.
+- P2.12-16 *See what it adds*, the small step first, with no models: in *About this mod*, every hairstyle, face and
+  colour a mod adds, by name (*What you got* counts them already, P2.10-03), beside the download's own pictures
+  (ADR-0049). The same list wherever a mod's options are chosen (#266).
+- P2.12-17 *Try it on*: a character to build, race, body, hair, face, beard, skin and tattoos, from the game and every
+  mod in the library, on or off. Each choice names its mod, and *Turn it on* is right there, behind its preview.
 
 ---
 
