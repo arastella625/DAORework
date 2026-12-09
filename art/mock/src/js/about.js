@@ -4,7 +4,7 @@ function aboutView(m) {
   const lead = m.pics.length ? picBox(m, "lead", i) : `<div class="pic lead">${crest(m, 96)}</div>`;
   const thumbs = m.pics.length > 1 ? `<div class="thumbs">${m.pics.map((p, j) => `<button type="button" aria-pressed="${i === j}" aria-label="Picture ${j + 1}" data-act="lead" data-id="${m.id}" data-i="${j}"><img src="${picture(...p)}" alt=""></button>`).join("")}</div>` : "";
   const shares = { "hairs-1": "Hair Pack (both change 3 textures; Hair Pack's copy shows)", "party": "Extra Dog Slot v1.41 (party_planner_core.ncs; Party Slots v2's copy is used)", "dog": "Party Slots v2 (party_planner_core.ncs; Party Slots v2's copy is used)" }[m.id] || "No other mod";
-  return `<a class="back" href="#mods">← Back to your mods</a>
+  return `${back()}
     <div class="about-head"><h2>${m.name}</h2><span style="display:flex;gap:10px;align-items:center"><span class="dim">${m.on ? "On" : "Off"}</span>${sw(m)}</span></div>
     ${divider()}
     <div class="about">

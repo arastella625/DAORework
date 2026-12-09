@@ -18,15 +18,25 @@ function gained(mods) {
 }
 function preview(mods, on, then) { // then: what Apply does instead, as the guide's own switches have it
   const one = mods.length === 1;
-  sheet.innerHTML = `<div class="sheet-back"><div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
+  openSheet(`<div class="sheet-back"><div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
     <h3 id="sh">${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}</h3>
     <ul><li>${on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game."}</li><li>Nothing else in your game changes.</li><li>You can undo it in History.</li></ul>
     <div class="acts"><button class="btn main" type="button" data-act="apply">Apply</button><button class="btn" type="button" data-act="cancel">Cancel</button><button class="btn quiet" type="button" data-act="files">Details</button></div>
-    <div class="files" id="files" hidden>${mods.map(m => m.from).join("<br>")}</div></div></div>`;
+    <div class="files" id="files" hidden>${mods.map(m => m.from).join("<br>")}</div></div></div>`);
   S.pending = { mods, on, then };
   sheet.querySelector(".btn.main").focus();
 }
-function closeSheet() { sheet.innerHTML = ""; S.pending = null; }
+let opener; // what had the focus before the sheet, and has it back after
+function openSheet(html) { opener = document.activeElement; sheet.innerHTML = html; hold(); }
+function closeSheet() {
+  S.pending = null;
+  if (!sheet.firstChild) return;
+  sheet.innerHTML = ""; hold();
+  if (opener?.isConnected) opener.focus({ preventScroll: true });
+}
+function hold() { // only a sheet takes the mouse and keys while it's up, and nothing does while a change runs
+  for (const el of app.children) el.inert = el !== sheet && (!!sheet.firstChild || (S.state === "applying" && el.id !== "banner"));
+}
 function apply() {
   const { mods, on, then } = S.pending;
   if (then) { closeSheet(); then(); return; }

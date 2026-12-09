@@ -25,6 +25,5 @@ nav.tabs a[aria-current="page"] .marker { display: grid; }
 .app:not([data-look="korcari"]) .band::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--heading); -webkit-mask-box-image: var(--k-progress-iron-8) 0 var(--cut) / 0 8px round; }
 .app:not([data-look="korcari"]) .band::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 0 solid transparent; border-width: 0 8px; border-image: var(--k-progress-iron-8) 0 var(--cut) / 0 8px round; mix-blend-mode: hard-light; }
 .app[data-look="korcari"] .band { outline: 1px solid var(--border-strong); }
-.app[data-busy] :is(nav.tabs, .bar) { opacity: .55; pointer-events: none; }
-.app[data-busy] main { pointer-events: none; }
+.app[data-busy] :is(nav.tabs, .bar) { opacity: .55; }
 .ask { display: grid; gap: 6px; margin: 10px 0 16px; color: var(--text2); }

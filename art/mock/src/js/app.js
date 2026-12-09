@@ -6,12 +6,14 @@ function route() {
   for (const a of document.querySelectorAll("nav.tabs a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${tab}`);
   for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
   drawBanner();
-  view.innerHTML = mod ? aboutView(mod) : (VIEWS[tab] || homeView)();
+  const was = view.contains(document.activeElement) && Object.entries(document.activeElement.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join("");
+  view.innerHTML = mod ? aboutView(mod) : (VIEWS[h] || VIEWS[tab] || homeView)();
   for (const el of view.querySelectorAll(".mrow, .mcard")) el.tabIndex = 0;
+  if (was) view.querySelector(`${was}:not(:disabled)`)?.focus({ preventScroll: true }); // the same control, drawn again
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
-function showHome(state) { choose("state", state); S.hall = 0; S.undone = null; guideStart(); clearTimeout(moment); if (state === "applying") moment = setTimeout(() => { choose("state", "applied"); route(); }, 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
-function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => showHome(state), ms); }
+function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { choose("state", state); route(); }, ms); } // wherever the player is by then
 
 const BUTTONS = { // what Home's headline button does
   welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
@@ -46,7 +48,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => { if (e.target.dataset.choice) set(e.target.dataset.choice, e.target.value); });
 document.addEventListener("keydown", (e) => {
-  skipMoment();
+  if (sheet.querySelector(".moment")) { e.preventDefault(); if (!e.repeat) skipMoment(); return; }
   if (e.key === "Escape") closeSheet();
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".mrow, .mcard")) { e.preventDefault(); location.hash = `#mod-${e.target.dataset.id}`; }
 });
@@ -60,8 +62,9 @@ function custom() {
 }
 function set(key, value) {
   choose(key, value);
+  if (S.undone && (key === "state" || key === "library")) { S.undone.on = true; S.undone = null; }
   if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.undone = null; }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; }
   if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
   dress(); route();
 }
@@ -80,6 +83,6 @@ for (const [key, options] of Object.entries(CHOICES)) {
   el.value = S[key];
   el.addEventListener("change", () => set(key, el.value));
 }
-for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventListener("input", dress);
+for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventListener("input", () => { dress(); route(); });
 window.addEventListener("hashchange", () => { closeSheet(); route(); });
 dress(); route();

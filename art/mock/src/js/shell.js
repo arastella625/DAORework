@@ -20,7 +20,7 @@ function drawShell() {
 }
 function drawBanner() { // over every tab while a change runs: nothing else can be pressed until it's done
   const busy = S.state === "applying", banner = document.getElementById("banner");
-  app.toggleAttribute("data-busy", busy);
+  app.toggleAttribute("data-busy", busy); hold();
   if (busy !== banner.hidden) return;
   banner.hidden = !busy;
   banner.innerHTML = busy ? `<b>Turning on 3 mods</b><div class="band" role="progressbar" aria-label="Turning on 3 mods"><span></span></div>
@@ -29,10 +29,10 @@ function drawBanner() { // over every tab while a change runs: nothing else can 
 
 const clean = (words) => words.replace(/[<>&"]/g, "");
 function newProfile() {
-  sheet.innerHTML = `<div class="sheet-back"><form class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh" id="new-profile">${frame("sheet")}
+  openSheet(`<div class="sheet-back"><form class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh" id="new-profile">${frame("sheet")}
     <h3 id="sh">New profile</h3><p>A profile keeps its own mods, folders and look, so each playthrough can be its own.</p>
     <label class="ask">Name ${box('<input class="field" id="new-name" maxlength="40" autocomplete="off" required>')}</label>
-    <div class="acts"><button class="btn main" type="submit">Create</button><button class="btn" type="button" data-act="cancel">Cancel</button></div></form></div>`;
+    <div class="acts"><button class="btn main" type="submit">Create</button><button class="btn" type="button" data-act="cancel">Cancel</button></div></form></div>`);
   document.getElementById("new-name").focus();
 }
 document.addEventListener("submit", (e) => {

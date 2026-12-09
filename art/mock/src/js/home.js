@@ -50,25 +50,24 @@ function homeView() {
     <section class="card wal">${frame("card")}<h3>Worth a look</h3>${look.map(([pic, tint, b, p, a]) => `<div class="row">${ink(pic, 20, `var(${tint})`)}<div class="grow"><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button">${a}</button></div>`).join("")}</section>`;
 }
 /* The last change, and its undo: the bar lifts off the doors once it's undone. */
-const lastMod = () => MODS.find((m) => m.name === "Hair Pack") || MODS.find((m) => m.on) || MODS[0];
+const lastMod = () => S.undone || MODS.find((m) => m.name === "Hair Pack") || MODS.find((m) => m.on) || MODS[0];
 function lastCard() {
-  const m = lastMod(), fresh = S.undone === "now";
-  if (S.undone) S.undone = "then";
+  const m = lastMod();
   return `<section class="card last" aria-label="Last change">${frame("card")}<div class="eyebrow">Last change</div>
-    <div class="what">${S.undone ? ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 46, clip: fresh ? "undo" : "" }) : thumb(m)}
+    <div class="what">${S.undone ? ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 46, clip: S.lift === "doors" ? "undo" : "" }) : thumb(m)}
     <p><b>${S.undone ? `Undone. ${m.name} is off again.` : `Turned on ${m.name}`}</b><br><span class="dim">${S.undone ? "A moment ago" : "10 Nov, 20:33"}</span></p></div>
     ${S.undone ? '<a class="btn" href="#history">See History</a>' : `<button class="btn" type="button" data-act="undo-last">${ink("icon-undo", 16, "var(--text2)")}Undo</button>`}</section>`;
 }
 function undoLast() {
   const m = lastMod();
-  preview([m], false, () => { m.on = false; S.undone = "now"; route(); });
+  preview([m], false, () => { m.on = false; S.undone = m; S.lift = "doors"; route(); S.lift = null; });
   document.getElementById("sh").textContent = `Undo turning on ${m.name}`;
 }
 /* Play's moment, over the whole window: the doors swing open and the light comes in. Any key or a click skips it. */
 function playMoment() {
   if (still()) { playing(); return; }
-  sheet.innerHTML = `<div class="moment" role="status">${ink("mark-shield-play-doors-flung-open", 64, "var(--heading)", { at: 176, clip: "arrive" })}<h2>Starting your game</h2><p class="dim">Click or press any key to skip</p></div>`;
+  openSheet(`<div class="moment" role="status">${ink("mark-shield-play-doors-flung-open", 64, "var(--heading)", { at: 176, clip: "arrive" })}<h2>Starting your game</h2><p class="dim">Click or press any key to skip</p></div>`);
   clearTimeout(moment); moment = setTimeout(playing, 2600);
 }
-function playing() { closeSheet(); showHome("playing"); then("ready", 4000); }
+function playing() { showHome("playing"); then("ready", 4000); }
 function skipMoment() { if (sheet.querySelector(".moment")) playing(); }

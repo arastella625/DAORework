@@ -51,10 +51,8 @@ function guideCard() {
 }
 /* Shows the guide again after a change: `lit` is the step it just finished, `lift` what moves in the picture. */
 function guideShow(lit, lift) {
-  const was = document.activeElement?.dataset;
   G.lit = lit; G.lift = lift; route(); G.lit = G.lift = null;
-  const same = was?.act && view.querySelector(`[data-act="${was.act}"]${was.id ? `[data-id="${was.id}"]` : ""}${was.i ? `[data-i="${was.i}"]` : ""}:not(:disabled)`);
-  (same || view.querySelector("[data-next]"))?.focus({ preventScroll: true });
+  if (!view.contains(document.activeElement)) view.querySelector("[data-next]")?.focus({ preventScroll: true });
 }
 function guideAdd(id) {
   if (G.shelf.has(id)) return;
@@ -75,6 +73,8 @@ const GUIDE_ACTS = {
 };
 document.addEventListener("dragstart", (e) => { if (e.target.dataset?.act === "guide-add") { e.dataTransfer.setData("text/plain", e.target.dataset.id); document.querySelector(".guide").toggleAttribute("data-dragging", true); } });
 document.addEventListener("dragend", () => document.querySelector(".guide")?.removeAttribute("data-dragging"));
-document.addEventListener("dragover", (e) => { if (e.target.closest("[data-drop]")) e.preventDefault(); });
+document.addEventListener("dragover", (e) => { // the shelf here, and Settings' header card
+  if (e.target.closest("[data-drop]")) e.preventDefault();
+});
 document.addEventListener("drop", (e) => { if (e.target.closest("[data-drop=shelf]")) { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (DOWNLOADS.some((m) => m.id === id)) guideAdd(id); } });
 guideStart();
