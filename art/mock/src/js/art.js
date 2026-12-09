@@ -52,10 +52,13 @@ setInterval(() => { // it's the one loop on screen: it eases to a stop while any
     if (!drift.pace) return;
     drift.seconds += dt * drift.pace;
   }
+  moveHeader();
+}, 33);
+function moveHeader() {
   paintHeader(drift.seconds);
   for (const el of document.querySelectorAll("#drop .ink")) {
     const embers = el.classList.contains("embers"), px = drift.seconds * SPEED[el.dataset.layer];
     el.style.setProperty("--x", `${embers ? px / 4 : -px}px`);
     if (embers) el.style.setProperty("--y", `${-px}px`);
   }
-}, 33);
+}

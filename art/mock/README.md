@@ -29,5 +29,5 @@ as another worktree's. `out/` is never committed, like `export/` (ADR-0052 §1):
 - **`starter/header-starter.aseprite`** is a header to open in Aseprite and paint over; `make_starter.py` writes it.
 - **A new picture** goes in `masks()` in `build_mock.py`, then `ink(name, size, tint)` draws it wherever it's wanted.
   In Korcari it draws the bare mark, or nothing if there is none (ADR-0052 §6).
-- **Where it differs from the app:** a browser can't tell that its window is in the background, so a loop doesn't rest
-  there as ADR-0057 §3 has the app's do, and the backdrop isn't dimmed for a custom look's contrast (ADR-0058 §5).
+- **Where it differs from the app:** a loop doesn't rest while its window is in the background, as ADR-0057 §3 has the
+  app's do, and the backdrop isn't dimmed for a custom look's contrast (ADR-0058 §5).

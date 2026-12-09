@@ -4,7 +4,7 @@ function overlapsView() {
     `<p><b>Nothing overlaps</b></p><p class="dim">No two of your mods change the same thing.</p>`)}</section>`;
   const chargen = MODS.filter(m => m.adds && !m.adds.uncounted).concat(MODS.filter(m => m.adds && m.adds.uncounted));
   const sum = k => MODS.filter(m => m.on && m.adds && m.adds[k]).reduce((a, m) => a + m.adds[k], 0);
-  return `<a class="back" href="#mods">← Back to your mods</a>
+  return `${back()}
     <div class="about-head"><h2>Where mods overlap</h2></div>${divider()}
     <div class="ovl">
       <section class="card">${frame("card")}${icon("quest", "icon32")}<div><h3 style="color:var(--warning)">Could break quests</h3>
@@ -23,7 +23,3 @@ function overlapsView() {
           <tr><td colspan="3" class="dim">and 369 more</td></tr></tbody></table></details></div></section>
     </div>`;
 }
-
-const OTHER = `<section class="card">${frame("card")}<h3>Not part of this mock</h3><p style="margin:0">Fixes, Saves, History and Settings keep their 0.7 layout in 0.8.0. Settings gains <i>Show the guide again</i>.</p></section>`;
-
-/* ---------- render, routing, actions ---------- */

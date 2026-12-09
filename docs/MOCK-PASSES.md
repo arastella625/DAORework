@@ -23,7 +23,7 @@ owner decides how it looks before it's built.
 
 **Done (2026-12-09)**, on the private *DAORework Window Mock* page. The owner: looking great so far, and three things
 to change, drawn in the mock the same day (M1 and M8 have what they settle).
-- **Split by tab** (`art/mock/src/`), every part under 100 lines. It reads the looks' colours from the app's themes as
+- **Split by tab** (`art/mock/src/`), no part over 150 lines. It reads the looks' colours from the app's themes as
   it's built, so it can't drift from them.
 - **Real art**: the eight headline marks with their clips and the two flames' loops, the Hall, the empty places, each
   look's backdrop drifting, the crests and roundels. The window kit's frames are on every card, sheet and the header
@@ -48,12 +48,13 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
     band for a look's backdrop, this fades only behind the words, so the rest shows as painted.
 - **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
 
-**Drawn (2026-12-09)**, on the same page, for the owner to settle:
+**Done (2026-12-09)**, on the same page:
 - **The kit's controls in every tab** (ADR-0059 §6 and §7): buttons, fields and dropdowns, switches, check boxes and
   the open tab's marker, gilt, and iron on a sheet; they glow when pointed at and turn when pressed. Korcari keeps
   plain lines.
 - **The tabs** with their emblems and words (the owner, 2026-12-09).
-- **The header** at today's height (about 57), or 104, which shows the whole backdrop with sky above it: a switch.
+- **The header** at 104, taller than today's 57 or so, so the whole backdrop shows with sky above it, and a header of
+  the player's own has room (the owner, 2026-12-09).
 - **A new profile is the profile menu's last entry**, opening a small sheet, in place of *New*, its box and *Create*
   in the header: made once in a while, they take a third of a row seen every day.
 - **The change banner** under the tabs, over every page, with the progress band; nothing else can be pressed until
@@ -64,6 +65,17 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - The seven headlines, each with its clip arriving and the flame's loop; the backdrop holding still while it burns.
 - *Play*'s moment, *Last change · Undo*, *Worth a look*, and the guide's place.
 - **Settles**: the clips' timing; can *Play*'s moment be skipped?
+
+**Done (2026-12-09)**, on the same page:
+- **Home's picture** at 96, not the app's 64 (the owner, 2026-12-09), so the export needs the headline's clips and
+  loops at 96 too; the mock enlarges the 64's 2x strips.
+- **Pressing *Play*** fills the window (the owner, 2026-12-09): the doors swing open as light spreads behind
+  them, 2.6 seconds, and a click or any key skips it. With motion off, or in Korcari, it's always the card.
+- ***Last change*** shows the mod's own picture or crest. *Undo* asks first, on the same sheet as any change, and then
+  the bar lifts off the doors (the `-undo` clip).
+- ***Worth a look*** has an icon a row (Art Pass 31). *Checking your game* takes History's hourglass and the progress
+  band, in place of a drawing the mock had made up.
+- The guide's place is the headline's card, as M0 drew it.
 
 ## M3: Mods
 - *List | Cards*, *About this mod*, *Where mods overlap* (crossed banners), *Arrange* as banners on a rail, search and
@@ -103,4 +115,6 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 
 ## M10: The whole window
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
-- **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots.
+- **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
+  from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5
+  seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it).
