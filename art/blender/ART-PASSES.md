@@ -1529,7 +1529,10 @@ tinted live by the look, at 100, 150 and 200%.
 
 **Pass 32 is done.**
 
-## Pass 33: The familiar
+## Pass 33: The familiar (after 1.0)
+**Set aside until after 1.0 (the owner, 2026-12-09)**: she wants the companions to have more charm and a cuter look,
+which is more time than she wants to give them now. The ferret made so far is kept in #305; nothing in 1.0 waits for
+it, since the guide has its own drawings (ADR-0051 §4). It's P2.12-12 to P2.12-14 in the roadmap.
 - **Three candidates for the owner**, all our own and none from Thedas (ADR-0026 §5), from a ferret, a lantern-moth, a
   raven, a hedge-fox, sheep, or other animals like Dragon Age's (the owner's list, 2026-12-08).
 - **For the one she picks**: at rest, speaking, pointing and asleep, each a still with a clip within ADR-0057's budget,
@@ -1545,7 +1548,7 @@ tinted live by the look, at 100, 150 and 200%.
 - **Out of it**: the *Sound* ADR (ADR-0057 §8), shared with the music player's choice of audio library (P3-05).
 
 ## Before it ships (Passes 35 and 36)
-Once the kit, the emblems and the familiar exist: measure the whole set, then write its rules down.
+Once the kit and the emblems exist: measure the whole set, then write its rules down.
 
 ## Pass 35: The whole set, measured
 - **Size**: every mask, strip, emblem and cue against ADR-0052's and ADR-0057's budgets, the total in the App, and the
@@ -1561,14 +1564,14 @@ The rules the passes found, on one page (`art/blender/ART-GUIDE.md`), so a new c
 - the one light, the three drawings and when each shows, field and charge, *light means good*, the nail and strap sizes,
   how real things were made;
 - the motion rules, a clip's property and its rest value;
-- the window kit's rules (corners, repeating edges, the states), the emblems' and the familiar's;
+- the window kit's rules (corners, repeating edges, the states), and the emblems';
 - how to add a piece: from a starter, through the export, to a sheet in every look.
 
 ## Ideas for 1.0 (Passes 25 to 34 take them)
 Ways to make modding feel like part of the game, each tied to a moment in the app. All our own art, all calm. Taken:
 the setup hall, Sealed (as a barred door) and Play by Pass 25; the backdrops by Pass 26; empty places by Pass 27 (a
 bookcase, two keys in two locks, a ledger and a compass); your crest by Pass 28; banners in a row and crossed banners
-by Pass 32; the familiar by Pass 33; sound by Pass 34.
+by Pass 32; the familiar by Pass 33 (after 1.0); sound by Pass 34.
 
 - **The setup hall**: on the first run, a wall of unlit lanterns; each lights as a check passes (game found, documents
   found, backups ready). Progress you can see without reading.

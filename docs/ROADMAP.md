@@ -799,7 +799,7 @@ textures or models; conflicts from the inside (0.9.0).
 
 **Why:** every piece of art exists only as exported masks, the window's frames are still a third-party pack, and the
 owner wants 1.0 to feel like part of the game. The art passes ([ART-PASSES.md](../art/blender/ART-PASSES.md), Passes
-29 to 36) make the window's own kit, emblems, a familiar and sound studies; the mock passes
+29 to 36) make the window's own kit, emblems and sound studies; the mock passes
 ([MOCK-PASSES.md](MOCK-PASSES.md), M0 to M10) draw the whole window from them, and the owner decides each part before
 anything is built.
 
@@ -816,11 +816,12 @@ anything is built.
 - P2.11-06 The page emblems and small icons.
 - P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
   Mods (the empty places, banners in a row, crossed banners); Fixes and Saves; History; Settings (*Motion*).
-- P2.11-13 The first run: the Hall's lanterns and the guide with the familiar (after the familiar's ADR).
+- P2.11-13 The first run: the Hall's lanterns and the guide, with its own drawings (ADR-0051 §4).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
+the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
 anything past 1.0 the mock only makes room for (M9).
 
 **Exit gate:**
@@ -1000,8 +1001,8 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 
 ## Phase 2.12: Yours to keep (proposed)
 
-**Status: proposed for after 1.0, for the owner (2026-12-02).** Two wishes that make a setup feel like the player's
-own. Each needs its ADR before any code; the mock makes room for both (MOCK-PASSES M9).
+**Status: proposed for after 1.0, for the owner (2026-12-02; the companions, 2026-12-09).** Three wishes that make a
+setup feel like the player's own. Each needs its ADR before any code; the mock makes room for them (MOCK-PASSES M9).
 
 **Task IDs:** `P2.12-`.
 
@@ -1023,6 +1024,12 @@ playthrough, with its folders, look and crest):
 - P2.12-10 *Share this set*: a versioned file of names, versions and hashes, never paths. Opening one lists what's
   missing with *Open the mod's page*, and downloads nothing.
 - P2.12-11 *Set ▾* at the top of Mods.
+
+**Companions** (Art Pass 33, begun with a ferret in #305; on 2026-12-09 the owner moved them here, wanting more charm
+and a cuter look than there's time for before 1.0):
+- P2.12-12 The art again, charm and cuteness first, shaped by the owner.
+- P2.12-13 Their ADR, amending ADR-0051 §1 and §4, accepted once she's happy with them.
+- P2.12-14 On the guide's card and the first run, in place of the guide's own drawings.
 
 ---
 
