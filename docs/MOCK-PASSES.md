@@ -52,8 +52,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **The kit's controls in every tab** (ADR-0059 §6 and §7): buttons, fields and dropdowns, switches, check boxes and
   the open tab's marker, gilt, and iron on a sheet; they glow when pointed at and turn when pressed. Korcari keeps
   plain lines.
-- **The tabs** with their emblems, or words only; **the header** at today's height (about 57), or 104, which shows the
-  whole backdrop with sky above it. A switch for each.
+- **The tabs** with their emblems and words (the owner, 2026-12-09).
+- **The header** at today's height (about 57), or 104, which shows the whole backdrop with sky above it: a switch.
 - **A new profile is the profile menu's last entry**, opening a small sheet, in place of *New*, its box and *Create*
   in the header: made once in a while, they take a third of a row seen every day.
 - **The change banner** under the tabs, over every page, with the progress band; nothing else can be pressed until

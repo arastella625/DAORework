@@ -13,7 +13,7 @@ function drawShell() {
     ${later ? '<button class="btn" type="button" title="Music, after 1.0" aria-label="Music">♪</button>' : ""}
     <button class="btn main play" type="button" data-act="play">Play</button>`;
   document.getElementById("tabs").innerHTML = Object.entries(TABS).map(([key, word]) => {
-    const emblem = S.tabs_style === "words" ? "" : S.look === "korcari"
+    const emblem = S.look === "korcari"
       ? `<svg class="lines" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EMBLEM_LINES[key]}</svg>`
       : ink(`emblem-${key}`, 20, "var(--tab)");
     return `<a href="#${key}">${emblem}${word}<span class="marker" aria-hidden="true"><i class="ink m-tab-gilt-rule-8"></i><i class="ink m-tab-gilt-knot-8"></i><i class="ink m-tab-gilt-rule-8"></i></span></a>`;
