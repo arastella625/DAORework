@@ -21,6 +21,16 @@ owner decides how it looks before it's built.
   places, all tinted by one hard-light function, the App's way (ADR-0052 §3).
 - Switches for the look, *Motion*, the display scaling and a library of 70 mods (`RealScaleLibrary`'s shape).
 
+**Done (2026-12-09)**, on the private *DAORework Window Mock* page; nothing for the owner to settle yet.
+- **Split by tab** (`art/mock/src/`), every part under 100 lines. It reads the looks' colours from the app's themes as
+  it's built, so it can't drift from them.
+- **Real art**: the eight headline marks with their clips and the two flames' loops, the Hall, the empty places, each
+  look's backdrop drifting, the crests and roundels. The window kit's frames are on every card, sheet and the header
+  (ADR-0059), as every tab shares them; its controls, and the tabs' emblems, wait for M1.
+- **ADR-0057 and ADR-0058 as written**: a clip plays when the headline changes, not each time Home shows; one loop at
+  a time, so the backdrop holds still while a flame burns; *Motion: Off* and Korcari draw stills. Checked in a browser
+  in every look and a custom one, with a few mods, 70 and none, at 100 and 200%, and on a phone's width.
+
 ## M1: The shell
 - The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0058).
 - The six tabs with their emblems (Art Pass 31), the footer's promise, the change banner, the kit's frames.

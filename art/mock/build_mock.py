@@ -1,45 +1,108 @@
-"""Builds the clickable mock of the window from src.html and the masks export_all.py wrote to art/blender/export/:
-each mask goes into the page as a data URL, so out/daorework.html opens on its own. Plain Python 3, no packages.
-    python art/mock/build_mock.py
-out/ is never committed, like export/ (ADR-0052 §1). See README.md and docs/MOCK-PASSES.md."""
+"""Builds the clickable mock of the window: src/'s parts, the looks' colours read from the app's own themes, and the
+masks export_all.py wrote to art/blender/export/, all in one page, out/daorework.html, that opens on its own.
+    python art/mock/build_mock.py [<export folder>]
+Plain Python 3, no packages. out/ is never committed, like export/ (ADR-0052 section 1). See README.md."""
 import base64
 import json
 import os
+import re
+import struct
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXPORT = os.path.join(HERE, "..", "blender", "export")
+EXPORT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "blender", "export")
+THEMES = os.path.join(HERE, "..", "..", "src", "DAORework.App", "Themes")
 OUT = os.path.join(HERE, "out")
-HEADLINES = {"mark-welcome": "welcome-open-door", "mark-first": "one-thing-first-signpost",
-             "mark-notready": "needs-a-look-nail", "mark-ready": "ready-lantern",
-             "mark-without": "without-your-mods-candle"}
-TILES = {"roundel-ready": "ready-lantern", "roundel-look": "needs-a-look-nail"}
-CRESTS = {"addin": "add-in-key", "override": "override-hammer", "ingame": "runs-in-the-game-wheel"}
+CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "narrow")
+JS = ("state", "art", "pictures", "pieces", "library", "home", "mods", "about", "overlaps", "rest", "sheet", "app")
+LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
+METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field, until M3
+TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",
+          "border-strong": "BorderStrong", "text": "TextPrimary", "text2": "TextSecondary", "heading": "Heading",
+          "accent": "Accent", "on-accent": "OnAccent", "accent-text": "AccentText", "accent2": "AccentSecondary",
+          "success": "Success", "warning": "Warning", "danger": "DangerText", "focus": "FocusGlow"}
+SHIELDS = ("welcome-open-door", "one-thing-first-signpost", "needs-a-look-nail", "ready-lantern",
+           "without-your-mods-candle", "applying-doors-shut", "applied-barred-door", "play-doors-flung-open")
+BANNERS = ("add-in-key", "override-hammer", "runs-in-the-game-wheel")
+ROUNDELS = ("ready-lantern", "needs-a-look-nail")
+HALLS = ("one-lit", "two-lit", "three-lit")
 
 
-def url(name):
-    with open(os.path.join(EXPORT, f"{name}.png"), "rb") as f:
-        return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+def with_bare(piece, size):
+    """A mark's mask and its bare drawing (Korcari's, ADR-0052 section 6)."""
+    return [f"{piece}@{size}", f"{piece}-bare@{size}"]
 
 
-def with_bare(key, name, size):
-    """A mask and its bare drawing (Korcari's, ADR-0052 §6)."""
-    return {key: url(f"{name}@{size}"), f"{key}-bare": url(f"{name}-bare@{size}")}
+def masks():
+    """The name of every mask and strip the mock draws, as export/ has it at 1x."""
+    names = [n for m in SHIELDS for n in with_bare(f"mark-shield-{m}", 64)]
+    names += [n for m in BANNERS for size in (40, 96) for n in with_bare(f"mark-banner-{m}", size)]
+    names += [n for m in ROUNDELS for n in with_bare(f"mark-roundel-{m}", 32)]
+    names += [n for m in ("unlit", *HALLS) for n in with_bare(f"mark-hall-{m}", 80)]
+    names += [f"mark-shield-{m}@64-arrive" for m in SHIELDS] + [f"mark-banner-{m}@40-arrive" for m in BANNERS]
+    names += [f"mark-hall-{m}@80-arrive" for m in HALLS]
+    names += ["mark-shield-ready-lantern@64-idle", "mark-shield-without-your-mods-candle@64-idle",
+              "mark-shield-applying-doors-shut@64-undo", "mark-shield-applied-barred-door@24"]
+    names += [f"place-{p}@120" for p in ("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks",
+                                         "no-backups-yet-blank-ledger", "no-game-found-yet-compass-on-a-map")]
+    names += ["picture-a-backup-sealed-scroll@24", "frame-card@16", "frame-sheet@24", "edge-header@6",
+              "divider-knot@12", "divider-rule@12"]
+    return names + [f"backdrop-{look}-{layer}@64" for look in ("witch", "blood", "fade")
+                    for layer in ("far", "near", "air")]
 
 
-art = {"band": url("band@80@2x"), **{f"clasp-{c}": url(f"clasp-{c}@34@2x") for c in ("tl", "tr", "br", "bl")}}
-for key, mark in HEADLINES.items():
-    art.update(with_bare(key, f"mark-shield-{mark}", "64@2x"))
-for key, mark in TILES.items():
-    art.update(with_bare(key, f"mark-roundel-{mark}", "32@2x"))
-for kind, mark in CRESTS.items():  # cards and About at 96; Mods rows at 40
-    art.update(with_bare(f"crest-{kind}", f"mark-banner-{mark}", "96@2x"))
-    art.update(with_bare(f"crest-{kind}-sm", f"mark-banner-{mark}", "40@2x"))
+def read(name):
+    with open(os.path.join(EXPORT, name + ".png"), "rb") as f:
+        return f.read()
 
-os.makedirs(OUT, exist_ok=True)
-js = "const ART = " + json.dumps(art) + ";"
-with open(os.path.join(HERE, "src.html"), encoding="utf-8") as f:
-    html = f.read().replace("/*ART_JSON*/", js)
-html = "".join(c if ord(c) < 128 else f"&#{ord(c)};" for c in html)  # ASCII only, so any viewer shows it right
-with open(os.path.join(OUT, "daorework.html"), "w", encoding="ascii") as f:
-    f.write(html)
-print("BUILT", len(art), "masks into", os.path.join(OUT, "daorework.html"))
+
+def url(png):
+    return "data:image/png;base64," + base64.b64encode(png).decode()
+
+
+def art():
+    """Each mask's size (and a strip's frames) for the script, and the class that draws it at 1x or 2x."""
+    sizes, css = {}, []
+    for name in masks():
+        piece, _, rest = name.partition("@")
+        size, _, clip = rest.partition("-")
+        one, two = read(name), read(f"{piece}@{size}@2x" + (f"-{clip}" if clip else ""))
+        width, height = struct.unpack(">II", one[16:24])
+        key = name.replace("@", "-")
+        frame = sizes.get(f"{piece}-{size}", [width])[0] if clip else width  # a still comes before its strip
+        sizes[key] = [frame, height] + ([width // frame] if clip else [])
+        css.append(f'.m-{key}{{--m:url("{url(one)}")}}\n.app[data-dpi="2"] .m-{key}{{--m:url("{url(two)}")}}')
+    return sizes, "\n".join(css)
+
+
+def looks():
+    css = []
+    for look, theme in LOOKS.items():
+        with open(os.path.join(THEMES, theme + ".axaml"), encoding="utf-8") as f:
+            colours = dict(re.findall(r'x:Key="(\w+)Color">(#[0-9A-Fa-f]{6})<', f.read()))
+        props = "; ".join(f"--{k}: {colours[v]}" for k, v in TOKENS.items()) + f"; --metal: {METAL[look]}"
+        also = ', .app[data-look="custom"]' if look == "witch" else ""
+        css.append(f':is(.app, .look-pic)[data-look="{look}"]{also} {{ {props}; }}')
+    return "\n".join(css)
+
+
+def part(kind, name):
+    with open(os.path.join(HERE, "src", kind, f"{name}.{kind}"), encoding="utf-8") as f:
+        return f.read()
+
+
+def build():
+    sizes, drawn = art()
+    css = "\n".join([looks(), *(part("css", n) for n in CSS), drawn])
+    js = "\n".join([f"const ART = {json.dumps(sizes)};", *(part("js", n) for n in JS)])
+    with open(os.path.join(HERE, "src", "page.html"), encoding="utf-8") as f:
+        page = f.read().replace("/*CSS*/", css).replace("/*JS*/", js)
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, "daorework.html")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
+    print("BUILT", len(sizes), "masks,", os.path.getsize(path) // 1000, "KB,", path)
+
+
+if __name__ == "__main__":
+    build()

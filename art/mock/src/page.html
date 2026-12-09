@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DAORework Window Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/*CSS*/
+</style>
+
+<div class="mockbar">
+  <h1>The window, mocked<small>Made-up mods and words, drawn with our own art. Nothing here is the app itself.</small></h1>
+  <label class="ctl" for="look">Look <select id="look"></select></label>
+  <span class="ctl custom" id="custom" hidden>Custom look
+    <span><input type="color" id="c-tint" value="#7fb3a1" aria-label="The custom look's heading colour">
+      <input type="color" id="c-surface" value="#1b2622" aria-label="The custom look's surface colour"></span></span>
+  <label class="ctl" for="state">Home shows <select id="state"></select></label>
+  <label class="ctl" for="library">Mods <select id="library"></select></label>
+  <label class="ctl" for="motion">Motion <select id="motion"></select></label>
+  <label class="ctl" for="scale">Display scale <select id="scale"></select></label>
+</div>
+
+<div class="stage"><div class="app" id="app">
+  <header class="hdr">
+    <div class="drop" id="drop" aria-hidden="true"></div>
+    <svg class="quill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M20 3l-7 9"/></svg>
+    <label for="profile">Profile</label>
+    <select id="profile" class="field"><option>Default</option><option>Nightmare run</option></select>
+    <span class="spacer"></span>
+    <button class="btn main play" type="button" data-act="play">Play</button>
+    <i class="ink edge m-edge-header-6" aria-hidden="true"></i>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#home">Home</a><a href="#mods">Mods</a><a href="#fixes">Fixes</a><a href="#saves">Saves</a><a href="#history">History</a><a href="#settings">Settings</a>
+  </nav>
+  <main id="view"></main>
+  <footer class="foot">Every change to your game can be undone in <a href="#history">History</a>.</footer>
+  <div id="sheet"></div>
+</div></div>
+
+<script>
+/*JS*/
+</script>
