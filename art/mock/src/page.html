@@ -18,22 +18,20 @@
   <label class="ctl" for="state">Home shows <select id="state"></select></label>
   <label class="ctl" for="library">Mods <select id="library"></select></label>
   <label class="ctl" for="motion">Motion <select id="motion"></select></label>
+  <label class="ctl" for="tabs_style">Tabs <select id="tabs_style"></select></label>
+  <label class="ctl" for="header_height">Header <select id="header_height"></select></label>
+  <label class="ctl" for="later">After 1.0 <select id="later"></select></label>
   <label class="ctl" for="scale">Display scale <select id="scale"></select></label>
 </div>
 
 <div class="stage"><div class="app" id="app">
   <header class="hdr">
     <div class="drop" id="drop" aria-hidden="true"></div>
-    <svg class="quill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M20 3l-7 9"/></svg>
-    <label for="profile">Profile</label>
-    <select id="profile" class="field"><option>Default</option><option>Nightmare run</option></select>
-    <span class="spacer"></span>
-    <button class="btn main play" type="button" data-act="play">Play</button>
+    <div class="bar" id="bar"></div>
     <i class="ink edge m-edge-header-6" aria-hidden="true"></i>
   </header>
-  <nav class="tabs" aria-label="Sections">
-    <a href="#home">Home</a><a href="#mods">Mods</a><a href="#fixes">Fixes</a><a href="#saves">Saves</a><a href="#history">History</a><a href="#settings">Settings</a>
-  </nav>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <div class="banner" id="banner" hidden></div>
   <main id="view"></main>
   <footer class="foot">Every change to your game can be undone in <a href="#history">History</a>.</footer>
   <div id="sheet"></div>

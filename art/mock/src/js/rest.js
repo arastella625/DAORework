@@ -31,7 +31,7 @@ function lookCard(look) {
     <span class="look-pic" data-look="${look}">${backdrop(look, -140)}</span><b>${CHOICES.look[look]}</b></button>`;
 }
 function settingsView() {
-  const choice = (key) => `<select class="field" data-choice="${key}" aria-label="${key}">${Object.entries(CHOICES[key]).map(([v, w]) => `<option value="${v}" ${S[key] === v ? "selected" : ""}>${w}</option>`).join("")}</select>`;
+  const choice = (key) => box(`<select class="field" data-choice="${key}" aria-label="${key}">${Object.entries(CHOICES[key]).map(([v, w]) => `<option value="${v}" ${S[key] === v ? "selected" : ""}>${w}</option>`).join("")}</select>`, true);
   return `<section class="card">${frame("card")}<h3>Look</h3><div class="tiles">${["witch", "blood", "fade", "korcari"].map(lookCard).join("")}</div></section>` + headerCard()
     + card("This window", line("", "Motion", "Whether pictures move.", choice("motion"))
       + line("", "The guide", "See the four steps to a first game again.", button("Show the guide again", 'data-act="guide"')));

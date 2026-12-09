@@ -13,9 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXPORT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "blender", "export")
 THEMES = os.path.join(HERE, "..", "..", "src", "DAORework.App", "Themes")
 OUT = os.path.join(HERE, "out")
-CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "guide", "header", "narrow")
-JS = ("state", "art", "pictures", "pieces", "library", "home", "guide", "mods", "about",
-      "overlaps", "aseprite", "header", "rest", "sheet", "app")
+CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "guide", "header", "controls", "shell", "narrow")
+JS = ("state", "art", "emblems", "pictures", "pieces", "library", "home", "guide", "mods", "about",
+      "overlaps", "aseprite", "header", "rest", "sheet", "shell", "app")
 LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
 METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field, until M3
 TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",
@@ -47,7 +47,10 @@ def masks():
     names += [f"place-{p}@120" for p in ("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks",
                                          "no-backups-yet-blank-ledger", "no-game-found-yet-compass-on-a-map")]
     names += ["picture-a-backup-sealed-scroll@24", "frame-card@16", "frame-sheet@24", "edge-header@6",
-              "divider-knot@12", "divider-rule@12"]
+              "divider-knot@12", "divider-rule@12", "edge-change-banner@6", "switch-groove-gilt@26",
+              "switch-knob-gilt@18", "check-box-gilt@20", "check-tick-gilt@20", "chevron-gilt@10", "tab-gilt-knot@8",
+              "tab-gilt-rule@8", "crest-heater-field@48", "crest-heater-rim@48", "crest-charge-oak-leaf-stitched@48"]
+    names += [f"emblem-{tab}@20" for tab in ("home", "mods", "fixes", "saves", "history", "settings")]
     return names + [f"backdrop-{look}-{layer}@64" for look in ("witch", "blood", "fade")
                     for layer in ("far", "near", "air")]
 
@@ -76,6 +79,16 @@ def art():
     return sizes, "\n".join(css)
 
 
+def kit():
+    """The controls' edges as --k-* properties, so one rule draws every button's (controls.css)."""
+    one, two = [], []
+    for name in ("button-gilt@8", "button-iron@8", "button-main-gilt@8", "button-main-iron@8", "progress-iron@8"):
+        key = "--k-" + name.replace("@", "-")
+        one.append(f'{key}:url("{url(read(name))}")')
+        two.append(f'{key}:url("{url(read(name + "@2x"))}")')
+    return f'.app{{{";".join(one)}}}\n.app[data-dpi="2"]{{{";".join(two)}}}'
+
+
 def looks():
     css = []
     for look, theme in LOOKS.items():
@@ -94,7 +107,7 @@ def part(kind, name):
 
 def build():
     sizes, drawn = art()
-    css = "\n".join([looks(), *(part("css", n) for n in CSS), drawn])
+    css = "\n".join([looks(), kit(), *(part("css", n) for n in CSS), drawn])
     with open(os.path.join(HERE, "starter", "header-starter.aseprite"), "rb") as f:
         starter = base64.b64encode(f.read()).decode()
     js = "\n".join([f"const ART = {json.dumps(sizes)};", f'const STARTER_FILE = "{starter}";', *(part("js", n) for n in JS)])

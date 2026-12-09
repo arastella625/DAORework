@@ -62,7 +62,7 @@ function readable() {
 }
 
 function headerCard() { // in Settings, under the looks
-  const pick = (key, offer) => `<select class="field" data-own="${key}" aria-label="${key === "header" ? "Behind the header" : "Colours"}">${Object.entries(offer).map(([v, w]) => `<option value="${v}" ${S[key] === v ? "selected" : ""}>${w}</option>`).join("")}</select>`;
+  const pick = (key, offer) => box(`<select class="field" data-own="${key}" aria-label="${key === "header" ? "Behind the header" : "Colours"}">${Object.entries(offer).map(([v, w]) => `<option value="${v}" ${S[key] === v ? "selected" : ""}>${w}</option>`).join("")}</select>`, true);
   const a = S.own, about = a ? `${a.width} by ${a.height}, ${a.times.length} frame${a.times.length > 1 ? "s" : ""}, ${a.layers.length} layer${a.layers.length > 1 ? "s" : ""}.${S.strength < 1 ? " Fainter behind the words, so they stay easy to read." : ""}`
     : "An Aseprite file, a GIF or a PNG, up to 64 pixels tall.";
   const rows = S.header !== "own" ? "" : `<div class="row own-drop" data-drop="header"><div style="flex:1;min-width:0"><b>${a ? a.name.replace(/[<&]/g, "") : "Drop your picture here"}</b><span class="dim">${about}</span>
