@@ -117,7 +117,7 @@ states, what the tabs and icons look like, or what happens to the Kenney pack.
    |---|---|---|---|
    | Home, Mods, Fixes, Saves, History, Settings | a hall's gable, a book with a clasp, a hammer over an anvil, a coffer, an hourglass, a cogwheel, on 32 px | `emblem-<name>@20` (a tab), `@32` (beside a page's title) | in a tab, its word's colour (`TextSecondary`, the open tab's `Heading`); beside a title, `Heading` |
    | information, warning, error, done | today's four, redrawn | `icon-<name>@16`, `@20` | as today (`Status.axaml`): `AccentText`, `Warning`, `DangerText`, `Success` |
-   | lock, shield, move, minus | today's four, redrawn; minus a bare bar, no longer in a ring | `icon-<name>@16`, `@20` | `TextSecondary` |
+   | lock, shield, move, minus | today's four, redrawn; minus a bare bar, no longer in a ring | `icon-<name>@16`, `@20` | `TextSecondary`, whatever row it stands in (today only the looks' test sample draws shield, move and minus, tinted by its rows, minus red) |
    | search, filter, sort, undo, opens outside, folder, close | new, on 16 px | `icon-<name>@16`, `@20` | `TextSecondary` |
 
    - Every tab keeps its word. An emblem has no name of its own, so a screen reader reads the word alone.
