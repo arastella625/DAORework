@@ -140,14 +140,19 @@ and stops if a drawing is over):
   (cord a pixel or two wide needs 3 steps a span, no bevel steps): the audit holds Pictures to 4,000 triangles.
 - Pass 33's familiar, the ferret, is a seventh starter, *Familiars*, at x 13.2, made by *rig_familiars.py* with
   *rig_places.py*'s helpers. Its poses are numbers in the text *familiar_poses.py* (*REST*, *SPEAKING*, *POINTING*,
-  *ASLEEP* and the run *LYING_DOWN*), each made by `pose()`; change one and run *rig_familiars.py* again. Its body and
-  tail are tubes along (x, y, z, thickness) points; its head, legs and paws are eggs. Keep every pose the same shape of
-  mesh: the clips are shape keys (*rig_familiar_clips.py*), each key the ferret in another pose, so a part added to
-  one pose must be added to all. Between two poses a vertex moves in a straight line, so keep a turn between two
-  neighbouring poses under about 75 degrees, or add a pose between. Its character is mostly in its head: `look`
-  turns it toward you, `roll` cocks it, and a sleeping head reads best rolled onto its side. A curl that turns away
-  from you reads as a straight line from the camera's height: tip it toward you (`tilt`) and let it wind in
-  (`spiral`). Its fur is a texture on *Generated* coordinates; others would slide as a clip's keys move it.
+  *ASLEEP*), each made by `pose()`; change one and run *rig_familiars.py* again. Its body and tail are tubes along (x,
+  y, z, thickness) points; its head, legs and paws are eggs. Keep every pose the same shape of mesh: the clips are shape
+  keys (*rig_familiar_clips.py*), each key the ferret in another pose, so a part added to one pose must be added to all.
+  Between two keys a vertex moves in a straight line, so a body that turns between them shrinks and slides. Lying down
+  is drawn afresh on every frame it shows (*LYING_DOWN*, from the tracks in *CURL*, one per part, each with its own
+  timing), so its body bends in an arc: to change the motion, move a track's keys, not the poses. A turn between two
+  keys of a short clip stays under about 75 degrees. Its character is mostly in its head: `look` turns it toward you,
+  `roll` cocks it, and a sleeping head reads best rolled onto its side. A curl that turns away from you reads as a
+  straight line from the camera's height, with the head hidden behind it: curl toward you, tip it toward you (`tilt`)
+  and let it wind in (`spiral`). To flip a pose left to right on screen, mirror it in depth (negate z, heading, bend,
+  tail, look and roll) then turn it 120 degrees round: add 120 to its heading and look, and turn its hips' place with
+  them (the camera looks 30 degrees round). Its fur is a texture on *Generated* coordinates; others would slide as a
+  clip's keys move it.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's

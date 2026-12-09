@@ -1636,6 +1636,21 @@ tinted live by the look, at 100, 150 and 200%.
 - **Sizes**: the biggest 2x strip is the idle at 96, 256 KB of 400; the heaviest pose is at rest, 7,744 of 12,000
   triangles.
 - **For the owner**: does the curl look right now; fur and eyes enough, or soft tufts on the outline; clips at 96 px.
+- **Her answer (2026-12-09)**: the curl still looks off.
+
+### 33b: lying down, a pose on every frame (done 2026-12-09)
+- **Why it looked off**: the clip blended six poses, and between two of them every point moved in a straight line.
+  A body turning round cut across its own curl and shrank on the way, then sat nearly still for the last nine frames.
+  It also curled away from you, so for most of the turn it was a log with its head hidden behind it.
+- **Now**: lying down is drawn afresh on each of its 19 frames, from tracks in *familiar_poses.py*'s *CURL*, one per
+  part with its own timing. Its front drops and its nose dips to the floor; then its front stays put and its back end
+  swings round behind it, toward you, so its face stays in sight the whole way and its head hardly turns. Its hind
+  legs fold late, its tail stays wrapped, and it winds a little past its curl and settles back with a sigh, its eyes
+  closing slowly at the end.
+- **Asleep, flipped**: the same ball as before, seen from the other side (so it curls toward you), and curled where
+  it sat. At rest, speaking and pointing are unchanged, but every pose's body and tail now have rounded ends, where
+  they had flat ones that showed as its hips swung round.
+- **Sizes**: marks.blend grows by about 570 KB (a shape for each frame).
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
