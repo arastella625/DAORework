@@ -233,7 +233,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
         var request = new ModChange(change.Kind, [.. change.Mods.Select(m => m.Id)]);
         var planned = (await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
-            ? await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns, Picks = change.Picks, Choosing = change.ChangesOptions ? [.. change.Mods.Select(m => m.Id)] : [] }, cancellationToken)
+            ? await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns, Picks = change.Picks, Choosing = change.ChangesOptions ? [.. change.Mods.Select(m => m.Id)] : [] }, cancellationToken), cancellationToken)
             : Result.Failure<ModActivationPlan>(error);
         if (asked != _asked || !planned.TryGetValue(out var plan, out error))
         {
@@ -271,7 +271,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
         ActiveModIds = [];
         if ((await DocumentsAsync(cancellationToken)).TryGetValue(out var documents, out _))
         {
-            if ((await _status.ExecuteAsync(documents, cancellationToken)).TryGetValue(out var status, out var error))
+            if ((await Task.Run(() => _status.ExecuteAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var status, out var error))
             {
                 ActiveModIds = status.Record.ActiveModIds;
             }

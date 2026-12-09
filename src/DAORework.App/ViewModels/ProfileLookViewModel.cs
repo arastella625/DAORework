@@ -53,8 +53,8 @@ public sealed partial class ProfileLookViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                var looks = (await _listLooks.ExecuteAsync(new ListLooksRequest(), token)).Value.Looks; // Listing never fails.
-                if (!(await _getPreferences.ExecuteAsync(new GetPreferencesRequest(), token)).TryGetValue(out var preferences, out var error))
+                var looks = (await Task.Run(() => _listLooks.ExecuteAsync(new ListLooksRequest(), token), token)).Value.Looks; // Listing never fails.
+                if (!(await Task.Run(() => _getPreferences.ExecuteAsync(new GetPreferencesRequest(), token), token)).TryGetValue(out var preferences, out var error))
                 {
                     ReportError(error);
                     return;
@@ -97,7 +97,8 @@ public sealed partial class ProfileLookViewModel : PageViewModel
                     return;
                 }
 
-                if (!(await _setProfileLook.ExecuteAsync(new SetProfileLookRequest(ProfileName, choice.Id), token)).TryGetValue(out _, out var error))
+                var request = new SetProfileLookRequest(ProfileName, choice.Id); // Read here, on the window's thread.
+                if (!(await Task.Run(() => _setProfileLook.ExecuteAsync(request, token), token)).TryGetValue(out _, out var error))
                 {
                     ReportError(error);
                     return;

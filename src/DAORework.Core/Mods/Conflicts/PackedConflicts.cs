@@ -19,10 +19,12 @@ public static class PackedConflicts
         var names = StringComparer.OrdinalIgnoreCase;
         var packed = archives.SelectMany(a => a.Resources.Where(r => !names.Equals(r, AddInManifest)).Select(r => (a.ModId, FileName: r))).ToList();
         var inArchive = packed.Select(p => p.FileName).ToHashSet(names);
-        return [.. packed.Concat(looseFiles.Where(l => inArchive.Contains(l.FileName)))
-            .GroupBy(p => p.FileName, names)
-            .Select(g => new PackedConflict(g.Key, [.. g.Select(p => p.ModId).Distinct(names)]))
-            .Where(c => c.ModIds.Count > 1)
-            .OrderBy(c => c.FileName, names)];
+        return [
+            .. packed.Concat(looseFiles.Where(l => inArchive.Contains(l.FileName)))
+                .GroupBy(p => p.FileName, names)
+                .Select(g => new PackedConflict(g.Key, [.. g.Select(p => p.ModId).Distinct(names)]))
+                .Where(c => c.ModIds.Count > 1)
+                .OrderBy(c => c.FileName, names)
+        ];
     }
 }
