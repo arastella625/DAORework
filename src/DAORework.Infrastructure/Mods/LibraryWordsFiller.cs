@@ -39,10 +39,13 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
     public async Task<LibraryEntry> WithWordsAsync(LibraryEntry entry, CancellationToken cancellationToken)
     {
         var mod = entry.Mod;
-        var manifest = mod.Kind == ModKind.AddIn && await TextAsync(mod, "Manifest.xml", cancellationToken) is { } xml
-            && AddInManifest.Parse(xml).TryGetValue(out var parsed, out _)
-            ? parsed
-            : null;
+        AddInManifest? manifest = null;
+        if (mod.Kind == ModKind.AddIn && await TextAsync(mod, "Manifest.xml", cancellationToken) is { } xml
+            && AddInManifest.Parse(xml).TryGetValue(out var parsed, out _))
+        {
+            manifest = parsed;
+        }
+
         var description = manifest?.Description
             ?? (ModWords.Readme(mod) is { } readme && await TextAsync(mod, readme, cancellationToken) is { } text ? ModWords.FirstParagraph(text) : null);
         return entry with { Description = description, Author = manifest?.Author, Pictures = ModWords.Pictures(mod) };

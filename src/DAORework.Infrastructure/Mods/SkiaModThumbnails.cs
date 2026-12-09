@@ -113,8 +113,9 @@ public sealed class SkiaModThumbnails : IModThumbnails
 
         var folder = _fileSystem.Path.GetFullPath(_fileSystem.Path.Combine(_library, modId)) + _fileSystem.Path.DirectorySeparatorChar;
         var path = _fileSystem.Path.GetFullPath(_fileSystem.Path.Combine(folder, relativePath.Replace('/', _fileSystem.Path.DirectorySeparatorChar)));
-        return folder.StartsWith(_library + _fileSystem.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-            && path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? path : null;
+        var inside = folder.StartsWith(_library + _fileSystem.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            && path.StartsWith(folder, StringComparison.OrdinalIgnoreCase);
+        return inside ? path : null;
     }
 
     // One folder a mod, so a mod's small copies can go with it.

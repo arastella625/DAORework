@@ -24,9 +24,11 @@ internal static class SkiaPictures
         using var data = SKData.CreateCopy(bytes);
         using var codec = SKCodec.Create(data);
         size = codec is null ? default : (codec.Info.Width, codec.Info.Height);
-        refusal = codec is null || !formats.Contains(codec.EncodedFormat) ? Refusal.NotAPicture
-            : (long)codec.Info.Width * codec.Info.Height > MaxPixels ? Refusal.TooManyPixels
-            : null;
+        refusal = codec is null || !formats.Contains(codec.EncodedFormat)
+            ? Refusal.NotAPicture
+            : (long)codec.Info.Width * codec.Info.Height > MaxPixels
+                ? Refusal.TooManyPixels
+                : null;
         if (refusal is not null)
         {
             return null;
