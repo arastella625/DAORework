@@ -152,7 +152,8 @@ and stops if a drawing is over):
   and let it wind in (`spiral`). To flip a pose left to right on screen, mirror it in depth (negate z, heading, bend,
   tail, look and roll) then turn it 120 degrees round: add 120 to its heading and look, and turn its hips' place with
   them (the camera looks 30 degrees round). Its fur is a texture on *Generated* coordinates; others would slide as a
-  clip's keys move it.
+  clip's keys move it. Tinted in hard light, any grey under about 0.29 falls below 3:1 on every look's card, so a dark
+  surface at its outline (a sable's tail and legs) or the side the light leaves in shadow sinks into the card (33c).
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's

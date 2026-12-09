@@ -1651,6 +1651,34 @@ tinted live by the look, at 100, 150 and 200%.
   it sat. At rest, speaking and pointing are unchanged, but every pose's body and tail now have rounded ends, where
   they had flat ones that showed as its hips swung round.
 - **Sizes**: marks.blend grows by about 570 KB (a shape for each frame).
+- **Her answer (2026-12-09)**: lying down looks right now; on to 33c.
+
+### 33c: on the guide's card, in every look (done 2026-12-09)
+Each pose's still at 64 and 96 px on the card's surface, in every look and a custom one, at 100, 150 and 200%, opened
+in Edge, photographed and measured as 32c was, its own flat silhouette as the stencil.
+- **Never louder than the words**: at most 0.8% of it is brighter against the card than the card's text, and its
+  brightest twentieth stays below the text's contrast in every look (9.4 to the text's 13.3 in *Witch of the Wilds*).
+- **Motion off**: with Windows' reduced motion, the guide's card and the first run show stills and nothing plays. With
+  motion on, one clip plays at a time: the guide's ferret, breathing at *Play*. **Korcari** shows the words alone.
+- **Told apart**: asleep shares at most 0.12 of its ink at 64 px with any other pose; the three sitting poses share
+  0.65 to 0.85, as they're one ferret sitting up, told apart by its head and forepaw.
+- **It doesn't read at 3:1 as the pictures do**: only 58 to 82% of it reaches 3:1 against the card within a pixel
+  (the bar was 90%), and 46% of its outline. Its dark points (tail, legs, the mask) and the side the one light leaves
+  in shadow sink into the dark card; at 64 px its tail and back legs almost vanish. Under hard light, any grey below
+  about 0.29 falls under 3:1 on every look's card.
+- **Ways it could read**, rendered in a scratch copy and tinted as the page does (the browser's numbers for today's
+  ferret match within a point). The share reaching 3:1 across every look and size, its lowest in brackets:
+  - as it is: 66% (57%);
+  - the points as light as 0.35 (today 0.16): 78% (69%), but its face loses the dark mask;
+  - a floor on the export's shadows (greys below 0.5 lifted to start at 0.33): flat and washed out;
+  - lighter legs and tail (0.4), the mask kept dark: 78% (70%);
+  - a rim of light, a second sun grazing it from behind, opposite the key light, at 4: 81% (72%);
+  - lighter legs and tail and the rim: 93% (87%), and 89% of its outline. None is louder than the words.
+- **For the owner**: which way on a dark card (as it is, lighter legs and tail, or those and a rim of light; the rim
+  breaks the set's one light, so the familiar's ADR would say why); fur and eyes enough, or soft tufts on the outline;
+  clips at 96 px.
+- **Out of it**: [ADR-0064](../../docs/adr/0064-the-familiar.md), *The familiar*, Proposed. It takes her pick before
+  it's accepted.
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
