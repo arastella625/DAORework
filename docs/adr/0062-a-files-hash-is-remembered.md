@@ -30,6 +30,9 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
    only make a plan that is then refused: it can never let a player's file be written over or recorded as a mod's.
    A hash read from the file a moment ago, and not yet given out from memory, isn't read twice: it is as fresh as a plan
    was before this decision, so a command that plans and applies at once reads each file once.
+   A file the plan only carries over from the record, with the same hash and mod, the plan never read, so it isn't read
+   again either. One changed outside DAORework, such as a `d3d9.dll` another tool replaced after DXVK, stays as the
+   Fixes tab shows it and doesn't stop a change that leaves it alone. The owner's DAO Lib run on 2026-12-08 found this.
 4. **A hash is only remembered when the file has settled**: its last write is at least two seconds older than the
    moment it was hashed, and its length and time are the same after the read as before it. A file still being written,
    or written twice within one tick, is hashed every time until it has settled.

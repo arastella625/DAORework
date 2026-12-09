@@ -10,7 +10,9 @@ namespace DAORework.Application.Mods.Apply;
 /// taken a hash from memory. A writer checks the files it changes, but nothing else checks the ones the plan records
 /// without touching: those already as the mod has them, and those adopted where they are. So one of those that no
 /// longer has its hash stops the change before anything is backed up or written. Reading again also corrects what is
-/// remembered, so a plan made after a refused change sees each file as it is.
+/// remembered, so a plan made after a refused change sees each file as it is. A file the plan only carries over from
+/// the record, as it was, the plan never read: one changed outside DAORework, such as a <c>d3d9.dll</c> another tool
+/// replaced, doesn't stop a change that leaves it alone.
 /// </summary>
 public sealed class PlanHashesCheck(IFreshHashes hashes)
 {
@@ -20,7 +22,10 @@ public sealed class PlanHashesCheck(IFreshHashes hashes)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var touched = plan.Operations.Select(o => o.TargetPath).ToHashSet(_paths);
-        var untouched = plan.NextRecord.Files.Where(f => !touched.Contains(f.TargetPath)).ToList();
+        var carried = plan.CurrentRecord.Files.DistinctBy(f => f.TargetPath, _paths).ToDictionary(f => f.TargetPath, _paths);
+        var untouched = plan.NextRecord.Files
+            .Where(f => !touched.Contains(f.TargetPath) && !(carried.TryGetValue(f.TargetPath, out var was) && SameEntry(was, f)))
+            .ToList();
         var relied = untouched.Select(f => f.TargetPath)
             .Concat(plan.Operations.Where(o => o.ExpectedSha256 is not null).Select(o => o.MovedFrom ?? o.TargetPath))
             .Distinct(_paths)
@@ -43,4 +48,8 @@ public sealed class PlanHashesCheck(IFreshHashes hashes)
                 $"{changed.TargetPath} changed after the plan was made, so nothing was changed.",
                 "Look at the change again, then apply it."));
     }
+
+    private static bool SameEntry(RecordedFile was, RecordedFile next) =>
+        string.Equals(was.Sha256, next.Sha256, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(was.ModId, next.ModId, StringComparison.OrdinalIgnoreCase);
 }
