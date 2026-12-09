@@ -1553,9 +1553,34 @@ tinted live by the look, at 100, 150 and 200%.
   words alone (ADR-0052 §6).
 - **Owner's answer (2026-12-08)**: alive only. 33a also carved each in oak, as the maker of the marks would whittle
   it, and she saw no reason for it, so it's gone.
-- **Still for the owner**: which one (or another from her list); quiet or the heading's colour.
-- **Not yet**: a triangle budget (the audit doesn't hold Familiars yet; 33b sets one for the pick) and the export (33b
-  exports only the pick's poses).
+- **Owner's answers (2026-12-08)**: the ferret, tinted with the heading's colour, so it reads as the guide's own
+  voice.
+
+### 33b: the ferret's poses and clips (done 2026-12-08)
+- **Four poses, each a mark of *Familiars*** (the raven and the lantern-moth are gone from the rig):
+  - *at rest*: sitting up, its tail round its feet;
+  - *speaking*: its chin up and its jaw dropped;
+  - *pointing*: its near forepaw raised toward the words beside it, its head turned that way;
+  - *asleep*: curled up on the ground, its tail's tip by its nose, its eyes shut.
+- **A pose is a handful of numbers** in *rig_familiars.py*: where the spine runs, where the neck is, how far the head
+  turns and nods, the jaw, the eyes, the ears, the legs. Every pose is the same ferret, vertex for vertex, drawn at one
+  scale, so it never grows or shrinks between poses.
+- **The clips** (ADR-0057) are shape keys made by *rig_familiar_clips.py*, each key the ferret drawn in another pose:
+  - an *-arrive* clip for speaking, pointing and asleep, frames -36 to 0, from at rest to the pose's still. It runs
+    along a curve through the pose halfway between the two, so a turning head stays a head. Speaking arrives in a
+    second and then says two short words;
+  - the *-idle* loop at rest, frames 200 to 296: two breaths and a blink in four seconds. It's the one loop on screen.
+- **Where each shows** (the private page): pointing for *Find your game* and *Turn them on*, speaking for *Add mods*
+  and the welcome card, at rest for *Play*, asleep once *You're set*.
+- **The export**: *export_familiar.py* (beside *export_all.py*) writes `familiar-<pose>@64` and `@96` with their 2x,
+  and the clips' strips, `familiar-<pose>@<size>-arrive` and `familiar-at-rest@<size>-idle`. Every clip passes the
+  export's checks. The biggest 2x strip is 212 KB (the idle at 96), under ADR-0057's 400 KB. Together they come to
+  about 0.5 MB at 64 and 0.9 MB at 96.
+- **The audit** holds *Familiars* to 12,000 triangles, as it does the Hall and the places. The heaviest pose (at rest)
+  is 5,948.
+- **Tinted** with the heading's colour; **Korcari** shows the words alone; **motion off** shows each pose's still.
+- **For the owner**: do the poses fit their moments; clips at 96 px too, or the first run's stills only; anything about
+  the ferret itself.
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.

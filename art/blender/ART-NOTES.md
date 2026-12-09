@@ -138,10 +138,11 @@ and stops if a drawing is over):
   *rig_places.py*'s helpers (its part above `def build():`). Like Places it has no body; one function draws each
   scene (`scroll()`, `rail()`, `crossed()`), fitted by the empty *Pictures: <mark> (the picture)*. Keep curves coarse
   (cord a pixel or two wide needs 3 steps a span, no bevel steps): the audit holds Pictures to 4,000 triangles.
-- Pass 33's familiars are a seventh starter, *Familiars*, at x 13.2, made by *rig_familiars.py* with *rig_places.py*'s
-  helpers. One function draws each animal (`ferret()`, `raven()`, `moth()`), and `palette()` says what each part is
-  made of. A body is a tube along a spine of (x, y, z, thickness) points (`tube()`, the ferret's
-  *FERRET*); a head, a leg or a folded wing is an egg (`blob()`). `SIDE_ON` and `FROM_ABOVE` are how we see them.
+- Pass 33's familiar, the ferret, is a seventh starter, *Familiars*, at x 13.2, made by *rig_familiars.py* with
+  *rig_places.py*'s helpers. Each pose is a dict of numbers (*REST*, *SPEAKING*, *POINTING*, *ASLEEP*); change one and
+  run the script again. Its body is a tube along the spine's (x, y, z, thickness) points, its head, legs and paws are
+  eggs. Keep every pose the same shape of mesh: the clips are shape keys (*rig_familiar_clips.py*), each key the ferret
+  in another pose, so a part added to one pose must be added to all.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's

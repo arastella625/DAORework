@@ -36,7 +36,7 @@ export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, af
 Pass 28's crest kit: marks.blend's render_crest.py renders it, and export_crest.py writes crest-<shape>-field/-rim and
 crest-charge-<charge> at 32, 48 and 128, and the banner's sewn pairs, crest-banner-field-<charge> and
 crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128). Pass 29's frames, Pass 30's controls and
-Pass 31's emblems and icons: export_frames.py."""
+Pass 31's emblems and icons: export_frames.py. Pass 33's familiar, its poses and clips: export_familiar.py."""
 import functools
 import os
 import sys
@@ -103,8 +103,7 @@ IDLES = {
     "without-your-mods-idle": ("mark-shield-without-your-mods-candle", "mark-shield-without-your-mods-candle",
                                "mark-shield-plain", (64,)),
 }
-CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0057's budget: frames in a clip, bytes in a 2x strip
-LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0057 section 2)
+CLIP_FRAMES, LOOP_FRAMES, CLIP_BYTES = 48, 36, 400_000  # ADR-0057: a clip's most frames, a loop's least, a 2x strip
 CONTRAST = {"clasp": 1.5, "band": 2.4, "mark": 2.4}  # how strongly light and shade are kept
 LINKED = ("objects", "collections", "worlds", "materials", "node_groups", "meshes")  # what pieces link (ADR-0056)
 
@@ -279,11 +278,12 @@ def export_everything():
     return (written + export_clips(CLIPS, "arrive") + export_clips(IDLES, "idle") + export_clips(UNDOS, "undo")
             + beside("export_backdrops", load, make_mask, write_png) + beside("export_crest", load, middle, save_sizes)
             + beside("export_frames", load, middle, make_mask, write_png)
-            + beside("export_pictures", load, middle, save_sizes))
+            + beside("export_pictures", load, middle, save_sizes)
+            + beside("export_familiar", load, middle, save_sizes, export_clips))
 
 
 def beside(name, *helpers):
-    """Runs export() in a module beside this file (the backdrops, crest kit, frames, pictures) with these helpers."""
+    """Runs export() in a module beside this file (backdrops, crest, frames, pictures, familiar) with these helpers."""
     module, path = {"__name__": name}, os.path.join(HERE, f"{name}.py")
     exec(compile(open(path, encoding="utf-8").read(), path, "exec"), module)  # noqa: S102 (our own file)
     return module["export"](*helpers)
