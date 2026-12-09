@@ -1,5 +1,5 @@
-"""The window kit as masks: Pass 29's frames and Pass 30's controls. export_all.py calls export() after frames.blend's
-render_frames.py has rendered each piece into renders/frames/.
+"""The window kit as masks: Pass 29's frames, Pass 30's controls and Pass 31's emblems and icons. export_all.py
+calls export() after frames.blend's render_frames.py has rendered each piece into renders/frames/.
 
 A frame is cut for a nine-slice: its four corners and, between them, the middle period of each edge, so the window
 draws the corners as they are and repeats that period along each side (whole periods, eased to fit). Written as
@@ -14,6 +14,10 @@ is cut as the divider is (tab-<surface>-knot and -rule, at 8). The scrollbar's t
 are three-slices: their two ends and the middle period between, along their longer side. The rest (the switch's
 groove and knob, the check box and tick, the radio button's ring, the chevron, and radio-dot, a chosen radio button's
 stone, the same in both) are drawn whole at their one size.
+
+The emblems and icons are drawn whole on their grid (an emblem 32 px, an icon 16) and brought down to each size the
+window shows them at: emblem-<name>@20 and @32 (a tab, a page's title), icon-<name>@16 and @20, each with @2x, all
+toned as the card's gilt.
 
 Before writing, each cut is checked: a period laid after itself must meet as smoothly as its own neighbouring pixel
 columns do (to within the backdrops' limit), or the window would show a seam where one repeat ends and the next
@@ -40,6 +44,11 @@ CONTROLS = {  # as rig_controls.py builds them: (kind, period; 0 for a piece dra
 PIECES.update({f"{control}-{surface}": (kind, period, toned_as) for surface, toned_as in (("gilt", "frame-card"),
                ("iron", "frame-sheet")) for control, (kind, period) in CONTROLS.items()})
 PIECES["radio-dot"] = ("fixed", 0, "radio-dot")  # stone alone, toned as itself
+DRAWINGS = {  # rig_emblems.py's: the grid each is drawn on, and the sizes the window shows it at
+    **{f"emblem-{n}": (32, (20, 32)) for n in ("home", "mods", "fixes", "saves", "history", "settings")},
+    **{f"icon-{n}": (16, (16, 20)) for n in ("search", "filter", "sort", "undo", "warning", "info", "error", "ok",
+                                              "lock", "shield", "move", "minus", "opens-outside", "folder", "close")},
+}
 LONG = {"frame": 5, "edge": 5, "divider": 8, "bar": 5}  # periods along a render's longer side, as its rig builds it
 
 
@@ -123,4 +132,13 @@ def export(load, middle, make_mask, write_png):
                     seamless(repeat, f"{piece}{part}{suffix}")
                 write_png(image, f"{piece}{part}@{size}{suffix}")
                 written.append(f"{piece}{part}@{size}{suffix}")
+    gilt = middle("frames/frame-card")
+    for piece, (grid, sizes) in DRAWINGS.items():
+        rgba = load(f"frames/{piece}")
+        if rgba.shape[:2] != (grid * 8, grid * 8):
+            raise ValueError(f"renders/frames/{piece}.png is not drawn on its {grid} px grid")
+        for size in sizes:
+            for scale, suffix in ((1, ""), (2, "@2x")):
+                write_png(make_mask(rgba, K, gilt, size * scale, size * scale), f"{piece}@{size}{suffix}")
+                written.append(f"{piece}@{size}{suffix}")
     return written

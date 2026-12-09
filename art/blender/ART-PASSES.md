@@ -1397,6 +1397,71 @@ done.**
   for anyone who reads words first.
 - **Out of it**: nothing new to decide; the window kit's ADR covers it.
 
+In stages:
+- **31a, three ways to choose from** (below, done);
+- **31b, the pick made for every drawing**: the six emblems at 20 and 32 px and every icon at 16 and 20 px, exported
+  at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
+- **31c, the test**: each read at 16 px, no two sharing a silhouette, every tab keeping its word, in every look and
+  Korcari, at 100, 150 and 200% (below, done);
+- **31d, added to ADR-0059** (Proposed) (below, done).
+
+**31a, done (2026-12-08)**, previewed on the private *Pass 31 Emblems and Icons* page: the tabs and a page's title,
+every drawing at its sizes, and a card of 70 mods with its search, filter, sort, status icons, folder and close,
+tinted live by the look beside today's, at 100, 150 and 200%.
+- **The six emblems**, on a 32 px grid: a hall's gable for Home, a book with a clasp for Mods, a hammer over an anvil
+  for Fixes, a coffer for Saves, an hourglass for History and a cogwheel for Settings.
+- **Fifteen icons**, on a 16 px grid: today's eight (information, warning, error, done, lock, shield, move, minus)
+  redrawn, and search, filter, sort, undo, opens outside, folder and close.
+- **Three ways**:
+  - *wrought*: round gilt wire, as the check box's tick; the closest to today's line icons;
+  - *cast*: the same drawing with bolder lines, flattened into a relief, as if struck from a mould;
+  - *medallions and lines*: each emblem cast in gilt on a small medallion of dark iron in a gilt rim, and the icons
+    left as the window's own lines, drawn from the same drawings.
+- **Made by** *rig_emblems.py* in `frames.blend`, below the controls, with *rig_frames.py*'s own helpers. Each drawing
+  is a list of lines, arcs, dots and fills on its grid; Blender sweeps the lines as wire and the page draws the same
+  list as vector lines, so the two cannot drift apart.
+- **Colour**: every tab keeps its word; an emblem takes the tab's text colour, and the open tab's and the title's take
+  the heading's. Every icon keeps today's colour where it has one (green for done, amber for a warning, red for an
+  error, the accent for information); the plain ones are shown in the quiet text colour or in gold.
+- **Korcari** shows each drawing flat, as it shows the marks; a medallion flat is only a disc, so there it shows the
+  cast drawing.
+- **Wrought** (the owner's word, 2026-12-08), for the emblems and the icons alike. The six subjects and the plain
+  icons in the quieter text colour stay as drawn, as nothing was said against them.
+
+**31b, done (2026-12-08)**, on the same page: every drawing wrought, from the kit's own export, in the tabs, beside a
+page's title and in the card, beside today's, in every look and a custom one.
+- **As pieces**: *rig_emblems.py* now builds each drawing once, wrought, as a collection with a *Piece* property, as
+  the frames and controls are (31a's studies out), so `render_frames.py` renders it on its grid and the audit counts
+  it.
+- **Brought down to size** by `export_frames.py`: `emblem-<name>@20` and `@32`, `icon-<name>@16` and `@20`, each with
+  `@2x`, toned as the cards' gilt. 84 masks, 151 KB. A render not on its grid stops the export.
+- **Light**: the heaviest, the Settings cog, is 1,536 triangles of the kit's 4,000 a piece.
+- **Nothing else moved**: the kit's other 634 masks came out the same, byte for byte.
+- **The tabs at 20 px read** (the owner's word, 2026-12-08): each tab's emblem stays its 32 px drawing brought down.
+
+**31c, done (2026-12-08)**, on the same page: every drawing at each of its sizes, in the colour and on the surface it
+shows on, in every look and a custom one, at 100, 150 and 200%, opened headless in Edge, photographed and measured.
+- **Each reads, 720 of 720**: beside each drawing, the same drawing as the window's crisp lines; along that line the
+  gilt drawing keeps a pixel at 3:1 against its surface within a pixel's reach (WCAG 1.4.11), or at its colour's own
+  contrast where that is less, for at least 98% of its length. The bar was 90%.
+- **Korcari draws the lines**: shown flat, the wire's soft edges fell under 3:1 along its slopes at 100% (warning,
+  filter, folder and lock, 80 to 86%). Korcari keeps today's lines for the controls (ADR-0059), so it draws the same
+  drawings as crisp lines too, which pass as they are the measure.
+- **Red only for an error**, in every look and scale. **Every tab keeps its word**, and the emblems carry no name of
+  their own, so a screen reader reads the word alone.
+- **Silhouettes**, on the masks' alpha (what any look draws), shared ink over all ink, every pair at each size and
+  1x and 2x: no two emblems share more than they don't (the closest, the book and the coffer at 20 px, 0.42). Lock
+  and shield are now far apart (0.15; today's icons share 0.57). Three icons share one round outline, as today's do:
+  information and minus 0.84 (today's 0.81), error and minus 0.68 (0.61), error and information 0.65 (0.60).
+- **Minus as a bare bar** (the owner's word, 2026-12-08): it now shares at most 0.29 with any icon, and reads in
+  every look and scale. Information and error stay a round pair, as today's are, told apart by the mark inside and
+  their colour. Only minus's four masks changed; the 84 are now 146 KB.
+
+**31d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), now *The window kit: frames,
+controls, emblems and icons*, still Proposed. It adds Pass 31's findings; the emblems and icons wrought, with a table of
+every drawing's masks and tints; every tab keeping its word; *Korcari* drawing them as crisp lines; 31c's test; what
+P2.11-06 builds and tests; and the owner's choices as alternatives. **Pass 31 is done.**
+
 ## Pass 32: The other pages, and the ideas left over
 - **Fixes**: a small picture for each fix (the 4 GB patch, DXVK and the rest).
 - **Saves**: how a backup looks, kept and restored.

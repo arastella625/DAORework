@@ -35,7 +35,8 @@ Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders e
 export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
 Pass 28's crest kit: marks.blend's render_crest.py renders it, and export_crest.py writes crest-<shape>-field/-rim and
 crest-charge-<charge> at 32, 48 and 128, and the banner's sewn pairs, crest-banner-field-<charge> and
-crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128). Pass 29's frames: export_frames.py.
+crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128). Pass 29's frames, Pass 30's controls and
+Pass 31's emblems and icons: export_frames.py.
 """
 import functools
 import os
