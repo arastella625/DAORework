@@ -52,12 +52,12 @@ owner decides how it looks before it's built.
   game folders, troubleshooting, new downloads.
 
 ## M8: The first run
-- The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps with the familiar
-  (Art Pass 33), the compass on the map when no game is found yet.
+- The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps with its own drawings
+  (ADR-0051 §4), the compass on the map when no game is found yet.
 
 ## M9: Room for after 1.0
-- The crest maker, saved sets, the music control, Nexus *Mod Manager Download* links arriving, *Look inside*, and
-  Linux's words; each marked *later*.
+- The crest maker, saved sets, the companions, the music control, Nexus *Mod Manager Download* links arriving, *Look
+  inside*, and Linux's words; each marked *later*.
 - **Settles**: each fits without a seventh tab.
 
 ## M10: The whole window
