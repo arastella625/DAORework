@@ -35,7 +35,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 ## M1: The shell
 - The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0058).
 - The six tabs with their emblems (Art Pass 31), the footer's promise, the change banner, the kit's frames.
-- **Your own header** (the owner, 2026-12-09: people could make the header's animation in Aseprite and upload it).
+- **Your own header** (the owner, 2026-12-09: people could make the header's animation in Aseprite and upload it, in
+  1.0; the owner will draw one another night). [ADR-0065](adr/0065-your-own-header.md), Proposed.
   Drawn in the mock, under Settings › *Header*: *The look's own*, *Your own* or *Nothing*.
   - It takes the `.aseprite` file itself, so nothing needs exporting, or a GIF or PNG; up to 64 pixels tall, drawn
     larger by whole numbers so pixels stay square. *Start from ours* gives a file to paint over
@@ -45,9 +46,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   - Its colours are its own, or the look's (ADR-0052 §3's hard light over the picture's greys).
   - ADR-0058's rules hold: still with motion off or another clip playing, none in Korcari. Where its §5 dims the whole
     band for a look's backdrop, this fades only behind the words, so the rest shows as painted.
-  - It needs an ADR (extending ADR-0017 and ADR-0058), which M10's *The window, made* can carry if it's for 1.0.
-- **Settles**: is your own header for 1.0 or after? Emblems and words, or words only? The header's height? Where the
-  crest and the music control sit?
+- **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
 
 ## M2: Home
 - The seven headlines, each with its clip arriving and the flame's loop; the backdrop holding still while it burns.

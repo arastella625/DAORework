@@ -819,13 +819,14 @@ anything is built.
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
+- P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
 anything past 1.0 the mock only makes room for (M9).
 
 **Exit gate:**
-- [ ] P2.11-01 to P2.11-14 are done, and every screen matches the mock the owner settled.
+- [ ] P2.11-01 to P2.11-15 are done, and every screen matches the mock the owner settled.
 - [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
 - [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
 
