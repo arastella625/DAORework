@@ -138,6 +138,10 @@ and stops if a drawing is over):
   *rig_places.py*'s helpers (its part above `def build():`). Like Places it has no body; one function draws each
   scene (`scroll()`, `rail()`, `crossed()`), fitted by the empty *Pictures: <mark> (the picture)*. Keep curves coarse
   (cord a pixel or two wide needs 3 steps a span, no bevel steps): the audit holds Pictures to 4,000 triangles.
+- Pass 33's familiars are a seventh starter, *Familiars*, at x 13.2, made by *rig_familiars.py* with *rig_places.py*'s
+  helpers. One function draws each animal (`ferret()`, `raven()`, `moth()`), and `palettes()` says what each part is
+  made of, alive and carved. A body is a tube along a spine of (x, y, z, thickness) points (`tube()`, the ferret's
+  *FERRET*); a head, a leg or a folded wing is an egg (`blob()`). `SIDE_ON` and `FROM_ABOVE` are how we see them.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's

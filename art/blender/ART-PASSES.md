@@ -1538,6 +1538,24 @@ tinted live by the look, at 100, 150 and 200%.
 - **Out of it**: an ADR, *The familiar*, amending ADR-0051 §1 and §4 (the guide's drawings rendered, not vector).
 - **Shows**: the cozy guide's card and the first run.
 
+### 33a: three candidates (done 2026-12-08)
+- **A seventh starter, *Familiars***, at x 13.2 in `marks.blend`, made by *rig_familiars.py* with *rig_places.py*'s
+  helpers. Each candidate is drawn at rest, twice: alive, and carved in oak as the maker of the marks would whittle it.
+  - **A ferret** sitting up, its tail curled round its feet, a dark mask across its eyes, its head turned toward you.
+  - **A raven** on a branch, its wings folded and its heavy beak toward you.
+  - **A lantern-moth** seen from above with its wings open. Its body is lit from inside like a horn lantern (turned
+    low), and each forewing has a small lantern for an eyespot.
+- **Made as the set is**: the one light, smooth bodies drawn as a tube along a spine (`tube()`), with eggs of fur or
+  feathers (`blob()`) for the head, legs and wings. The fur, the feathers and the eyes are the familiar's own surfaces
+  (copies of the wool and the wax with their own lightness, ADR-0056 rule 2). Carved, they're the marks' oak, walnut
+  and blackened iron.
+- **The private page** shows each at 96 px (the first run) and 64 px (the guide's card), in every look and a custom
+  one, at 100, 150 and 200%. It's tinted quiet by default, with a switch for the heading's colour. Korcari shows the
+  words alone (ADR-0052 §6).
+- **For the owner**: which one (or another from her list); alive or carved; quiet or the heading's colour.
+- **Not yet**: a triangle budget (the audit doesn't hold Familiars yet; 33b sets one for the pick) and the export (33b
+  exports only the pick's poses).
+
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.
 - Each under 400 ms, all at one loudness, our own recordings or CC0, under 30 KB each.
