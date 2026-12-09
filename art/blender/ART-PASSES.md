@@ -1604,6 +1604,23 @@ tinted live by the look, at 100, 150 and 200%.
   counts them. Shortening a clip needs its old frames deleted first.
 - **For the owner**: lying down in 1.5 or 2.5 seconds; clips at 96 px too; closer to a ferret now (if not, a few of
   her photos: side-on, sitting up, curled asleep, its face).
+- **Owner's answers (2026-12-08)**: lying down keeps 1.5 seconds. It still looks a little weird, with no character
+  or personality, and nothing cute about it. She shared photos of her own ferrets to draw from. They're kept off the
+  repo and off every page.
+
+### 33b from her photos: a face and a personality (done 2026-12-08)
+- **Its face, as her ferrets look at the camera**: a round head a little big for its neck; big dark eyes, each with
+  a light caught in it (a pale dot that shrinks away as the eyes shut); the mask a band across them; wide pale cheeks;
+  a short, narrower muzzle and a small dark nose. Its ears are small, round and set wide, each with a darker inside.
+- **A softer body**: fuller, with a bushier tail and a pale throat and chest (`bib()`).
+- **A personality**: at rest it cocks its head at you (*roll*, a new number in `pose()`) and turns three-quarters
+  toward you. The idle loop gains a *Head cocked* key: once each loop it tips its head the other way and back.
+  Speaking cocks it the other way.
+- **Asleep as hers sleep**: a ball, its neck laid over its own back (*pillow*), its head on its side on top, eyes shut
+  in the mask.
+- **Sizes**: the biggest 2x strip is the idle at 96, 228 KB of 400. The heaviest pose is at rest, 7,456 of 12,000
+  triangles.
+- **For the owner**: does it have some character now; cuter (toward a soft toy) or truer to life; clips at 96 px too.
 
 ## Pass 34: Sound studies
 - **About eight cues**: a mod turned on, a page turned, a wick catching, the door bar dropped, the bar lifted, *Play*.

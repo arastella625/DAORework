@@ -144,7 +144,8 @@ and stops if a drawing is over):
   tail are tubes along (x, y, z, thickness) points; its head, legs and paws are eggs. Keep every pose the same shape of
   mesh: the clips are shape keys (*rig_familiar_clips.py*), each key the ferret in another pose, so a part added to
   one pose must be added to all. Between two poses a vertex moves in a straight line, so keep a turn between two
-  neighbouring poses under about 75 degrees, or add a pose between.
+  neighbouring poses under about 75 degrees, or add a pose between. Its character is mostly in its head: `look`
+  turns it toward you, `roll` cocks it, and a sleeping head reads best rolled onto its side.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
 - Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's
