@@ -4,17 +4,20 @@ const still = () => S.look === "korcari" || S.motion === "off"
   || (S.motion === "follow" && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /* One piece of art: `name` at `size`, in `tint`. opts.clip plays its strip ("arrive", "idle" or "undo") if motion is on;
-   opts.then is what follows a clip that ends. opts.at draws it at another size. Korcari has the bare mark, flat, or
+   opts.then is what follows a clip that ends. opts.at draws it at another size,
+   and opts.held is its arrive strip's first frame, such as a lantern not yet lit. Korcari has the bare mark, flat, or
    nothing: "" if there's none. */
 function ink(name, size, tint, opts = {}) {
   const flat = S.look === "korcari", key = `${name}${flat ? "-bare" : ""}-${size}`, art = ART[key];
   if (!art) return "";
   const strip = !still() && opts.clip && `${name}-${size}-${opts.clip}`, frames = strip && ART[strip];
   const h = opts.at || art[1], w = h * art[0] / art[1];
-  const box = `--w:${w}px;--h:${h}px;--t:${tint}`;
-  if (!frames) return `<i class="ink ${flat ? "flat " : ""}m-${key}" style="${box}" aria-hidden="true"></i>`;
+  const box = `--w:${w}px;--h:${h}px;--t:${tint}`, hi = h > art[1] ? "hi " : ""; // drawn larger, it takes the 2x mask
+  const dark = !flat && opts.held && ART[`${name}-${size}-arrive`];
+  if (dark) return `<i class="ink ${hi}m-${name}-${size}-arrive" style="${box};--bw:${dark[2] * w}px" aria-hidden="true"></i>`;
+  if (!frames) return `<i class="ink ${hi}${flat ? "flat " : ""}m-${key}" style="${box}" aria-hidden="true"></i>`;
   const data = `data-name="${name}" data-size="${size}" data-tint="${tint}" data-then="${opts.then || ""}" data-at="${opts.at || ""}"`;
-  return `<i class="ink clip ${opts.clip} m-${strip}" style="${box};--n:${frames[2]};--k:${frames[2] - 1}" ${data} aria-hidden="true"></i>`;
+  return `<i class="ink ${hi}clip ${opts.clip} m-${strip}" style="${box};--n:${frames[2]};--k:${frames[2] - 1}" ${data} aria-hidden="true"></i>`;
 }
 document.addEventListener("animationend", (e) => { // a clip that ends is its still again, or the loop that follows it
   if (!e.target.matches(".ink.arrive, .ink.undo")) return;
@@ -49,6 +52,7 @@ setInterval(() => { // it's the one loop on screen: it eases to a stop while any
     if (!drift.pace) return;
     drift.seconds += dt * drift.pace;
   }
+  paintHeader(drift.seconds);
   for (const el of document.querySelectorAll("#drop .ink")) {
     const embers = el.classList.contains("embers"), px = drift.seconds * SPEED[el.dataset.layer];
     el.style.setProperty("--x", `${embers ? px / 4 : -px}px`);

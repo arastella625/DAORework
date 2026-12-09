@@ -22,13 +22,6 @@
 @keyframes sand { from { transform: translateY(-6px); opacity: .2; } to { transform: translateY(6px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hourglass g, .sand { animation: none; } }
 
-.guide { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 22px; align-items: center; padding: 24px 26px; }
-.guide svg.drawing { width: 100%; height: auto; color: var(--heading); }
-.steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text2); }
-.steps li[data-done="true"] { color: var(--success); }
-.steps li[aria-current="step"] { color: var(--text); font-weight: 600; }
-.guide-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-
 .hero[data-state="hall"], .hero[data-state="nogame"] { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 .checks { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: center; color: var(--text2); }
 .checks [data-done="true"] { color: var(--success); }

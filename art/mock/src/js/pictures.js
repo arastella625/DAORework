@@ -21,11 +21,11 @@ const DIVS = [
 ];
 const BANNER = { addin: "add-in-key", override: "override-hammer", ingame: "runs-in-the-game-wheel" };
 function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-function crest(m, size, clip) {
+function crest(m, size, clip, at) {
   const h = hash(m.name), a = "color-mix(in srgb, var(--metal) 72%, var(--raised))", b = "color-mix(in srgb, var(--accent) 62%, var(--metal))";
   const [f1, f2] = (h >> 4) & 1 ? [a, b] : [b, a];
   const field = S.look === "korcari" ? "var(--heading)" : DIVS[h % DIVS.length](f1, f2);
-  return ink(`mark-banner-${BANNER[m.kind]}`, size, field, { clip });
+  return ink(`mark-banner-${BANNER[m.kind]}`, size, field, { clip, at });
 }
 
 /* Stand-ins for a mod's own screenshots: a portrait with a hairstyle, or an eye. Not themed: they're the mod's pictures. */

@@ -816,7 +816,7 @@ anything is built.
 - P2.11-06 The page emblems and small icons.
 - P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
   Mods (the empty places, banners in a row, crossed banners); Fixes and Saves; History; Settings (*Motion*).
-- P2.11-13 The first run: the Hall's lanterns and the guide, with its own drawings (ADR-0051 §4).
+- P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
 

@@ -13,8 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXPORT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "blender", "export")
 THEMES = os.path.join(HERE, "..", "..", "src", "DAORework.App", "Themes")
 OUT = os.path.join(HERE, "out")
-CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "narrow")
-JS = ("state", "art", "pictures", "pieces", "library", "home", "mods", "about", "overlaps", "rest", "sheet", "app")
+CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "guide", "header", "narrow")
+JS = ("state", "art", "pictures", "pieces", "library", "home", "guide", "mods", "about",
+      "overlaps", "aseprite", "header", "rest", "sheet", "app")
 LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
 METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field, until M3
 TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",
@@ -71,7 +72,7 @@ def art():
         key = name.replace("@", "-")
         frame = sizes.get(f"{piece}-{size}", [width])[0] if clip else width  # a still comes before its strip
         sizes[key] = [frame, height] + ([width // frame] if clip else [])
-        css.append(f'.m-{key}{{--m:url("{url(one)}")}}\n.app[data-dpi="2"] .m-{key}{{--m:url("{url(two)}")}}')
+        css.append(f'.m-{key}{{--m:url("{url(one)}")}}\n:is(.app[data-dpi="2"] .m-{key},.hi.m-{key}){{--m:url("{url(two)}")}}')
     return sizes, "\n".join(css)
 
 
@@ -94,7 +95,9 @@ def part(kind, name):
 def build():
     sizes, drawn = art()
     css = "\n".join([looks(), *(part("css", n) for n in CSS), drawn])
-    js = "\n".join([f"const ART = {json.dumps(sizes)};", *(part("js", n) for n in JS)])
+    with open(os.path.join(HERE, "starter", "header-starter.aseprite"), "rb") as f:
+        starter = base64.b64encode(f.read()).decode()
+    js = "\n".join([f"const ART = {json.dumps(sizes)};", f'const STARTER_FILE = "{starter}";', *(part("js", n) for n in JS)])
     with open(os.path.join(HERE, "src", "page.html"), encoding="utf-8") as f:
         page = f.read().replace("/*CSS*/", css).replace("/*JS*/", js)
     os.makedirs(OUT, exist_ok=True)

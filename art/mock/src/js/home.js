@@ -10,18 +10,6 @@ const HEAD = {
   playing: ["play-doors-flung-open", "var(--heading)", "Starting your game", "Have a good time in Ferelden.", null],
 };
 const FLAMES = ["ready", "without"]; // the two that burn on, once their clip has played (ADR-0057 section 2)
-const GUIDE = [
-  ["Find your game", "DAORework found Dragon Age: Origins in your Steam library. If that's the wrong copy, change it in Game folders.", "That's my game", "lantern"],
-  ["Add mods", "Mods come as .dazip, .zip, .7z or .rar downloads, from sites such as Nexus Mods. Adding one keeps it ready here; your game doesn't change yet.", "Add mods", "satchel"],
-  ["Turn them on", "Each change shows a preview first, and every change can be undone in History.", "Go to your mods", "candles"],
-  ["Play", "Press Play when you're ready. If the game misbehaves, Find the problem mod tracks down the mod behind it.", "Play", "road"],
-];
-const DRAW = {
-  lantern: '<path d="M60 20h40M70 20v-8h20v8M64 26h32l-4 52H68z"/><path d="M80 40c-8 10-5 20 0 24 5-4 8-14 0-24z"/><path d="M58 82h44M30 110c20-6 40 8 60 0s40-6 50 0"/><path d="M118 70l14-14 6 22z"/>',
-  satchel: '<path d="M40 60h80v46H40z M40 60c0-12 80-12 80 0M70 60v-14h20v14"/><path d="M56 40l8-28M80 38V8M100 40l-6-28"/><path d="M52 12h24M70 8h20M88 12h20"/>',
-  candles: '<path d="M44 108V58h18v50M98 108V48h18v60M30 108h100"/><path d="M53 50c-6-8-2-14 0-18 2 4 6 10 0 18z"/><path d="M107 40c-6-8-2-14 0-18 2 4 6 10 0 18z" stroke-dasharray="3 4"/><path d="M53 24v-6M44 30l-5-4M62 30l5-4"/>',
-  road: '<path d="M20 110c30-20 50-40 60-80M140 110c-30-20-50-40-60-80"/><path d="M66 30V14h8v6h4v-6h8v16M62 30h36"/><path d="M80 110v-8M80 90v-8M80 70v-6"/><path d="M110 40l8-6 8 6M24 50l8-6 8 6"/>',
-};
 /* The first run: a lantern lights as each check passes (Art Pass 25). */
 const HALL = ["unlit", "one-lit", "two-lit", "three-lit"];
 const CHECKS = ["Your game", "Its documents folder", "Room for backups"];
@@ -31,14 +19,6 @@ function hallCard(fresh) {
     <div><h2>${done ? "All set" : "Setting up"}</h2><p>${done ? "Everything DAORework needs is here." : "DAORework is looking for what it needs."}</p>
     <ul class="checks">${CHECKS.map((c, i) => `<li data-done="${i < S.hall}">${i < S.hall ? "✓ " : ""}${c}</li>`).join("")}</ul>
     <button class="btn main" type="button" data-act="hall">${done ? "Start the guide" : "Light the next one"}</button></div></section>`;
-}
-function guideCard() {
-  const [h, p, b, d] = GUIDE[S.step];
-  return `<section class="card guide" aria-label="The cozy guide">${frame("card")}
-    <svg class="drawing" viewBox="0 0 160 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DRAW[d]}</svg>
-    <div class="hero-words"><div class="eyebrow">Step ${S.step + 1} of 4</div><h2>${h}</h2><p>${p}</p>
-    <div class="guide-actions"><button class="btn main" type="button" data-act="guide-next">${b}</button><button class="btn quiet" type="button" data-act="guide-skip">Skip the guide</button></div>
-    <ol class="steps">${GUIDE.map((g, i) => `<li ${i === S.step ? 'aria-current="step"' : ""} data-done="${i < S.step}">${i < S.step ? "✓ " : ""}${g[0]}</li>`).join("")}</ol></div></section>`;
 }
 function headlineCard(fresh) {
   const [mark, tint, h, p, b] = HEAD[S.state], flame = FLAMES.includes(S.state) ? "idle" : "";

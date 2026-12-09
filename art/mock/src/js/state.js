@@ -1,6 +1,7 @@
 /* What the mock remembers, and what its switches offer. */
 const S = { look: "witch", state: "ready", library: "some", motion: "follow", scale: "100",
-  shown: null, list: "list", filter: null, selected: new Set(), lead: {}, step: 0, hall: 0, msg: "", lift: null };
+  shown: null, list: "list", filter: null, selected: new Set(), lead: {}, hall: 0, msg: "", lift: null,
+  header: "look", colours: "own", own: null, ownError: "", strength: 1 };
 const CHOICES = {
   look: { witch: "Witch of the Wilds", blood: "Blood and Shadow", fade: "The Fade", korcari: "Korcari", custom: "Custom" },
   state: { ready: "Ready to play", guide: "The cozy guide", hall: "The first run", nogame: "No game found yet", welcome: "Welcome",

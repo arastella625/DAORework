@@ -16,19 +16,20 @@ function gained(mods) {
   const parts = Object.entries(total).map(([k, n]) => `${n} more ${ADDW[k][1]}`);
   return parts.length ? ` Character creation has ${parts.join(" and ")}.` : uncounted ? " Adds to character creation." : "";
 }
-function preview(mods, on) {
+function preview(mods, on, then) { // then: what Apply does instead, as the guide's own switches have it
   const one = mods.length === 1;
   sheet.innerHTML = `<div class="sheet-back"><div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
     <h3 id="sh">${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}</h3>
     <ul><li>${on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game."}</li><li>Nothing else in your game changes.</li><li>You can undo it in History.</li></ul>
     <div class="acts"><button class="btn main" type="button" data-act="apply">Apply</button><button class="btn" type="button" data-act="cancel">Cancel</button><button class="btn quiet" type="button" data-act="files">Details</button></div>
     <div class="files" id="files" hidden>${mods.map(m => m.from).join("<br>")}</div></div></div>`;
-  S.pending = { mods, on };
+  S.pending = { mods, on, then };
   sheet.querySelector(".btn.main").focus();
 }
 function closeSheet() { sheet.innerHTML = ""; S.pending = null; }
 function apply() {
-  const { mods, on } = S.pending;
+  const { mods, on, then } = S.pending;
+  if (then) { closeSheet(); then(); return; }
   for (const m of mods) m.on = on;
   closeSheet(); S.selected.clear();
   S.lift = on && mods.length === 1 ? mods[0].id : null;  // a crest lifts once when its mod is turned on (ADR-0057 section 1)

@@ -8,7 +8,7 @@ function route() {
   view.innerHTML = mod ? aboutView(mod) : (VIEWS[tab] || homeView)();
   for (const el of view.querySelectorAll(".mrow, .mcard")) el.tabIndex = 0;
 }
-function showHome(state) { choose("state", state); S.step = S.hall = 0; if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+function showHome(state) { choose("state", state); S.hall = 0; guideStart(); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
 let moment; // a moment that passes on its own, as a change or a game starting does
 function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => showHome(state), ms); }
 
@@ -27,12 +27,12 @@ const ACTS = {
   lead: (t) => { S.lead[t.dataset.id] = +t.dataset.i; route(); },
   as: (t) => { S.list = t.dataset.as; try { localStorage.setItem("mock-list", S.list); } catch (e) { /* private browsing */ } route(); },
   filter: (t) => { S.filter = S.filter === t.dataset.kind ? null : t.dataset.kind; route(); },
-  "guide-next": () => { if (S.step < 3) { S.step++; route(); } else showHome("ready"); },
-  "guide-skip": () => showHome("ready"), guide: () => showHome("guide"),
+  ...GUIDE_ACTS, guide: () => showHome("guide"),
   hall: () => { if (S.hall < 3) { S.hall++; route(); } else showHome("guide"); },
   hero: () => BUTTONS[S.state](),
-  play: () => { showHome("playing"); then("ready", 4000); },
+  play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } showHome("playing"); then("ready", 4000); },
   lift: (t) => liftBar(t.dataset.i),
+  "own-starter": () => ownHeader(STARTER()),
   look: (t) => set("look", t.dataset.look),
   nolink: (t, e) => e.preventDefault(),
 };
@@ -68,7 +68,7 @@ function dress() { // the window itself: its look, its size, and which of each m
   app.style.zoom = S.scale / 100;
   app.parentElement.toggleAttribute("data-zoomed", S.scale !== "100");
   app.dataset.dpi = S.scale / 100 * devicePixelRatio > 1 ? 2 : 1;
-  document.getElementById("drop").innerHTML = backdrop(backdropOf(S.look));
+  dressHeader();
 }
 for (const [key, options] of Object.entries(CHOICES)) {
   const el = document.getElementById(key);
@@ -76,6 +76,6 @@ for (const [key, options] of Object.entries(CHOICES)) {
   el.value = S[key];
   el.addEventListener("change", () => set(key, el.value));
 }
-for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventListener("input", custom);
+for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventListener("input", dress);
 window.addEventListener("hashchange", () => { closeSheet(); route(); });
 dress(); route();
