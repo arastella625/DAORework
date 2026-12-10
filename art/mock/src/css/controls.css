@@ -38,7 +38,7 @@
 .ck:has(:checked) { --groove: var(--heading); }
 .ck:hover { --groove: var(--focus); box-shadow: 0 0 9px color-mix(in srgb, var(--focus) 45%, transparent); }
 .ck:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.app[data-look="korcari"] .ck .check { opacity: 1; inset: 0; width: 100%; height: 100%; }
+.app[data-look="korcari"] .ck .check { opacity: 1; inset: -2px; width: 24px; height: 24px; }
 
 /* a radio: a ring, and a dot in it */
 .radio { display: inline-flex; gap: 8px; align-items: center; margin-right: 22px; cursor: pointer; }
