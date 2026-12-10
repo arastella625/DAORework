@@ -45,6 +45,6 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("change", (e) => {
   if (e.target.id !== "profile") return;
-  if (e.target.value !== "+") { S.profile = e.target.value; wear(); return; }
+  if (e.target.value !== "+") { S.profile = e.target.value; wear(); document.getElementById("profile").focus(); return; } // the header's row is drawn again
   e.target.value = S.profile; newProfile();
 });

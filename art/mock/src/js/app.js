@@ -21,7 +21,7 @@ function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { cho
 const BUTTONS = { // what Home's headline button does
   welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
   first: () => ask("Take over 4 mods", ["They join your other mods, so you can turn them off or undo them.", "Your game plays as it does now.", "You can undo it in History."],
-    { then: () => { record("Took over 4 mods that were already in your game"); showHome("checking"); then("ready", 2200); } }),
+    { then: () => { record("Took over 4 mods that were already in your game", { state: "first" }); showHome("checking"); then("ready", 2200); } }),
   notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); if (m) m.on = true; showHome("ready"); },
 };
 const ACTS = {
