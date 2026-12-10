@@ -17,7 +17,7 @@ CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "arrange",
 JS = ("state", "art", "emblems", "pictures", "pieces", "library", "home", "guide", "mods", "about",
       "arrange", "overlaps", "aseprite", "header", "rest", "sheet", "shell", "app")
 LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
-METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field, until M3
+METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field
 TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",
           "border-strong": "BorderStrong", "text": "TextPrimary", "text2": "TextSecondary", "heading": "Heading",
           "accent": "Accent", "on-accent": "OnAccent", "accent-text": "AccentText", "accent2": "AccentSecondary",
@@ -47,7 +47,7 @@ def masks():
     names += [f"place-{p}@120" for p in ("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks",
                                          "no-backups-yet-blank-ledger", "no-game-found-yet-compass-on-a-map")]
     names += ["picture-a-backup-sealed-scroll@24", "frame-card@16", "frame-sheet@24", "edge-header@6",
-              "divider-knot@12", "divider-rule@12", "edge-change-banner@6", "switch-groove-gilt@26",
+              "edge-change-banner@6", "switch-groove-gilt@26",
               "switch-knob-gilt@18", "check-box-gilt@20", "check-tick-gilt@20", "chevron-gilt@10", "tab-gilt-knot@8",
               "tab-gilt-rule@8", "crest-heater-field@48", "crest-heater-rim@48", "crest-charge-oak-leaf-stitched@48"]
     names += ["icon-folder@20", "icon-search@20", "icon-info@20", "icon-warning@20", "icon-ok@20", "emblem-history@32"]

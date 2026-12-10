@@ -94,8 +94,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **The list**: rows or cards, with search, *Show* (all, on, off, needs a look) and sort. The message after turning
   several on is one line, and what needs a look is a click away (ADR-0050 §2).
 - **The preview** shows the mod's picture, what character creation gains, and its options, which *Apply* waits for
-  (ADR-0053 §5). It's in the window's middle, not docked under the list as
-  ADR-0038 has it, since nothing under it can be used while it's up; *Arrange* has its own bar for a move.
+  (ADR-0053 §5). It's in the window's middle, not docked under the list as ADR-0038 has it, since nothing under it can
+  be used while it's up; *Arrange* has its own bar for a move.
 - ***Where mods overlap*** says what to do about two mods that could break quests: turn one off. *Arrange* can't
   settle that one, as an add-in's order is its Priority.
 - **The small icons** are Art Pass 31's, in place of the mock's stand-ins, and Korcari draws them as lines

@@ -1041,9 +1041,10 @@ first; "almost like a build your own Dragon Age character with mods, to see if y
   on the player's own computer. It needs readers for the game's models, textures and face shapes beyond P3-01's,
   clean-room as `LEGAL_BOUNDARIES.md` says, and a way to show a model in the window. It shares the remaster track's
   first step, a model and texture viewer. Nothing from the game or a mod is shipped or sent anywhere.
-- P2.12-16 *See what it adds*, the small step first, with no models; in 1.0, as P2.11-16 (the owner, 2026-12-09). In *About this mod*, every hairstyle, face and
-  colour a mod adds, by name (*What you got* counts them already, P2.10-03), beside the download's own pictures
-  (ADR-0049). The same list wherever a mod's options are chosen (#266).
+- P2.12-16 *See what it adds*, the small step first, with no models; in 1.0, as P2.11-16 (the owner,
+  2026-12-09). In *About this mod*, every hairstyle, face and colour a mod adds, by name (*What you got* counts them
+  already, P2.10-03), beside the download's own pictures (ADR-0049). The same list wherever a mod's options are chosen
+  (#266).
 - P2.12-17 *Try it on*: a character to build, race, body, hair, face, beard, skin and tattoos, from the game and every
   mod in the library, on or off. Each choice names its mod, and *Turn it on* is right there, behind its preview.
 

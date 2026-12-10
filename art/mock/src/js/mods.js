@@ -5,6 +5,7 @@ const SETS = { all: "Everything", looks: "Just the looks", save: "Save this as a
 const questsClash = () => MODS.filter((m) => m.quests && m.on).length > 1; // two on that change the same script
 const clashes = (m) => m.on && m.quests && questsClash();
 const needsLook = (m) => !!m.warn || clashes(m);
+const ticked = () => MODS.filter((m) => S.selected.has(m.id) && !m.on); // those Turn on selected turns on
 const warning = (words) => `<span class="warn">${icon("warning", "var(--warning)")}${words}</span>`;
 const signs = (m) => (clashes(m) ? warning("Could break quests") : "") + (m.warn ? warning(m.warn) : "");
 const dropdown = (key, label, options) => box(`<select class="field" data-list="${key}" aria-label="${label}">${Object.entries(options)
@@ -34,9 +35,9 @@ function tile(kind, title) {
 function modsView() {
   if (!MODS.length) return `<section class="card">${frame("card")}${place("no-mods-yet-empty-bookcase",
     `<p><b>No mods yet</b></p><p class="dim">Add one, and it waits here until you turn it on. Your game doesn't change until then.</p><button class="btn main" type="button">Add mods</button>`)}</section>`;
-  const picked = S.list === "list" ? S.selected.size : 0, files = shared().length;
+  const picked = S.list === "list" ? ticked().length : 0, files = shared().length;
   return `<div class="tiles">${tile("addin", "Add-ins")}${tile("override", "Override mods")}${tile("ingame", "Runs in the game")}
-      <a class="tile" href="#overlaps">${ink("picture-one-wins-crossed-banners", 24, "var(--text2)", { at: 32 })}<span><b>Where mods overlap</b><small>${questsClash() ? '<span class="look">1 could break quests</span>' : files ? `${files} looks shared` : "Nothing to settle"}</small></span></a></div>
+      <a class="tile" href="#overlaps">${ink("picture-one-wins-crossed-banners", 24, "var(--text2)", { at: 32 })}<span><b>Where mods overlap</b><small>${questsClash() ? '<span class="look">1 could break quests</span>' : files ? `${files} look${files > 1 ? "s" : ""} shared` : "Nothing to settle"}</small></span></a></div>
     <section class="card">${frame("card")}
       <div class="mods-head"><h3>Your mods</h3>${S.later === "on" ? `<label class="dim">Set ${dropdown("modset", "Set", SETS)}</label>` : ""}</div>
       <div class="toolbar"><button class="btn" type="button">Add mods</button><button class="btn" type="button">Add a folder</button><a class="btn" href="#arrange">Arrange</a>
