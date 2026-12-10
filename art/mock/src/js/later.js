@@ -9,10 +9,15 @@ function panel(title, body) { // a sheet to look at, with nothing to apply
 
 /* Saved sets (P2.12-07 to -11): which mods are on, inside one profile. */
 const SETS = {}; // by library
-const sets = () => SETS[S.library] ||= { "Everything": idsOf((m) => !m.warn), "Just the looks": idsOf((m) => !m.warn && m.kind === "override") };
-const idsOf = (which) => MODS.filter(which).map((m) => m.id);
+const idsOf = (mods) => mods.map((m) => m.id);
+const inSet = (mods, looks = order()) => idsOf([...looks, ...mods.filter((m) => m.kind !== "override")]); // in order, so the last wins
+const setNow = () => inSet(MODS.filter((m) => m.on));
+function sets() {
+  const calm = MODS.filter((m) => !m.warn), looks = calm.filter((m) => m.kind === "override");
+  return SETS[S.library] ||= { "Everything": inSet(calm, looks), "Just the looks": idsOf(looks) };
+}
 function setMenu() {
-  const on = idsOf((m) => m.on).join(), now = Object.keys(sets()).find((name) => sets()[name].join() === on);
+  const on = setNow().join(), now = Object.keys(sets()).find((name) => sets()[name].join() === on);
   const option = (v, words = v) => `<option value="${v}" ${v === now ? "selected" : ""}>${words}</option>`;
   return `<label class="dim" data-after>Set ${box(`<select class="field" data-sets aria-label="Set">${now ? "" : '<option value="">Your own mix</option>'}${Object.keys(sets()).map((name) => option(name)).join("")}
     ${option("+save", "Save these as a set…")}${option("+share", "Share this set…")}${option("+open", "Open a set someone sent…")}</select>`, true)}</label>`;
@@ -20,22 +25,23 @@ function setMenu() {
 const named = (mods) => mods.length > 3 ? `${mods.length} mods` : inWords(mods.map((m) => m.name));
 function wearSet(name) { // one preview, one entry in History, one Undo
   const ids = sets()[name], on = MODS.filter((m) => !m.on && ids.includes(m.id)), off = MODS.filter((m) => m.on && !ids.includes(m.id));
-  ask(`Switch to ${name}`, [...(on.length ? [`Turns on ${named(on)}.`] : []), ...(off.length ? [`Turns off ${named(off)}.`] : []), "Your saves and settings stay as they are.", "You can undo it in History."],
+  ask(`Switch to ${name}`, [...(on.length ? [`Turns on ${named(on)}.`] : []), ...(off.length ? [`Turns off ${named(off)}.`] : []), ...warnings(on), "Puts them in the order the set keeps.", "Your saves and settings stay as they are.", "You can undo it in History."],
     { mods: [...on, ...off], picks: on.flatMap((m) => picksFor(m)), then: () => {
       const was = MODS.map((m) => [m, m.on]);
       for (const m of MODS) m.on = ids.includes(m.id);
-      record(`Switched to ${name}`, { was }); route(); say(`Switched to ${name}.${gained(on)}`);
+      record(`Switched to ${name}`, { was, order: S.order });
+      S.order = ids; S.selected.clear(); route(); say(`Switched to ${name}.${gained(on)}`);
     } });
 }
 const SET_ASKS = {
   "+save": () => ask("Save these as a set", ["Keeps which mods are on, and their order."], { go: "Save",
     body: `<label class="ask">Name ${box('<input class="field" id="set-name" maxlength="30" autocomplete="off" placeholder="Such as: second playthrough">')}</label>`,
-    then: (form) => { const name = clean(form.querySelector("#set-name").value).trim() || "My set"; sets()[name] = idsOf((m) => m.on); route(); say(`Saved ${name}.`); } }),
+    then: (form) => { const name = clean(form.querySelector("#set-name").value).trim() || "My set"; sets()[name] = setNow(); route(); say(`Saved ${name}.`); } }),
   "+share": () => ask("Share this set", ["Saves one small file: your mods' names, versions and order.", "Your mods and folders stay on this computer.", "Whoever opens it sees which mods they have, and where to get the rest."],
-    { go: "Save the file", then: () => { route(); say("Saved to your desktop."); } }),
+    { go: "Save the file", then: () => say("Saved to your desktop.") }),
   "+open": () => ask("Cozy Ferelden", [`You have ${modCount(onCount())} of ${onCount() + 2}.`, "DAORework downloads nothing: you get each mod from its own page."], { go: "Save as a set",
     body: ["Candlelit Camp", "Softer Rain"].map((name) => line("", name, "You don't have this one.", `<button class="btn" type="button" data-act="nolink">Open its page ${icon("opens-outside")}</button>`)).join(""),
-    then: () => { sets()["Cozy Ferelden"] = idsOf((m) => m.on); route(); say("Saved Cozy Ferelden."); } }),
+    then: () => { sets()["Cozy Ferelden"] = setNow(); route(); say("Saved Cozy Ferelden."); } }),
 };
 document.addEventListener("change", (e) => {
   if (!e.target.matches("[data-sets]")) return;
