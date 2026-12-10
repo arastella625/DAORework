@@ -9,7 +9,7 @@ main > .status:empty { display: none; }
 .steps { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 12px; } .steps .btn { margin-left: 8px; } .steps .btn .ink { margin: 0 0 0 6px; }
 .tickline { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; cursor: pointer; }
 
-/* Find the problem mod: every mod that was on, lit, dark or ruled out */
+/* Find the problem mod: every mod being tested, lit, dark or ruled out */
 .search { display: grid; gap: 14px; justify-items: start; }
 .search h2 { margin: 0; font: 700 22px/1.2 var(--display); letter-spacing: .05em; color: var(--heading); text-transform: uppercase; }
 .search p { margin: 0; max-width: 70ch; }

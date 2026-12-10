@@ -18,6 +18,7 @@ function undo(e) {
   for (const m of e.mods || []) m.on = !e.on;
   if (e.fix) F[e.fix] = !e.on;
   if (e.order) S.order = e.order;
+  if ("search" in e) F.search = e.search;
 }
 const barred = () => ink("mark-shield-applied-barred-door", 24, "var(--text2)");
 const unbarred = (clip) => ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 24, clip });

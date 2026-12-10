@@ -115,7 +115,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   the mock's bar, *The game is*, shows both.
 - ***When something goes wrong*** holds *Find the problem mod* and what's new since the game last worked, with *Go
   back to those mods*.
-- **The search** (ADR-0042) shows every mod that was on as its picture: lit while it's still on, dark while it's off
+- **The search** (ADR-0042) shows every mod it's testing as its picture: lit while it's still on, dark while it's off
   this round, and faint with a tick once it's ruled out. *Don't save while testing* stays in sight all the way.
 
 ## M5: Saves
