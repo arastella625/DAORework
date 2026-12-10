@@ -20,6 +20,7 @@ function undo(e) {
   if (e.options) e.options.pick = e.pick;
   if (e.order) S.order = e.order;
   if ("search" in e) F.search = e.search;
+  if (e.state) { clearTimeout(moment); choose("state", e.state); } // what Home said before
 }
 const barred = () => ink("mark-shield-applied-barred-door", 24, "var(--text2)");
 const unbarred = (clip) => ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 24, clip });

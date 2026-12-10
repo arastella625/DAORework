@@ -1,7 +1,6 @@
 /* Home (settled in M2). Each headline: its mark, the mark's colour, the words, and its button. */
 const HEAD = {
-  welcome: ["welcome-open-door", "var(--heading)", "Welcome", "DAORework looks after your Dragon Age: Origins mods. First, it needs to find your game.", "Find your game"],
-  first: ["one-thing-first-signpost", "var(--accent-text)", "One thing first", "4 mods are already in your game. Take them over, and you can turn them off or undo them like any other.", "Take them over"],
+  first: ["one-thing-first-signpost", "var(--accent-text)", "One thing first", "4 mods are already in your game. Take them over, and you can turn them off or undo them like any other.", "Take them over…"],
   notready: ["needs-a-look-nail", "var(--warning)", "Not ready yet", "Upscaler Overlay needs DAO Lib to run inside the game, and DAO Lib is off.", "Turn on DAO Lib"],
   ready: ["ready-lantern", "var(--success)", "Ready to play", "", "See your mods"],
   without: ["without-your-mods-candle", "var(--text2)", "Ready to play, without your mods", "Your mods are all off, so the game starts as it came.", "Turn mods on"],
@@ -10,16 +9,6 @@ const HEAD = {
   playing: ["play-doors-flung-open", "var(--heading)", "Starting your game", "Have a good time in Ferelden.", null],
 };
 const FLAMES = ["ready", "without"]; // the two that burn on, once their clip has played (ADR-0057 section 2)
-/* The first run: a lantern lights as each check passes (Art Pass 25). */
-const HALL = ["unlit", "one-lit", "two-lit", "three-lit"];
-const CHECKS = ["Your game", "Its documents folder", "Room for backups"];
-function hallCard(fresh) {
-  const done = S.hall === 3;
-  return `<section class="card hero" data-state="hall">${frame("card")}${ink(`mark-hall-${HALL[S.hall]}`, 80, "var(--heading)", { clip: fresh && "arrive" })}
-    <div><h2>${done ? "All set" : "Setting up"}</h2><p>${done ? "Everything DAORework needs is here." : "DAORework is looking for what it needs."}</p>
-    <ul class="checks">${CHECKS.map((c, i) => `<li data-done="${i < S.hall}">${i < S.hall ? "✓ " : ""}${c}</li>`).join("")}</ul>
-    <button class="btn main" type="button" data-act="hall">${done ? "Start the guide" : "Light the next one"}</button></div></section>`;
-}
 function headlineCard(fresh) {
   const [mark, tint, h, p, b] = HEAD[S.state], flame = FLAMES.includes(S.state) ? "idle" : "";
   const words = S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
@@ -30,9 +19,9 @@ function headlineCard(fresh) {
 }
 function heroCard(fresh) {
   if (S.state === "guide") return guideCard();
+  if (S.state === "welcome") return welcomeCard(fresh);
   if (S.state === "hall") return hallCard(fresh);
-  if (S.state === "nogame") return `<section class="card hero" data-state="nogame">${frame("card")}${place("no-game-found-yet-compass-on-a-map",
-    `<h2>No game found yet</h2><p>Show DAORework where Dragon Age: Origins is, and it will remember.</p><button class="btn main" type="button">Choose the folder</button>`)}</section>`;
+  if (S.state === "nogame") return noGameCard();
   if (S.state === "checking") return `<section class="card hero" data-state="checking">${frame("card")}<div class="seat">${emblem("history", 32, "var(--heading)", 52)}</div>
     <div><h2>Checking your game</h2><p>This takes a moment on a large install. You can carry on meanwhile.</p><div class="band" role="progressbar" aria-label="Checking your game"><span></span></div></div></section>`;
   return headlineCard(fresh);

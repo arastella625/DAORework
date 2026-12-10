@@ -21,7 +21,9 @@ function dressOwn() { // your look's accent over its base look's colours, and it
   behind.hidden = !m?.pic;
   if (!m?.pic) return;
   for (const k of Object.keys(SLIDES)) behind.style.setProperty(`--${k}`, k === "blur" ? `${m.blur}px` : m[k] / 100);
-  behind.innerHTML = `<img src="${m.pic}" alt="" style="object-fit:${m.fill ? "cover" : "contain"}"><i></i><i></i>`;
+  const img = behind.firstElementChild;
+  if (img.src !== m.pic) img.src = m.pic; // a slider dresses the window at each step
+  img.style.objectFit = m.fill ? "cover" : "contain";
 }
 
 function lookTile(key) {
@@ -32,9 +34,9 @@ function lookTile(key) {
 const choices = (of, now, name) => of.map((k) => `<option value="${k}" ${k === now ? "selected" : ""}>${name(k)}</option>`).join("");
 function lookPart() {
   const forOne = box(`<select class="field" data-for="" aria-label="The look for ${clean(S.profile)}"><option value="">Same as the rest</option>${choices(looksNow(), S.looks[S.profile], lookName)}</select>`, true);
-  return `<section class="card wal">${frame("card")}<h3>Look</h3><div class="tiles">${looksNow().map(lookTile).join("")}
+  return card("Look", `<div class="tiles">${looksNow().map(lookTile).join("")}
       ${S.mine ? "" : '<button class="tile look-tile new" type="button" data-act="new-look"><b>Make your own</b><span class="dim">Your colour, and a picture of yours behind it</span></button>'}</div>
-      ${line("", `A look for ${clean(S.profile)} alone`, "Switching to this profile changes the look too.", forOne)}</section>${worn() ? ownLook(S.mine) : ""}${headerCard()}`;
+      ${line("", `A look for ${clean(S.profile)} alone`, "Switching to this profile changes the look too.", forOne)}`) + (worn() ? ownLook(S.mine) : "") + headerCard();
 }
 function ownLook(m) {
   const swatch = (hex, name) => `<button class="swatch" type="button" style="--c:${hex || "var(--heading)"}" aria-pressed="${m.accent === hex}" aria-label="${name}" title="${name}" data-act="accent" data-hex="${hex || ""}"></button>`;
@@ -62,15 +64,16 @@ async function measure(src) {
   for (let veil = 0; veil < 95; veil += 5) {
     const lights = [];
     for (let i = 0; i < px.length; i += 4) lights.push(brightness(bg.map((b, k) => b * veil / 100 + px[i + k] * (1 - veil / 100))));
-    lights.sort((a, b) => a - b);
-    if ((text + .05) / (lights[Math.floor(lights.length * .98)] + .05) >= 4.5) return veil;
+    if (reads(text, lights)) return veil;
   }
   return 95;
 }
 async function putPicture(src) {
   const m = S.mine;
+  if (!m || !src) return;
   try { m.floor = await measure(src); } catch (e) { say("DAORework can't open that picture. Try a PNG or a JPEG."); return; }
-  m.pic = src; m.veil = Math.max(m.veil, m.floor); dress(); route();
+  m.pic = src; m.veil = Math.max(m.veil, m.floor); dress();
+  if (location.hash === "#settings") route();
 }
 const LAKE = () => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131a3a"/><stop offset=".55" stop-color="#4d5a94"/><stop offset=".62" stop-color="#c79a86"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98a94"/><stop offset="1" stop-color="#141a35"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#s)"/><circle cx="1180" cy="210" r="62" fill="#f2e8cf"/><path d="M0 620L220 400 400 540 640 330 900 560 1120 420 1330 560 1600 380V640H0Z" fill="#2b335e"/><path d="M0 640L300 520 560 620 820 540 1180 630 1600 520V660H0Z" fill="#1a2146"/><rect y="640" width="1600" height="360" fill="url(#w)"/><path d="M1110 660h140l-20 10h-100Zm-30 40h200l-30 12h-150Zm20 50h160l-30 12h-110Z" fill="#f2e8cf" opacity=".4"/></svg>`)}`;
 
@@ -83,17 +86,21 @@ function accent(hex) { S.redNote = !!hex && isRed(hex); if (!S.redNote) S.mine.a
 const LOOK_ACTS = {
   look: (t) => pickLook(t.dataset.look), accent: (t) => accent(t.dataset.hex || null),
   "new-look": () => {
+    S.redNote = false;
     S.mine = { name: "My look", base: LOOK_SAYS[S.look] ? S.look : "witch", accent: null, pic: null, floor: 0, tint: 30, veil: 45, blur: 3, fill: true };
     pickLook("mine"); view.querySelector("[data-mine=name]").select();
   },
   "try-picture": () => putPicture(LAKE()), "no-picture": () => { S.mine.pic = null; dress(); route(); },
   "drop-look": () => ask(`Delete ${lookName("mine")}`, [`Goes back to ${lookName(S.mine.base)}.`, "The picture you chose it from isn't touched."], { go: "Delete", then: () => {
     const { base } = S.mine; S.mine = null;
-    for (const p of Object.keys(S.looks)) if (S.looks[p] === "mine") delete S.looks[p];
+    for (const p of Object.keys(S.looks)) if (S.looks[p] === "mine") S.looks[p] = base;
     if (S.everywhere === "mine") S.everywhere = base;
     wear();
   } }),
 };
+function renamed() { // these words alone: drawing the page again here would swallow the click that left the field
+  for (const el of view.querySelectorAll("[data-look=mine] b, [data-for] [value=mine]")) el.textContent = lookName("mine");
+}
 document.addEventListener("input", (e) => {
   const key = e.target.dataset.slide;
   if (!key) return;
@@ -103,8 +110,8 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const { dataset: d, value } = e.target;
   if ("for" in d) { if (value) S.looks[S.profile] = value; else delete S.looks[S.profile]; wear(); }
-  if (d.mine === "name") { S.mine.name = value.trim() || "My look"; route(); }
-  if (d.mine === "base") { S.mine.base = value; wear(); }
+  if (d.mine === "name") { S.mine.name = value.trim() || "My look"; renamed(); }
+  if (d.mine === "base") { S.mine.base = value; wear(); putPicture(S.mine.pic); } // its words' colours changed, so the least veil may have
   if (d.mine === "accent") accent(value);
   if (d.mine === "fill") { S.mine.fill = e.target.checked; dressOwn(); }
   if (d.mine === "pic" && e.target.files[0]) putPicture(URL.createObjectURL(e.target.files[0]));
