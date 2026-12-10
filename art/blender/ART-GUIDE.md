@@ -76,7 +76,7 @@ The words and buttons are what a player reads first, and nobody has to look at a
      undoes what was moved by hand.
 4. **Name it in the export**, only at the sizes it shows: `MARKS`, `PLACES`, `CLIPS`, `UNDOS` or `IDLES` in
    `export_all.py`, or its list in the `export_*.py` for the kit, the crest, the pictures or the backdrops. A mark's
-   name is its collection's: *Shield: welcome (open door)* is `welcome-open-door`. A clip is also listed in `marks.blend`'s
+   name is its collection's: *Shield: welcome (open door)* is `welcome-open-door`. A clip is also in `marks.blend`'s
    `render_clips.py`. A new starter joins `render_all_marks.py`'s list too, and needs a budget in
    `audit_build.py`.
 5. **Close Blender and export**: `blender -b --factory-startup --python-exit-code 1 --python export_all.py`. Never two
