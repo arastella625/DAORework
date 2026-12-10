@@ -68,7 +68,7 @@ public sealed partial class KeepCopyViewModel : PageViewModel
             ReportSuccess(string.Empty);
             var folders = await ProfileDocuments.FoldersAsync(_getProfile, _profileName, token);
             var request = new PlanKeepCopyRequest(keepId, folders.IsSuccess ? folders.Value.Documents : null, folders.IsSuccess ? folders.Value.Install : null) { Removing = removing };
-            if ((await _plan.ExecuteAsync(request, token)).TryGetValue(out var preview, out var error))
+            if ((await Task.Run(() => _plan.ExecuteAsync(request, token), token)).TryGetValue(out var preview, out var error))
             {
                 Show(title, preview, request.DocumentsDirectory, removing is not null);
             }

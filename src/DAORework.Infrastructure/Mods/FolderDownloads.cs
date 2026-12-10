@@ -33,9 +33,11 @@ public sealed class FolderDownloads : IDownloadsFolder
 
         try
         {
-            return Result.Success<IReadOnlyList<DownloadFile>>([.. _fileSystem.DirectoryInfo.New(folder).EnumerateFiles("*", SearchOption.TopDirectoryOnly)
-                .Where(f => ModDownloadRule.IsDownload(f.Name) && IsFinished(f))
-                .Select(f => new DownloadFile(f.FullName, f.Length, f.CreationTimeUtc, f.LastWriteTimeUtc))]);
+            return Result.Success<IReadOnlyList<DownloadFile>>([
+                .. _fileSystem.DirectoryInfo.New(folder).EnumerateFiles("*", SearchOption.TopDirectoryOnly)
+                    .Where(f => ModDownloadRule.IsDownload(f.Name) && IsFinished(f))
+                    .Select(f => new DownloadFile(f.FullName, f.Length, f.CreationTimeUtc, f.LastWriteTimeUtc))
+            ]);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -64,8 +66,10 @@ public sealed class FolderDownloads : IDownloadsFolder
         Result.Failure<IReadOnlyList<string>>(new Error(DiagnosticCodes.DownloadsUnreadable, $"An archive couldn't be listed: {reason}."));
 
     private List<string> FolderNames(string folder) =>
-        [.. _fileSystem.Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-            .Select(f => _fileSystem.Path.GetRelativePath(folder, f).Replace('\\', '/'))];
+        [
+            .. _fileSystem.Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+                .Select(f => _fileSystem.Path.GetRelativePath(folder, f).Replace('\\', '/'))
+        ];
 
     private List<string> ArchiveNames(string path)
     {
