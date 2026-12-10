@@ -85,9 +85,11 @@ internal static class GateRunner
         var expected = finish ? reference.After : reference.Before;
         var recovered = InProcessCli.Run(folders.AppData, scenario.Recover(finish));
         var state = FolderState.Take(folders);
-        failure = recovered.ExitCode != 0 ? $"recover failed: {recovered.Output.Trim()}"
-            : !state.SequenceEqual(expected) ? $"recover left a mix: {FolderState.Diff(expected, state)}"
-            : string.Empty;
+        failure = recovered.ExitCode != 0
+            ? $"recover failed: {recovered.Output.Trim()}"
+            : !state.SequenceEqual(expected)
+                ? $"recover left a mix: {FolderState.Diff(expected, state)}"
+                : string.Empty;
         return failure.Length == 0 ? expected : null;
     }
 

@@ -103,6 +103,7 @@ public static class DependencyInjection
         services.AddSingleton<BackUpDeployment>();
         services.AddSingleton<RestoreDeployment>();
         services.AddSingleton<JournaledApplyRunner>();
+        services.AddSingleton<PlanHashesCheck>();
         services.AddSingleton<ApplyModPlan>();
         services.AddSingleton<RecoverModPlan>();
         services.AddSingleton<ImportMod>();

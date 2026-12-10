@@ -12,4 +12,7 @@ public sealed record PlanModChangeRequest(string DocumentsDirectory, ModChange C
 
     /// <summary>Gets the options picked in this change's preview, for mods that come with options (ADR-0053 §5).</summary>
     public IReadOnlyList<ModPick> Picks { get; init; } = [];
+
+    /// <summary>Gets the mods already on whose choices the preview shows, so a pick can be changed (ADR-0053 §7).</summary>
+    public IReadOnlyList<string> Choosing { get; init; } = [];
 }

@@ -2,6 +2,7 @@ using System.Xml;
 using System.Xml.Linq;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Safety;
 
 namespace DAORework.Core.Mods.Library;
 
@@ -13,7 +14,13 @@ public sealed record AddInManifest(string Uid, string Name)
         XElement? item;
         try
         {
-            item = XDocument.Parse(xml).Descendants("AddInItem").FirstOrDefault();
+            using var reader = XmlReader.Create(new StringReader(xml), ModXml.Settings());
+            item = XDocument.Load(reader).Descendants("AddInItem").FirstOrDefault();
+        }
+        catch (XmlException) when (ModXml.HasDoctype(xml))
+        {
+            // .NET's own words for a refused DTD tell a developer which setting to change, so a player gets these.
+            return Invalid($"its Manifest.xml {ModXml.DoctypeReason}.");
         }
         catch (XmlException exception)
         {

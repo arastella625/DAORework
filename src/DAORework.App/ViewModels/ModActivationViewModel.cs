@@ -122,10 +122,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
                 }
 
                 await ReadActiveAsync(token);
-                if (AfterChangeAsync is not null)
-                {
-                    await AfterChangeAsync(token);
-                }
+                await (AfterChangeAsync?.Invoke(token) ?? Task.CompletedTask);
 
                 if (planned is { LeftOut.Count: > 0 })
                 {
@@ -153,10 +150,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
         }
 
         await ReadActiveAsync(cancellationToken);
-        if (AfterChangeAsync is not null)
-        {
-            await AfterChangeAsync(cancellationToken);
-        }
+        await (AfterChangeAsync?.Invoke(cancellationToken) ?? Task.CompletedTask);
 
         await PlanNowAsync(planned with { Mods = [.. planned.Mods.Except([failed])], LeftOut = [.. planned.LeftOut, new LeftOutMod(failed.Title, "One of its files couldn't be placed.", error.Cause)] }, cancellationToken);
         return true;
@@ -180,6 +174,11 @@ public sealed partial class ModActivationViewModel : PageViewModel
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task RepickAsync(CancellationToken cancellationToken) =>
         _planned is { } planned ? GuardAsync(token => PlanNowAsync(planned with { Picks = Options.Picks }, token, keepShown: true), cancellationToken) : Task.CompletedTask;
+
+    /// <summary>Shows the choices of a mod that is on with what it has now, so a pick can be changed with a preview (ADR-0053 §7).</summary>
+    [RelayCommand]
+    private Task ChangeOptionsAsync(LibraryModRow mod, CancellationToken cancellationToken) =>
+        GuardAsync(token => PlanNowAsync(new PlannedChange(ModChangeKind.Activate, [mod], [], []) { ChangesOptions = true }, token), cancellationToken);
 
     [RelayCommand]
     private void CancelPlan()
@@ -234,7 +233,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
         var request = new ModChange(change.Kind, [.. change.Mods.Select(m => m.Id)]);
         var planned = (await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
-            ? await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns, Picks = change.Picks }, cancellationToken)
+            ? await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, request, folders.Install) { RestoredAddIns = change.RestoredAddIns, Picks = change.Picks, Choosing = change.ChangesOptions ? [.. change.Mods.Select(m => m.Id)] : [] }, cancellationToken), cancellationToken)
             : Result.Failure<ModActivationPlan>(error);
         if (asked != _asked || !planned.TryGetValue(out var plan, out error))
         {
@@ -251,7 +250,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
     private void Show(PlannedChange change, string documents, ModActivationPlan plan)
     {
-        var verb = change.Kind == ModChangeKind.Activate ? "Turn on" : "Turn off";
+        var verb = change.ChangesOptions ? "Change the options of" : change.Kind == ModChangeKind.Activate ? "Turn on" : "Turn off";
         Preview.Show(PlanPreview.TitleFor(verb, [.. change.Mods.Select(m => m.Title)]), plan);
         Options.Show(plan.Choices, Preview.NameOf, () => RepickCommand.Execute(null));
         LeftOut.Show(Preview, change.LeftOut, "in your Library, off");
@@ -272,7 +271,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
         ActiveModIds = [];
         if ((await DocumentsAsync(cancellationToken)).TryGetValue(out var documents, out _))
         {
-            if ((await _status.ExecuteAsync(documents, cancellationToken)).TryGetValue(out var status, out var error))
+            if ((await Task.Run(() => _status.ExecuteAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var status, out var error))
             {
                 ActiveModIds = status.Record.ActiveModIds;
             }

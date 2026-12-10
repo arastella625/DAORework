@@ -33,9 +33,11 @@ public static class ModOptions
 
         var choices = groups.Select(g => Choice(g.Folders, g.Names)).ToList();
         var shared = choices.GroupBy(c => c.Name, _names).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(_names);
-        return [.. choices
-            .Select(c => c.Name.Length == 0 || shared.Contains(c.Name) ? c with { Name = c.FileNames[0] } : c)
-            .OrderBy(c => c.Name, _names)];
+        return [
+            .. choices
+                .Select(c => c.Name.Length == 0 || shared.Contains(c.Name) ? c with { Name = c.FileNames[0] } : c)
+                .OrderBy(c => c.Name, _names)
+        ];
     }
 
     /// <summary>What the mod's page says about its choices (ADR-0053 §8). Null when it has none.</summary>

@@ -78,7 +78,7 @@ public sealed partial class LookDetailsViewModel : PageViewModel
                 }
 
                 var request = new UpdateLookRequest(Look.Id, Name, BaseTheme.Id, UseThemeAccent ? null : Accent);
-                if (!(await _updateLook.ExecuteAsync(request, token)).TryGetValue(out var saved, out var error))
+                if (!(await Task.Run(() => _updateLook.ExecuteAsync(request, token), token)).TryGetValue(out var saved, out var error))
                 {
                     ReportError(error);
                     return;

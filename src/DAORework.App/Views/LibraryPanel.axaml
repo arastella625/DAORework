@@ -95,6 +95,16 @@
                               ToolTip.Tip="Remove this mod from your Library and keep the bigger one. You'll see a preview first."
                               IsVisible="{Binding Inside, Converter={x:Static ObjectConverters.IsNotNull}}"
                               Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).KeepCopy.PlanKeepWholeCommand}" />
+                      <Button Name="ChangeOptionsButton" Content="Change options" HorizontalAlignment="Left" CommandParameter="{Binding}"
+                              ToolTip.Tip="Pick another of the options this mod comes with. You'll see a preview first."
+                              Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Activation.ChangeOptionsCommand}">
+                        <Button.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsActive" />
+                            <Binding Path="HasOptions" />
+                          </MultiBinding>
+                        </Button.IsVisible>
+                      </Button>
                       <Button Content="Open the mod's page" HorizontalAlignment="Left" CommandParameter="{Binding PageLink}"
                               IsVisible="{Binding PageLink, Converter={x:Static ObjectConverters.IsNotNull}}"
                               Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).ModPage.OpenCommand}" />

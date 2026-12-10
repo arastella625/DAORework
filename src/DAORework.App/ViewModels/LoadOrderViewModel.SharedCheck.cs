@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace DAORework.App.ViewModels;
 
-/// <summary>What <i>Combined files</i> and the cards may claim while the files mods share are still being read (P2.6-61).</summary>
+/// <content>What <i>Combined files</i> and the cards may claim while the files mods share are still being read (P2.6-61).</content>
 public sealed partial class LoadOrderViewModel
 {
     /// <summary>Gets whether <see cref="OverlapCount"/> can be believed yet.</summary>
