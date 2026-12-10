@@ -45,6 +45,9 @@ import bpy
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # Blender doesn't look beside the script it runs
+sys.dont_write_bytecode = True
+import grey_png  # noqa: E402 (it's found by the line above)
 RENDERS, EXPORT = os.path.join(HERE, "renders"), os.path.join(HERE, "export")
 PIECES = (("clasp.blend", "render_corners.py"), ("band.blend", "render_band.py"), ("marks.blend", "render_all_marks.py"),
           ("marks.blend", "render_clips.py"), ("marks.blend", "render_crest.py"),
@@ -61,23 +64,23 @@ MARKS = {
     "roundel": (("ready-lantern", "needs-a-look-nail"), (32,), ()),
     # The crest of a mod with no picture, by kind (Pass 13 and 14): a Mods row (40), a card and its About page.
     "banner": (("add-in-key", "override-hammer", "runs-in-the-game-wheel", "plain"), (40,), (96, 160)),
-    # The setup hall (Pass 25): a lantern lights as each first-run check passes; on the setup page, 80 tall (at 96 its
-    # 2x strips are over ADR-0057's budget: the wall's stone is in every frame)
-    "hall": (("unlit", "one-lit", "two-lit", "three-lit"), (), (80,)),
+    # The setup hall (Pass 25): a lantern lights as each first-run check passes; on the first run's card, 120 tall
+    "hall": (("unlit", "one-lit", "two-lit", "three-lit"), (), (120,)),
 }
 # Pass 27: where a list or a page is empty, about 120 px, the words still saying it
 PLACES = (("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks", "no-backups-yet-blank-ledger",
            "no-game-found-yet-compass-on-a-map"), (120,))
 # Pass 23's -arrive clips: the clip's render name -> (the piece it animates, the still it must end on, the plain render
-# it's shaded against, where it shows). A headline mark at 64, a Mods tile at 32, a crest in a Mods row at 40.
+# it's shaded against, where it shows). A headline mark, a Mods tile at 32, a crest in a Mods row at 40.
+HEADLINE = (96,)  # the mark on Home's card (ADR-0066 section 2)
 CLIPS = {
-    "welcome": ("mark-shield-welcome-open-door", "mark-shield-welcome-open-door", "mark-shield-plain", (64,)),
-    "ready": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", (64,)),
-    "needs-a-look": ("mark-shield-needs-a-look-nail", "mark-shield-needs-a-look-nail", "mark-shield-plain", (64,)),
+    "welcome": ("mark-shield-welcome-open-door", "mark-shield-welcome-open-door", "mark-shield-plain", (128,)),
+    "ready": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", HEADLINE),
+    "needs-a-look": ("mark-shield-needs-a-look-nail", "mark-shield-needs-a-look-nail", "mark-shield-plain", HEADLINE),
     "one-thing-first": ("mark-shield-one-thing-first-signpost", "mark-shield-one-thing-first-signpost",
-                        "mark-shield-plain", (64,)),
+                        "mark-shield-plain", HEADLINE),
     "without-your-mods": ("mark-shield-without-your-mods-candle", "mark-shield-without-your-mods-candle",
-                          "mark-shield-plain", (64,)),
+                          "mark-shield-plain", HEADLINE),
     "tile-ready": ("mark-roundel-ready-lantern", "mark-roundel-ready-lantern-small", "mark-roundel-plain-small", (32,)),
     "tile-needs-a-look": ("mark-roundel-needs-a-look-nail", "mark-roundel-needs-a-look-nail-small",
                           "mark-roundel-plain-small", (32,)),
@@ -86,22 +89,23 @@ CLIPS = {
                               "mark-banner-plain-small", (40,)),
     "crest-runs-in-the-game-wheel": ("mark-banner-runs-in-the-game-wheel", "mark-banner-runs-in-the-game-wheel-small",
                                      "mark-banner-plain-small", (40,)),
-    # Pass 25's moments: the doors on the headline card at 64, the setup hall at 80
-    "applying": ("mark-shield-applying-doors-shut", "mark-shield-applying-doors-shut", "mark-shield-plain", (64,)),
-    "applied": ("mark-shield-applied-barred-door", "mark-shield-applied-barred-door", "mark-shield-plain", (64,)),
-    "play": ("mark-shield-play-doors-flung-open", "mark-shield-play-doors-flung-open", "mark-shield-plain", (64,)),
-    "hall-one-lit": ("mark-hall-one-lit", "mark-hall-one-lit", "mark-hall-plain", (80,)),
-    "hall-two-lit": ("mark-hall-two-lit", "mark-hall-two-lit", "mark-hall-plain", (80,)),
-    "hall-three-lit": ("mark-hall-three-lit", "mark-hall-three-lit", "mark-hall-plain", (80,)),
+    # Pass 25's moments: the doors on the headline card, Play's over the whole window too (from 128), the setup hall
+    "applying": ("mark-shield-applying-doors-shut", "mark-shield-applying-doors-shut", "mark-shield-plain", HEADLINE),
+    "applied": ("mark-shield-applied-barred-door", "mark-shield-applied-barred-door", "mark-shield-plain", HEADLINE),
+    "play": ("mark-shield-play-doors-flung-open", "mark-shield-play-doors-flung-open", "mark-shield-plain",
+             HEADLINE + (128,)),
+    "hall-one-lit": ("mark-hall-one-lit", "mark-hall-one-lit", "mark-hall-plain", (120,)),
+    "hall-two-lit": ("mark-hall-two-lit", "mark-hall-two-lit", "mark-hall-plain", (120,)),
+    "hall-three-lit": ("mark-hall-three-lit", "mark-hall-three-lit", "mark-hall-plain", (120,)),
 }
 # Pass 25's -undo clip: Undo lifts the bar off the doors, ending on applying's still
 UNDOS = {"applying-undo": ("mark-shield-applying-doors-shut", "mark-shield-applying-doors-shut", "mark-shield-plain",
                            (64,))}
-# Pass 24's -idle loops (ADR-0057 section 2): the flames of the two headline marks that burn, at 64.
+# Pass 24's -idle loops (ADR-0057 section 2): the flames of the two headline marks that burn.
 IDLES = {
-    "ready-idle": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", (64,)),
+    "ready-idle": ("mark-shield-ready-lantern", "mark-shield-ready-lantern", "mark-shield-plain", HEADLINE),
     "without-your-mods-idle": ("mark-shield-without-your-mods-candle", "mark-shield-without-your-mods-candle",
-                               "mark-shield-plain", (64,)),
+                               "mark-shield-plain", HEADLINE),
 }
 CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0057's budget: frames in a clip, bytes in a 2x strip
 LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0057 section 2)
@@ -199,13 +203,9 @@ def make_mask(rgba, k, ref, w, h):
 
 
 def write_png(mask, out_name):
-    h, w = mask.shape[:2]
     path = os.path.join(EXPORT, f"{out_name}.png")
-    img = bpy.data.images.new(out_name, w, h, alpha=True)
-    img.pixels.foreach_set(np.ascontiguousarray(mask[::-1]).ravel().astype(np.float32))
-    img.filepath_raw, img.file_format = path, "PNG"
-    img.save()
-    bpy.data.images.remove(img)
+    with open(path, "wb") as f:
+        f.write(grey_png.encode(mask))
     return os.path.getsize(path)
 
 

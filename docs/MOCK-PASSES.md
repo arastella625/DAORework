@@ -67,8 +67,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **Settles**: the clips' timing; can *Play*'s moment be skipped?
 
 **Done (2026-12-09)**, on the same page:
-- **Home's picture** at 96, not the app's 64 (the owner, 2026-12-09), so the export needs the headline's clips and
-  loops at 96 too; the mock enlarges the 64's 2x strips.
+- **Home's picture** at 96, not the app's 64 (the owner, 2026-12-09), with the headline's clips and loops at 96 too
+  (Art Pass 35).
 - **Pressing *Play*** fills the window (the owner, 2026-12-09): the doors swing open as light spreads behind
   them, 2.6 seconds, and a click or any key skips it. With motion off, or in Korcari, it's always the card.
 - ***Last change*** shows the mod's own picture or crest. *Undo* asks first, on the same sheet as any change, and then
