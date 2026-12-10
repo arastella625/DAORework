@@ -26,11 +26,12 @@ function setMenu() {
 }
 const named = (mods) => mods.length > 3 ? `${mods.length} mods` : inWords(mods.map((m) => m.name));
 function wearSet(name) { // one preview, one entry in History, one Undo
-  const ids = sets()[name], on = MODS.filter((m) => !m.on && ids.includes(m.id)), off = MODS.filter((m) => m.on && !ids.includes(m.id));
+  const ids = sets()[name], keeps = (m) => ids.includes(m.id) && (m.on || !inGame(m) || !linux()); // no program goes on in Linux
+  const on = MODS.filter((m) => !m.on && keeps(m)), off = MODS.filter((m) => m.on && !keeps(m));
   change(`Switch to ${name}`, [...(on.length ? [`Turns on ${named(on)}.`] : []), ...(off.length ? [`Turns off ${named(off)}.`] : []), ...warnings(on), "Puts them in the order the set keeps.", "Your saves and settings stay as they are.", "You can undo it in History."],
     { mods: [...on, ...off], body: trust(on), picks: on.flatMap((m) => picksFor(m)), then: () => {
       const was = MODS.map((m) => [m, m.on]);
-      for (const m of MODS) m.on = ids.includes(m.id);
+      for (const m of MODS) m.on = keeps(m);
       record(`Switched to ${name}`, { was, order: S.order });
       S.order = ids; S.selected.clear(); route(); say(`Switched to ${name}.${gained(on)}`);
     } });

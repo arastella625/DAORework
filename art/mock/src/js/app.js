@@ -21,7 +21,7 @@ function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { cho
 const BUTTONS = { // what Home's headline button does
   welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
   first: takeOver, vortex: () => { location.hash = "#mods"; }, unfinished: () => settle(true),
-  notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); if (m) m.on = true; showHome("ready"); },
+  notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); const done = () => showHome("ready"); if (m) preview([m], true, () => { m.on = true; record("Turned on DAO Lib", { mods: [m], on: true }); done(); }); else done(); },
 };
 const ACTS = {
   toggle: (t) => { const m = MODS.find((x) => x.id === t.dataset.id); preview([m], !m.on); },

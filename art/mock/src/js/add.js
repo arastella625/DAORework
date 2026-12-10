@@ -6,7 +6,7 @@ const added = new Set(), waiting = () => NEW.filter((n) => !added.has(n.id)), ol
 const whatItIs = (n) => older(n) ? `Newer than the ${n.over} you have` : n.found ? "Already in your game. Adding it takes that copy over, so there's no second one." : "New";
 function addMods() {
   const row = (n) => tickLine(n.id, `<span class="grow"><b>${n.name}</b><br><span class="dim">${whatItIs(n)}</span></span>${older(n) ? box(`<select class="field" data-for-new="${n.id}" aria-label="Which ${n.over}"><option value="this">Use this one instead</option><option value="">Keep both</option></select>`, true) : ""}`, true);
-  change("Add mods", waiting().length ? ["They wait in your list, off, until you turn them on.", "Your antivirus checks each one first."] : [], { go: "Add them",
+  change("Add mods", waiting().length ? ["They wait in your list, off, until you turn them on.", linux() ? "Nothing scans them for viruses on Linux." : "Your antivirus checks each one first."] : [], { go: "Add them",
     body: `${waiting().length ? `<p class="dim">In your Downloads folder:</p>${waiting().map(row).join("")}` : '<p data-wait class="dim">Nothing new in your Downloads folder.</p>'}
       <p class="dim">Or drop files anywhere on this window. ${button("Choose a file")}</p>`, then: addThem });
 }

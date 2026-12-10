@@ -39,15 +39,22 @@ function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [..
 document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
 
 /* A mod that runs inside the game (ADR-0033 section 3): Apply waits for this tick, every time. */
-const trust = (mods) => !mods.some((m) => m.kind === "ingame") ? "" : `<p class="warn">${icon("warning", "var(--warning)")}This mod runs its own program inside the game, with the same access to your computer as you have. Your antivirus found nothing, but DAORework can't tell what it does.</p><div class="trust" data-wait>${tickLine("trust", "I trust this mod and where I got it")}</div>`;
-document.addEventListener("change", (e) => { if (e.target.id !== "trust") return; e.target.closest(".trust").toggleAttribute("data-wait", !e.target.checked); waitForPicks(); });
+const inGame = (m) => m.kind === "ingame";
+const trust = (mods, one) => mods.filter(inGame).map((m) => `<p class="warn" ${linux() ? "data-wait" : ""}>${icon("warning", "var(--warning)")}${one ? "This mod" : m.name} runs its own program inside the game, with the same access to your computer as you have. ${linux()
+  ? "Nothing scans it for viruses on Linux, so DAORework leaves it off.</p>" // ADR-0033 section 2
+  : `Your antivirus found nothing, but DAORework can't tell what it does.</p><div class="trust" data-wait>${tickLine(`trust-${m.id}`, "I trust this mod and where I got it")}</div>`}`).join("");
+document.addEventListener("change", (e) => { const tick = e.target.closest(".trust"); if (!tick) return; tick.toggleAttribute("data-wait", !e.target.checked); waitForPicks(); });
 const warnings = (mods, one) => mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`);
 function preview(mods, on, then = () => turned(mods, on)) {
+  const apart = on && mods.length > 1 ? mods.filter(inGame) : []; // each by its own switch (ADR-0033 section 3)
+  const left = apart.length && `<span class="warn">Left out: ${inWords(apart.map((m) => m.name))}. A mod that runs inside the game is turned on by its own switch.</span>`;
+  mods = mods.filter((m) => !apart.includes(m));
+  if (!mods.length) { say(left); return; }
   const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
   change(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
-    [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
-      ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
-    { mods, body: on ? trust(mods) : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
+    [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : `Takes ${one ? "its" : "their"} files back out of your game.`, ...(gains ? [gains] : []),
+      ...(left ? [left] : []), ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
+    { mods, body: on ? trust(mods, one) : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
   const pick = { ...m.pick };
