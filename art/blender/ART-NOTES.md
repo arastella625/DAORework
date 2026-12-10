@@ -1,6 +1,7 @@
 # Ornament starters
 
 Starting shapes for the medieval touch, to shape however you like. Nothing here is in the app yet.
+[ART-GUIDE.md](ART-GUIDE.md) has the rules a new piece follows.
 [ADR-0052](../../docs/adr/0052-our-own-art.md) says why these sources live in the repository and how they're exported;
 `renders/`, `export/` and backups stay out of it.
 

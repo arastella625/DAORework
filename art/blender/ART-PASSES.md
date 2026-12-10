@@ -1582,6 +1582,8 @@ The rules the passes found, on one page (`art/blender/ART-GUIDE.md`), so a new c
 - the window kit's rules (corners, repeating edges, the states), and the emblems';
 - how to add a piece: from a starter, through the export, to a sheet in every look.
 
+**Drawn up (2026-12-09)**, for the owner to read: [ART-GUIDE.md](ART-GUIDE.md), a page.
+
 ## Ideas for 1.0 (Passes 25 to 34 take them)
 Ways to make modding feel like part of the game, each tied to a moment in the app. All our own art, all calm. Taken:
 the setup hall, Sealed (as a barred door) and Play by Pass 25; the backdrops by Pass 26; empty places by Pass 27 (a
