@@ -13,9 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXPORT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "blender", "export")
 THEMES = os.path.join(HERE, "..", "..", "src", "DAORework.App", "Themes")
 OUT = os.path.join(HERE, "out")
-CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "arrange", "guide", "header", "controls", "shell", "narrow")
+CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "arrange", "pages", "guide", "header", "controls", "shell", "narrow")
 JS = ("state", "art", "emblems", "pictures", "pieces", "library", "home", "guide", "mods", "about",
-      "arrange", "overlaps", "aseprite", "header", "rest", "sheet", "shell", "app")
+      "arrange", "overlaps", "aseprite", "header", "rest", "fixes", "saves", "history", "sheet", "shell", "app")
 LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
 METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field
 TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",
@@ -50,9 +50,9 @@ def masks():
               "edge-change-banner@6", "switch-groove-gilt@26",
               "switch-knob-gilt@18", "check-box-gilt@20", "check-tick-gilt@20", "chevron-gilt@10", "tab-gilt-knot@8",
               "tab-gilt-rule@8", "crest-heater-field@48", "crest-heater-rim@48", "crest-charge-oak-leaf-stitched@48"]
-    names += ["icon-folder@20", "icon-search@20", "icon-info@20", "icon-warning@20", "icon-ok@20", "emblem-history@32"]
-    names += [f"icon-{i}@16" for i in ("undo", "warning", "opens-outside", "close")]
-    names += ["picture-one-wins-crossed-banners@24", "picture-arrange-pennants-on-a-rail@48", "radio-ring-iron@20", "radio-dot@8"]
+    names += ["icon-folder@20", "icon-search@20", "icon-info@20", "icon-warning@20", "icon-ok@20", "emblem-history@32", "emblem-saves@32"]
+    names += [f"icon-{i}@16" for i in ("undo", "warning", "opens-outside", "close", "lock")]
+    names += ["picture-one-wins-crossed-banners@24", "picture-arrange-pennants-on-a-rail@48", "radio-ring-iron@20", "radio-dot@8", "check-box-iron@20", "check-tick-iron@20"]
     names += [f"emblem-{tab}@20" for tab in ("home", "mods", "fixes", "saves", "history", "settings")]
     return names + [f"backdrop-{look}-{layer}@64" for look in ("witch", "blood", "fade")
                     for layer in ("far", "near", "air")]

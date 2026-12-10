@@ -62,7 +62,7 @@ const ARRANGE_ACTS = {
   "arrange-all": () => { S.arrangeAll = !S.arrangeAll; route(); },
   "arrange-undo": () => { S.draft = null; route(); },
   "arrange-preview": () => ask("Change the order", [...changed().map((c) => `<code>${c.file}</code> comes from <b>${c.now.name}</b>, not ${c.was.name}.`), "Nothing else in your game changes.", "You can undo it in History."],
-    { then: () => { S.order = S.draft; S.draft = null; route(); say("Changed the order."); } }),
+    { then: () => { record("Changed the order", { order: S.order }); S.order = S.draft; S.draft = null; route(); say("Changed the order."); } }),
 };
 let dragged;
 const over = (e) => dragged && e.target.closest?.(`[data-drag]:not([data-drag="${dragged}"])`);

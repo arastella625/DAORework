@@ -18,22 +18,22 @@ function gained(mods) {
   return parts.length ? ` Character creation has ${inWords(parts)}.` : uncounted ? " Adds to character creation." : "";
 }
 /* What a change will do, and Apply. opts.mods shows whose change it is; opts.picks has each choice a mod's options
-   leave (ADR-0053 section 5), and Apply waits for them all; opts.then makes the change. */
-function ask(title, points, { mods = [], picks = [], then }) {
+   leave (ADR-0053 section 5), and Apply waits for them all; opts.body is what else it asks; opts.then makes the change. */
+function ask(title, points, { mods = [], picks = [], body = "", go = "Apply", then }) {
   openSheet(`<div class="sheet-back"><div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
     <div class="ask-head">${mods.slice(0, 5).map(thumb).join("")}<h3 id="sh">${title}</h3></div>
-    ${picks.map(pickFrom).join("")}<ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul>
-    <div class="acts"><button class="btn main" type="button" data-act="apply">Apply</button><button class="btn" type="button" data-act="cancel">Cancel</button>${mods.length ? '<button class="btn quiet" type="button" data-act="files">Details</button>' : ""}</div>
+    ${body}${picks.map(pickFrom).join("")}<ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul>
+    <div class="acts"><button class="btn main" type="button" data-act="apply">${go}</button><button class="btn" type="button" data-act="cancel">Cancel</button>${mods.length ? '<button class="btn quiet" type="button" data-act="files">Details</button>' : ""}</div>
     <div class="files" id="files" hidden>${mods.map((m) => m.from).join("<br>")}</div></div></div>`);
   S.pending = then;
   waitForPicks();
-  sheet.querySelector("input:not(:checked), .btn.main:not(:disabled)").focus();
+  sheet.querySelector("input:not(:checked), [data-wait] .btn, .btn.main:not(:disabled)")?.focus();
 }
 const picksFor = (m, all) => Object.keys(m.options || {}).filter((choice) => all || !m.pick[choice]).map((choice) => ({ m, choice }));
 const pickFrom = ({ m, choice }) => `<fieldset class="choice" data-mod="${m.id}" data-of="${choice}"><legend>${choice}: pick one</legend>${m.options[choice].map((option) =>
   `<label class="radio"><input type="radio" name="${m.id}-${choice}" value="${option}" ${m.pick[choice] === option ? "checked" : ""}><span class="ring">${ink("radio-ring-iron", 20, "var(--groove)")}${ink("radio-dot", 8, "var(--heading)")}</span>${option}</label>`).join("")}</fieldset>`;
 const picked = (set) => set.querySelector(":checked")?.value;
-function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [...sheet.querySelectorAll(".choice")].some((set) => !picked(set)); }
+function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [...sheet.querySelectorAll(".choice")].some((set) => !picked(set)) || !!sheet.querySelector("[data-wait]"); }
 document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
 
 function preview(mods, on, then = () => turned(mods, on)) {
@@ -44,8 +44,9 @@ function preview(mods, on, then = () => turned(mods, on)) {
     { mods, picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
+  const pick = { ...m.pick };
   ask(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
-    { mods: [m], picks: picksFor(m, true), then: () => { route(); say(`Changed the options for ${m.name}.`); } });
+    { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
 function openSheet(html) { keep(); opener = document.activeElement; sheet.innerHTML = html; hold(); }
@@ -66,10 +67,12 @@ function dismiss() { // Escape, Cancel or a click outside: back to what was unde
 function apply() {
   const then = S.pending;
   for (const set of sheet.querySelectorAll(".choice")) MODS.find((m) => m.id === set.dataset.mod).pick[set.dataset.of] = picked(set);
-  closeSheet(); then();
+  const form = sheet.cloneNode(true); // what the sheet asked, for what comes next
+  closeSheet(); then(form);
 }
 function turned(mods, on) {
   for (const m of mods) m.on = on;
+  record(`${on ? "Turned on" : "Turned off"} ${mods.length === 1 ? mods[0].name : `${mods.length} mods`}`, { mods, on });
   S.selected.clear();
   if (on) S.order = order(S.order).filter((m) => !mods.includes(m)).map((m) => m.id); // they go last, so they win, as in the app
   S.lift = on && mods.length === 1 ? mods[0].id : null;  // a crest lifts once when its mod is turned on (ADR-0057 section 1)

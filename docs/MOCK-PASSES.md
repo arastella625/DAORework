@@ -108,11 +108,38 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 ## M4: Fixes
 - A card for each fix with its picture (Art Pass 32), what's on now, *Find the problem mod*, the last setup that worked.
 
+**Drawn (2026-12-09)**, for the owner to settle:
+- **Two cards**, the 4 GB patch and DXVK, in words alone (Art Pass 32 left the two without pictures): what it does, and
+  the switch, whose preview says what changes. DXVK has *Set up DXVK* until it's set up.
+- **On a copy from Steam** the patch has a lock and *Can't be used* in place of its switch, and says why. A switch in
+  the mock's bar, *The game is*, shows both.
+- ***When something goes wrong*** holds *Find the problem mod* and what's new since the game last worked, with *Go
+  back to those mods*.
+- **The search** (ADR-0042) shows every mod it's testing as its picture: lit while it's still on, dark while it's off
+  this round, and faint with a tick once it's ruled out. *Don't save while testing* stays in sight all the way.
+  *Check with no mods first* is a tick on its first sheet. *Forget this search* isn't drawn: it shows only when going
+  back can't be planned.
+
 ## M5: Saves
 - Backups and restore, the ledger when there are none yet.
 
+**Drawn (2026-12-09)**, for the owner to settle:
+- **How many saves aren't backed up** comes first, with *Back up now*. The kit's progress band runs while it copies,
+  and the new backup arrives at the top of the list.
+- **The list**: the sealed scroll (Art Pass 32), when, how many saves and how big, and *Keep the newest*.
+- ***Restore*** comes in 1.0 (the owner, 2026-12-09; P2.11-17). The app only makes backups today, and its saves folder
+  is only ever read. The mock's preview backs up today's saves first, and leaves newer ones where they are.
+
 ## M6: History
 - Each change with its undo mark, *Undo* and *Undo to here*, the barred door lifted (the `-undo` clip).
+
+**Drawn (2026-12-09)**, for the owner to settle:
+- **One list**, newest first and grouped by day, for mods, fixes and saves alike, with *Show* for only one of them. The
+  app has two lists today. Each still undoes on its own: undoing a mod leaves a fix made since alone.
+- **Pointing at *Undo to here*** lights every change that goes with it, and the preview names them.
+- **The bars lift** off those changes' doors one after another, and then it's undone. Home's *Last change* is the top
+  of this same list.
+- **Settles**: one list, or mods and fixes apart as they are today?
 
 ## M7: Settings
 - The looks (the four, a custom look, its own picture), *Motion*, *Sound* (greyed until its ADR), the guide again,
