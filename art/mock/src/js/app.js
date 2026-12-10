@@ -36,8 +36,7 @@ const ACTS = {
   hall: () => { if (S.hall < 3) { S.hall++; route(); } else showHome("guide"); },
   hero: () => BUTTONS[S.state](),
   play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
-  "undo-last": undoLast,
-  lift: (t) => liftBar(t.dataset.i),
+  "undo-last": () => undoTo(0), "undo-to": (t) => undoTo(+t.dataset.i), ...FIX_ACTS, ...SAVE_ACTS,
   "own-starter": () => ownHeader(STARTER()),
   look: (t) => set("look", t.dataset.look),
   nolink: (t, e) => e.preventDefault(),
@@ -64,9 +63,8 @@ function custom() {
 }
 function set(key, value) {
   choose(key, value);
-  if (S.undone && (key === "state" || key === "library")) { S.undone.on = true; S.undone = null; }
   if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = null; }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; HISTORY = past(); }
   if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
   dress(); route();
 }
@@ -92,4 +90,4 @@ window.addEventListener("hashchange", (e) => {
   closeSheet(); route();
   if (location.hash === "#mods" && from.startsWith("#mod-")) view.querySelector(`:is(.mrow, .mcard)[data-id="${from.slice(5)}"]`)?.focus(); // the same place in the list
 });
-dress(); route();
+HISTORY = past(); dress(); route();

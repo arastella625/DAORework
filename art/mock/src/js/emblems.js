@@ -18,6 +18,7 @@ const ICON_LINES = {
   "folder": '<path d="M1.5 3.5L6 3.5L7.5 5.5L14.5 5.5L14.5 13L1.5 13Z"/>',
   "opens-outside": '<path d="M8.5 2.5L2.5 2.5L2.5 13.5L13.5 13.5L13.5 7.5"/><path d="M7.5 8.5L14 2"/><path d="M10 2L14 2L14 6"/>',
   "close": '<path d="M3.5 3.5L12.5 12.5"/><path d="M12.5 3.5L3.5 12.5"/>',
+  "lock": '<path d="M3 7.5L13 7.5L13 14.5L3 14.5Z"/><path d="M5.5 7.5L5.5 5L5.69 4.04L6.23 3.23L7.04 2.69L8 2.5L8.96 2.69L9.77 3.23L10.31 4.04L10.5 5L10.5 7.5"/><circle cx="8" cy="11" r="1.2" fill="currentColor" stroke="none"/>',
   "move": '<path d="M1.5 8L10 8"/><path d="M7 5L10 8L7 11"/><path d="M13.5 3L13.5 13"/>',
 };
 const icon = (key, tint = "var(--text2)", size = 16) => S.look !== "korcari" ? ink(`icon-${key}`, size, tint)

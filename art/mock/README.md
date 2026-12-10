@@ -22,7 +22,8 @@ as another worktree's. `out/` is never committed, like `export/` (ADR-0052 §1):
 | `js/home.js`, `mods.js`, `about.js`, `arrange.js`, `overlaps.js` | Home and Mods, a part each |
 | `js/guide.js` | The cozy guide, done by hand |
 | `js/header.js`, `js/aseprite.js` | Your own art behind the header, and the reader for an `.aseprite` file |
-| `js/rest.js` | Fixes, Saves, History and Settings in short, until M4 to M7 give each its own part |
+| `js/fixes.js`, `saves.js`, `history.js`, `css/pages.css` | Fixes, Saves and History |
+| `js/rest.js` | Settings in short, until M7 gives it its own part |
 | `js/library.js`, `pictures.js`, `pieces.js`, `sheet.js` | The made-up mods, shared pieces, the preview sheet |
 
 - **The looks' colours are read from the app's themes** when it's built, so the mock can't drift from them.
