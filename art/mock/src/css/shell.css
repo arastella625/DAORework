@@ -3,8 +3,8 @@
 .hdr { min-height: 104px; }
 .quill { width: 30px; height: 30px; }
 .bar .box { width: 200px; background: var(--bg); }
-.arms { position: relative; width: 40px; height: 40px; }
-.arms .ink { position: absolute; inset: 0; }
+.arms { display: inline-block; position: relative; }
+.arms .ink { position: absolute; left: 0; top: 0; }
 
 nav.tabs { gap: 4px 22px; }
 nav.tabs a { --tab: var(--text2); position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 2px 2px 13px; border: 0; font-size: 19px; }

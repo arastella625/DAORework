@@ -24,6 +24,7 @@ as another worktree's. `out/` is never committed, like `export/` (ADR-0052 §1):
 | `js/header.js`, `js/aseprite.js` | Your own art behind the header, and the reader for an `.aseprite` file |
 | `js/fixes.js`, `saves.js`, `history.js`, `css/pages.css` | Fixes, Saves and History |
 | `js/settings.js`, `js/looks.js`, `css/settings.css` | Settings, and its looks |
+| `js/crest.js`, `js/later.js`, `css/later.css` | What comes after 1.0 |
 | `js/library.js`, `pictures.js`, `pieces.js`, `sheet.js` | The made-up mods, shared pieces, the preview sheet |
 
 - **The looks' colours are read from the app's themes** when it's built, so the mock can't drift from them.

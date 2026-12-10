@@ -1,7 +1,6 @@
 /* Mods (M3): the tiles that filter, and the list as rows or as cards. */
 const SORTS = { name: "By name", newest: "Newest first", on: "On first" };
 const SHOWS = { all: "All", on: "On", off: "Off", look: "Needs a look" };
-const SETS = { all: "Everything", looks: "Just the looks", save: "Save this as a set…" }; // after 1.0
 const questsClash = () => MODS.filter((m) => m.quests && m.on).length > 1; // two on that change the same script
 const clashes = (m) => m.on && m.quests && questsClash();
 const needsLook = (m) => !!m.warn || clashes(m);
@@ -39,8 +38,8 @@ function modsView() {
   return `<div class="tiles">${tile("addin", "Add-ins")}${tile("override", "Override mods")}${tile("ingame", "Runs in the game")}
       <a class="tile" href="#overlaps">${ink("picture-one-wins-crossed-banners", 24, "var(--text2)", { at: 32 })}<span><b>Where mods overlap</b><small>${questsClash() ? '<span class="look">1 could break quests</span>' : files ? `${files} look${files > 1 ? "s" : ""} shared` : "Nothing to settle"}</small></span></a></div>
     <section class="card">${frame("card")}
-      <div class="mods-head"><h3>Your mods</h3>${S.later === "on" ? `<label class="dim">Set ${dropdown("modset", "Set", SETS)}</label>` : ""}</div>
-      <div class="toolbar"><button class="btn" type="button">Add mods</button><button class="btn" type="button">Add a folder</button><a class="btn" href="#arrange">Arrange</a>
+      <div class="mods-head"><h3>Your mods</h3>${later() ? setMenu() : ""}</div>
+      <div class="toolbar"><button class="btn" type="button">Add mods</button><button class="btn" type="button">Add a folder</button><a class="btn" href="#arrange">Arrange</a>${later() ? button("Try it on", 'data-after data-act="try-on"') : ""}
         ${picked ? `<button class="btn main" type="button" data-act="batch">Turn on ${picked} selected</button>` : ""}</div>
       <div class="toolbar">${box(`<input class="field" type="search" id="q" placeholder="Search your mods" aria-label="Search your mods" value="${clean(S.find)}">`, false, "flex:1 1 180px")}
         ${dropdown("show", "Show", SHOWS)}${dropdown("sort", "Sort", SORTS)}
@@ -56,6 +55,6 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const key = e.target.dataset.list;
   if (!key) return;
-  if (key !== "modset" || e.target.value !== "save") S[key] = e.target.value;
+  S[key] = e.target.value;
   route();
 });

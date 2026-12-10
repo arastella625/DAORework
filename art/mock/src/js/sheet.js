@@ -36,11 +36,12 @@ const picked = (set) => set.querySelector(":checked")?.value;
 function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [...sheet.querySelectorAll(".choice")].some((set) => !picked(set)) || !!sheet.querySelector("[data-wait]"); }
 document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
 
+const warnings = (mods, one) => mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`);
 function preview(mods, on, then = () => turned(mods, on)) {
   const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
   ask(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
     [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
-      ...(on ? mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`) : []), "Nothing else in your game changes.", "You can undo it in History."],
+      ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
     { mods, picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
@@ -49,7 +50,7 @@ function changeOptions(m) {
     { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
-function openSheet(html) { keep(); opener = document.activeElement; sheet.innerHTML = html; hold(); }
+function openSheet(html) { keep(); if (!sheet.contains(document.activeElement)) opener = document.activeElement; sheet.innerHTML = html; hold(); }
 function closeSheet() {
   S.pending = null;
   if (!sheet.firstChild) return;

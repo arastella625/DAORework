@@ -11,7 +11,7 @@ function fixesView() {
       ${fixCard("4 GB patch", "Lets the game use up to 4 GB of memory, which large texture mods need.",
     steam ? `<span class="locked">${icon("lock")}Can't be used</span>` : fixSwitch("laa"),
     steam ? '<p class="dim">Steam won\'t start the game once it has this patch, so DAORework leaves yours as it is.</p>' : "")}
-      ${fixCard("DXVK", "Runs the game's graphics in a newer way, which often fixes stutter on today's computers.", F.dxvk ? fixSwitch("dxvk") : "",
+      ${linux() ? "" : fixCard("DXVK", "Runs the game's graphics in a newer way, which often fixes stutter on today's computers.", F.dxvk ? fixSwitch("dxvk") : "",
     F.dxvk ? "" : '<button class="btn" type="button" data-act="dxvk">Set up DXVK</button>')}</div>
     <h3 class="part">When something goes wrong</h3>
     <div class="two">${fixCard("Find the problem mod", "Turns off half your mods at a time, and you play to see if the problem still happens, until one is left. Everything goes back at the end.", "",

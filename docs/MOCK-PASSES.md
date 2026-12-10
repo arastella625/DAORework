@@ -184,6 +184,21 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   inside*, and Linux's words; each marked *later*.
 - **Settles**: each fits without a seventh tab.
 
+**Done (2026-12-09)**, and it all fits (the owner's word): set *After 1.0* to *Shown*, and each has a dashed line
+round it.
+- **Your crest** takes the feather's place beside the profile, and pressing it opens the crest maker. A profile's name
+  makes its first crest. The headline marks don't hang on it yet (P2.12-06).
+- **Saved sets**: *Set* at the top of Mods says which set is on. Switching is one preview, one entry in History and
+  one *Undo*. Saving, sharing and opening a set someone sent are in the same menu.
+- **Music**: one button in the header, which plays and stops it; how loud and which folder are in Settings › *This
+  window*, with *Sound*. Its button needs a small icon of our own.
+- **Nexus's downloads** show on Home under *Worth a look* as they arrive. Settings › *New downloads* has the switch.
+- **Try it on** opens from Mods, or from a mod that adds hair or faces, with that mod's choice picked. A mod that's off
+  has *Turn it on* right there. The portrait is made up until its spike (P2.12-15).
+- **Look inside** is under a mod's *Details*.
+- **Linux** (the *Runs on* switch): its own folders, no DXVK, *Not scanned*, and *Motion* follows the desktop.
+- **The companions** take the place of the guide's own drawings, so they need no room (P2.12-14).
+
 ## M10: The whole window
 - **Not drawn yet**, so drawn here: moving from Vortex, the *Combined files* card, and a change too long for the sheet.
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
