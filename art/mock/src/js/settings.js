@@ -8,27 +8,27 @@ function settingsView() {
 }
 
 function windowPart() {
-  const later = '<span class="locked">After 1.0</span>';
-  return card("This window", line("", "Motion", "Whether the pictures move. Windows' own setting decides, unless you pick.", box(`<select class="field" data-choice="motion" aria-label="Motion">${choices(Object.keys(CHOICES.motion), S.motion, (k) => CHOICES.motion[k])}</select>`, true))
-    + (S.later === "on" ? line("", "Sound", "A small sound when a mod goes on or a change is undone.", later) + line("", "Music", "Your own music, in the header.", later) : "")
+  return card("This window", line("", "Motion", `Whether the pictures move. ${linux() ? "Your desktop's" : "Windows'"} own setting decides, unless you pick.`, box(`<select class="field" data-choice="motion" aria-label="Motion">${choices(Object.keys(CHOICES.motion), S.motion, (k) => k === "follow" && linux() ? "Follow your desktop" : CHOICES.motion[k])}</select>`, true))
+    + soundLines()
     + line("", "The guide", "See the four steps to a first game again.", button("Show it again", 'data-act="guide"')));
 }
 function downloadsPart() {
   return card("New downloads", line("", "Notice mods I download", "DAORework looks in this folder and offers to add what it finds. It only reads the folder, and adds nothing until you say so.",
     sw({ id: "downloads", name: "noticing new downloads", on: S.downloads }, "downloads"))
-    + (S.downloads ? line(icon("folder", "var(--text2)", 20), "Your Downloads folder", "2 new downloads are waiting there.", button("Change folder")) : ""));
+    + (S.downloads ? line(icon("folder", "var(--text2)", 20), "Your Downloads folder", "2 new downloads are waiting there.", button("Change folder")) : "") + nexusLine());
 }
 
 /* Where the game is, for this profile */
-const GAME_AT = { other: "E:\\Games\\Dragon Age Origins", steam: "E:\\SteamLibrary\\steamapps\\common\\Dragon Age Ultimate Edition" };
+const GAME_AT = { other: "E:\\Games\\Dragon Age Origins", steam: "E:\\SteamLibrary\\steamapps\\common\\Dragon Age Ultimate Edition", linux: "~/.local/share/Steam/steamapps/common/Dragon Age Ultimate Edition" };
+const SAVES_AT = { windows: "D:\\Documents\\BioWare\\Dragon Age", linux: "~/.local/share/Steam/steamapps/compatdata/47810/pfx/…/Documents/BioWare/Dragon Age" };
 function foldersPart() {
   const lost = S.state === "nogame", change = button("Change"), ok = icon("ok", "var(--success)", 20);
   const path = (words) => `<span class="path">${words}</span>`;
   return card(`Game folders for ${clean(S.profile)}`,
-    line(lost ? icon("warning", "var(--warning)", 20) : ok, "Your game", lost ? "Not found yet." : path(GAME_AT[S.game]), lost ? button("Choose the folder") : change)
-    + line(ok, "Your saves and mods", path("D:\\Documents\\BioWare\\Dragon Age"), change)
+    line(lost ? icon("warning", "var(--warning)", 20) : ok, "Your game", lost ? "Not found yet." : path(GAME_AT[linux() ? "linux" : S.game]), lost ? button("Choose the folder") : change)
+    + line(ok, "Your saves and mods", path(SAVES_AT[linux() ? "linux" : "windows"]), change)
     + line("", "Play starts", "The launcher has the game's own settings, such as screen size.", box('<select class="field" aria-label="Play starts"><option>The game</option><option>Its launcher</option></select>', true))
-    + line("", "Moved something?", "DAORework looks on every drive, and in Steam's and GOG's own lists.", button("Find them again", 'data-act="find-folders"')));
+    + line("", "Moved something?", `DAORework looks on every drive, and in Steam's ${linux() ? "own list" : "and GOG's own lists"}.`, button("Find them again", 'data-act="find-folders"')));
 }
 
 /* What's wrong, if anything, and what to send when asking for help */

@@ -1,0 +1,23 @@
+/* What comes after 1.0 (M9), outlined so it's easy to find in the mock: the app itself wouldn't. */
+[data-after]:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--heading) 70%, transparent); outline-offset: 4px; }
+div[data-after] { padding: 0 4px; }
+.arms-button { padding: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; }
+.arms > span { position: absolute; inset: 0; }
+.sheet:has(.maker), .sheet.wide { width: min(640px, 100%); }
+.sheet-back:has(.maker), .sheet-back:has(.wide) { overflow: auto; place-items: safe center; }
+.sheet ul:empty { display: none; }
+.maker { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 22px; margin: 14px 0 18px; }
+.made { display: grid; gap: 14px; justify-items: center; align-content: start; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; }
+.pills legend { padding: 0; margin-bottom: 5px; font-size: 13px; color: var(--text2); }
+.pills button:not(.swatch) { padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 4px; background: none; cursor: pointer; font-size: 13px; }
+.pills button:not(.swatch)[aria-pressed="true"] { border-color: var(--heading); color: var(--heading); box-shadow: 0 0 0 1px var(--heading); }
+.pills .swatch { margin-right: 4px; }
+.dyes { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: end; } .dyes .btn { margin-bottom: 12px; }
+.band.part-way { display: block; max-width: 280px; margin-top: 8px; } .band.part-way span { width: 43%; animation: none; }
+.switched input[type="range"] { width: 110px; accent-color: var(--heading); }
+.try { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; margin: 14px 0 18px; }
+.try img { width: 100%; display: block; border: 1px solid var(--border-strong); border-radius: 4px; } .try .ask { margin-top: 0; }
+.inside { border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent); padding: 9px 0; } .inside summary { cursor: pointer; }
+.inside summary .dim { margin-left: 12px; } .wide > .acts { margin-top: 16px; }
+@media (max-width: 760px) { .maker, .try { grid-template-columns: minmax(0, 1fr); } .try img { max-width: 220px; margin: 0 auto; } }

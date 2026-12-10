@@ -41,7 +41,7 @@ const ACTS = {
   play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
   "undo-last": () => undoTo(0), "undo-to": (t) => undoTo(+t.dataset.i), ...FIX_ACTS, ...SAVE_ACTS,
   "own-starter": () => ownHeader(STARTER()),
-  ...LOOK_ACTS, ...SETTINGS_ACTS,
+  ...LOOK_ACTS, ...SETTINGS_ACTS, ...LATER_ACTS,
   nolink: (t, e) => e.preventDefault(),
 };
 document.addEventListener("click", (e) => {
@@ -69,6 +69,7 @@ function set(key, value) {
   choose(key, value);
   if (key === "state") { showHome(value); return; }
   if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
+  if (key === "system") { if (linux()) choose("game", "steam"); HISTORY = past(); } // Steam's copy is the one Linux runs (ADR-0031)
   if (key === "motion") S.shown = null; // as wear() does
   if (key === "library") closeSheet(); // its mod, or its change, may be gone
   dress(); route();

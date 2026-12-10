@@ -10,12 +10,13 @@ function past() { // made up, from the mods this library has
     { day: "Yesterday", time: "17:50", what: "Turned off DXVK", kind: "fixes", fix: "dxvk", on: false },
     { day: "1 December", time: "21:02", what: `Turned off ${off.name}`, mods: [off], on: false },
     { day: "28 November", time: "19:45", what: "Took over 4 mods that were already in your game" },
-  ].map((e) => ({ kind: "mods", ...e }));
+  ].filter((e) => !linux() || e.fix !== "dxvk").map((e) => ({ kind: "mods", ...e }));
 }
 function record(what, change = {}) { HISTORY.unshift({ day: "Today", time: "Just now", what, kind: "mods", ...change }); }
 function undo(e) {
   e.undone = true;
   for (const m of e.mods || []) m.on = !e.on;
+  for (const [m, on] of e.was || []) m.on = on; // a set
   if (e.fix) F[e.fix] = !e.on;
   if (e.options) e.options.pick = e.pick;
   if (e.order) S.order = e.order;

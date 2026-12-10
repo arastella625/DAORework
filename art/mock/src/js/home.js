@@ -36,7 +36,7 @@ function homeView() {
     ...(F.laa || S.game === "steam" ? [] : [["info", "--accent-text", "Turn on the 4 GB patch", "The game can use only 2 GB of memory, which large mods and texture packs run out of.", "Preview", "fix"]]),
   ];
   return `<div class="${HISTORY.length ? "home-top" : ""}">${heroCard(fresh)}${HISTORY.length ? lastCard() : ""}</div>
-    <section class="card wal">${frame("card")}<h3>Worth a look</h3>${look.map(([pic, tint, b, p, a, act]) => `<div class="row">${icon(pic, `var(${tint})`, 20)}<div class="grow"><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button" ${act ? `data-act="${act}" data-id="laa"` : ""}>${a}</button></div>`).join("")}</section>`;
+    <section class="card wal">${frame("card")}<h3>Worth a look</h3>${nexusRow()}${look.map(([pic, tint, b, p, a, act]) => `<div class="row">${icon(pic, `var(${tint})`, 20)}<div class="grow"><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button" ${act ? `data-act="${act}" data-id="laa"` : ""}>${a}</button></div>`).join("")}</section>`;
 }
 /* The last change, and its undo: the bar lifts off the doors once it's undone. */
 function lastCard() {

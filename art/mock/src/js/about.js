@@ -17,7 +17,7 @@ function adds(m) {
   const words = m.adds.uncounted ? "Adds to character creation" : addsList(m).join(" and ");
   const rows = !m.adds.uncounted ? `<details class="adds-all"><summary>See what it adds</summary><table>${addsFor(m)
     .map(([what, who, n, names]) => `<tr><th>${who}</th><td>${n} ${what}<br><span class="dim">${names}</span></td></tr>`).join("")}</table></details>` : "";
-  return `<div><div class="eyebrow">What it adds</div><p>${words}</p>${rows}</div>`;
+  return `<div><div class="eyebrow">What it adds</div><p>${words}</p>${rows}${later() && rows ? button("Try it on", `data-after data-act="try-on" data-id="${m.id}"`) : ""}</div>`;
 }
 function options(m) {
   if (!m.options) return "";
@@ -30,8 +30,8 @@ function details(m) {
   const others = [...new Set(share.flatMap((s) => s.mods).filter((x) => x !== m).map((x) => x.name))];
   const words = others.length ? `${others.join(", ")}. ${wins === share.length ? "This mod's copy is used." : wins ? `This mod's copy is used for ${wins} of ${share.length}.` : "Another mod's copy is used."}` : clashes(m) ? "Another add-in. Party Slots v2's copy is used." : "No other mod";
   return `<details class="det"><summary>Details</summary><dl class="kv"><dt>Kind</dt><dd>${KIND[m.kind]}</dd><dt>Files</dt><dd>${m.files}</dd><dt>From</dt><dd>${m.from}</dd>
-    <dt>Antivirus</dt><dd>No threats found (Microsoft Defender)</dd><dt>Shares files with</dt><dd>${words}</dd>
-    ${m.kind === "addin" ? `<dt>Priority</dt><dd>${clashes(m) ? (/Party/.test(m.name) ? "109 · wins" : "100 · loses") : "100"}</dd>` : ""}</dl></details>`;
+    <dt>Antivirus</dt><dd>${linux() ? "Not scanned" : "No threats found (Microsoft Defender)"}</dd><dt>Shares files with</dt><dd>${words}</dd>
+    ${m.kind === "addin" ? `<dt>Priority</dt><dd>${clashes(m) ? (/Party/.test(m.name) ? "109 · wins" : "100 · loses") : "100"}</dd>` : ""}</dl>${later() ? button("Look inside", `data-after data-act="inside" data-id="${m.id}"`) : ""}</details>`;
 }
 function neighbours(m) { // the mods either side of it in the list, to look through them all
   const all = listed(), at = all.indexOf(m);
