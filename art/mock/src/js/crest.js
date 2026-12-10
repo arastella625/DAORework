@@ -30,7 +30,7 @@ function makeCrest() {
   making = { ...crestOf(S.profile) };
   const pick = (of, words, swatches) => `<fieldset class="pills"><legend>${words}</legend>${Object.entries(CREST_PARTS[of]).map(([key, label]) =>
     `<button type="button" class="${swatches ? "swatch" : ""}" data-act="crest" data-of="${of}" data-key="${key}" ${swatches ? `style="--c:var(--${key})" title="${label}" aria-label="${label}"` : ""}>${swatches ? "" : label}</button>`).join("")}</fieldset>`;
-  ask(`Your crest for ${clean(S.profile)}`, [], { go: "Keep it", then: () => { CRESTS[S.profile] = making; drawShell(); document.querySelector("[data-act=my-crest]").focus(); },
+  ask(`Your crest for ${clean(S.profile)}`, [], { go: "Keep it", then: () => { CRESTS[S.profile] = making; drawShell(); route(); document.querySelector("[data-act=my-crest]")?.focus(); },
     body: `<div class="maker"><div class="made"><div id="made"></div><button class="btn" type="button" data-act="crest-again">Try another</button></div>
       <div>${pick("shape", "Shape")}${pick("pattern", "Pattern")}${pick("symbol", "Symbol")}<div class="dyes">${pick("metal", "Metal", true)}${pick("dye", "Colour", true)}<button class="btn" type="button" data-act="crest-swap">Swap them</button></div></div></div>` });
   showCrest();
