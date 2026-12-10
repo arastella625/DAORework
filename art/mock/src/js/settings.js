@@ -22,7 +22,7 @@ function downloadsPart() {
 /* Where the game is, for this profile */
 const GAME_AT = { other: "E:\\Games\\Dragon Age Origins", steam: "E:\\SteamLibrary\\steamapps\\common\\Dragon Age Ultimate Edition" };
 function foldersPart() {
-  const lost = S.state === "nogame", change = button("Change"), ok = icon("ok", "var(--success)", 20);
+  const lost = FIRST.includes(S.state), change = button("Change"), ok = icon("ok", "var(--success)", 20);
   const path = (words) => `<span class="path">${words}</span>`;
   return card(`Game folders for ${clean(S.profile)}`,
     line(lost ? icon("warning", "var(--warning)", 20) : ok, "Your game", lost ? "Not found yet." : path(GAME_AT[S.game]), lost ? button("Choose the folder") : change)
@@ -33,7 +33,7 @@ function foldersPart() {
 
 /* What's wrong, if anything, and what to send when asking for help */
 function checks() {
-  if (S.state === "nogame") return [["warning", "Your game wasn't found", "DAORework can't check anything else until it is.", button("Game folders", 'data-act="part" data-part="folders"')]];
+  if (FIRST.includes(S.state)) return [["warning", "Your game isn't found yet", "DAORework can't check anything else until it is.", button("Game folders", 'data-act="part" data-part="folders"')]];
   const look = MODS.filter((m) => m.on && m.warn), on = onCount();
   return [...look.map((m) => ["warning", m.name, m.warn, `<a class="btn" href="#mod-${m.id}">See it</a>`]),
     ...(F.laa || S.game === "steam" ? [] : [["info", "The 4 GB patch is off", "The game can use only 2 GB of memory, which large mods run out of.", '<a class="btn" href="#fixes">See Fixes</a>']]),
@@ -56,7 +56,7 @@ let checking;
 const SETTINGS_ACTS = {
   part: (t) => { S.part = t.dataset.part; route(); },
   downloads: () => { S.downloads = !S.downloads; route(); },
-  "find-folders": () => { if (S.state === "nogame") choose("state", "ready"); route(); say("Found your game, and your saves and mods."); },
+  "find-folders": () => { if (FIRST.includes(S.state)) choose("state", "ready"); route(); say("Found your game, and your saves and mods."); },
   check: () => {
     S.checking = true; route(); clearTimeout(checking);
     checking = setTimeout(() => { S.checking = false; if (location.hash !== "#settings" || S.part !== "help") return; S.checked = true; route(); S.checked = false; }, 1800);
