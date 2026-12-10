@@ -45,4 +45,3 @@ main > .status:empty { display: none; }
 .hrow[data-kind="mods"]:not([data-undone]):is(:has(.btn:is(:hover, :focus-visible)), :has(~ .hrow[data-kind="mods"] .btn:is(:hover, :focus-visible))),
 .hrow[data-kind="fixes"]:not([data-undone]):is(:has(.btn:is(:hover, :focus-visible)), :has(~ .hrow[data-kind="fixes"] .btn:is(:hover, :focus-visible))),
 .hrow[data-kind="saves"]:not([data-undone]):is(:has(.btn:is(:hover, :focus-visible)), :has(~ .hrow[data-kind="saves"] .btn:is(:hover, :focus-visible))) { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-@media (prefers-reduced-motion: reduce) { .row[data-fresh] { animation: none; } }

@@ -64,7 +64,7 @@ function custom() {
 function set(key, value) {
   choose(key, value);
   if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; HISTORY = past(); }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
   if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
   dress(); route();
 }
