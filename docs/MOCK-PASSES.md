@@ -221,6 +221,7 @@ it.
   (ADR-0033 §3). ***Turn off selected*** is beside *Turn on selected*. A long *Details* scrolls in the sheet.
 - **Checked**: every page and sheet in all four looks, with a few mods, 70 and none. The lowest contrast for words is
   4.82:1 (the main buttons; 4.5 is the floor). Every control has a name, and Tab goes down each page in order. At 150%
-  and 200%, at a phone's width and at 960 by 540, nothing is out of reach. With motion off or in Korcari, only the
-  progress band moves.
-- **Found**: check boxes took presses over 20 px only, so they now take 32 (24 is the least); the app's need the same.
+  and 200%, at a phone's width and at 720 by 480 (the window's least size), nothing is out of reach. With motion off
+  or in Korcari, only the progress band moves.
+- **Found**: the mock's check boxes took presses over 20 px only, so they now take 32, as the app's do (24 in
+  Korcari).
