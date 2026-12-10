@@ -25,14 +25,14 @@ function addThem(form) {
 }
 
 /* Mods put in the game by hand, taken over in one change (ADR-0015). */
-const HAND = ["Bright Eyes", "Old Forest", "Quiet Nights"];
+const HAND = ["Bright Eyes", "Silver Eyes", "Old Forest"], EYES = HAND.slice(0, 2); // the first of these shows
 function takeOver() {
   ask("Take over 4 mods", ["They join your other mods, so you can turn them off or undo them.", "Your game plays as it does now.", "You can undo it in History."], { go: "Take them over",
     body: `${HAND.map((name, i) => tickLine(`hand${i}`, name, true)).join("")}${tickLine("hand3", `<span class="grow">6 loose files, called ${box('<input class="field" aria-label="A name for them" value="Loose files" maxlength="30">')}</span>`, true)}
-      <div class="wins"><span class="grow" id="wins">${wins("Bright Eyes", "Better Eyes")}</span>${button("Swap", 'data-act="swap"')}</div>`,
+      <div class="wins"><span class="grow" id="wins" role="status">${wins()}</span>${button("Swap", 'data-act="swap"')}</div>`,
     then: (form) => { const n = form.querySelectorAll(".check:checked").length; if (!n) return; record(`Took over ${modCount(n)} that ${n === 1 ? "was" : "were"} already in your game`, { state: "first" }); showHome("checking"); then("ready", 2200); } });
 }
-const wins = (first, second) => `<b>${first} shows</b><span class="dim">It and ${second} change the same eyes, and the game can use only one.</span>`;
+const wins = () => `<b>${EYES[0]} shows</b><span class="dim">It and ${EYES[1]} change the same eyes, and the game can use only one.</span>`;
 
 /* A change that stopped part way (a crash, a power cut): nothing else can change until it's settled. */
 const stopped = () => HISTORY.find((e) => !e.undone);
@@ -58,13 +58,12 @@ function vortexCard() {
 function moveOn() {
   if (V.step < 2) {
     V.step++; route(); say(V.step === 1 ? "Copied 5 mods. Your game hasn't changed." : "Vortex's files are gone.");
-    view.querySelector("[data-act=vortex]").focus({ preventScroll: true });
     return;
   }
   ask("Turn on 5 mods", ["Puts your copies into your game, in the order Vortex had them.", "You can undo it in History."], {
-    then: () => { record("Moved 5 mods from Vortex", { state: "vortex" }); choose("state", "ready"); route(); say("Moved 5 mods from Vortex."); } });
+    then: () => { record("Moved 5 mods from Vortex", { state: "vortex" }); choose("state", "ready"); route(); say("Moved 5 mods from Vortex."); view.querySelector("[data-act=add]").focus({ preventScroll: true }); } });
 }
 const ADD_ACTS = {
   add: addMods, vortex: moveOn, "put-back": () => settle(false),
-  swap: () => { const w = sheet.querySelector("#wins"), hand = w.firstChild.textContent.startsWith("Bright"); w.innerHTML = hand ? wins("Better Eyes", "Bright Eyes") : wins("Bright Eyes", "Better Eyes"); },
+  swap: () => { EYES.reverse(); sheet.querySelector("#wins").innerHTML = wins(); },
 };

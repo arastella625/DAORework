@@ -27,10 +27,12 @@ function ask(title, points, { mods = [], picks = [], body = "", go = "Apply", th
     <div class="files" id="files" tabindex="0" role="region" aria-label="Details" hidden>${mods.map(filesOf).join("<br><br>")}</div></div></div>`);
   S.pending = then;
   waitForPicks();
-  sheet.querySelector("input:not(:checked), [data-wait] .btn, .btn.main:not(:disabled)")?.focus();
+  const first = "input:not(:checked, .field[value]), [data-wait] .btn, .btn.main:not(:disabled)"; // what it waits for, or the button that does it
+  (sheet.querySelector(first) || sheet.querySelector("[data-act=cancel]")).focus();
 }
 const change = (...asked) => S.state === "unfinished" ? settle(true) : ask(...asked); // one change at a time (add.js)
-const filesOf = (m) => [`<b>${m.from}</b>`, ...(m.adds && !m.adds.uncounted ? addsFor(m).flatMap((row) => row[3].split(", ")) : Array.from({ length: parseInt(m.files) || 3 }, (_, i) => `part${i + 1}`)).map((name) => `override\\DAORework\\${m.id}\\${name}.erf`)].join("<br>"); // every file it touches, made up
+const GOES = { addin: "AddIns", override: "packages/core/override/DAORework", ingame: "bin_ship" };
+const filesOf = (m) => [`<b>${m.from}</b>`, ...Array.from({ length: parseInt(m.files) }, (_, i) => `${GOES[m.kind]}/${m.id}/part${i + 1}.${inGame(m) ? "dll" : "erf"}`.replaceAll("/", linux() ? "/" : "\\"))].join("<br>"); // every file it touches, made up
 const picksFor = (m, all) => Object.keys(m.options || {}).filter((choice) => all || !m.pick[choice]).map((choice) => ({ m, choice }));
 const pickFrom = ({ m, choice }) => `<fieldset class="choice" data-mod="${m.id}" data-of="${choice}"><legend>${choice}: pick one</legend>${m.options[choice].map((option) =>
   `<label class="radio"><input type="radio" name="${m.id}-${choice}" value="${option}" ${m.pick[choice] === option ? "checked" : ""}><span class="ring">${ink("radio-ring-iron", 20, "var(--groove)")}${ink("radio-dot", 8, "var(--heading)")}</span>${option}</label>`).join("")}</fieldset>`;
