@@ -49,7 +49,7 @@ function changeOptions(m) {
     { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
-function openSheet(html) { opener = document.activeElement; sheet.innerHTML = html; hold(); }
+function openSheet(html) { keep(); opener = document.activeElement; sheet.innerHTML = html; hold(); }
 function closeSheet() {
   S.pending = null;
   if (!sheet.firstChild) return;
@@ -74,6 +74,7 @@ function turned(mods, on) {
   for (const m of mods) m.on = on;
   record(`${on ? "Turned on" : "Turned off"} ${mods.length === 1 ? mods[0].name : `${mods.length} mods`}`, { mods, on });
   S.selected.clear();
+  if (on) S.order = order(S.order).filter((m) => !mods.includes(m)).map((m) => m.id); // they go last, so they win, as in the app
   S.lift = on && mods.length === 1 ? mods[0].id : null;  // a crest lifts once when its mod is turned on (ADR-0057 section 1)
   if (!/^#(mod|overlaps)/.test(location.hash)) location.hash = "#mods";
   route(); S.lift = null;
