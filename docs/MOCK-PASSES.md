@@ -209,7 +209,7 @@ round it.
   §3's page (a sheet) and ADR-0038's docked preview (in the middle); from M7, ADR-0017's look for a
   profile (in Settings); and from M8, ADR-0051 §2's first step (done in the Hall).
 
-**Drawn (2026-12-09)**, for the owner to settle, on the same page:
+**Done (2026-12-09)**, and the whole window is settled (the owner's word), on the same page:
 - **Moving from Vortex** (ADR-0028 §3): Home says it's the one thing first, and its three steps are a card at the top
   of Mods, with a button on only the step you're at. *Purge* is the one step done in Vortex itself.
 - **Adding mods** is one sheet, from Home or Mods: every new download ticked, what each one is (new, newer than one
