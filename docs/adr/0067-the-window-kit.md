@@ -1,4 +1,4 @@
-# ADR-0059: The window kit: frames, controls, emblems and icons
+# ADR-0067: The window kit: frames, controls, emblems and icons
 
 - **Status:** Proposed
 - **Date:** 2026-12-08

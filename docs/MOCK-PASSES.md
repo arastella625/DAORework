@@ -27,7 +27,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   it's built, so it can't drift from them.
 - **Real art**: the eight headline marks with their clips and the two flames' loops, the Hall, the empty places, each
   look's backdrop drifting, the crests and roundels. The window kit's frames are on every card, sheet and the header
-  (ADR-0059), as every tab shares them; its controls, and the tabs' emblems, wait for M1.
+  (ADR-0067), as every tab shares them; its controls, and the tabs' emblems, wait for M1.
 - **ADR-0057 and ADR-0058 as written**: a clip plays when the headline changes, not each time Home shows; one loop at
   a time, so the backdrop holds still while a flame burns; *Motion: Off* and Korcari draw stills. Checked in a browser
   in every look and a custom one, with a few mods, 70 and none, at 100 and 200%, and on a phone's width.
@@ -49,7 +49,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **Settles**: emblems and words, or words only? The header's height? Where the crest and the music control sit?
 
 **Done (2026-12-09)**, on the same page:
-- **The kit's controls in every tab** (ADR-0059 §6 and §7): buttons, fields and dropdowns, switches, check boxes and
+- **The kit's controls in every tab** (ADR-0067 §6 and §7): buttons, fields and dropdowns, switches, check boxes and
   the open tab's marker, gilt, and iron on a sheet; they glow when pointed at and turn when pressed. Korcari keeps
   plain lines.
 - **The tabs** with their emblems and words (the owner, 2026-12-09).
@@ -99,7 +99,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - ***Where mods overlap*** says what to do about two mods that could break quests: turn one off. *Arrange* can't
   settle that one, as an add-in's order is its Priority.
 - **The small icons** are Art Pass 31's, in place of the mock's stand-ins, and Korcari draws them as lines
-  (ADR-0059 §9). What a mod adds is words alone.
+  (ADR-0067 §9). What a mod adds is words alone.
 - ***See what it adds*** comes in 1.0 (the owner, 2026-12-09; P2.11-16): who each hairstyle, face and colour is for, and
   its name. After 1.0, behind its switch: *Set*, for saved sets.
 - **Fixed on the way**: in the taller header, the backdrop's far layer ended in a hard line under the sky; it fades

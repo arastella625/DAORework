@@ -22,7 +22,7 @@
 @keyframes once { from { --f: 0; } to { --f: var(--k); } }
 @keyframes loop { from { --f: 0; } to { --f: var(--n); } }
 
-/* the window kit's frames (ADR-0059): a nine-slice, its edges repeated whole */
+/* the window kit's frames (ADR-0067): a nine-slice, its edges repeated whole */
 .fr { position: absolute; inset: 0; pointer-events: none; isolation: isolate; --w: 16px; --s: 16; }
 .fr.fr-sheet { --w: 24px; --s: 24; }
 .app[data-dpi="2"] .fr { --s: 32; } .app[data-dpi="2"] .fr.fr-sheet { --s: 48; }
