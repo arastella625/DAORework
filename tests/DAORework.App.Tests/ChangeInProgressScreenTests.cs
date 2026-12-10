@@ -24,11 +24,11 @@ public sealed class ChangeInProgressScreenTests : IDisposable
     {
         var (window, viewModel) = await _scenario.OpenAsync();
         var finish = new TaskCompletionSource<int>();
-        IProgress<ChangeSteps>? progress = null;
+        var started = new TaskCompletionSource<IProgress<ChangeSteps>>();
 
         var running = viewModel.Change.RunAsync("Turn on 77 mods", p =>
         {
-            progress = p;
+            started.SetResult(p);
             return finish.Task;
         });
         window.UpdateLayout();
@@ -39,7 +39,8 @@ public sealed class ChangeInProgressScreenTests : IDisposable
         Assert.False(pages.IsEnabled);
         Assert.False(viewModel.Change.HasSteps);
 
-        progress!.Report(new ChangeSteps(2300, 5675));
+        var progress = await started.Task; // The work starts off the window's thread, so it may not have begun yet (ADR-0061).
+        progress.Report(new ChangeSteps(2300, 5675));
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
 
