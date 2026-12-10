@@ -26,9 +26,8 @@ function setMenu() {
 }
 const named = (mods) => mods.length > 3 ? `${mods.length} mods` : inWords(mods.map((m) => m.name));
 function wearSet(name) { // one preview, one entry in History, one Undo
-  if (S.state === "unfinished") { settle(true); return; }
   const ids = sets()[name], on = MODS.filter((m) => !m.on && ids.includes(m.id)), off = MODS.filter((m) => m.on && !ids.includes(m.id));
-  ask(`Switch to ${name}`, [...(on.length ? [`Turns on ${named(on)}.`] : []), ...(off.length ? [`Turns off ${named(off)}.`] : []), ...warnings(on), "Puts them in the order the set keeps.", "Your saves and settings stay as they are.", "You can undo it in History."],
+  change(`Switch to ${name}`, [...(on.length ? [`Turns on ${named(on)}.`] : []), ...(off.length ? [`Turns off ${named(off)}.`] : []), ...warnings(on), "Puts them in the order the set keeps.", "Your saves and settings stay as they are.", "You can undo it in History."],
     { mods: [...on, ...off], body: trust(on), picks: on.flatMap((m) => picksFor(m)), then: () => {
       const was = MODS.map((m) => [m, m.on]);
       for (const m of MODS) m.on = ids.includes(m.id);

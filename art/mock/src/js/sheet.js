@@ -29,6 +29,7 @@ function ask(title, points, { mods = [], picks = [], body = "", go = "Apply", th
   waitForPicks();
   sheet.querySelector("input:not(:checked), [data-wait] .btn, .btn.main:not(:disabled)")?.focus();
 }
+const change = (...asked) => S.state === "unfinished" ? settle(true) : ask(...asked); // one change at a time (add.js)
 const filesOf = (m) => [`<b>${m.from}</b>`, ...(m.adds && !m.adds.uncounted ? addsFor(m).flatMap((row) => row[3].split(", ")) : Array.from({ length: parseInt(m.files) || 3 }, (_, i) => `part${i + 1}`)).map((name) => `override\\DAORework\\${m.id}\\${name}.erf`)].join("<br>"); // every file it touches, made up
 const picksFor = (m, all) => Object.keys(m.options || {}).filter((choice) => all || !m.pick[choice]).map((choice) => ({ m, choice }));
 const pickFrom = ({ m, choice }) => `<fieldset class="choice" data-mod="${m.id}" data-of="${choice}"><legend>${choice}: pick one</legend>${m.options[choice].map((option) =>
@@ -42,16 +43,15 @@ const trust = (mods) => !mods.some((m) => m.kind === "ingame") ? "" : `<p class=
 document.addEventListener("change", (e) => { if (e.target.id !== "trust") return; e.target.closest(".trust").toggleAttribute("data-wait", !e.target.checked); waitForPicks(); });
 const warnings = (mods, one) => mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`);
 function preview(mods, on, then = () => turned(mods, on)) {
-  if (S.state === "unfinished") { settle(true); return; } // one change at a time
   const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
-  ask(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
+  change(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
     [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
       ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
     { mods, body: on ? trust(mods) : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
   const pick = { ...m.pick };
-  ask(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
+  change(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
     { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after

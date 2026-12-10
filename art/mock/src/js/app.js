@@ -15,7 +15,7 @@ function route() {
   if (mod && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
-function showHome(state) { choose("state", state); S.hall = V.step = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "hall") lightHall(); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "hall") lightHall(); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
 function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { choose("state", state); route(); }, ms); } // wherever the player is by then
 
 const BUTTONS = { // what Home's headline button does
@@ -66,7 +66,7 @@ function custom() {
 function set(key, value) {
   if (key === "look") { pickLook(value); return; }
   choose(key, value);
-  if (key === "state") { showHome(value); return; }
+  if (key === "state") { V.step = 0; showHome(value); return; }
   if (key === "library") { MODS = [...LIBRARIES[value]]; added.clear(); S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
   if (key === "system" && linux()) { choose("game", "steam"); F.dxvk = false; HISTORY = HISTORY.filter(runsHere); } // Steam's copy is the one Linux runs (ADR-0031)
   if (key === "game" && value === "other") choose("system", "windows");

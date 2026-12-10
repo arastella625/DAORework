@@ -13,7 +13,7 @@ const HEAD = {
 const FLAMES = ["ready", "without"]; // the two that burn on, once their clip has played (ADR-0057 section 2)
 function headlineCard(fresh) {
   const [mark, tint, h, p, b] = HEAD[S.state], flame = FLAMES.includes(S.state) ? "idle" : "";
-  const words = S.state === "unfinished" ? `${stopped()} stopped part way. ${p}` : S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
+  const words = S.state === "unfinished" ? `${stopped()?.what || "Your last change"} stopped part way. ${p}` : S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
     : "Your game is ready as it came. Add your first mod whenever you like.";
   return `<section class="card hero" data-state="${S.state}" aria-live="polite">${frame("card")}
     <div class="seat">${ink(`mark-shield-${mark}`, 64, tint, { clip: fresh ? "arrive" : flame, then: flame, at: 96 })}</div>
@@ -54,5 +54,6 @@ function playMoment() {
   openSheet(`<div class="moment" role="status">${ink("mark-shield-play-doors-flung-open", 64, "var(--heading)", { at: 176, clip: "arrive" })}<h2>Starting your game</h2><p class="dim">Click or press any key to skip</p></div>`);
   clearTimeout(moment); moment = setTimeout(playing, 2600);
 }
-function playing() { showHome("playing"); then("ready", 4000); }
+const WAITS = ["first", "vortex", "unfinished", "notready"]; // what a game doesn't settle
+function playing() { const after = WAITS.includes(S.state) ? S.state : "ready"; showHome("playing"); then(after, 4000); }
 function skipMoment() { if (sheet.querySelector(".moment")) playing(); }

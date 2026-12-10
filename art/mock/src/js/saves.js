@@ -28,7 +28,7 @@ const SAVE_ACTS = {
   },
   restore: (t) => {
     const [when, saves] = backups()[+t.dataset.i];
-    ask(`Restore your saves from ${when.charAt(0).toLowerCase() + when.slice(1)}`, ["Backs up your saves as they are now, first.", `Puts back the ${saves} saves from then. Newer ones stay.`, "Your mods don't change.", "You can undo it in History."],
+    change(`Restore your saves from ${when.charAt(0).toLowerCase() + when.slice(1)}`, ["Backs up your saves as they are now, first.", `Puts back the ${saves} saves from then. Newer ones stay.`, "Your mods don't change.", "You can undo it in History."],
       { then: () => { backUp(); record("Restored your saves", { kind: "saves" }); route(); say("Restored your saves."); } });
   },
 };

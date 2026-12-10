@@ -6,7 +6,7 @@ const added = new Set(), waiting = () => NEW.filter((n) => !added.has(n.id)), ol
 const whatItIs = (n) => older(n) ? `Newer than the ${n.over} you have` : n.found ? "Already in your game. Adding it takes that copy over, so there's no second one." : "New";
 function addMods() {
   const row = (n) => tickLine(n.id, `<span class="grow"><b>${n.name}</b><br><span class="dim">${whatItIs(n)}</span></span>${older(n) ? box(`<select class="field" data-for-new="${n.id}" aria-label="Which ${n.over}"><option value="this">Use this one instead</option><option value="">Keep both</option></select>`, true) : ""}`, true);
-  ask("Add mods", waiting().length ? ["They wait in your list, off, until you turn them on.", "Your antivirus checks each one first."] : [], { go: "Add them",
+  change("Add mods", waiting().length ? ["They wait in your list, off, until you turn them on.", "Your antivirus checks each one first."] : [], { go: "Add them",
     body: `${waiting().length ? `<p class="dim">In your Downloads folder:</p>${waiting().map(row).join("")}` : '<p data-wait class="dim">Nothing new in your Downloads folder.</p>'}
       <p class="dim">Or drop files anywhere on this window. ${button("Choose a file")}</p>`, then: addThem });
 }
@@ -35,10 +35,14 @@ function takeOver() {
 const wins = (first, second) => `<b>${first} shows</b><span class="dim">It and ${second} change the same eyes, and the game can use only one.</span>`;
 
 /* A change that stopped part way (a crash, a power cut): nothing else can change until it's settled. */
-const stopped = () => HISTORY[0]?.what || "Your last change";
+const stopped = () => HISTORY.find((e) => !e.undone);
 function settle(finish) {
   ask(finish ? "Finish it" : "Put it back", [finish ? "Copies the files it hadn't got to." : "Puts every file back as it was before.", "Then everything can change again."], { go: finish ? "Finish it" : "Put it back",
-    then: () => { if (!finish && HISTORY[0]) undo(HISTORY[0]); showHome(finish ? "applied" : "ready"); } });
+    then: () => {
+      if (!finish && stopped()) undo(stopped());
+      showHome(finish ? "applied" : S.state === "unfinished" ? "ready" : S.state); // or what undoing it says
+      view.querySelector(".hero .btn")?.focus({ preventScroll: true });
+    } });
 }
 
 /* Moving from Vortex (ADR-0028 section 3): three steps, the middle one in Vortex itself. */
