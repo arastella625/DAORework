@@ -88,12 +88,13 @@ Phase 2.5 (release 0.3.0, the first public one) puts all of it in the window and
 by hand, `.7z` and `.rar` import, the load order and its conflicts, and mod safety checks (programs in a mod left out,
 your antivirus scans every mod, downloads compared with the known official ones). Phase 2.6 (releases 0.3.1 to 0.6.0)
 follows what real use shows: several mods at once, the six-tab window, combining hair and head mods, moving from
-Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
+Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. Phase 2.8 (release 0.7.0) installs
+mods that run inside the game, such as DAO Lib, once you say you trust them, and 0.7.0 also brings what players
+asked for on 0.6.0: *Remove from Library* and options inside a mod. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
 Linux (there is no Linux download yet) and the file-format toolkit.
 
-**Being built now: 0.7.0.** Mods that run inside the game, such as DAO Lib, add-ins that compete with each other,
-and what players asked for on 0.6.0: *Remove from Library* and options inside a mod. Most of it is on `main` already
-(see [CHANGELOG.md](CHANGELOG.md)); the rest, and what comes after on the way to 1.0, is on the
+**Being built now: 0.8.0.** A calmer window that shows what each mod gave you, with pictures, and a friendly guide to
+your first game with mods. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
 [roadmap page](https://daorework.dilly-world.net/roadmap).
 
 ## How it is built
