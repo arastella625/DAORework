@@ -184,7 +184,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   inside*, and Linux's words; each marked *later*.
 - **Settles**: each fits without a seventh tab.
 
-**Drawn (2026-12-09)**, for the owner to settle: set *After 1.0* to *Shown*, and each has a dashed line round it.
+**Done (2026-12-09)**, and it all fits (the owner's word): set *After 1.0* to *Shown*, and each has a dashed line round it.
 - **Your crest** takes the feather's place beside the profile, and pressing it opens the crest maker. A profile's name
   makes its first crest. The headline marks don't hang on it yet (P2.12-06).
 - **Saved sets**: *Set* at the top of Mods says which set is on. Switching is one preview, one entry in History and
