@@ -94,7 +94,7 @@ def rounder_than_needed():
     """Circles drawn with 48 or more points (the wheel, its hub, the key's bow, and their cords): every other
     point goes. 32 points keeps a circle round at 160 px; the shape and where it sits don't change."""
     for o in O:
-        if o.type != "CURVE" or o.library or o.get("Build: circle points halved"):
+        if o.type != "CURVE" or o.library or o.get("Build: circle points halved") or o.get("Pass 28"):  # see curves()
             continue
         cu, changed = o.data, False
         for sp in [sp for sp in cu.splines if sp.type == "POLY" and sp.use_cyclic_u and len(sp.points) >= 48]:
@@ -150,7 +150,7 @@ def roundel_boss():
 
 def curves():
     for o in O:
-        if o.type != "CURVE" or o.library:
+        if o.type != "CURVE" or o.library or o.get("Pass 28"):  # the crest is drawn rounder on purpose (28b)
             continue
         cu = o.data
         if cu.resolution_u > 6:
@@ -189,17 +189,34 @@ def render_script_skips_left_out():
     t.from_string(s)
 
 
+def stills_rebuild_the_scene():
+    """render_all_marks.py switches bodies, marks and fine detail on and off between stills. With Cycles' persistent
+    data on, a part just switched on came out black or missing now and then (2 runs in 12), and stayed so while it
+    showed. The stills rebuild the scene for each render; a clip, where only the frame changes, keeps it."""
+    t = bpy.data.texts.get("render_all_marks.py")
+    if not t or "sc.render.use_persistent_data = False" in t.as_string():
+        return
+    s, nl = t.as_string(), chr(10)
+    start, end = "sc = bpy.context.scene" + nl, 'sc.render.filepath = "//renders/mark.png"'
+    assert s.count(start) == 1 and s.count(end) == 1, "render_all_marks.py changed: update build_properly.py"
+    off = ["kept = sc.render.use_persistent_data  # a kept scene can render a part just switched on black (Pass 25)",
+           "sc.render.use_persistent_data = False", ""]
+    back = end + nl + "sc.render.use_persistent_data = kept"
+    t.from_string(s.replace(start, start + nl.join(off)).replace(end, back))
+
+
 def render_settings():
     for sc in bpy.data.scenes:
         cy = sc.cycles
         cy.device = "GPU"  # used when export_all.py finds a GPU; Cycles falls back to the CPU when there's none
         cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 4, 2, 2, 2
-        sc.render.use_persistent_data = True  # keep the scene between frames, so a clip isn't rebuilt each frame
+        sc.render.use_persistent_data = True  # keep the scene between a clip's frames (the stills turn it off)
 
 
 leave_out(UNUSED.get(FILE, ()))
 if FILE == "marks.blend":
     render_script_skips_left_out()
+    stills_rebuild_the_scene()
     roundel_boss()
     lighter_cloth()
     lighter_flat_cloth()

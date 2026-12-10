@@ -40,6 +40,7 @@ def export(load, middle, save_sizes):
         written += save_sizes(load(render), "mark", middle(render), SIZES, f"crest-charge-{charge}")
         for drawn, name in ((f"crest/stitched-{charge}", f"crest-charge-{charge}-stitched"),
                             (f"crest/stitched-{charge}-field", f"crest-banner-field-{charge}")):
-            written += save_sizes(load(f"{drawn}-small"), "mark", cloth, SMALL, name)
-            written += save_sizes(load(drawn), "mark", cloth, BIG, name)
+            under = drawn.endswith("-field")  # the cloth under its charge is black on purpose: no light gets there
+            written += save_sizes(load(f"{drawn}-small", under), "mark", cloth, SMALL, name)
+            written += save_sizes(load(drawn, under), "mark", cloth, BIG, name)
     return written

@@ -971,12 +971,53 @@ What's made, all from pieces already in the file (*rig_moments.py*, with the cur
   the bare *needs a look* nail came out black (no check caught it; the mask comparison did). Once the small Banner's
   finials came out black (the crest clip's check caught it). Each time the next run was right. Every object it has
   hit was switched on between two renders, and Pass 23's *Built properly* turned on Cycles' *persistent data*, which
-  keeps the scene between renders: the first thing to test. Until it's found, compare each export with the last good
-  one before trusting it.
+  keeps the scene between renders: the first thing to test. It was that (*The black parts, found*, below).
 - *rig_moments.py* runs *rig_idle.py* first (so all the passes before it), then makes everything tagged *Pass 25*
   again, so it can be run on top of later passes. The renderers know the Hall is wide; *render_clips.py* renders the
   undo clip after the loops.
 - Backup, on the owner's machine only: `marks.before-pass25.blend`.
+
+## The black parts, found (after Pass 25)
+Now and then a still came out with a part black or missing: the small Shield's iron rim, the Roundel's nail head, the
+bare *needs a look* nail, the small Banner's finials. A re-run was always right.
+
+**Done (2026-12-01)**. The cause is Cycles' *persistent data*, which *Built properly* turned on so a clip isn't rebuilt
+each frame. It keeps the scene between renders too, and *render_all_marks.py* switches bodies, marks and fine detail on
+and off between stills. Now and then a part just switched on was drawn black, and stayed black while it showed.
+- **Shown by rendering the stills over and over** (*render_all_marks.py*, 51 stills, nothing else running): with
+  persistent data on, 2 runs in 12 came out wrong. In one, the small Shield's rim was black in all nine small Shields;
+  in the other, the Hall's lantern panes in all four Hall stills and the small candle's handle. With it off, 15 runs in
+  15 matched a reference within 1 level in 255 (render noise). The same evening a Pass 26 export, with persistent
+  data on and no other Blender running, drew the small Shield's rim black in all 54 of its masks: 15% of each still.
+- **The fix** (*build_properly.py*, run again in place): *render_all_marks.py* turns persistent data off while it
+  renders the stills and puts it back after. The clips keep it: between a clip's frames only the frame changes, and
+  each clip opens the file again before it starts, so it starts from a fresh scene. Every clip's resting frame,
+  rendered that way 8 times over (128 starts), came out the same each time, with nothing black.
+- **What it costs**: the stills take about 34 seconds instead of 20, so a full export takes about 14 seconds longer.
+- **A check that would have caught it** (*export_all.py*): a still stops the export if more than 0.1% of its solid
+  pixels are black. In a good still at most 0.03% are (a crevice in the doors). The black parts were 0.16% (the
+  candle's handle) to 15% (the rim) and 100% (the bare nail). The Roundel's missing nail head isn't black; the clip's
+  ends-on-its-still check already catches that one.
+  The first try checked every clip frame too, and stopped all five exports on *ready*'s first frames: the lantern
+  starts unlit, its panes black on purpose (2% of the frame, 4% in the tile). A clip's frames are left to the
+  ends-on-its-still check, since the frame it rests on must match a still that is checked.
+- **Five full exports in a row**, nothing else rendering, each passing every check (352 masks, 250 to 300 seconds):
+  every still matches the reference within 1 level in 255, and the five exports' 352 masks agree within 1 level.
+  Against Pass 25's own export the same 11 masks differ in all five (*play* most, 9 levels in 142 pixels at 128 2x;
+  the Hall 3): that export was made from a copy of *marks.blend* saved differently from the one committed, so the
+  stills reference, rendered from the committed file, is the baseline.
+- To install on the owner's machine: back up `marks.blend` as `marks.before-black-parts.blend`, then replace its texts
+  *render_all_marks.py* and *render_crest.py* with this one's. *build_properly.py* does only the first. It also brings
+  eleven curves of Passes 25 and 27 down to its resolution of 6, and leaves the crest (Pass 28), rounder on purpose.
+- **Brought into the later passes (2026-12-09)**: Passes 26 to 36 were stacked beside this fix and never had it. A full
+  export with it found two more things:
+  - The check stopped on the crest's sewn charges: the cloth under each is black on purpose, as no light reaches it
+    (Pass 28). *export_crest.py* says so for those pictures alone.
+  - **The crest's kite shield had Pass 32's pictures across it.** *Pictures* stands where the kite is drawn (x 11), and
+    *render_crest.py* hid each starter by name, so not a new one. It now hides everything but the kit. No export had
+    shown it, as *export_all.py -- --no-render* had been remaking the masks from older renders.
+  - With both fixed, a full export passes every check, and its 726 masks match the last set: 26,205 of their 35 million
+    pixels differ, all but 54 of them by one or two levels in 255, and none by more than 9 (*play*, as above).
 
 ## Pass 26: A backdrop for each look
 Pass 22's atmosphere made real, behind the header only.
