@@ -203,11 +203,8 @@ it.
 - **Not drawn yet**, so drawn here: moving from Vortex, mods arriving, a change that stopped part way, and a change too
   long for the sheet. (The *Combined files* card turned out to be M3's *Where mods overlap* already.)
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
-- **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
-  from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5
-  seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it); and from M3, ADR-0050
-  §3's page (a sheet) and ADR-0038's docked preview (in the middle); from M7, ADR-0017's look for a
-  profile (in Settings); and from M8, ADR-0051 §2's first step (done in the Hall).
+- **Out of it**: [ADR-0066, *The window, made*](adr/0066-the-window-made.md), with M0 to M10's answers and every older ADR
+  they change.
 
 **Drawn (2026-12-09)**, for the owner to settle, on the same page:
 - **Moving from Vortex** (ADR-0028 §3): Home says it's the one thing first, and its three steps are a card at the top

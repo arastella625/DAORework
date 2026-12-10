@@ -805,7 +805,7 @@ anything is built.
 
 **Task IDs:** `P2.11-`.
 
-- P2.11-01 Decide it: the ADR *The window, made* (from M10, amending ADR-0026 and ADR-0050), the window kit's ADR (from
+- P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), the window kit's ADR (from
   Art Passes 29 to 31), and ADR-0056, ADR-0057, ADR-0058 and ADR-0065 accepted.
 - P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
   that reads Windows' animation setting, and the still while the window is in the background.
