@@ -67,7 +67,7 @@ const GUIDE_ACTS = {
   "guide-add": (t) => guideAdd(t.dataset.id),
   "guide-flip": (t) => {
     const m = DOWNLOADS.find((x) => x.id === t.dataset.id);
-    preview([m], !m.on, () => { const was = guideDone(2); m.on = !m.on; guideShow(!was && m.on ? 2 : null, m.on ? m.id : null); });
+    preview([m], !m.on, () => { const was = guideDone(2); m.on = !m.on; record(`${m.on ? "Turned on" : "Turned off"} ${m.name}`, { mods: [m], on: m.on }); guideShow(!was && m.on ? 2 : null, m.on ? m.id : null); });
   },
   "guide-play": () => { if (!G.open) { G.open = true; guideShow(3, "doors"); } },
 };

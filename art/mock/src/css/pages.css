@@ -38,7 +38,7 @@ main > .status:empty { display: none; }
 .day { padding: 14px 0 4px; } .day:first-child { padding-top: 0; }
 .hrow { position: relative; display: flex; gap: 16px; align-items: center; min-height: 52px; padding: 6px 8px; }
 .hrow .grow { flex: 1; min-width: 0; } .hrow b { display: block; font-weight: 600; }
-.hrow:not(.day + .hrow)::before { content: ""; position: absolute; left: 19px; top: -50%; height: 100%; width: 1px; background: var(--border-strong); }
+.hrow:not(.day + .hrow)::before { content: ""; position: absolute; left: 19px; top: calc(-50% + 12px); height: calc(100% - 24px); width: 1px; background: var(--border-strong); }
 .node { position: relative; width: 24px; min-height: 24px; display: grid; place-items: center; background: var(--surface); }
 .node:empty::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); } /* Korcari has no small doors */
 .hrow[data-undone] { opacity: .55; }

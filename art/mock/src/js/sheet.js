@@ -44,8 +44,9 @@ function preview(mods, on, then = () => turned(mods, on)) {
     { mods, picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
+  const pick = { ...m.pick };
   ask(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
-    { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`); route(); say(`Changed the options for ${m.name}.`); } });
+    { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
 function openSheet(html) { opener = document.activeElement; sheet.innerHTML = html; hold(); }
