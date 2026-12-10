@@ -23,7 +23,7 @@ as another worktree's. `out/` is never committed, like `export/` (ADR-0052 §1):
 | `js/guide.js` | The cozy guide, done by hand |
 | `js/header.js`, `js/aseprite.js` | Your own art behind the header, and the reader for an `.aseprite` file |
 | `js/fixes.js`, `saves.js`, `history.js`, `css/pages.css` | Fixes, Saves and History |
-| `js/rest.js` | Settings in short, until M7 gives it its own part |
+| `js/settings.js`, `js/looks.js`, `css/settings.css` | Settings, and its looks |
 | `js/library.js`, `pictures.js`, `pieces.js`, `sheet.js` | The made-up mods, shared pieces, the preview sheet |
 
 - **The looks' colours are read from the app's themes** when it's built, so the mock can't drift from them.

@@ -143,6 +143,20 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - The looks (the four, a custom look, its own picture), *Motion*, *Sound* (greyed until its ADR), the guide again,
   game folders, troubleshooting, new downloads.
 
+**Drawn (2026-12-09)**, for the owner to settle:
+- **Its parts down the side**, one shown at a time: *Look*, *This window*, *New downloads*, *Game folders* and
+  *Troubleshooting*. The app has one long page today.
+- **Look**: each look by its own backdrop (Art Pass 32), which changes the window at once, and a look for one profile
+  alone (ADR-0017), moved here from the profile's page. *Make your own* starts from the look that's on.
+- **A look of your own**: its name, the look it starts from, its colour (a red is refused) and a picture behind the
+  pages, which can't be veiled less than its words need (ADR-0017). It saves as you go, with no *Save* button. Then
+  the *Header* card (ADR-0065).
+- **This window**: *Motion* (ADR-0057) and the guide again. *Sound* and *Music* show only with *After 1.0*, as a
+  greyed choice nobody can press is no help in 1.0.
+- **Troubleshooting** says what's wrong first, then what's fine, with *Check again*; then *Find the problem mod*, the
+  details to paste when asking for help, and one file for a bug report. Nothing is sent.
+- **Settles**: the parts down the side, or one long page?
+
 ## M8: The first run
 - The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps, the compass on
   the map when no game is found yet.

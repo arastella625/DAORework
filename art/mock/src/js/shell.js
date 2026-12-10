@@ -41,11 +41,11 @@ document.addEventListener("submit", (e) => {
   const name = clean(document.getElementById("new-name").value).trim();
   if (!name) return;
   if (!S.profiles.includes(name)) S.profiles.push(name);
-  S.profile = name; closeSheet(); drawShell(); route();
+  S.profile = name; closeSheet(); wear();
   document.getElementById("profile").focus();
 });
 document.addEventListener("change", (e) => {
   if (e.target.id !== "profile") return;
-  if (e.target.value !== "+") { S.profile = e.target.value; return; }
+  if (e.target.value !== "+") { S.profile = e.target.value; wear(); return; }
   e.target.value = S.profile; newProfile();
 });

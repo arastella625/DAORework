@@ -10,3 +10,6 @@ const thumb = (m) => m.pics.length ? `<span class="thumb"><img src="${picture(..
   : `<span class="thumb">${crest(m, 40, S.lift === m.id ? "arrive" : null)}</span>`;
 const onCount = () => MODS.filter(m => m.on).length;
 const back = () => `<a class="back" href="#mods">← Back to your mods</a>`;
+const card = (title, rows) => `<section class="card wal">${frame("card")}<h3>${title}</h3>${rows}</section>`;
+const line = (art, title, words, end = "") => `<div class="row">${art}<div class="grow"><b>${title}</b><span class="dim">${words}</span></div>${end}</div>`;
+const button = (words, more = "") => `<button class="btn" type="button" ${more}>${words}</button>`;

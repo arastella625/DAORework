@@ -1,7 +1,8 @@
 /* A narrow page, as on a phone: the window's own narrowest is wider. Last, so it wins. */
 @media (max-width: 760px) {
-  .home-top, .about, .guide, .two, .answers { grid-template-columns: minmax(0, 1fr); }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-top, .about, .guide, .two, .answers, .settings, .own-look .pair { grid-template-columns: minmax(0, 1fr); }
+  .tiles, .settings .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rail { display: flex; flex-wrap: wrap; }
   nav.tabs { gap: 4px 16px; } nav.tabs a { font-size: 17px; }
   main { padding: 14px 14px 20px; }
   .bar label, .bar .spacer { display: none; } .bar .box { flex: 1 1 110px; width: auto; }
