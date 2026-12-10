@@ -21,7 +21,7 @@ function addThem(form) {
   say(`Added ${modCount(chosen.length)}. What's new is off until you turn it on.`);
 }
 
-/* Mods put in the game by hand, taken over in one change (ADR-0013's adoption). */
+/* Mods put in the game by hand, taken over in one change (ADR-0015). */
 const HAND = ["Bright Eyes", "Old Forest", "Quiet Nights"];
 function takeOver() {
   ask("Take over 4 mods", ["They join your other mods, so you can turn them off or undo them.", "Your game plays as it does now.", "You can undo it in History."], { go: "Take them over",
@@ -31,7 +31,7 @@ function takeOver() {
 }
 const wins = (first, second) => `<b>${first} shows</b><span class="dim">It and ${second} change the same eyes, and the game can use only one.</span>`;
 
-/* A change that stopped part way (a crash, a power cut): nothing else can change until it's settled (ADR-0012). */
+/* A change that stopped part way (a crash, a power cut): nothing else can change until it's settled. */
 const stopped = () => HISTORY[0]?.what || "Your last change";
 function settle(finish) {
   ask(finish ? "Finish it" : "Put it back", [finish ? "Copies the files it hadn't got to." : "Puts every file back as it was before.", "Then everything can change again."], { go: finish ? "Finish it" : "Put it back",
@@ -41,7 +41,7 @@ function settle(finish) {
 /* Moving from Vortex (ADR-0028 section 3): three steps, the middle one in Vortex itself. */
 const V = { step: 0 };
 const MOVES = [["Copy them", "DAORework makes its own copy of each mod. Your game doesn't change.", "Copy 5 mods"],
-  ["Purge in Vortex", "In Vortex, choose Dragon Age: Origins and press Purge on its Mods page. Then stop managing the game there.", "I've done that"],
+  ["Purge in Vortex", "In Vortex, choose Dragon Age: Origins and press Purge on its Mods page. Then stop managing the game there.", "Check again"],
   ["Turn them on", "Vortex's files are gone, and your copies are ready.", "Turn them on…"]];
 function vortexCard() {
   return card("Move from Vortex", `<p class="dim">Vortex is looking after 5 mods in your game. Three steps, and they're yours here.</p>${MOVES.map(([title, words, go], i) =>
