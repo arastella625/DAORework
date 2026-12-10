@@ -203,8 +203,8 @@ round it.
 - **Not drawn yet**, so drawn here: moving from Vortex, mods arriving, a change that stopped part way, and a change too
   long for the sheet. (The *Combined files* card turned out to be M3's *Where mods overlap* already.)
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
-- **Out of it**: [ADR-0066, *The window, made*](adr/0066-the-window-made.md), with M0 to M10's answers and every older ADR
-  they change.
+- **Out of it**: [ADR-0066, *The window, made*](adr/0066-the-window-made.md), with M0 to M10's answers and every
+  older ADR they change.
 
 **Done (2026-12-09)**, and the whole window is settled (the owner's word), on the same page:
 - **Moving from Vortex** (ADR-0028 §3): Home says it's the one thing first, and its three steps are a card at the top

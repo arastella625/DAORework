@@ -52,8 +52,9 @@ The mock (`art/mock/`) is the picture to build from. Where it and an ADR differ,
 8. **After 1.0 has its places**, all inside the six tabs: the crest beside the profile; saved sets and *Try it on* at
    the top of Mods; music in the header and *This window*; Nexus's downloads under *Worth a look*; *Look inside* under
    *Details*. Nothing in 1.0 hints at them or leaves a hole for them.
-9. **What every page keeps to**, in every look: 4.5:1 for words and 3:1 for controls; a name on every control; Tab goes
-   down the page in order; anything pressed is at least 24 by 24; all of it can be reached at 720 by 480, the window's least size. With motion off, only the progress band moves.
+9. **What every page keeps to**, in every look: 4.5:1 for words and 3:1 for controls; a name on every control; Tab
+   goes down the page in order; anything pressed is at least 24 by 24; all of it can be reached at 720 by 480, the
+   window's least size. With motion off, only the progress band moves.
 10. **Built in Phase 2.11's steps** ([ROADMAP.md](../ROADMAP.md)), each its own PR with screenshots beside the mock's.
 
 ## Consequences
