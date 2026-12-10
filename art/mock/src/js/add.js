@@ -1,10 +1,11 @@
 /* Mods on their way in (M10): added from a download, taken over from the game, or moved from Vortex. */
-const NEW = [{ id: "new-cloaks", name: "Warm Cloaks", file: "Warm Cloaks.zip", says: "New" },
-  { id: "new-hair", name: "Hair Pack 1.3", file: "Hair Pack 1.3.7z", says: "Newer than the Hair Pack you have", pick: ["Use this one instead", "Keep both"] },
-  { id: "new-camp", name: "A Bigger Camp", file: "A Bigger Camp.dazip", says: "Already in your game. Adding it takes that copy over, so there's no second one.", found: true }];
-const added = new Set(), waiting = () => NEW.filter((n) => !added.has(n.id));
+const NEW = [{ id: "new-cloaks", name: "Warm Cloaks", file: "Warm Cloaks.zip" },
+  { id: "new-hair", name: "Hair Pack 1.3", file: "Hair Pack 1.3.7z", over: "Hair Pack" },
+  { id: "new-camp", name: "A Bigger Camp", file: "A Bigger Camp.dazip", found: true }];
+const added = new Set(), waiting = () => NEW.filter((n) => !added.has(n.id)), older = (n) => MODS.find((m) => m.name === n.over);
+const whatItIs = (n) => older(n) ? `Newer than the ${n.over} you have` : n.found ? "Already in your game. Adding it takes that copy over, so there's no second one." : "New";
 function addMods() {
-  const row = (n) => tickLine(n.id, `<span class="grow"><b>${n.name}</b><br><span class="dim">${n.says}</span></span>${n.pick ? box(`<select class="field" data-for-new="${n.id}" aria-label="Which Hair Pack">${n.pick.map((p) => `<option>${p}</option>`).join("")}</select>`, true) : ""}`, true);
+  const row = (n) => tickLine(n.id, `<span class="grow"><b>${n.name}</b><br><span class="dim">${whatItIs(n)}</span></span>${older(n) ? box(`<select class="field" data-for-new="${n.id}" aria-label="Which ${n.over}"><option value="this">Use this one instead</option><option value="">Keep both</option></select>`, true) : ""}`, true);
   ask("Add mods", waiting().length ? ["They wait in your list, off, until you turn them on.", "Your antivirus checks each one first."] : [], { go: "Add them",
     body: `${waiting().length ? `<p class="dim">In your Downloads folder:</p>${waiting().map(row).join("")}` : '<p data-wait class="dim">Nothing new in your Downloads folder.</p>'}
       <p class="dim">Or drop files anywhere on this window. ${button("Choose a file")}</p>`, then: addThem });
@@ -13,8 +14,10 @@ function addThem(form) {
   const chosen = waiting().filter((n) => form.querySelector(`#${n.id}`).checked);
   for (const n of chosen) {
     added.add(n.id);
-    if (form.querySelector(`[data-for-new="${n.id}"]`)?.value === n.pick?.[0] && n.pick) continue; // in place of the one that's there
-    MODS.push({ id: n.id, name: n.name, kind: n.file.endsWith("dazip") ? "addin" : "override", on: !!n.found, adds: null, pics: [], desc: "", author: "", from: n.file, files: "12 files, 8 MB" });
+    if (form.querySelector(`[data-for-new="${n.id}"]`)?.value) continue; // in place of the one that's there
+    const m = { id: n.id, name: n.name, kind: n.file.endsWith("dazip") ? "addin" : "override", on: !!n.found, adds: null, pics: [], desc: "", author: "", from: n.file, files: "12 files, 8 MB" };
+    MODS.push(m);
+    if (n.found) record(`Took over ${n.name}`, { mods: [m], on: true });
   }
   if (!chosen.length) return;
   if (location.hash === "#mods") route(); else location.hash = "#mods";
