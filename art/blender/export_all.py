@@ -4,12 +4,11 @@ Run from anywhere (Blender must be closed, or at least not have these files open
     blender -b --factory-startup --python-exit-code 1 --python export_all.py
 Add  -- --no-render  at the end to remake the masks from the renders already in renders/, without rendering.
 It first runs audit_build.py (every drawing within its triangle budget), then renders on the GPU if there is one. It
-won't start while another Blender is running, because two on one GPU can render wrong without an error (add  -- --anyway
-to export regardless).
---python-exit-code 1 makes a failed export end with an error instead of looking like it worked.
+won't start while another Blender is running: two on one GPU can render wrong without an error (-- --anyway overrides).
+--python-exit-code 1 makes a failed export end with an error.
 
-Each .blend is opened in turn and its own render script runs, so the renders in renders/ are refreshed exactly as if
-you had pressed Run Script in each file. Nothing is saved back into the .blend files.
+Each .blend is opened in turn and its own render script runs, as if you had pressed Run Script in each file. Nothing is
+saved back into the .blend files.
 
 The masks land in export/, two PNGs per piece and size: <piece>@<size>.png and <piece>@<size>@2x.png, where size is
 how big the app shows it, in device-independent pixels (the band's is its height):
@@ -18,8 +17,7 @@ how big the app shows it, in device-independent pixels (the band's is its height
   lays it over the tint with hard light, like the clickable mock does).
 A mark shown below 48 uses its -small render (the plain body, no fine detail), from 48 up the full one, at both 1x
 and 2x. The Roundel's marks for the Mods tiles come only from its -small render. Each mark also gets
-<piece>-bare@<size>.png: the mark alone, no shield, for looks that draw it flat (Korcari, which has no shading, so a
-mark inside a shield would be just a shield).
+<piece>-bare@<size>.png: the mark alone, no shield, for looks that draw it flat (Korcari, which has no shading).
 
 Pass 23's clips (ADR-0057): marks.blend's render_clips.py renders each -arrive clip into renders/clips/, and each
 becomes one strip of masks, frame after frame left to right, <piece>@<size>-arrive.png and <piece>@<size>@2x-arrive.png.
@@ -29,14 +27,11 @@ must also last at least 3 seconds (36 frames), start on exactly its still, and f
 Pass 25's moments: the Shield's door marks (applying, applied, play) are marks like the others, with -arrive clips;
 applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
 lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
-Pass 27's pictures for empty places (Places) are written as place-<name>@120.png and @2x, and Pass 32's for the other
-pages (Pictures, by export_pictures.py) as picture-<name>; both shaded against the plain shield, no -small or -bare.
-Pass 26's backdrops (ADR-0058): atmosphere.blend's render_backdrops.py renders each look's three layers, and
-export_backdrops.py makes them backdrop-<look>-<layer>@64.png and @64@2x.png, after checking each tile's seam.
-Pass 28's crest kit: marks.blend's render_crest.py renders it, and export_crest.py writes crest-<shape>-field/-rim and
-crest-charge-<charge> at 32, 48 and 128, and the banner's sewn pairs, crest-banner-field-<charge> and
-crest-charge-<charge>-stitched (the wool alone at 32 and 48, whole at 128). Pass 29's frames, Pass 30's controls and
-Pass 31's emblems and icons: export_frames.py."""
+Pass 27's pictures for empty places (Places) are written as place-<name>@120.png and @2x, shaded against the plain
+shield, no -small or -bare. Backdrops, the crest kit, frames and other pictures: the export_*.py files beside this.
+A still with a part rendered black stops the export (more than 0.1% of its solid pixels: a crevice is black, a whole
+nail isn't). A clip's frames may be dark; the one that rests on the still is checked through the still.
+"""
 import functools
 import os
 import sys
@@ -109,6 +104,7 @@ IDLES = {
 }
 CLIP_FRAMES, CLIP_BYTES = 48, 400_000  # ADR-0057's budget: frames in a clip, bytes in a 2x strip
 LOOP_FRAMES = 36  # a loop is at least 3 seconds at 12 frames a second (ADR-0057 section 2)
+BLACK = 0.001  # a crevice can be black, a part can't: the worst good still has 0.03% of its solid pixels black
 CONTRAST = {"clasp": 1.5, "band": 2.4, "mark": 2.4}  # how strongly light and shade are kept
 LINKED = ("objects", "collections", "worlds", "materials", "node_groups", "meshes")  # what pieces link (ADR-0056)
 
@@ -162,13 +158,17 @@ def render_everything():
         exec(compile(bpy.data.texts[script].as_string(), f"{blend}:{script}", "exec"), {"__name__": "__main__"})
 
 
-def load(name):
+def load(name, dark_ok=False):
     img = bpy.data.images.load(os.path.join(RENDERS, f"{name}.png"), check_existing=False)
     w, h = img.size
     a = np.empty(w * h * 4, np.float32)
     img.pixels.foreach_get(a)
     bpy.data.images.remove(img)
-    return a.reshape(h, w, 4)[::-1].copy()
+    rgba = a.reshape(h, w, 4)[::-1].copy()
+    solid = rgba[..., 3] > 0.9  # every surface of a still is lit, if only a little
+    if not dark_ok and (rgba[..., :3].max(-1)[solid] <= 0.02).sum() > BLACK * solid.sum():
+        raise ValueError(f"renders/{name}.png has a part rendered black; render it again (ART-PASSES.md, Pass 25)")
+    return rgba
 
 
 def middle(name):
@@ -240,7 +240,7 @@ def export_clips(clips, kind):
         least = LOOP_FRAMES if kind == "idle" else 1
         if not least <= len(frames) <= CLIP_FRAMES:
             raise ValueError(f"clip {clip} has {len(frames)} frames; an -{kind} clip has {least} to {CLIP_FRAMES}")
-        renders = [load(os.path.join("clips", f)) for f in frames]
+        renders = [load(os.path.join("clips", f), True) for f in frames]
         if (np.abs(renders[rest] - load(still)).max(-1) > 0.1).any():  # it must rest on exactly the still
             raise ValueError(f"clip {clip} doesn't {'end' if rest else 'start'} on its still, renders/{still}.png")
         if kind == "idle" and not flows(renders):
