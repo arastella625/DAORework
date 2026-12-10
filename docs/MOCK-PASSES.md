@@ -215,10 +215,11 @@ round it.
 - **Adding mods** is one sheet, from Home or Mods: every new download ticked, what each one is (new, newer than one
   you have, or in your game already), and which to keep where there are two. They wait in the list, off.
 - **Taking over mods already in the game** lists them, names the loose files, and has *Swap* where two change one thing.
-- **A change that stopped part way** takes Home's headline: *Finish it* or *Put it back*. Until then, turning a mod on
-  or undoing anything asks the same.
+- **A change that stopped part way** takes Home's headline: *Finish it* or *Put it back*. Until then, any other change
+  asks the same.
 - **A mod that runs inside the game** has its warning and *I trust this mod* in the preview, never ticked already
-  (ADR-0033 §3). ***Turn off selected*** is beside *Turn on selected*. A long *Details* scrolls in the sheet.
+  (ADR-0033 §3). *Turn on selected* leaves such a mod out and says so, and on Linux it stays off.
+- ***Turn off selected*** is beside *Turn on selected*. A long *Details* scrolls in the sheet.
 - **Checked**: every page and sheet in all four looks, with a few mods, 70 and none. The lowest contrast for words is
   4.82:1 (the main buttons; 4.5 is the floor). Every control has a name, and Tab goes down each page in order. At 150%
   and 200%, at a phone's width and at 720 by 480 (the window's least size), nothing is out of reach. With motion off
