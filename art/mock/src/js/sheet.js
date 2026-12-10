@@ -73,7 +73,7 @@ function dismiss() { // Escape, Cancel or a click outside: back to what was unde
 function apply() {
   const then = S.pending;
   for (const set of sheet.querySelectorAll(".choice")) MODS.find((m) => m.id === set.dataset.mod).pick[set.dataset.of] = picked(set);
-  const form = sheet.cloneNode(true); // what the sheet asked, for what comes next
+  const form = sheet.firstElementChild; // what the sheet asked, for what comes next; a copy of it would lose a list's choice
   closeSheet(); then(form);
 }
 function turned(mods, on) {
