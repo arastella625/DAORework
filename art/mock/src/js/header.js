@@ -50,15 +50,15 @@ function paintFrame(f, seconds) {
     for (let x = -Math.round(seconds * speed / zoom) % width; x < room; x += width) ctx.drawImage(art, x, 0);
   }
 }
+const brightness = (rgb) => rgb.map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+const token = (name) => { const c = blank(1, 1).getContext("2d"); c.fillStyle = getComputedStyle(app).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
 /* How strongly to draw it behind the header's words: full, or as faint as keeps them at 4.5:1 over its brightest parts,
    in its brightest frame. */
 function readable() {
-  const light = (rgb) => rgb.map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
-  const rgb = (name) => { const c = blank(1, 1).getContext("2d"); c.fillStyle = getComputedStyle(app).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
-  const surface = rgb("--surface"), text = light(rgb("--text2")), { canvas } = own;
+  const surface = token("--surface"), text = brightness(token("--text2")), { canvas } = own;
   const reads = (px, strength) => {
     const lights = [], step = 4 * Math.ceil(px.length * S.own.times.length / 400000);
-    for (let i = 0; i < px.length; i += step) { const a = px[i + 3] / 255 * strength; lights.push(light(surface.map((s, k) => s * (1 - a) + px[i + k] * a))); }
+    for (let i = 0; i < px.length; i += step) { const a = px[i + 3] / 255 * strength; lights.push(brightness(surface.map((s, k) => s * (1 - a) + px[i + k] * a))); }
     lights.sort((a, b) => a - b);
     return (text + .05) / (lights[Math.floor(lights.length * .98)] + .05) >= 4.5;
   };

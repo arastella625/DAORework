@@ -13,9 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXPORT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "blender", "export")
 THEMES = os.path.join(HERE, "..", "..", "src", "DAORework.App", "Themes")
 OUT = os.path.join(HERE, "out")
-CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "arrange", "pages", "guide", "header", "controls", "shell", "narrow")
+CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "arrange", "pages", "guide", "header", "settings", "controls", "shell", "narrow")
 JS = ("state", "art", "emblems", "pictures", "pieces", "library", "home", "guide", "mods", "about",
-      "arrange", "overlaps", "aseprite", "header", "rest", "fixes", "saves", "history", "sheet", "shell", "app")
+      "arrange", "overlaps", "aseprite", "header", "looks", "settings", "fixes", "saves", "history", "sheet", "shell", "app")
 LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
 METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field
 TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",

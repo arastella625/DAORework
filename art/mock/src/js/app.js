@@ -39,7 +39,7 @@ const ACTS = {
   play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
   "undo-last": () => undoTo(0), "undo-to": (t) => undoTo(+t.dataset.i), ...FIX_ACTS, ...SAVE_ACTS,
   "own-starter": () => ownHeader(STARTER()),
-  look: (t) => set("look", t.dataset.look),
+  ...LOOK_ACTS, ...SETTINGS_ACTS,
   nolink: (t, e) => e.preventDefault(),
 };
 document.addEventListener("click", (e) => {
@@ -63,17 +63,18 @@ function custom() {
   for (const [k, v] of Object.entries(own)) S.look === "custom" ? app.style.setProperty(`--${k}`, v) : app.style.removeProperty(`--${k}`);
 }
 function set(key, value) {
+  if (key === "look") { pickLook(value); return; }
   choose(key, value);
   if (key === "state") { showHome(value); return; }
   if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
-  if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
+  if (key === "motion") S.shown = null; // as wear() does
   if (key === "library") closeSheet(); // its mod, or its change, may be gone
   dress(); route();
 }
 function dress() { // the window itself: its look, its size, and which of each mask's two sizes it draws
   app.dataset.look = S.look;
   document.getElementById("custom").hidden = S.look !== "custom";
-  custom();
+  custom(); dressOwn();
   app.style.zoom = S.scale / 100;
   app.parentElement.toggleAttribute("data-zoomed", S.scale !== "100");
   app.dataset.dpi = S.scale / 100 * devicePixelRatio > 1 ? 2 : 1;
