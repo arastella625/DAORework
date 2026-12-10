@@ -5,7 +5,7 @@
 - **Amends:**
   - [ADR-0026](0026-workflow-first-layout.md) §1 (the header, *Arrange*, Fixes, History and Settings), §2 (what comes
     after 1.0 has a place) and §6 (the order it's built in). Its §4 and §5 are amended by
-    [the window kit's](0059-the-window-kit.md).
+    [the window kit's](0067-the-window-kit.md).
   - [ADR-0050](0050-a-calmer-window.md) §1 (one more headline) and §3 (a mod opens as a sheet)
   - [ADR-0038](0038-rows-a-sheet-and-drag.md) (the preview is in the window's middle)
   - [ADR-0034](0034-picking-up-new-downloads.md) §5 (*New downloads* on Mods is the *Add mods* sheet)

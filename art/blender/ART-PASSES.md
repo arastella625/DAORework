@@ -1289,7 +1289,7 @@ beside today's lines, in every look and a custom one, at 100, 150 and 200%.
 - **Full strength, and the window may be busier** (the owner's word, 2026-12-08): the frames stay at full
   ornament opacity. The test becomes that the words stay what you read first, not that a squint is no busier.
 
-**29d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), *The window kit, its frames*,
+**29d, done (2026-12-08)**: [ADR-0067](../../docs/adr/0067-the-window-kit.md), *The window kit, its frames*,
 Proposed, amending ADR-0026 §4 and §5: which piece wears gilt and which iron, the masks tinted by `Heading` at full
 ornament opacity, Korcari's hairlines, the corners as drawn and the edges repeated whole as one tiled brush, the
 export's seam check, and the Kenney pack, its notice and its licence file going with P2.11-04. Passes 30 and 31 add
@@ -1309,7 +1309,7 @@ In stages:
   at today's sizes, exported at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **30c, the test**: every state told apart with motion off and in Korcari, red only for danger, at 100, 150 and
   200% (below, done);
-- **30d, added to ADR-0059** (Proposed) (below, done).
+- **30d, added to ADR-0067** (Proposed) (below, done).
 
 **30a, done (2026-12-08)**, previewed on the private *Pass 30 Controls* page: the main, plain, quiet and danger
 buttons, the switch, the check box, the radio button and the tabs, each at rest, pointed at, pressed, with the
@@ -1382,7 +1382,7 @@ shown in every state beside today's, on a gilt card and the iron preview sheet, 
   changing colour, under the bar at 150% (0.67), as today. The keyboard's ring round the switch is 0.95 of WCAG's bar
   in every look, as today: it's the window's line, the same with the kit or without.
 
-**30d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), now *The window kit, its frames and
+**30d, done (2026-12-08)**: [ADR-0067](../../docs/adr/0067-the-window-kit.md), now *The window kit, its frames and
 controls*, still Proposed. It adds each control following its frame, with a table of every control's drawing, masks
 and tints; the cuts; the states (pointed at tinted and glowing on every control, pressed as the edge turned half
 round, the keyboard's ring and Korcari as today, nothing moving); 30c's test; what P2.11-05 builds and tests; and the
@@ -1403,7 +1403,7 @@ In stages:
   at 1x and 2x by `export_all.py`, within a triangle budget (below, done);
 - **31c, the test**: each read at 16 px, no two sharing a silhouette, every tab keeping its word, in every look and
   Korcari, at 100, 150 and 200% (below, done);
-- **31d, added to ADR-0059** (Proposed) (below, done).
+- **31d, added to ADR-0067** (Proposed) (below, done).
 
 **31a, done (2026-12-08)**, previewed on the private *Pass 31 Emblems and Icons* page: the tabs and a page's title,
 every drawing at its sizes, and a card of 70 mods with its search, filter, sort, status icons, folder and close,
@@ -1445,7 +1445,7 @@ shows on, in every look and a custom one, at 100, 150 and 200%, opened headless 
   gilt drawing keeps a pixel at 3:1 against its surface within a pixel's reach (WCAG 1.4.11), or at its colour's own
   contrast where that is less, for at least 98% of its length. The bar was 90%.
 - **Korcari draws the lines**: shown flat, the wire's soft edges fell under 3:1 along its slopes at 100% (warning,
-  filter, folder and lock, 80 to 86%). Korcari keeps today's lines for the controls (ADR-0059), so it draws the same
+  filter, folder and lock, 80 to 86%). Korcari keeps today's lines for the controls (ADR-0067), so it draws the same
   drawings as crisp lines too, which pass as they are the measure.
 - **Red only for an error**, in every look and scale. **Every tab keeps its word**, and the emblems carry no name of
   their own, so a screen reader reads the word alone.
@@ -1457,7 +1457,7 @@ shows on, in every look and a custom one, at 100, 150 and 200%, opened headless 
   every look and scale. Information and error stay a round pair, as today's are, told apart by the mark inside and
   their colour. Only minus's four masks changed; the 84 are now 146 KB.
 
-**31d, done (2026-12-08)**: [ADR-0059](../../docs/adr/0059-the-window-kit.md), now *The window kit: frames,
+**31d, done (2026-12-08)**: [ADR-0067](../../docs/adr/0067-the-window-kit.md), now *The window kit: frames,
 controls, emblems and icons*, still Proposed. It adds Pass 31's findings; the emblems and icons wrought, with a table of
 every drawing's masks and tints; every tab keeping its word; *Korcari* drawing them as crisp lines; 31c's test; what
 P2.11-06 builds and tests; and the owner's choices as alternatives. **Pass 31 is done.**

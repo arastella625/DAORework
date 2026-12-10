@@ -49,7 +49,7 @@ The words and buttons are what a player reads first, and nobody has to look at a
 - **The still always wins**: motion off, *Korcari*, or the window in the background. So it must be a good picture.
 - A strip is at most 400 KB at 2x. Over it? Fewer frames or a smaller size, not a bigger limit.
 
-## The window's own parts ([ADR-0059, the window kit](../../docs/adr/0059-the-window-kit.md))
+## The window's own parts ([ADR-0067, the window kit](../../docs/adr/0067-the-window-kit.md))
 - **Gilt for what's always there** (cards, the header, tabs); **iron for what comes up for a moment** (sheets, the
   change banner). A control follows the frame it's in.
 - **Corners as drawn, edges repeated whole**, never stretched or cut. The export checks that an edge meets itself.

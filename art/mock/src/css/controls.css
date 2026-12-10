@@ -1,4 +1,4 @@
-/* The window kit's controls (ADR-0059 sections 6 and 7): each edge a nine-slice like the frames', gilt everywhere but
+/* The window kit's controls (ADR-0067 sections 6 and 7): each edge a nine-slice like the frames', gilt everywhere but
    iron on a sheet; tinted and glowing when pointed at, turned half round when pressed. Korcari keeps plain lines. */
 .app { --edge: var(--k-button-gilt-8); --edge-main: var(--k-button-main-gilt-8); --cut: 8; }
 .app .sheet { --edge: var(--k-button-iron-8); --edge-main: var(--k-button-main-iron-8); }

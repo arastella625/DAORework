@@ -1,4 +1,4 @@
-/* The six emblems as crisp lines, for Korcari (ADR-0059 section 9): the same drawings rig_emblems.py makes in wire. */
+/* The six emblems as crisp lines, for Korcari (ADR-0067 section 9): the same drawings rig_emblems.py makes in wire. */
 const EMBLEM_LINES = {
   home: '<path d="M3 15L16 4.5L19.5 1.7"/><path d="M29 15L16 4.5L12.5 1.7"/><path d="M6.5 12.5L6.5 28L25.5 28L25.5 12.5"/><path d="M13 28L13 21.5L13.23 20.35L13.88 19.38L14.85 18.73L16 18.5L17.15 18.73L18.12 19.38L18.77 20.35L19 21.5L19 28"/>',
   mods: '<path d="M7 4L24 4L24 28L7 28Z"/><path d="M10.5 4L10.5 28"/><path d="M21 14L28 14L28 18L21 18Z"/><path d="M16 12.5L18.8 16L16 19.5L13.2 16Z" fill="currentColor"/>',
