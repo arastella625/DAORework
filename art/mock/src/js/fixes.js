@@ -1,10 +1,7 @@
 /* Fixes (M4): a card for each fix, and what to do when something goes wrong. */
 const F = { laa: false, dxvk: false, search: null };
 const FIX = { laa: "the 4 GB patch", dxvk: "DXVK" };
-const FIX_DOES = {
-  laa: ["Changes a copy of the game's program, and keeps the original.", "Lets the game use up to 4 GB of memory."],
-  dxvk: ["Adds DXVK's files to your game folder.", "Runs the game's graphics in a newer way."],
-};
+const LAA_DOES = ["Changes a copy of the game's program, and keeps the original.", "Lets the game use up to 4 GB of memory."];
 const fixSwitch = (key) => `<span class="switched"><span class="dim">${F[key] ? "On" : "Off"}</span>${sw({ id: key, name: FIX[key], on: F[key] }, "fix")}</span>`;
 const fixCard = (title, words, state, end) => `<section class="card fix">${frame("card")}<div class="fix-head"><h3>${title}</h3>${state}</div><p>${words}</p>${end}</section>`;
 function fixesView() {
@@ -27,15 +24,19 @@ function lastGame() { // what's new since a game that went well (ADR-0043)
   return fixCard(title, "If your game last worked yesterday at 18:10, this is what's new since then.", "",
     `<ul>${since.map((e) => `<li>${e.what}</li>`).join("")}</ul><button class="btn" type="button" data-act="go-back">Go back to those mods</button>`);
 }
-function turnFix(key) {
-  const on = !F[key], did = `${on ? "Turned on" : "Turned off"} ${FIX[key]}`;
-  ask(`${on ? "Turn on" : "Turn off"} ${FIX[key]}`, [...(on ? FIX_DOES[key] : ["Puts the original files back."]), "You can undo it in History."],
-    { then: () => { F[key] = on; record(did, { kind: "fixes", fix: key, on }); route(); say(`${did}.`); } });
+function turnFix(key) { // DXVK's switch only turns it off: it's turned on by setting it up
+  const on = !F[key];
+  ask(`${on ? "Turn on" : "Turn off"} ${FIX[key]}`, [...(on ? LAA_DOES : ["Puts the original files back."]), "You can undo it in History."],
+    { then: () => turnedFix(key, on) });
+}
+function turnedFix(key, on) {
+  const did = `${on ? "Turned on" : "Turned off"} ${FIX[key]}`;
+  F[key] = on; record(did, { kind: "fixes", fix: key, on }); route(); say(`${did}.`);
 }
 function setUpDxvk() {
   ask("Set up DXVK", ["Nothing changes in your game folder until you apply it.", "You can undo it in History."], {
-    then: () => { F.dxvk = true; record("Turned on DXVK", { kind: "fixes", fix: "dxvk", on: true }); route(); say("Turned on DXVK."); },
-    body: `<ol class="steps"><li>Download DXVK from its project's page. <button class="btn" type="button" data-act="nothing">Open the page ${icon("opens-outside")}</button></li>
+    then: () => turnedFix("dxvk", true),
+    body: `<ol class="steps"><li>Download DXVK from its project's page. <button class="btn" type="button">Open the page ${icon("opens-outside")}</button></li>
       <li data-wait>Choose the file you downloaded. <button class="btn" type="button" data-act="chose">Choose the file</button></li></ol>` });
 }
 
@@ -103,7 +104,7 @@ function searchCard() {
     <button class="btn quiet" type="button" data-act="end">Stop, and turn everything back on</button></section>`;
 }
 const FIX_ACTS = {
-  fix: (t) => turnFix(t.dataset.id), dxvk: setUpDxvk, find: startSearch, nothing: () => {},
+  fix: (t) => turnFix(t.dataset.id), dxvk: setUpDxvk, find: startSearch,
   still: () => answered(false), gone: () => answered(true), end: () => endSearch(false), "end-without": () => endSearch(true),
   chose: (t) => {
     const li = t.closest("li");

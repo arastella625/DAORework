@@ -18,7 +18,7 @@ function backupsCard(all) {
   const keep = box(`<select class="field" data-keep aria-label="Keep the newest">${["5", "10", "25", "100"].map((n) => `<option ${n === B.keep ? "selected" : ""}>${n}</option>`).join("")}</select>`, true);
   return `<section class="card wal">${frame("card")}<div class="mods-head"><h3>Backups</h3><label class="dim keep">Keep the newest ${keep}</label></div>
     ${all.map(([when, saves, size], i) => `<div class="row" ${i === 0 && B.fresh && !still() ? 'data-fresh=""' : ""}>${ink("picture-a-backup-sealed-scroll", 24, "var(--text2)")}<div class="grow"><b>${when}</b><span class="dim">${saves} saves · ${size}</span></div>
-      <button class="btn quiet" type="button" data-act="nothing">Open folder</button><button class="btn" type="button" data-act="restore" data-i="${i}">Restore</button></div>`).join("")}</section>`;
+      <button class="btn quiet" type="button">Open folder</button><button class="btn" type="button" data-act="restore" data-i="${i}">Restore</button></div>`).join("")}</section>`;
 }
 let backing;
 const SAVE_ACTS = {
