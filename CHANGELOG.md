@@ -6,7 +6,7 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.7.0] - YYYY-MM-DD
+## [0.7.0] - 2026-12-09
 
 Mods that run inside the game, add-ins that share files, and what players asked for on 0.6.0. DAORework now installs mods such as DAO Lib that put a program beside the game's own, once you say you trust them, with the same preview, backup and *Undo* as any other mod. It says what such a mod needs, such as the 4 GB patch, and which add-in's copy the game uses when two ship the same file. Any mod can now be removed from your Library, and a mod that comes with options asks which version you want when you turn it on. The window stays free while DAORework reads, plans and changes your mods. Nothing changes in how other mods are installed, backed up or undone, and there is still no Linux download.
 
