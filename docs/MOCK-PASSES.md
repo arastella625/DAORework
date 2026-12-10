@@ -108,7 +108,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 ## M4: Fixes
 - A card for each fix with its picture (Art Pass 32), what's on now, *Find the problem mod*, the last setup that worked.
 
-**Drawn (2026-12-09)**, for the owner to settle:
+**Done (2026-12-09)**, on the same page:
 - **Two cards**, the 4 GB patch and DXVK, in words alone (Art Pass 32 left the two without pictures): what it does, and
   the switch, whose preview says what changes. DXVK has *Set up DXVK* until it's set up.
 - **On a copy from Steam** the patch has a lock and *Can't be used* in place of its switch, and says why. A switch in
@@ -123,7 +123,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 ## M5: Saves
 - Backups and restore, the ledger when there are none yet.
 
-**Drawn (2026-12-09)**, for the owner to settle:
+**Done (2026-12-09)**, on the same page:
 - **How many saves aren't backed up** comes first, with *Back up now*. The kit's progress band runs while it copies,
   and the new backup arrives at the top of the list.
 - **The list**: the sealed scroll (Art Pass 32), when, how many saves and how big, and *Keep the newest*.
@@ -133,20 +133,19 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 ## M6: History
 - Each change with its undo mark, *Undo* and *Undo to here*, the barred door lifted (the `-undo` clip).
 
-**Drawn (2026-12-09)**, for the owner to settle:
-- **One list**, newest first and grouped by day, for mods, fixes and saves alike, with *Show* for only one of them. The
+**Done (2026-12-09)**, on the same page:
+- **One list** (the owner, 2026-12-09), newest first and grouped by day, for mods, fixes and saves alike, with *Show* for only one of them. The
   app has two lists today. Each still undoes on its own: undoing a mod leaves a fix made since alone.
 - **Pointing at *Undo to here*** lights every change that goes with it, and the preview names them.
 - **The bars lift** off those changes' doors one after another, and then it's undone. Home's *Last change* is the top
   of this same list.
-- **Settles**: one list, or mods and fixes apart as they are today?
 
 ## M7: Settings
 - The looks (the four, a custom look, its own picture), *Motion*, *Sound* (greyed until its ADR), the guide again,
   game folders, troubleshooting, new downloads.
 
-**Drawn (2026-12-09)**, for the owner to settle:
-- **Its parts down the side**, one shown at a time: *Look*, *This window*, *New downloads*, *Game folders* and
+**Done (2026-12-09)**, on the same page:
+- **Its parts down the side** (the owner, 2026-12-09), one shown at a time: *Look*, *This window*, *New downloads*, *Game folders* and
   *Troubleshooting*. The app has one long page today.
 - **Look**: each look by its own backdrop (Art Pass 32), which changes the window at once, and a look for one profile
   alone (ADR-0017), moved here from the profile's page. *Make your own* starts from the look that's on.
@@ -157,7 +156,6 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   greyed choice nobody can press is no help in 1.0.
 - **Troubleshooting** says what's wrong first, then what's fine, with *Check again*; then *Find the problem mod*, the
   details to paste when asking for help, and one file for a bug report. Nothing is sent.
-- **Settles**: the parts down the side, or one long page?
 
 ## M8: The first run
 - The Welcome doors, the Hall's lanterns lighting as each check passes, the guide's four steps, the compass on
@@ -169,16 +167,15 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
     its preview); the doors that swing open on *Play*.
   - Four lanterns along the bottom, one a step. Each lights when its step is done, and pressing one goes to it.
 
-**Drawn (2026-12-09)**, for the owner to settle:
+**Done (2026-12-09)**, on the same page:
 - **One card at a time**, its picture larger over its words: the open door, the Hall, the guide. *Play* waits until
   there's a game to play.
-- **Welcome** also offers the four looks, and the window changes as one is pressed.
+- **Welcome** also offers the four looks (the owner, 2026-12-09), and the window changes as one is pressed.
 - **The Hall's lanterns** light by themselves as each check passes; then *Start the guide*.
 - **The guide starts at *Add mods***, its first lantern lit, as the Hall found the game already (ADR-0051 §2). *Find
   your game* is still there to press.
 - **No game found yet** has the compass, how to find the folder in Steam, and *Look again*.
 - **Taking over mods already in the game** shows its preview first, like any other change.
-- **Settles**: the looks on *Welcome*, or only in Settings?
 
 ## M9: Room for after 1.0
 - The crest maker, saved sets, the companions, *Try it on* (a character built from the mods' hair and faces, P2.12-15
@@ -192,4 +189,5 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
   from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5
   seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it); and from M3, ADR-0050
-  §3's page (a sheet) and ADR-0038's docked preview (in the middle).
+  §3's page (a sheet) and ADR-0038's docked preview (in the middle); from M7, ADR-0017's look for a profile (in Settings); and
+  from M8, ADR-0051 §2's first step (done in the Hall).
