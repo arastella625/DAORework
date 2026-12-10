@@ -1560,17 +1560,19 @@ Once the kit and the emblems exist: measure the whole set, then write its rules 
   background each show the still.
 
 **Sizes done (2026-12-09)**; the rest waits for the art to be in the App (P2.11-14 checks it there).
-- **Masks are saved as grey with alpha** (`grey_png.py`), two bytes a pixel where Blender saves four: the same masks went
-  from 9.8 MB to 5.5 MB. All 682 masks whose size didn't change were compared with the old: identical, but for one
-  that differs by one step of grey in 255.
+- **Masks are saved as grey with alpha** (`grey_png.py`), two bytes a pixel where Blender saves four: the same masks
+  went from 9.8 MB to 5.5 MB. All 682 masks whose size didn't change were compared with the old, pixel by pixel:
+  identical, but for about 1,000 of their 12 million pixels, a half that now rounds to the step of grey below.
 - **The clips are at the sizes the mock passes chose** (ADR-0066): the headline's at 96 and *Welcome*'s at 128, where
   they were 64; the Hall at 120, where it was 80; *Play*'s at 128 too, for its moment over the whole window. The
   renders were already big enough, so nothing was drawn again.
 - **Budgets**: every 2x strip is under ADR-0057's 400 KB; the largest is *Play*'s at 128 (388 KB), and the candle's
   loop, the longest, is 207 KB. Every backdrop is under ADR-0058's 600 KB (the largest is 340 KB).
 - **In the App**: the window's art comes to about 6.5 MB at both scales, 4.2 MB of it clips.
-- **In memory**: a clip takes 5 to 9 MB while it's on screen (the Hall's takes the most), a backdrop 3 MB.
-- **Softer at 200%**: *Play*'s moment shows at 176 from a 256 px drawing, so it's enlarged by a third there.
+- **In memory**: a clip takes 3 to 9 MB while it's on screen (the Hall's takes the most), a backdrop 3 MB.
+- **Softer at 200%**: *Play*'s moment shows at 176 from a 256 px drawing, so it's enlarged by a third there. So are the
+  first run's bookcase and compass, at 168 from 240, and the guide's crests, at 92 from 80, more than double. Sharper
+  ones need new renders, as the render is 256 px and a crest's clip is of its small drawing (P2.11-13).
 
 ## Pass 36: The art guide
 The rules the passes found, on one page (`art/blender/ART-GUIDE.md`), so a new contributor makes a piece that belongs:

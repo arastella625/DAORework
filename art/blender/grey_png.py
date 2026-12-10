@@ -1,5 +1,5 @@
 """Writes a mask as a grey PNG with alpha, two bytes a pixel. Blender saves four, as it can't save grey with alpha; the
-masks come out some 40% smaller this way, pixel for pixel the same."""
+masks come out some 40% smaller this way, and look the same."""
 import struct
 import zlib
 
@@ -21,7 +21,7 @@ def encode(mask):
 
 
 def filtered(pixels, plain=False):
-    """Each row as the difference from its neighbours that leaves least to pack, as the PNG standard suggests, or plain."""
+    """Each row as the difference from its neighbours that leaves least to pack (as PNG's standard advises), or plain."""
     height, width = pixels.shape[:2]
     up = np.zeros(width * 2, np.int16)
     for row in pixels.reshape(height, -1):
