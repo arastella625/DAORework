@@ -822,13 +822,15 @@ anything is built.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
 - P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
   every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14.
+- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR, as the saves folder is only ever
+  read today: a preview, a backup of today's saves first, and an entry in History; before P2.11-14.
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
 anything past 1.0 the mock only makes room for (M9).
 
 **Exit gate:**
-- [ ] P2.11-01 to P2.11-16 are done, and every screen matches the mock the owner settled.
+- [ ] P2.11-01 to P2.11-17 are done, and every screen matches the mock the owner settled.
 - [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
 - [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
 

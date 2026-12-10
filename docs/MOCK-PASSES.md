@@ -125,8 +125,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **How many saves aren't backed up** comes first, with *Back up now*. The kit's progress band runs while it copies,
   and the new backup arrives at the top of the list.
 - **The list**: the sealed scroll (Art Pass 32), when, how many saves and how big, and *Keep the newest*.
-- **Settles**: is ***Restore*** in 1.0? The app only makes backups, and its saves folder is only ever read, so putting
-  saves back is new and has no task. The mock's preview backs up today's saves first.
+- ***Restore*** comes in 1.0 (the owner, 2026-12-09; P2.11-17). The app only makes backups today, and its saves folder
+  is only ever read. The mock's preview backs up today's saves first, and leaves newer ones where they are.
 
 ## M6: History
 - Each change with its undo mark, *Undo* and *Undo to here*, the barred door lifted (the `-undo` clip).
