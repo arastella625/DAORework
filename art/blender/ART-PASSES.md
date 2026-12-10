@@ -1006,8 +1006,9 @@ and off between stills. Now and then a part just switched on was drawn black, an
   Against Pass 25's own export the same 11 masks differ in all five (*play* most, 9 levels in 142 pixels at 128 2x;
   the Hall 3): that export was made from a copy of *marks.blend* saved differently from the one committed, so the
   stills reference, rendered from the committed file, is the baseline.
-- To install on the owner's machine: back up `marks.blend` as `marks.before-black-parts.blend`, then run
-  *build_properly.py* on it in place. It changes only *render_all_marks.py*, and does nothing on a second run.
+- To install on the owner's machine: back up `marks.blend` as `marks.before-black-parts.blend`, then replace its texts
+  *render_all_marks.py* and *render_crest.py* with this one's. *build_properly.py* does only the first. It also brings
+  eleven curves of Passes 25 and 27 down to its resolution of 6, and leaves the crest (Pass 28), rounder on purpose.
 - **Brought into the later passes (2026-12-09)**: Passes 26 to 36 were stacked beside this fix and never had it. A full
   export with it found two more things:
   - The check stopped on the crest's sewn charges: the cloth under each is black on purpose, as no light reaches it

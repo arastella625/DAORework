@@ -94,7 +94,7 @@ def rounder_than_needed():
     """Circles drawn with 48 or more points (the wheel, its hub, the key's bow, and their cords): every other
     point goes. 32 points keeps a circle round at 160 px; the shape and where it sits don't change."""
     for o in O:
-        if o.type != "CURVE" or o.library or o.get("Build: circle points halved"):
+        if o.type != "CURVE" or o.library or o.get("Build: circle points halved") or o.get("Pass 28"):  # see curves()
             continue
         cu, changed = o.data, False
         for sp in [sp for sp in cu.splines if sp.type == "POLY" and sp.use_cyclic_u and len(sp.points) >= 48]:
@@ -150,7 +150,7 @@ def roundel_boss():
 
 def curves():
     for o in O:
-        if o.type != "CURVE" or o.library:
+        if o.type != "CURVE" or o.library or o.get("Pass 28"):  # the crest is drawn rounder on purpose (28b)
             continue
         cu = o.data
         if cu.resolution_u > 6:
