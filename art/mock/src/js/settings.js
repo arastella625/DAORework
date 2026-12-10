@@ -45,9 +45,9 @@ function helpPart() {
   const all = checks(), wrong = all.filter(([is]) => is === "warning").length;
   const tint = { warning: "var(--warning)", info: "var(--accent-text)", ok: "var(--success)" };
   const rows = S.checking ? '<div class="band quick" role="progressbar" aria-label="Checking"><span></span></div>'
-    : `<div class="health" ${S.checked ? 'data-fresh=""' : ""}>${all.map(([is, title, words, end]) => line(icon(is, tint[is], 20), title, words, end)).join("")}</div>`;
+    : `<div class="health" ${S.checked && !still() ? 'data-fresh=""' : ""}>${all.map(([is, title, words, end]) => line(icon(is, tint[is], 20), title, words, end)).join("")}</div>`;
   const title = S.checking ? "Checking your game" : wrong ? `${wrong} thing${wrong === 1 ? " needs" : "s need"} a look` : "Nothing looks wrong";
-  return `<section class="card wal">${frame("card")}<div class="mods-head"><h3>${title}</h3>${button("Check again", `data-act="check" ${S.checking ? "disabled" : ""}`)}</div>${rows}</section>`
+  return `<section class="card wal">${frame("card")}<div class="mods-head"><h3>${title}</h3>${button("Check again", 'data-act="check"')}</div>${rows}</section>`
     + card("Still something wrong?", line("", "Find the problem mod", "If the game crashes or looks wrong, this finds the mod behind it in a few tries.", '<a class="btn" href="#fixes">Go to Fixes</a>')
       + line("", "Ask for help", "Copies your mods and the last check, as text to paste.", button("Copy details", 'data-act="copied"'))
       + line("", "Report a bug", "Saves one file with the details and DAORework's logs. Nothing is sent: you choose who gets it.", button("Save the file", 'data-act="bundled"')));
@@ -59,7 +59,7 @@ const SETTINGS_ACTS = {
   "find-folders": () => { if (S.state === "nogame") choose("state", "ready"); route(); say("Found your game, and your saves and mods."); },
   check: () => {
     S.checking = true; route(); clearTimeout(checking);
-    checking = setTimeout(() => { S.checking = false; S.checked = true; route(); S.checked = false; }, 1800);
+    checking = setTimeout(() => { S.checking = false; if (location.hash !== "#settings" || S.part !== "help") return; S.checked = true; route(); S.checked = false; }, 1800);
   },
   copied: () => say("Copied."), bundled: () => say("Saved to your desktop."),
 };
