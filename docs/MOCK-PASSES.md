@@ -206,7 +206,7 @@ round it.
 - **Out of it**: [ADR-0066, *The window, made*](adr/0066-the-window-made.md), with M0 to M10's answers and every older ADR
   they change.
 
-**Drawn (2026-12-09)**, for the owner to settle, on the same page:
+**Done (2026-12-09)**, and the whole window is settled (the owner's word), on the same page:
 - **Moving from Vortex** (ADR-0028 §3): Home says it's the one thing first, and its three steps are a card at the top
   of Mods, with a button on only the step you're at. *Purge* is the one step done in Vortex itself.
 - **Adding mods** is one sheet, from Home or Mods: every new download ticked, what each one is (new, newer than one
