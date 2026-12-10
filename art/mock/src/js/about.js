@@ -28,7 +28,7 @@ function options(m) {
 function details(m) {
   const share = shared().filter((s) => s.mods.includes(m)), wins = share.filter((s) => s.mods.at(-1) === m).length;
   const others = [...new Set(share.flatMap((s) => s.mods).filter((x) => x !== m).map((x) => x.name))];
-  const words = others.length ? `${others.join(", ")}. ${wins === share.length ? "This mod's copy is used." : wins ? `This mod's copy is used for ${wins} of ${share.length}.` : "The other's copy is used."}` : clashes(m) ? "Another add-in. Party Slots v2's copy is used." : "No other mod";
+  const words = others.length ? `${others.join(", ")}. ${wins === share.length ? "This mod's copy is used." : wins ? `This mod's copy is used for ${wins} of ${share.length}.` : "Another mod's copy is used."}` : clashes(m) ? "Another add-in. Party Slots v2's copy is used." : "No other mod";
   return `<details class="det"><summary>Details</summary><dl class="kv"><dt>Kind</dt><dd>${KIND[m.kind]}</dd><dt>Files</dt><dd>${m.files}</dd><dt>From</dt><dd>${m.from}</dd>
     <dt>Antivirus</dt><dd>No threats found (Microsoft Defender)</dd><dt>Shares files with</dt><dd>${words}</dd>
     ${m.kind === "addin" ? `<dt>Priority</dt><dd>${clashes(m) ? (/Party/.test(m.name) ? "109 · wins" : "100 · loses") : "100"}</dd>` : ""}</dl></details>`;
@@ -38,12 +38,26 @@ function neighbours(m) { // the mods either side of it in the list, to look thro
   const to = (x, words) => x ? `<a class="back" href="#mod-${x.id}">${words}</a>` : "";
   return at < 0 ? "" : `<span class="beside">${to(all[at - 1], "‹ Previous")}${to(all[at + 1], "Next ›")}</span>`;
 }
+let kept; // how a mod's sheet was left, so it's the same drawn again, or once a preview over it closes
+function keep() {
+  const within = sheet.querySelector(".within"), at = document.activeElement;
+  if (within) kept = { hash: location.hash, top: within.scrollTop, open: [...within.querySelectorAll("details")].map((d) => d.open),
+    focus: sheet.contains(at) ? sameAs(at) : at === document.body ? "" : null }; // null: it's in the switches above the window
+}
 function aboutSheet(m) {
-  const moved = sheet.querySelector(".drawer") || S.beside; // looking through them, it doesn't slide in again
+  keep();
+  const was = kept?.hash === location.hash && kept, moved = was || S.beside || still(); // looking through them, it doesn't slide in again
   openSheet(`<div class="sheet-back side"><div class="card sheet drawer" ${moved ? "" : 'data-new=""'} role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}
-    <div class="about-nav">${neighbours(m)}<button class="btn" type="button" data-act="cancel" aria-label="Close">${icon("close") || "Close"}</button></div>
+    <div class="about-nav">${neighbours(m)}<button class="btn" type="button" data-act="cancel" aria-label="Close">${icon("close")}</button></div>
     <div class="within">${aboutMod(m)}</div></div></div>`);
+  kept = null;
   const top = Math.max(0, -app.getBoundingClientRect().top) / (S.scale / 100);
   sheet.querySelector(".drawer").style.cssText = `margin-top:${top}px;height:${Math.min(innerHeight / (S.scale / 100), app.clientHeight - top)}px`;
-  sheet.querySelector("[data-act=cancel]").focus({ preventScroll: true });
+  if (was) {
+    const within = sheet.querySelector(".within");
+    within.querySelectorAll("details").forEach((d, i) => { d.open = was.open[i]; });
+    within.scrollTop = was.top;
+    if (was.focus === null) return;
+  }
+  ((was.focus && sheet.querySelector(was.focus)) || sheet.querySelector("[data-act=cancel]")).focus({ preventScroll: true });
 }
