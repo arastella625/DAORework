@@ -199,10 +199,27 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **The companions** take the place of the guide's own drawings, so they need no room (P2.12-14).
 
 ## M10: The whole window
-- **Not drawn yet**, so drawn here: moving from Vortex, the *Combined files* card, and a change too long for the sheet.
+- **Not drawn yet**, so drawn here: moving from Vortex, mods arriving, a change that stopped part way, and a change too
+  long for the sheet. (The *Combined files* card turned out to be M3's *Where mods overlap* already.)
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
 - **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
   from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5
   seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it); and from M3, ADR-0050
   §3's page (a sheet) and ADR-0038's docked preview (in the middle); from M7, ADR-0017's look for a
   profile (in Settings); and from M8, ADR-0051 §2's first step (done in the Hall).
+
+**Drawn (2026-12-09)**, for the owner to settle, on the same page:
+- **Moving from Vortex** (ADR-0028 §3): Home says it's the one thing first, and its three steps are a card at the top
+  of Mods, with a button on only the step you're at. *Purge* is the one step done in Vortex itself.
+- **Adding mods** is one sheet, from Home or Mods: every new download ticked, what each one is (new, newer than one
+  you have, or in your game already), and which to keep where there are two. They wait in the list, off.
+- **Taking over mods already in the game** lists them, names the loose files, and has *Swap* where two change one thing.
+- **A change that stopped part way** takes Home's headline: *Finish it* or *Put it back*. Until then, turning a mod on
+  or undoing anything asks the same.
+- **A mod that runs inside the game** has its warning and *I trust this mod* in the preview, never ticked already
+  (ADR-0033 §3). ***Turn off selected*** is beside *Turn on selected*. A long *Details* scrolls in the sheet.
+- **Checked**: every page and sheet in all four looks, with a few mods, 70 and none. The lowest contrast for words is
+  4.82:1 (the main buttons; 4.5 is the floor). Every control has a name, and Tab goes down each page in order. At 150%
+  and 200%, at a phone's width and at 960 by 540, nothing is out of reach. With motion off or in Korcari, only the
+  progress band moves.
+- **Found**: check boxes took presses over 20 px only, so they now take 32 (24 is the least); the app's need the same.

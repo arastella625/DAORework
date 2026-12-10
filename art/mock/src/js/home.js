@@ -1,6 +1,8 @@
 /* Home (settled in M2). Each headline: its mark, the mark's colour, the words, and its button. */
 const HEAD = {
   first: ["one-thing-first-signpost", "var(--accent-text)", "One thing first", "4 mods are already in your game. Take them over, and you can turn them off or undo them like any other.", "Take them over…"],
+  vortex: ["one-thing-first-signpost", "var(--accent-text)", "One thing first", "Vortex is looking after 5 mods in your game. Move them here, so only one program changes it.", "Move them here"],
+  unfinished: ["needs-a-look-nail", "var(--warning)", "A change stopped", "Finish it or put it back, and you can carry on.", "Finish it…"],
   notready: ["needs-a-look-nail", "var(--warning)", "Not ready yet", "Upscaler Overlay needs DAO Lib to run inside the game, and DAO Lib is off.", "Turn on DAO Lib"],
   ready: ["ready-lantern", "var(--success)", "Ready to play", "", "See your mods"],
   without: ["without-your-mods-candle", "var(--text2)", "Ready to play, without your mods", "Your mods are all off, so the game starts as it came.", "Turn mods on"],
@@ -11,11 +13,11 @@ const HEAD = {
 const FLAMES = ["ready", "without"]; // the two that burn on, once their clip has played (ADR-0057 section 2)
 function headlineCard(fresh) {
   const [mark, tint, h, p, b] = HEAD[S.state], flame = FLAMES.includes(S.state) ? "idle" : "";
-  const words = S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
+  const words = S.state === "unfinished" ? `${stopped()} stopped part way. ${p}` : S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
     : "Your game is ready as it came. Add your first mod whenever you like.";
   return `<section class="card hero" data-state="${S.state}" aria-live="polite">${frame("card")}
     <div class="seat">${ink(`mark-shield-${mark}`, 64, tint, { clip: fresh ? "arrive" : flame, then: flame, at: 96 })}</div>
-    <div><h2>${h}</h2><p>${words}</p>${b ? `<button class="btn main" type="button" data-act="hero">${b}</button>` : ""}</div></section>`;
+    <div><h2>${h}</h2><p>${words}</p>${b ? `<button class="btn main" type="button" data-act="hero">${b}</button>` : ""}${S.state === "unfinished" ? button("Put it back…", 'data-act="put-back"') : ""}</div></section>`;
 }
 function heroCard(fresh) {
   if (S.state === "guide") return guideCard();
@@ -31,8 +33,8 @@ function homeView() {
   S.shown = key;
   if (["hall", "nogame", "guide", "welcome"].includes(S.state)) return heroCard(fresh);
   const look = [
-    S.state !== "notready" ? ["folder", "--text2", "2 new downloads", "Two mods in your Downloads folder aren't added yet.", "Add them"]
-      : ["search", "--text2", "Find the problem mod", "If the game crashes, this finds the mod behind it in a few tries.", "Find it", "find"],
+    ...(waiting().length ? [["folder", "--text2", `${waiting().length} new download${waiting().length > 1 ? "s" : ""}`, "Mods in your Downloads folder that aren't added yet.", "Add them…", "add"]] : []),
+    ...(S.state !== "notready" ? [] : [["search", "--text2", "Find the problem mod", "If the game crashes, this finds the mod behind it in a few tries.", "Find it", "find"]]),
     ...(F.laa || S.game === "steam" ? [] : [["info", "--accent-text", "Turn on the 4 GB patch", "The game can use only 2 GB of memory, which large mods and texture packs run out of.", "Preview", "fix"]]),
   ];
   return `<div class="${HISTORY.length ? "home-top" : ""}">${heroCard(fresh)}${HISTORY.length ? lastCard() : ""}</div>

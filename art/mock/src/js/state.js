@@ -8,7 +8,7 @@ const S = { look: "witch", state: "ready", library: "some", motion: "follow", sc
 const CHOICES = {
   look: { witch: "Witch of the Wilds", blood: "Blood and Shadow", fade: "The Fade", korcari: "Korcari", custom: "Custom" },
   state: { ready: "Ready to play", guide: "The cozy guide", hall: "The first run", nogame: "No game found yet", welcome: "Welcome",
-    first: "One thing first", notready: "Not ready yet", checking: "Checking your game", without: "Without your mods",
+    first: "One thing first", vortex: "Mods from Vortex", unfinished: "A change that stopped", notready: "Not ready yet", checking: "Checking your game", without: "Without your mods",
     applying: "Making your changes", applied: "Changes made", playing: "Play pressed" },
   library: { some: "A few", real: "70, as a real player's", none: "None yet" },
   motion: { follow: "Follow Windows", on: "On", off: "Off" },

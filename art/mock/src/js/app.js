@@ -15,19 +15,18 @@ function route() {
   if (mod && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
-function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "hall") lightHall(); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+function showHome(state) { choose("state", state); S.hall = V.step = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "hall") lightHall(); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
 function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { choose("state", state); route(); }, ms); } // wherever the player is by then
 
 const BUTTONS = { // what Home's headline button does
   welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
-  first: () => ask("Take over 4 mods", ["They join your other mods, so you can turn them off or undo them.", "Your game plays as it does now.", "You can undo it in History."],
-    { then: () => { record("Took over 4 mods that were already in your game", { state: "first" }); showHome("checking"); then("ready", 2200); } }),
+  first: takeOver, vortex: () => { location.hash = "#mods"; }, unfinished: () => settle(true),
   notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); if (m) m.on = true; showHome("ready"); },
 };
 const ACTS = {
   toggle: (t) => { const m = MODS.find((x) => x.id === t.dataset.id); preview([m], !m.on); },
   select: (t) => { t.checked ? S.selected.add(t.dataset.id) : S.selected.delete(t.dataset.id); route(); },
-  batch: () => preview(ticked(), true),
+  batch: (t) => preview(ticked(t.dataset.off === "true"), t.dataset.off !== "true"),
   open: (t) => { location.hash = `#mod-${t.dataset.id}`; },
   apply, cancel: dismiss, options: (t) => changeOptions(MODS.find((m) => m.id === t.dataset.id)),
   "show-look": () => { S.show = "look"; S.filter = null; S.find = ""; route(); }, ...ARRANGE_ACTS,
@@ -41,7 +40,7 @@ const ACTS = {
   play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
   "undo-last": () => undoTo(0), "undo-to": (t) => undoTo(+t.dataset.i), ...FIX_ACTS, ...SAVE_ACTS,
   "own-starter": () => ownHeader(STARTER()),
-  ...LOOK_ACTS, ...SETTINGS_ACTS, ...LATER_ACTS,
+  ...LOOK_ACTS, ...SETTINGS_ACTS, ...LATER_ACTS, ...ADD_ACTS,
   nolink: (t, e) => e.preventDefault(),
 };
 document.addEventListener("click", (e) => {

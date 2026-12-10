@@ -43,7 +43,7 @@ function setUpDxvk() {
 /* Find the problem mod (ADR-0042): half of what could be the cause goes off each round, and the player says what happened. */
 const half = (ids) => ids.slice(0, Math.ceil(ids.length / 2));
 const modCount = (n) => `${n} mod${n === 1 ? "" : "s"}`;
-const tickLine = (id, words) => `<label class="tickline"><span class="ck"><input class="check" type="checkbox" id="${id}">${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>${words}</label>`;
+const tickLine = (id, words, on) => `<label class="tickline"><span class="ck"><input class="check" type="checkbox" id="${id}" ${on ? "checked" : ""}>${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>${words}</label>`;
 function startSearch() {
   if (F.search || !onCount()) { location.hash = "#fixes"; return; } // the one under way, or nothing to look through
   ask("Find the problem mod", ["Each round turns off half of the mods that could be the one.", "Nothing is removed, and everything goes back at the end."], { go: "Start",

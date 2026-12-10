@@ -24,11 +24,12 @@ function ask(title, points, { mods = [], picks = [], body = "", go = "Apply", th
     <div class="ask-head">${mods.slice(0, 5).map(thumb).join("")}<h3 id="sh">${title}</h3></div>
     ${body}${picks.map(pickFrom).join("")}<ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul>
     <div class="acts"><button class="btn main" type="button" data-act="apply">${go}</button><button class="btn" type="button" data-act="cancel">Cancel</button>${mods.length ? '<button class="btn quiet" type="button" data-act="files">Details</button>' : ""}</div>
-    <div class="files" id="files" hidden>${mods.map((m) => m.from).join("<br>")}</div></div></div>`);
+    <div class="files" id="files" tabindex="0" role="region" aria-label="Details" hidden>${mods.map(filesOf).join("<br><br>")}</div></div></div>`);
   S.pending = then;
   waitForPicks();
   sheet.querySelector("input:not(:checked), [data-wait] .btn, .btn.main:not(:disabled)")?.focus();
 }
+const filesOf = (m) => [`<b>${m.from}</b>`, ...(m.adds && !m.adds.uncounted ? addsFor(m).flatMap((row) => row[3].split(", ")) : Array.from({ length: parseInt(m.files) || 3 }, (_, i) => `part${i + 1}`)).map((name) => `override\\DAORework\\${m.id}\\${name}.erf`)].join("<br>"); // every file it touches, made up
 const picksFor = (m, all) => Object.keys(m.options || {}).filter((choice) => all || !m.pick[choice]).map((choice) => ({ m, choice }));
 const pickFrom = ({ m, choice }) => `<fieldset class="choice" data-mod="${m.id}" data-of="${choice}"><legend>${choice}: pick one</legend>${m.options[choice].map((option) =>
   `<label class="radio"><input type="radio" name="${m.id}-${choice}" value="${option}" ${m.pick[choice] === option ? "checked" : ""}><span class="ring">${ink("radio-ring-iron", 20, "var(--groove)")}${ink("radio-dot", 8, "var(--heading)")}</span>${option}</label>`).join("")}</fieldset>`;
@@ -36,12 +37,16 @@ const picked = (set) => set.querySelector(":checked")?.value;
 function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [...sheet.querySelectorAll(".choice")].some((set) => !picked(set)) || !!sheet.querySelector("[data-wait]"); }
 document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
 
+/* A mod that runs inside the game (ADR-0033 section 3): Apply waits for this tick, every time. */
+const trust = () => `<p class="warn">${icon("warning", "var(--warning)")}This mod runs its own program inside the game, with the same access to your computer as you have. Your antivirus found nothing, but DAORework can't tell what it does.</p><div class="trust" data-wait>${tickLine("trust", "I trust this mod and where I got it")}</div>`;
+document.addEventListener("change", (e) => { if (e.target.id !== "trust") return; e.target.closest(".trust").toggleAttribute("data-wait", !e.target.checked); waitForPicks(); });
 function preview(mods, on, then = () => turned(mods, on)) {
+  if (S.state === "unfinished") { settle(true); return; } // one change at a time
   const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
   ask(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
     [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
       ...(on ? mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`) : []), "Nothing else in your game changes.", "You can undo it in History."],
-    { mods, picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
+    { mods, body: on && mods.some((m) => m.kind === "ingame") ? trust() : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
   const pick = { ...m.pick };

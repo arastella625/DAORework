@@ -4,7 +4,6 @@ div[data-after] { padding: 0 4px; }
 .arms-button { padding: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; }
 .arms > span { position: absolute; inset: 0; }
 .sheet:has(.maker), .sheet.wide { width: min(640px, 100%); }
-.sheet-back:has(.maker), .sheet-back:has(.wide) { overflow: auto; place-items: safe center; }
 .sheet ul:empty { display: none; }
 .maker { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 22px; margin: 14px 0 18px; }
 .made { display: grid; gap: 14px; justify-items: center; align-content: start; }
