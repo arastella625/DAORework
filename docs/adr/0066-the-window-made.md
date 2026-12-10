@@ -10,7 +10,7 @@
   - [ADR-0017](0017-custom-looks.md) (a profile's look is chosen in Settings)
   - [ADR-0051](0051-the-cozy-guide.md) §2 (*Find your game* is done before the guide starts) and §4 (the guide's
     pictures are our finished art)
-  - [ADR-0057](0057-motion.md) §1 and §6 (*Play*'s moment is longer, and Home's loops may be bigger)
+  - [ADR-0057](0057-motion.md) §1 (*Play*'s moment is longer)
 
 ## Context
 Our own art was made a piece at a time, and nothing said how the whole window looks with it. Eleven mock passes
@@ -25,7 +25,7 @@ The mock (`art/mock/`) is the picture to build from. Where it and an ADR differ,
    *New profile…* is the profile menu's last entry, opening a small sheet, as ADR-0026 §1 already said. The tabs under
    it have an emblem and a word each.
 2. **Home.**
-   - The headline's mark is 96, so the headline's clips and loops are exported at 96 too.
+   - The headline's mark is 96, with its clips and loops; *Welcome*'s is 128. All of them keep to ADR-0057 §6's 400 KB.
    - Pressing *Play* fills the window for 2.6 seconds, as the doors swing open. A click or any key skips it. With
      motion off, or in *Korcari*, there's a card instead.
    - A sixth headline, *A change stopped*, when a change didn't finish. It's the one headline with two buttons, *Finish
@@ -62,8 +62,7 @@ The mock (`art/mock/`) is the picture to build from. Where it and an ADR differ,
 - History needs one order over two kinds of record (mods and fixes), kept apart on disk today. Saves joins them.
 - *Putting saves back* and *See what it adds* come into 1.0 (P2.11-16, P2.11-17). The first needs its own ADR, as the
   saves folder is only ever read today.
-- ADR-0057 §6's 400 KB can't hold every flame at 96: the candle's loop is 249 KB at 64, so about 560 KB. The limit
-  becomes 600 KB for Home's loops alone, and P2.11-14 measures it.
+- All the window's art, at 100% and 200%, comes to about 6.5 MB in the App (Art Pass 35).
 
 ## Alternatives considered
 - **Keep the window, only put the art in it**: the art was sized for places that no longer fit it (a 57-tall header, a
