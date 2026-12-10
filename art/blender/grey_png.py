@@ -21,7 +21,7 @@ def encode(mask):
 
 
 def filtered(pixels, plain=False):
-    """Each row as the difference from its neighbours that leaves least to pack (as PNG's standard advises), or plain."""
+    """Each row as the difference from its neighbours that packs smallest (the PNG standard's advice), or plain."""
     height, width = pixels.shape[:2]
     up = np.zeros(width * 2, np.int16)
     for row in pixels.reshape(height, -1):
