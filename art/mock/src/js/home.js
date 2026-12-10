@@ -42,12 +42,12 @@ function homeView() {
   S.shown = key;
   if (["hall", "nogame", "guide", "welcome"].includes(S.state)) return heroCard(fresh);
   const look = [
-    S.state !== "notready" ? ["icon-folder", "--text2", "2 new downloads", "Two mods in your Downloads folder aren't added yet.", "Add them"]
-      : ["icon-search", "--text2", "Find the problem mod", "If the game crashes, this finds the mod behind it in a few tries.", "Find it"],
-    ["icon-info", "--accent-text", "Turn on the 4 GB patch", "The game can use only 2 GB of memory, which large mods and texture packs run out of.", "Preview"],
+    S.state !== "notready" ? ["folder", "--text2", "2 new downloads", "Two mods in your Downloads folder aren't added yet.", "Add them"]
+      : ["search", "--text2", "Find the problem mod", "If the game crashes, this finds the mod behind it in a few tries.", "Find it"],
+    ["info", "--accent-text", "Turn on the 4 GB patch", "The game can use only 2 GB of memory, which large mods and texture packs run out of.", "Preview"],
   ];
   return `<div class="${MODS.length ? "home-top" : ""}">${heroCard(fresh)}${MODS.length ? lastCard() : ""}</div>
-    <section class="card wal">${frame("card")}<h3>Worth a look</h3>${look.map(([pic, tint, b, p, a]) => `<div class="row">${ink(pic, 20, `var(${tint})`)}<div class="grow"><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button">${a}</button></div>`).join("")}</section>`;
+    <section class="card wal">${frame("card")}<h3>Worth a look</h3>${look.map(([pic, tint, b, p, a]) => `<div class="row">${icon(pic, `var(${tint})`, 20)}<div class="grow"><b>${b}</b><span class="dim">${p}</span></div><button class="btn" type="button">${a}</button></div>`).join("")}</section>`;
 }
 /* The last change, and its undo: the bar lifts off the doors once it's undone. */
 const lastMod = () => S.undone || MODS.find((m) => m.name === "Hair Pack") || MODS.find((m) => m.on) || MODS[0];
@@ -56,7 +56,7 @@ function lastCard() {
   return `<section class="card last" aria-label="Last change">${frame("card")}<div class="eyebrow">Last change</div>
     <div class="what">${S.undone ? ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 46, clip: S.lift === "doors" ? "undo" : "" }) : thumb(m)}
     <p><b>${S.undone ? `Undone. ${m.name} is off again.` : `Turned on ${m.name}`}</b><br><span class="dim">${S.undone ? "A moment ago" : "10 Nov, 20:33"}</span></p></div>
-    ${S.undone ? '<a class="btn" href="#history">See History</a>' : `<button class="btn" type="button" data-act="undo-last">${ink("icon-undo", 16, "var(--text2)")}Undo</button>`}</section>`;
+    ${S.undone ? '<a class="btn" href="#history">See History</a>' : `<button class="btn" type="button" data-act="undo-last">${icon("undo")}Undo</button>`}</section>`;
 }
 function undoLast() {
   const m = lastMod();

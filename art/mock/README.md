@@ -19,7 +19,7 @@ as another worktree's. `out/` is never committed, like `export/` (ADR-0052 §1):
 | `js/art.js`, `css/art.css` | The art: one hard-light drawing for every mask, clip, frame and backdrop (ADR-0052 §3) |
 | `js/state.js`, `js/app.js` | What the switches offer, which tab shows, what a click does |
 | `js/shell.js`, `css/shell.css`, `css/controls.css` | The header, tabs, change banner and the kit's controls |
-| `js/home.js`, `mods.js`, `about.js`, `overlaps.js` | Home and Mods, a part each |
+| `js/home.js`, `mods.js`, `about.js`, `arrange.js`, `overlaps.js` | Home and Mods, a part each |
 | `js/guide.js` | The cozy guide, done by hand |
 | `js/header.js`, `js/aseprite.js` | Your own art behind the header, and the reader for an `.aseprite` file |
 | `js/rest.js` | Fixes, Saves, History and Settings in short, until M4 to M7 give each its own part |

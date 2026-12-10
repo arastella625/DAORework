@@ -39,3 +39,13 @@
 .ck:hover { --groove: var(--focus); box-shadow: 0 0 9px color-mix(in srgb, var(--focus) 45%, transparent); }
 .ck:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .app[data-look="korcari"] .ck .check { opacity: 1; }
+
+/* a radio: a ring, and a dot in it */
+.radio { display: inline-flex; gap: 8px; align-items: center; margin-right: 22px; cursor: pointer; }
+.radio input { position: absolute; opacity: 0; }
+.ring { position: relative; width: 20px; height: 20px; border-radius: 50%; --groove: var(--border-strong); }
+.ring .ink { position: absolute; inset: 0; } .ring .ink + .ink { inset: 6px; }
+.radio input:not(:checked) + .ring .ink + .ink { visibility: hidden; }
+.radio:has(:checked) .ring { --groove: var(--heading); } .radio:hover .ring { --groove: var(--focus); }
+.radio:has(:focus-visible) .ring { outline: 2px solid var(--focus); outline-offset: 2px; }
+.app[data-look="korcari"] .radio input { position: static; opacity: 1; } .app[data-look="korcari"] .ring { display: none; }

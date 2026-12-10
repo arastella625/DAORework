@@ -2,7 +2,7 @@
 .back { color: var(--accent-text); text-decoration: none; }
 .about-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
 .about-head h2 { margin: 0; font: 700 24px/1.2 var(--display); letter-spacing: .04em; color: var(--heading); text-wrap: balance; }
-.about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; align-items: start; }
+.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .lead { aspect-ratio: 16 / 10; border-radius: 2px; -webkit-mask: var(--deckle) center / 100% 100% no-repeat; mask: var(--deckle) center / 100% 100% no-repeat; }
 .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .thumbs button { padding: 0; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; width: 64px; height: 40px; cursor: pointer; background: var(--raised); }
@@ -15,12 +15,25 @@
   box-shadow: inset 0 0 0 2px var(--surface);
 }
 .facts { display: grid; gap: 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 13px; background: var(--raised); }
-.chip svg { width: 15px; height: 15px; color: var(--heading); }
-.chip.warnc { border-color: color-mix(in srgb, var(--warning) 60%, transparent); color: var(--warning); }
+.facts p { margin: 0; } .facts .eyebrow { margin-bottom: 4px; } .facts .btn { margin-top: 8px; }
+.signs { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.switched { display: flex; gap: 10px; align-items: center; }
+.about-nav { display: flex; gap: 14px; align-items: center; justify-content: space-between; min-height: 20px; }
+.beside { display: inline-flex; gap: 18px; }
+.adds-all summary { cursor: pointer; color: var(--accent-text); margin-top: 4px; }
+.adds-all table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.adds-all :is(th, td) { text-align: left; vertical-align: top; padding: 4px 14px 4px 0; border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent); overflow-wrap: anywhere; }
+.adds-all th { font-weight: 500; white-space: nowrap; }
+/* as a sheet, down the window's right, the list still there beside it */
+.sheet-back.side { position: absolute; place-items: start end; padding: 0; background: rgba(5, 3, 8, .5); }
+.drawer { width: min(520px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 24px 14px 24px 26px; }
+.drawer[data-new] { animation: slide-in .22s ease-out; }
+.drawer .about-nav { padding-right: 12px; } .drawer .about-nav .btn { margin-left: auto; padding: 6px 10px; }
+.within { overflow: auto; display: grid; align-content: start; gap: 12px; padding-right: 12px; }
+@keyframes slide-in { from { translate: 60px 0; opacity: 0; } }
 details.det { border-top: 1px solid var(--border); padding-top: 10px; }
 details.det summary { cursor: pointer; color: var(--accent-text); font-weight: 500; list-style: none; display: flex; align-items: center; gap: 10px; }
 details.det summary::before { content: ""; width: 56px; height: 10px; background: var(--heading);  -webkit-mask: var(--rune) center / contain no-repeat; mask: var(--rune) center / contain no-repeat; }
 dl.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 0; font-size: 13px; }
 dl.kv dt { color: var(--text2); } dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+.about-head + .status { margin: -14px 0 -10px; }

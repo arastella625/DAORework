@@ -1,0 +1,11 @@
+/* ---------- Arrange ---------- */
+.titled { display: inline-flex; gap: 14px; align-items: center; }
+.lede { margin: 0 0 10px; max-width: 72ch; }
+.draft { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--accent); background: var(--raised); }
+.draft .acts { display: flex; gap: 10px; }
+.arow { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 4px; border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent); position: relative; }
+.arow .name { font-weight: 600; overflow-wrap: anywhere; }
+[data-drag] { cursor: grab; } [data-drag]:hover { background: color-mix(in srgb, var(--raised) 60%, transparent); }
+[data-drop-at]::after { content: ""; position: absolute; background: var(--heading); pointer-events: none; }
+.arow[data-drop-at]::after { left: 0; right: 0; height: 2px; } .arow[data-drop-at="before"]::after { top: -1px; } .arow[data-drop-at="after"]::after { bottom: -1px; }
+.moves { display: inline-flex; gap: 6px; } .moves .btn { padding: 5px 10px; font-size: 12px; }

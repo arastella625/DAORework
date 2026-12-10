@@ -1,14 +1,4 @@
-/* Small drawings and made-up pictures, standing in until their own art is placed (Art Pass 31's icons, M1 and M3). */
-const I = {
-  hair: '<path d="M4 20c0-9 3-15 8-15s8 6 8 15M8 20c0-6 1-10 4-10s4 4 4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  face: '<path d="M5 6c3-2 11-2 14 0 0 8-3 14-7 14S5 14 5 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11h1.5M13.5 11H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  colour: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-  mirror: '<ellipse cx="12" cy="9" rx="6" ry="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 16v6M9 22h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  warn: '<path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  knot: '<path d="M4 12c4-8 12 8 16 0M4 12c4 8 12-8 16 0" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-  quest: '<path d="M6 3h10l3 3v15H6z M9 9h7M9 13h7M9 17h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 2l5 6" stroke="currentColor" stroke-width="1.6"/>',
-};
-const icon = (k, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+/* A mod's picture: its crest, or a made-up one standing in for a screenshot of its own. */
 /* A crest for a mod with no picture: its kind's banner, its field divided by the mod's name so no two look alike. */
 const DIVS = [
   (a, b) => a,

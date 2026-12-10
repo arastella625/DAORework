@@ -84,6 +84,27 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - Runs before P2.10-06 builds the calmer list, so it's built once.
 - **Settles**: now that rows have pictures, do they still open in place, or as a sheet? *Arrange* as banners?
 
+**Done (2026-12-09)**, on the same page:
+- **A mod opens** as a sheet down the window's right, the list still beside it (the owner, 2026-12-09), not the page
+  in place of the list ADR-0050 §3 has. *Previous* and *Next* go through the list, and closing it returns to the mod's
+  place there.
+- ***Arrange*** is a list, as today, each mod with its picture (the owner, 2026-12-09, over its banners on a rail). It
+  drags, has arrows for the keyboard, and one preview covers every move. It shows only the mods that share files, as
+  the rest can go in any order, and beneath them who wins each file, with the crossed banners (Art Pass 32).
+- **The list**: rows or cards, with search, *Show* (all, on, off, needs a look) and sort. The message after turning
+  several on is one line, and what needs a look is a click away (ADR-0050 §2).
+- **The preview** shows the mod's picture, what character creation gains, and its options, which *Apply* waits for
+  (ADR-0053 §5). It's in the window's middle, not docked under the list as ADR-0038 has it, since nothing under it can
+  be used while it's up; *Arrange* has its own bar for a move.
+- ***Where mods overlap*** says what to do about two mods that could break quests: turn one off. *Arrange* can't
+  settle that one, as an add-in's order is its Priority.
+- **The small icons** are Art Pass 31's, in place of the mock's stand-ins, and Korcari draws them as lines
+  (ADR-0059 §9). What a mod adds is words alone.
+- ***See what it adds*** comes in 1.0 (the owner, 2026-12-09; P2.11-16): who each hairstyle, face and colour is for, and
+  its name. After 1.0, behind its switch: *Set*, for saved sets.
+- **Fixed on the way**: in the taller header, the backdrop's far layer ended in a hard line under the sky; it fades
+  out there now. The app needs the same (ADR-0058).
+
 ## M4: Fixes
 - A card for each fix with its picture (Art Pass 32), what's on now, *Find the problem mod*, the last setup that worked.
 
@@ -117,4 +138,5 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
 - **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
   from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5
-  seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it).
+  seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it); and from M3, ADR-0050
+  §3's page (a sheet) and ADR-0038's docked preview (in the middle).

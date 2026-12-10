@@ -1,15 +1,17 @@
 /* Which tab shows, what a click does, and the switches above the window. */
-const VIEWS = { home: homeView, mods: modsView, overlaps: overlapsView, fixes: fixesView, saves: savesView, history: historyView, settings: settingsView };
+const VIEWS = { home: homeView, mods: modsView, overlaps: overlapsView, arrange: arrangeView, fixes: fixesView, saves: savesView, history: historyView, settings: settingsView };
+const sameAs = (el) => Object.entries(el.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(""); // finds a control drawn again, by its data-*
 function route() {
   const h = location.hash.slice(1) || "home", mod = h.startsWith("mod-") && MODS.find((m) => m.id === h.slice(4));
-  const tab = h.startsWith("mod-") || h === "overlaps" ? "mods" : h;
+  const tab = h.startsWith("mod-") || h === "overlaps" || h === "arrange" ? "mods" : h;
+  if (h !== "arrange") S.draft = null;
   for (const a of document.querySelectorAll("nav.tabs a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${tab}`);
   for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
   drawBanner();
-  const was = view.contains(document.activeElement) && Object.entries(document.activeElement.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join("");
-  view.innerHTML = mod ? aboutView(mod) : (VIEWS[h] || VIEWS[tab] || homeView)();
-  for (const el of view.querySelectorAll(".mrow, .mcard")) el.tabIndex = 0;
+  const was = view.contains(document.activeElement) && sameAs(document.activeElement);
+  view.innerHTML = (VIEWS[h] || VIEWS[tab] || homeView)();
   if (was) view.querySelector(`${was}:not(:disabled)`)?.focus({ preventScroll: true }); // the same control, drawn again
+  if (mod && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
 function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
@@ -23,9 +25,10 @@ const BUTTONS = { // what Home's headline button does
 const ACTS = {
   toggle: (t) => { const m = MODS.find((x) => x.id === t.dataset.id); preview([m], !m.on); },
   select: (t) => { t.checked ? S.selected.add(t.dataset.id) : S.selected.delete(t.dataset.id); route(); },
-  batch: () => preview(MODS.filter((m) => S.selected.has(m.id) && !m.on), true),
+  batch: () => preview(ticked(), true),
   open: (t) => { location.hash = `#mod-${t.dataset.id}`; },
-  apply, cancel: closeSheet,
+  apply, cancel: dismiss, options: (t) => changeOptions(MODS.find((m) => m.id === t.dataset.id)),
+  "show-look": () => { S.show = "look"; S.filter = null; S.find = ""; route(); }, ...ARRANGE_ACTS,
   files: () => { const f = document.getElementById("files"); f.hidden = !f.hidden; },
   lead: (t) => { S.lead[t.dataset.id] = +t.dataset.i; route(); },
   as: (t) => { S.list = t.dataset.as; try { localStorage.setItem("mock-list", S.list); } catch (e) { /* private browsing */ } route(); },
@@ -42,14 +45,14 @@ const ACTS = {
 };
 document.addEventListener("click", (e) => {
   if (e.target.closest(".moment")) { skipMoment(); return; }
-  if (e.target.matches(".sheet-back")) { closeSheet(); return; }
+  if (e.target.matches(".sheet-back")) { dismiss(); return; }
   const t = e.target.closest("[data-act]");
   if (t) ACTS[t.dataset.act](t, e);
 });
 document.addEventListener("change", (e) => { if (e.target.dataset.choice) set(e.target.dataset.choice, e.target.value); });
 document.addEventListener("keydown", (e) => {
   if (sheet.querySelector(".moment")) { e.preventDefault(); if (!e.repeat) skipMoment(); return; }
-  if (e.key === "Escape") closeSheet();
+  if (e.key === "Escape" && sheet.firstChild) dismiss();
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".mrow, .mcard")) { e.preventDefault(); location.hash = `#mod-${e.target.dataset.id}`; }
 });
 
@@ -64,8 +67,9 @@ function set(key, value) {
   choose(key, value);
   if (S.undone && (key === "state" || key === "library")) { S.undone.on = true; S.undone = null; }
   if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = null; }
   if (key === "look" || key === "motion") S.shown = null;  // seen afresh, so the headline's clip plays in the new look
+  if (key === "library") closeSheet(); // its mod, or its change, may be gone
   dress(); route();
 }
 function dress() { // the window itself: its look, its size, and which of each mask's two sizes it draws
@@ -84,5 +88,10 @@ for (const [key, options] of Object.entries(CHOICES)) {
   el.addEventListener("change", () => set(key, el.value));
 }
 for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventListener("input", () => { dress(); route(); });
-window.addEventListener("hashchange", () => { closeSheet(); route(); });
+window.addEventListener("hashchange", (e) => {
+  const from = new URL(e.oldURL).hash, mod = location.hash.startsWith("#mod-");
+  S.beside = mod && from.startsWith("#mod-");
+  kept = null; closeSheet(); route();
+  if (location.hash === "#mods" && from.startsWith("#mod-")) view.querySelector(`:is(.mrow, .mcard)[data-id="${from.slice(5)}"]`)?.focus(); // the same place in the list
+});
 dress(); route();
