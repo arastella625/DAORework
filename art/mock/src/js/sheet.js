@@ -49,7 +49,7 @@ function changeOptions(m) {
     { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
-function openSheet(html) { keep(); opener = document.activeElement; sheet.innerHTML = html; hold(); }
+function openSheet(html) { keep(); if (!sheet.contains(document.activeElement)) opener = document.activeElement; sheet.innerHTML = html; hold(); }
 function closeSheet() {
   S.pending = null;
   if (!sheet.firstChild) return;

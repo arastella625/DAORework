@@ -47,9 +47,10 @@ document.addEventListener("change", (e) => {
 /* Your own music (P3-05): a button in the header, the rest in Settings. */
 const music = { found: false, playing: false };
 function musicButton() {
-  return `<button class="btn" type="button" data-after data-act="music" aria-pressed="${music.playing}" aria-label="${music.playing ? "Stop the music" : "Play your music"}" title="${music.playing ? "Stop the music" : "Play your music"}">${music.playing ? "❚❚" : "♪"}</button>`;
+  const words = music.playing ? "Stop the music" : "Play your music";
+  return `<button class="btn" type="button" data-after data-act="music" aria-label="${words}" title="${words}">${music.playing ? "❚❚" : "♪"}</button>`;
 }
-function playMusic(on) { music.playing = on; drawShell(); if (location.hash === "#settings") route(); document.querySelector("#bar [data-act=music]").focus(); } // the header's row is drawn again
+function playMusic(on) { music.playing = on; drawShell(); route(); document.querySelector("#bar [data-act=music]")?.focus(); } // the header's row is drawn again
 function findMusic() {
   ask("Play your own music", ["Plays your files where they are, in random order.", "Stops while the game runs."], { go: "Choose a folder",
     body: S.game === "steam" ? line(icon("folder", "var(--text2)", 20), "Music Steam installed", "Found beside your game.", button("Use it", 'data-act="apply"')) : "",
@@ -98,7 +99,7 @@ const LATER_ACTS = {
   ...CREST_ACTS,
   music: () => music.found ? playMusic(!music.playing) : findMusic(),
   sound: () => { S.sound = !S.sound; route(); },
-  nexus: () => { S.nexus = false; route(); }, "nexus-links": () => { S.nexusLinks = !S.nexusLinks; route(); },
+  nexus: () => { S.nexus = false; route(); view.querySelector(".wal .btn")?.focus(); }, "nexus-links": () => { S.nexusLinks = !S.nexusLinks; route(); },
   "try-on": (t) => tryOn(t.dataset.id), "try-turn": (t) => preview([MODS.find((m) => m.id === t.dataset.id)], true),
   inside: (t) => lookInside(MODS.find((m) => m.id === t.dataset.id)),
 };
