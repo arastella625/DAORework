@@ -15,14 +15,14 @@ const onShelf = () => DOWNLOADS.filter((m) => G.shelf.has(m.id));
 /* a step's lantern: dark until the step is done, then it lights, once, and stays lit */
 function lantern(i) {
   const done = guideDone(i), fresh = G.lit === i;
-  const art = ink("mark-shield-ready-lantern", 64, done ? "var(--success)" : "var(--text2)", { at: 40, clip: fresh ? "arrive" : "", held: !done });
+  const art = ink("mark-shield-ready-lantern", 96, done ? "var(--success)" : "var(--text2)", { at: 40, clip: fresh ? "arrive" : "", held: !done });
   return `<li><button class="wick" type="button" data-act="guide-to" data-i="${i}" ${i === G.step ? 'aria-current="step"' : ""}>${art}<span>${GUIDE[i]}${done ? '<span class="sr">, done</span>' : ""}</span></button></li>`;
 }
 const PICTURES = [
   () => ink("place-no-game-found-yet-compass-on-a-map", 120, "var(--heading)", { at: 168 }),
   () => `<div class="shelf" data-drop="shelf">${ink("place-no-mods-yet-empty-bookcase", 120, "var(--heading)", { at: 168 })}${onShelf().map((m, i) => `<span class="spine" style="--i:${i}">${crest(m, 40, G.lift === m.id ? "arrive" : "", 30)}</span>`).join("")}</div>`,
   () => `<div class="hung">${(G.shelf.size ? onShelf() : DOWNLOADS).map((m) => `<span data-on="${m.on}">${crest(m, 40, G.lift === m.id ? "arrive" : "", 92)}</span>`).join("")}</div>`,
-  () => `<button class="doors" type="button" data-act="guide-play" aria-label="Play">${ink(G.open ? "mark-shield-play-doors-flung-open" : "mark-shield-applying-doors-shut", 64, "var(--heading)", { at: 128, clip: G.lift === "doors" ? "arrive" : "" })}</button>`,
+  () => `<button class="doors" type="button" data-act="guide-play" aria-label="Play">${ink(G.open ? "mark-shield-play-doors-flung-open" : "mark-shield-applying-doors-shut", 128, "var(--heading)", { clip: G.lift === "doors" ? "arrive" : "" })}</button>`,
 ];
 const choice = (key, title, words) => `<button class="pick" type="button" role="radio" aria-checked="${G.picked === key}" data-act="guide-pick" data-key="${key}"><b>${title}</b><span class="dim">${words}</span></button>`;
 const BODIES = [

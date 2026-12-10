@@ -26,6 +26,9 @@ SHIELDS = ("welcome-open-door", "one-thing-first-signpost", "needs-a-look-nail",
            "without-your-mods-candle", "applying-doors-shut", "applied-barred-door", "play-doors-flung-open")
 BANNERS = ("add-in-key", "override-hammer", "runs-in-the-game-wheel")
 ROUNDELS = ("ready-lantern", "needs-a-look-nail")
+SHOWN = {"welcome-open-door": 128}  # a headline mark shows at 96, but Welcome's
+DOORS = (("applying-doors-shut", 64), ("applying-doors-shut", 128), ("applied-barred-door", 64),
+         ("play-doors-flung-open", 128))  # these show smaller or larger too
 HALLS = ("one-lit", "two-lit", "three-lit")
 CHARGES = ("oak-leaf", "lantern", "candle", "door", "signpost", "key", "hammer", "wheel")  # a crest's symbols
 
@@ -37,13 +40,16 @@ def with_bare(piece, size):
 
 def masks():
     """The name of every mask and strip the mock draws, as export/ has it at 1x."""
-    names = [n for m in SHIELDS for n in with_bare(f"mark-shield-{m}", 64)]
+    names = [n for m in SHIELDS for n in with_bare(f"mark-shield-{m}", SHOWN.get(m, 96))]
+    names += [n for m, size in DOORS for n in with_bare(f"mark-shield-{m}", size)]
     names += [n for m in BANNERS for size in (40, 96) for n in with_bare(f"mark-banner-{m}", size)]
     names += [n for m in ROUNDELS for n in with_bare(f"mark-roundel-{m}", 32)]
-    names += [n for m in ("unlit", *HALLS) for n in with_bare(f"mark-hall-{m}", 80)]
-    names += [f"mark-shield-{m}@64-arrive" for m in SHIELDS] + [f"mark-banner-{m}@40-arrive" for m in BANNERS]
-    names += [f"mark-hall-{m}@80-arrive" for m in HALLS]
-    names += ["mark-shield-ready-lantern@64-idle", "mark-shield-without-your-mods-candle@64-idle",
+    names += [n for m in ("unlit", *HALLS) for n in with_bare(f"mark-hall-{m}", 120)]
+    names += [f"mark-shield-{m}@{SHOWN.get(m, 96)}-arrive" for m in SHIELDS]
+    names += [f"mark-banner-{m}@40-arrive" for m in BANNERS]
+    names += [f"mark-hall-{m}@120-arrive" for m in HALLS]
+    names += ["mark-shield-ready-lantern@96-idle", "mark-shield-without-your-mods-candle@96-idle",
+              "mark-shield-play-doors-flung-open@128-arrive",
               "mark-shield-applying-doors-shut@64-undo", "mark-shield-applied-barred-door@24"]
     names += [f"place-{p}@120" for p in ("no-mods-yet-empty-bookcase", "nothing-overlaps-two-keys-in-two-locks",
                                          "no-backups-yet-blank-ledger", "no-game-found-yet-compass-on-a-map")]

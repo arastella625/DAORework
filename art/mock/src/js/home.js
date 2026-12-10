@@ -16,7 +16,7 @@ function headlineCard(fresh) {
   const words = S.state === "unfinished" ? `${stopped()} stopped part way. ${p}` : S.state !== "ready" ? p : MODS.length ? `${onCount()} mods are on, and the game was checked a moment ago. Nothing needs you. Enjoy the game.`
     : "Your game is ready as it came. Add your first mod whenever you like.";
   return `<section class="card hero" data-state="${S.state}" aria-live="polite">${frame("card")}
-    <div class="seat">${ink(`mark-shield-${mark}`, 64, tint, { clip: fresh ? "arrive" : flame, then: flame, at: 96 })}</div>
+    <div class="seat">${ink(`mark-shield-${mark}`, 96, tint, { clip: fresh ? "arrive" : flame, then: flame })}</div>
     <div><h2>${h}</h2><p>${words}</p>${b ? `<button class="btn main" type="button" data-act="hero">${b}</button>` : ""}${S.state === "unfinished" ? button("Put it back…", 'data-act="put-back"') : ""}</div></section>`;
 }
 function heroCard(fresh) {
@@ -51,7 +51,7 @@ function lastCard() {
 /* Play's moment, over the whole window: the doors swing open and the light comes in. Any key or a click skips it. */
 function playMoment() {
   if (still()) { playing(); return; }
-  openSheet(`<div class="moment" role="status">${ink("mark-shield-play-doors-flung-open", 64, "var(--heading)", { at: 176, clip: "arrive" })}<h2>Starting your game</h2><p class="dim">Click or press any key to skip</p></div>`);
+  openSheet(`<div class="moment" role="status">${ink("mark-shield-play-doors-flung-open", 128, "var(--heading)", { at: 176, clip: "arrive" })}<h2>Starting your game</h2><p class="dim">Click or press any key to skip</p></div>`);
   clearTimeout(moment); moment = setTimeout(playing, 2600);
 }
 function playing() { showHome("playing"); then("ready", 4000); }
