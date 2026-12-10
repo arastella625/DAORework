@@ -6,6 +6,10 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
+Mods that run inside the game, add-ins that share files, and what players asked for on 0.6.0. DAORework now installs mods such as DAO Lib that put a program beside the game's own, once you say you trust them, with the same preview, backup and *Undo* as any other mod. It says what such a mod needs, such as the 4 GB patch, and which add-in's copy the game uses when two ship the same file. Any mod can now be removed from your Library, and a mod that comes with options asks which version you want when you turn it on. The window stays free while DAORework reads, plans and changes your mods. Nothing changes in how other mods are installed, backed up or undone, and there is still no Linux download.
+
 ### Added
 - *Remove from Library* on any mod (P2.6-81, [#265](https://github.com/arastella625/DAORework/issues/265), [ADR-0039](docs/adr/0039-look-first-and-keep-one-copy.md)). Each mod's details offer it, with a preview that says what goes and how much space comes back. A mod that is on is turned off in the same change first. It goes to the Recycle Bin, as removed copies do. A mod that is on in another profile, runs inside the game and is on, or is part of *Find the problem mod* can't be removed until that's settled, and the preview says so. `mods remove <MOD_ID>...` does the same on the command line, with `--dry-run` and `--yes` (P2.6-82).
 - Options inside a mod (P2.6-83 to P2.6-86, [#266](https://github.com/arastella625/DAORework/issues/266), [ADR-0053](docs/adr/0053-options-inside-a-mod.md)). A mod that ships several versions of the same files, in folders side by side, says so on its row. Turning it on asks which version you want for each choice, and only those copies go into your game. Your pick is kept with that profile, also while the mod is off, and *Undo* brings an older pick back. A mod already on keeps the version it has. `mods activate --option "CHOICE=OPTION"` picks on the command line, and refuses an option that isn't there (`DAO_MOD_OPTION_UNKNOWN`) or two picks for one choice (`DAO_MOD_OPTION_TWICE`) (P2.6-86). To change a pick later, open the mod's row and press *Change options*: the preview shows what it has now, and *Apply* swaps only the copies that change (P2.6-85).
@@ -15,11 +19,12 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Changed
 - Built on Avalonia 12.1.6 ([#210](https://github.com/arastella625/DAORework/pull/210), [#234](https://github.com/arastella625/DAORework/pull/234)).
+- Turning a mod that runs inside the game on and off is tested by stopping DAORework before every write, and checking that the change can then be finished or undone with nothing lost (P2.8-07).
 - *Check the game* says when two add-ins have a file of the same name, and whose copy the game uses (P2.5-23, `DAO_ADDINS_SHARE_FILE`). It's the add-in with the lower Priority in `AddIns.xml`, or, on equal priorities, the one listed first, as checked in the game ([#72](https://github.com/arastella625/DAORework/issues/72)). Files inside an add-in's archives are compared too. `mods inspect` lists the add-ins the game loads, in its order and with their Priority. DAORework changes no priority.
 - On Mods, each add-in shows its Priority, and whether it wins or loses a file it shares with another add-in. Its row names those files, and the *Add-ins sharing files* chip shows only those add-ins (P2.5-23).
 - Turning mods on or off, undoing a change and picking a profile read your Library once for every part of the window to share, not once for each part (P2.6-47, [ADR-0059](docs/adr/0059-one-reading-of-the-library.md)). Turning one mod on now reads every mod's details twice instead of five times.
 - The window stays free while DAORework reads, plans and changes your mods, so buttons highlight and a press shows at once (P2.6-48, [ADR-0061](docs/adr/0061-the-windows-thread-only-shows.md)). If you pick another profile or make a change while the panels are still catching up, each catch-up waits for the one before it, so what you see is always the latest.
-- After a change, DAORework reads again only the files in your game that changed, not every file it looks at (P2.6-50, [ADR-0062](docs/adr/0062-a-files-hash-is-remembered.md)). A file is read in full again whenever its size or time changes, after DAORework starts again, and before any change, so a change always works from your files as they are.
+- After a change, DAORework reads again only the files in your game that changed, not every file it looks at (P2.6-50, [ADR-0062](docs/adr/0062-a-files-hash-is-remembered.md)). A file is read in full again whenever its size or time changes, after DAORework starts again, and, before any change, for every file the change writes or relies on, so a change always works from your files as they are. A file the change leaves alone isn't read again, so one another tool replaced, such as a `d3d9.dll`, doesn't stop it ([#307](https://github.com/arastella625/DAORework/pull/307)).
 
 ### Fixed
 - A `.dazip` whose `Manifest.xml` has a DOCTYPE is refused, and says so, when it's added or turned on, instead of expanding what it declares. A file like that could take a lot of memory and time, and its expanded text could reach `AddIns.xml`; add-ins made with the game's toolset never have one. Turning on an add-in whose library manifest is broken now names that manifest, not `AddIns.xml` (P2.6-88, [#279](https://github.com/arastella625/DAORework/issues/279)).
@@ -269,7 +274,8 @@ CLI does what it did before, with the fixes listed under *Fixed*.
 - Report JSON uses one consistent camelCase naming (P0-06).
 - The README tree and command list are correct again (P0-14).
 
-[Unreleased]: https://github.com/arastella625/DAORework/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/arastella625/DAORework/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/arastella625/DAORework/releases/tag/v0.7.0
 [0.6.0]: https://github.com/arastella625/DAORework/releases/tag/v0.6.0
 [0.5.0]: https://github.com/arastella625/DAORework/releases/tag/v0.5.0
 [0.4.0]: https://github.com/arastella625/DAORework/releases/tag/v0.4.0

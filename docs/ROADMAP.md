@@ -36,7 +36,8 @@ The phases below still run in order, but in this order from here, each a release
 |---|---|---|
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) and P2.9-06 (testers from outside the project) moved in |
-| 0.9.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with *See what it adds* on a mod and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
@@ -49,6 +50,10 @@ inside moved to 0.9.0 with the release candidate.
 
 **Changed on 2026-12-02 (P2.6-87):** 0.6.x was folded into 0.7.0. Its fixes were all done, and `main` already held
 0.7.0's work, so a 0.6.x couldn't ship apart from it. What players asked for on 0.6.0 joined 0.7.0 too.
+
+**Changed on 2026-12-09 (P2.11-01):** the owner settled how the whole window will look, and made it a release of its own:
+0.9.0 is the new window, and what was 0.9.0 became 0.10.0. So 1.0 ships with it, and P2.9-04's keyboard and Narrator
+check runs on the window players will use.
 
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
 asked for during 0.7.0 and 0.8.0 (P2.9-06), so they don't hold up 1.0.
@@ -810,7 +815,7 @@ this release too.
 
 **Not in this phase:** fetching anything from Nexus Mods or any other site (still no network access, SDD §12);
 pictures in the repository or the release that come from a mod; showing mods the player doesn't have; drawing a mod's
-textures or models; conflicts from the inside (0.9.0).
+textures or models; conflicts from the inside (0.10.0).
 
 **Exit gate:**
 - [ ] P2.10-01 to P2.10-07, P2.9-03 and P2.9-06's two runs are done.
@@ -827,8 +832,8 @@ textures or models; conflicts from the inside (0.9.0).
 
 ## Phase 2.9: Ready for 1.0
 
-**Status: scheduled for 0.9.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03 and P2.9-06,
-which run in 0.8.0 with Phase 2.10. Added 2026-11-11.
+**Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03 and P2.9-06,
+which run in 0.8.0 with Phase 2.10. Added 2026-11-11; moved from 0.9.0 on 2026-12-09.
 
 **Goal:** what 1.0 promises that no earlier phase covers: a guide for a first game with mods, a window usable by
 keyboard and screen reader, files that every later version reads, and real players on every Windows copy.
@@ -851,7 +856,9 @@ keyboard and screen reader, files that every later version reads, and real playe
 - P2.9-06 Testers from outside the project, asked for during 0.7.0 and 0.8.0: a short test script in `docs/testing/`,
   a request on the Nexus page and the website, and GOG and EA App players first ([#5](https://github.com/arastella625/DAORework/issues/5),
   [#70](https://github.com/arastella625/DAORework/issues/70)). *In 0.8.0 with Phase 2.10: a first run before P2.10-02
-  shows where players get stuck today, and a second after P2.10-06 shows what changed.*
+  shows where players get stuck today, and a second after P2.10-06 shows what changed. The request is out: the script is
+  [tester-script.md](testing/tester-script.md), asked for on the website and the Nexus page, with a section for Steam's
+  protected copy that Phase 2.8's gate needs.*
 - P2.9-07 Release 1.0.0: the version, the changelog's section, the audit re-run, this roadmap, and the roadmap page.
 
 **Not in this phase:** Linux (Phase 2.7), `nxm://` links, translations, and anything after 1.0.
@@ -925,8 +932,8 @@ Flatpak, AppImage or distribution packages; macOS; malware scanning on Linux; ch
 **Goal:** understand the game's data through clean-room readers and give the tooling a GUI.
 
 **Scheduled in part (2026-11-11, [the road to 1.0](#the-road-to-10)):** P3-01's GFF and TLK readers, P3-08 and P3-09
-for 0.9.0 (moved from 0.8.0 on 2026-11-15), and P3-06 for 0.9.0 if ADR-0035 is accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit
-gate is still the real-install round trip.
+for 0.10.0 (moved from 0.8.0 on 2026-11-15, and from 0.9.0 on 2026-12-09), and P3-06 for 0.10.0 if ADR-0035 is
+accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate is still the real-install round trip.
 
 - P3-01 The `DAORework.Formats` library (BCL only). Readers for ERF v2.0/v2.2, GFF v4.0 and TLK are built from public community specifications, which are cited in `docs/formats/`. DAOTools (MIT) may be ported with attribution; xoreos (GPL-3) supplies specifications and observed behavior only ([ADR-0009](adr/0009-third-party-mods-and-tools.md) tier 3). Each reader gets fuzz tests.
   *ERF done (`docs/formats/erf.md`); GFF and TLK to come. The exit gate's run over a real install is the owner's:

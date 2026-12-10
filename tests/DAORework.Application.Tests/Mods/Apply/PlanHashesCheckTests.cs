@@ -58,6 +58,33 @@ public sealed class PlanHashesCheckTests
     }
 
     [Fact]
+    public async Task AFileTheRecordAlreadyHad_AsItWas_IsNotReadAgain_SoOneChangedOutsideDAOReworkDoesNotStopTheChange()
+    {
+        // The owner's d3d9.dll: recorded as DXVK, replaced by another tool since. Turning on DAO Lib leaves it alone.
+        const string Dxvk = "bin_ship/d3d9.dll";
+        _disk.Hashes[Dxvk] = "another-tools";
+        var dxvk = new RecordedFile(Dxvk, "dxvk", "fixes/dxvk");
+        var plan = Plan([], dxvk) with { CurrentRecord = new DeploymentRecord(["fixes/dxvk"], [dxvk with { Sha256 = "DXVK" }], []) };
+
+        var result = await new PlanHashesCheck(_disk).ExecuteAsync(Documents, plan);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.Empty(_disk.AskedFor);
+    }
+
+    [Fact]
+    public async Task AFileTheRecordHadForAnotherHash_IsStillReadAgain()
+    {
+        _disk.Hashes[Kept] = "someone-elses";
+        var plan = Plan([], new RecordedFile(Kept, "h2", "hair")) with
+        {
+            CurrentRecord = new DeploymentRecord(["hair"], [new RecordedFile(Kept, "h1", "hair")], []),
+        };
+
+        Assert.Equal(DiagnosticCodes.ModApplyFailed, (await new PlanHashesCheck(_disk).ExecuteAsync(Documents, plan)).Error!.Code);
+    }
+
+    [Fact]
     public async Task EveryFileThePlanReliedOn_IsReadAgain_SoWhatIsRememberedIsPutRight()
     {
         _disk.Hashes[Replaced] = "changed-since";
