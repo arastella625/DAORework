@@ -7,6 +7,8 @@ function panel(title, body) { // a sheet to look at, with nothing to apply
   sheet.querySelector("[data-act=cancel]").focus();
 }
 
+const rows = (html) => html && `<div class="wal">${html}</div>`; // lines on a sheet, as a card has them
+
 /* Saved sets (P2.12-07 to -11): which mods are on, inside one profile. */
 const SETS = {}; // by library
 const idsOf = (mods) => mods.map((m) => m.id);
@@ -40,7 +42,7 @@ const SET_ASKS = {
   "+share": () => ask("Share this set", ["Saves one small file: your mods' names, versions and order.", "Your mods and folders stay on this computer.", "Whoever opens it sees which mods they have, and where to get the rest."],
     { go: "Save the file", then: () => say("Saved to your desktop.") }),
   "+open": () => ask("Cozy Ferelden", [`You have ${modCount(onCount())} of ${onCount() + 2}.`, "DAORework downloads nothing: you get each mod from its own page."], { go: "Save as a set",
-    body: ["Candlelit Camp", "Softer Rain"].map((name) => line("", name, "You don't have this one.", `<button class="btn" type="button" data-act="nolink">Open its page ${icon("opens-outside")}</button>`)).join(""),
+    body: rows(["Candlelit Camp", "Softer Rain"].map((name) => line("", name, "You don't have this one.", `<button class="btn" type="button" data-act="nolink">Open its page ${icon("opens-outside")}</button>`)).join("")),
     then: () => { sets()["Cozy Ferelden"] = setNow(); route(); say("Saved Cozy Ferelden."); } }),
 };
 document.addEventListener("change", (e) => {
@@ -59,7 +61,7 @@ function musicButton() {
 function playMusic(on) { music.playing = on; drawShell(); route(); document.querySelector("#bar [data-act=music]")?.focus(); } // the header's row is drawn again
 function findMusic() {
   ask("Play your own music", ["Plays your files where they are, in random order.", "Stops while the game runs."], { go: "Choose a folder",
-    body: S.game === "steam" ? line(icon("folder", "var(--text2)", 20), "Music Steam installed", "Found beside your game.", button("Use it", 'data-act="apply"')) : "",
+    body: rows(S.game === "steam" ? line(icon("folder", "var(--text2)", 20), "Music Steam installed", "Found beside your game.", button("Use it", 'data-act="apply"')) : ""),
     then: () => { music.found = true; playMusic(true); } });
 }
 const soundLines = () => after(line("", "Sound", "A small sound when a mod goes on or a change is undone.", sw({ id: "sound", name: "sound", on: !!S.sound }, "sound"))
@@ -87,7 +89,7 @@ function showTried() {
   const from = ["hair", "face"].map((of) => MODS.find((m) => m.id === tried[of].split("|")[0])).filter((m, i, all) => m && all.indexOf(m) === i);
   sheet.querySelector(".try").innerHTML = `<img src="${picture(hash(tried.who + tried.hair + tried.face) % 60, "hair", 300, 340)}" alt="A made-up portrait">
     <div>${pick("who", "Who", WHO.map(([who]) => `<option ${who === tried.who ? "selected" : ""}>${who}</option>`).join(""))}${pick("hair", "Hair", choicesOf("hairstyles", tried.hair))}${pick("face", "Face", choicesOf("faces", tried.face))}
-      ${from.map((m) => line(thumb(m), m.name, m.on ? "On" : "Off, so not in your game yet", m.on ? "" : button("Turn it on", `data-act="try-turn" data-id="${m.id}"`))).join("")}</div>`;
+      ${rows(from.map((m) => line(thumb(m), m.name, m.on ? "On" : "Off, so not in your game yet", m.on ? "" : button("Turn it on", `data-act="try-turn" data-id="${m.id}"`))).join(""))}</div>`;
 }
 document.addEventListener("change", (e) => {
   if (!e.target.dataset.try) return;
