@@ -61,7 +61,7 @@ function hold() { // only a sheet takes the mouse and keys while it's up, and no
 function dismiss() { // Escape, Cancel or a click outside: back to what was under it
   const drawer = sheet.querySelector(".drawer");
   closeSheet();
-  if (drawer) location.hash = "#mods"; else if (S.about_as === "sheet" && location.hash.startsWith("#mod-")) route();
+  if (drawer) location.hash = "#mods"; else if (location.hash.startsWith("#mod-")) route();
 }
 function apply() {
   const then = S.pending;

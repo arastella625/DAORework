@@ -1,4 +1,4 @@
-/* About this mod (M3): its own page, or a sheet over the list. */
+/* About this mod (M3): a sheet down the window's right, the list still beside it. */
 function aboutMod(m) {
   const i = S.lead[m.id] || 0;
   const lead = m.pics.length ? picBox(m, "lead", i) : `<div class="pic lead">${crest(m, 96)}</div>`;
@@ -15,7 +15,7 @@ function aboutMod(m) {
 function adds(m) {
   if (!m.adds) return "";
   const words = m.adds.uncounted ? "Adds to character creation" : addsList(m).join(" and ");
-  const rows = S.later === "on" && !m.adds.uncounted ? `<details class="adds-all"><summary>See what it adds</summary><table>${addsFor(m)
+  const rows = !m.adds.uncounted ? `<details class="adds-all"><summary>See what it adds</summary><table>${addsFor(m)
     .map(([what, who, n, names]) => `<tr><th>${who}</th><td>${n} ${what}<br><span class="dim">${names}</span></td></tr>`).join("")}</table></details>` : "";
   return `<div><div class="eyebrow">What it adds</div><p>${words}</p>${rows}</div>`;
 }
@@ -38,7 +38,6 @@ function neighbours(m) { // the mods either side of it in the list, to look thro
   const to = (x, words) => x ? `<a class="back" href="#mod-${x.id}">${words}</a>` : "";
   return at < 0 ? "" : `<span class="beside">${to(all[at - 1], "‹ Previous")}${to(all[at + 1], "Next ›")}</span>`;
 }
-const aboutView = (m) => `<div class="about-nav">${back()}${neighbours(m)}</div>${aboutMod(m)}`;
 function aboutSheet(m) {
   const moved = sheet.querySelector(".drawer") || S.beside; // looking through them, it doesn't slide in again
   openSheet(`<div class="sheet-back side"><div class="card sheet drawer" ${moved ? "" : 'data-new=""'} role="dialog" aria-modal="true" aria-labelledby="sh">${frame("sheet")}

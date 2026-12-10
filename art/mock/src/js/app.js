@@ -8,10 +8,9 @@ function route() {
   for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
   drawBanner();
   const was = view.contains(document.activeElement) && Object.entries(document.activeElement.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join("");
-  const asSheet = mod && S.about_as === "sheet";
-  view.innerHTML = asSheet ? modsView() : mod ? aboutView(mod) : (VIEWS[h] || VIEWS[tab] || homeView)();
+  view.innerHTML = (VIEWS[h] || VIEWS[tab] || homeView)();
   if (was) view.querySelector(`${was}:not(:disabled)`)?.focus({ preventScroll: true }); // the same control, drawn again
-  if (asSheet && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
+  if (mod && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
 function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
@@ -91,7 +90,6 @@ window.addEventListener("hashchange", (e) => {
   const from = new URL(e.oldURL).hash, mod = location.hash.startsWith("#mod-");
   S.beside = mod && from.startsWith("#mod-");
   closeSheet(); route();
-  if (mod && S.about_as === "page") app.scrollIntoView({ block: "nearest" });
   if (location.hash === "#mods" && from.startsWith("#mod-")) view.querySelector(`:is(.mrow, .mcard)[data-id="${from.slice(5)}"]`)?.focus(); // the same place in the list
 });
 dress(); route();

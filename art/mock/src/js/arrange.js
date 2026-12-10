@@ -1,4 +1,4 @@
-/* Arrange (M3): which mod wins a file two of them change, as a list or as banners on a rail. Files and names are made up. */
+/* Arrange (M3): which mod wins a file two of them change, as a list. Files and names are made up. */
 const SHARED = [
   ["hf_har_ha5_0d.dds", "Additional Hairs (Part 1)", "Hair Pack"], ["hm_har_hb2_0n.dds", "Additional Hairs (Part 1)", "Hair Pack"],
   ["uh_eye_0d.dds", "Arr-presets", "Better Eyes - Silver"], ["hf_har_bld_0d.dds", "Ren Hairstyles", "More_Hairstyles", "HAIRSTYLE PACK NEW"],
@@ -18,29 +18,22 @@ function standing(m) {
   if (!mine.length) return "Shares nothing";
   return wins === mine.length ? `Wins ${wins} file${wins > 1 ? "s" : ""}` : wins ? `Wins ${wins} of ${mine.length} files` : `Gives way in ${mine.length} file${mine.length > 1 ? "s" : ""}`;
 }
-function moves(m, i, all, words) {
-  const arrow = (by, label, sign) => `<button class="btn" type="button" data-act="move" data-id="${m.id}" data-by="${by}" aria-label="${label} ${m.name}" ${all[i + by] ? "" : "disabled"}>${sign}</button>`;
-  return `<span class="moves">${arrow(-1, `Move ${words[0]}:`, words[1])}${arrow(1, `Move ${words[2]}:`, words[3])}</span>`;
-}
-const drag = (m) => `draggable="true" data-drag="${m.id}"`;
-const ORDERS = {
-  list: (all) => `<div class="list">${all.map((m, i) => `<div class="arow" ${drag(m)}><span class="grip dim" aria-hidden="true">☰</span>${thumb(m)}
-    <div style="min-width:0"><div class="name">${m.name}</div><div class="sub">${standing(m)}</div></div>${moves(m, i, all, ["up", "▲", "down", "▼"])}</div>`).join("")}</div>`,
-  banners: (all) => `<div class="rail">${all.map((m, i) => `<div class="hang" ${drag(m)}>${crest(m, 96)}<div class="name">${m.name}</div><div class="sub">${standing(m)}</div>${moves(m, i, all, ["left", "‹", "right", "›"])}</div>`).join("")}</div>`,
-};
+const arrow = (m, by, way, sign, there) => `<button class="btn" type="button" data-act="move" data-id="${m.id}" data-by="${by}" aria-label="Move ${way}: ${m.name}" ${there ? "" : "disabled"}>${sign}</button>`;
+const arranged = (all) => `<div class="list">${all.map((m, i) => `<div class="arow" draggable="true" data-drag="${m.id}"><span class="grip dim" aria-hidden="true">☰</span>${thumb(m)}
+    <div style="min-width:0"><div class="name">${m.name}</div><div class="sub">${standing(m)}</div></div>
+    <span class="moves">${arrow(m, -1, "up", "▲", i > 0)}${arrow(m, 1, "down", "▼", i < all.length - 1)}</span></div>`).join("")}</div>`;
 const wonBy = () => shared().map(({ file, mods }) => {
   const [won, ...over] = [...mods].reverse().map((m) => m.name);
   return `<div class="row">${ink("picture-one-wins-crossed-banners", 24, "var(--text2)")}<div class="grow"><b>${won} wins</b><span class="dim">over ${over.join(" and ")} · <code>${file}</code></span></div></div>`;
 }).join("");
 function arrangeView() {
   const settle = toSettle(), all = S.arrangeAll ? order() : settle, rest = order().length - settle.length;
-  const last = S.arrange_as === "list" ? "the lower one wins" : "the one further right wins";
   const restWords = rest ? `<p class="dim">${rest === 1 ? "1 other mod shares" : `${rest} other mods share`} no files, so ${rest === 1 ? "its" : "their"} place makes no difference. <button class="btn quiet" type="button" data-act="arrange-all">${S.arrangeAll ? "Hide" : "Show"} ${rest === 1 ? "it" : "them"}</button></p>` : "";
   const head = `<div class="about-nav">${back()}</div><div class="about-head"><span class="titled">${ink("picture-arrange-pennants-on-a-rail", 48, "var(--text2)")}<h2>Arrange</h2></span></div>`;
   if (!all.length) return `${head}<section class="card">${frame("card")}${place("nothing-overlaps-two-keys-in-two-locks",
     `<p><b>Any order will do</b></p><p class="dim">No two of the mods that are on change the same file.</p>`)}${restWords}</section>`;
-  return `${head}<section class="card">${frame("card")}<p class="lede">When two mods change the same file, ${last}. Drag a mod, or use its arrows. You'll see a preview before anything changes.</p>
-      <div class="status" role="status" data-msg>${S.msg}</div>${draftBar()}${ORDERS[S.arrange_as](all)}${restWords}</section>
+  return `${head}<section class="card">${frame("card")}<p class="lede">When two mods change the same file, the lower one wins. Drag a mod, or use its arrows. You'll see a preview before anything changes.</p>
+      <div class="status" role="status" data-msg>${S.msg}</div>${draftBar()}${arranged(all)}${restWords}</section>
     <section class="card wal">${frame("card")}<h3>Files more than one mod changes</h3>${wonBy()}</section>`;
 }
 function changed() { // the files a new order gives to another mod
@@ -73,7 +66,7 @@ const ARRANGE_ACTS = {
 };
 let dragged;
 const over = (e) => dragged && e.target.closest?.(`[data-drag]:not([data-drag="${dragged}"])`);
-const isAfter = (e, el) => { const r = el.getBoundingClientRect(); return S.arrange_as === "list" ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2; };
+const isAfter = (e, el) => { const r = el.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
 const unmark = () => view.querySelectorAll("[data-drop-at]").forEach((el) => delete el.dataset.dropAt);
 document.addEventListener("dragstart", (e) => { dragged = e.target.closest?.("[data-drag]")?.dataset.drag; if (dragged) e.dataTransfer.effectAllowed = "move"; });
 document.addEventListener("dragend", () => { dragged = null; unmark(); });

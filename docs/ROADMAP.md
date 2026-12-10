@@ -815,18 +815,20 @@ anything is built.
 - P2.11-05 The kit's controls, in every state.
 - P2.11-06 The page emblems and small icons.
 - P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
-  Mods (the empty places, banners in a row, crossed banners); Fixes and Saves; History; Settings (*Motion*).
+  Mods (the empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
+- P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
+  every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14.
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
 anything past 1.0 the mock only makes room for (M9).
 
 **Exit gate:**
-- [ ] P2.11-01 to P2.11-15 are done, and every screen matches the mock the owner settled.
+- [ ] P2.11-01 to P2.11-16 are done, and every screen matches the mock the owner settled.
 - [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
 - [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
 
@@ -1039,7 +1041,7 @@ first; "almost like a build your own Dragon Age character with mods, to see if y
   on the player's own computer. It needs readers for the game's models, textures and face shapes beyond P3-01's,
   clean-room as `LEGAL_BOUNDARIES.md` says, and a way to show a model in the window. It shares the remaster track's
   first step, a model and texture viewer. Nothing from the game or a mod is shipped or sent anywhere.
-- P2.12-16 *See what it adds*, the small step first, with no models: in *About this mod*, every hairstyle, face and
+- P2.12-16 *See what it adds*, the small step first, with no models; in 1.0, as P2.11-16 (the owner, 2026-12-09). In *About this mod*, every hairstyle, face and
   colour a mod adds, by name (*What you got* counts them already, P2.10-03), beside the download's own pictures
   (ADR-0049). The same list wherever a mod's options are chosen (#266).
 - P2.12-17 *Try it on*: a character to build, race, body, hair, face, beard, skin and tattoos, from the game and every

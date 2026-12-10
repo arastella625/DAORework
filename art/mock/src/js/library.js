@@ -33,7 +33,7 @@ const LIBRARIES = { some: SOME, real: REAL, none: [] };
 let MODS = SOME;
 const addsList = (m) => Object.entries(m.adds).map(([what, n]) => `${n} ${what}`);
 const addsText = (m) => !m.adds ? "" : `<span class="adds">Adds ${m.adds.uncounted ? "to character creation" : addsList(m).join(" and ")}</span>`;
-/* What a mod adds, by whom it's for (after 1.0, P2.12-16). Its file names say both; these are made up. */
+/* What a mod adds, by whom it's for (P2.11-16). Its file names say both; these are made up. */
 const WHO = [["Human women", "hf"], ["Elf women", "ef"], ["Human men", "hm"], ["Elf men", "em"]];
 const addsFor = (m) => Object.entries(m.adds).flatMap(([what, n]) => WHO.map(([who, code], i) => {
   const count = Math.floor(n / 4) + (i < n % 4), letter = m.id.charAt(0);
