@@ -69,7 +69,8 @@ function set(key, value) {
   choose(key, value);
   if (key === "state") { showHome(value); return; }
   if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
-  if (key === "system") { if (linux()) choose("game", "steam"); HISTORY = past(); } // Steam's copy is the one Linux runs (ADR-0031)
+  if (key === "system" && linux()) { choose("game", "steam"); F.dxvk = false; HISTORY = HISTORY.filter(runsHere); } // Steam's copy is the one Linux runs (ADR-0031)
+  if (key === "game" && value === "other") choose("system", "windows");
   if (key === "motion") S.shown = null; // as wear() does
   if (key === "library") closeSheet(); // its mod, or its change, may be gone
   dress(); route();

@@ -1,6 +1,7 @@
 /* History (M6): every change, newest first, its doors barred until it's undone. */
 let HISTORY = [];
 const KINDS = { all: "Everything", mods: "Mods", fixes: "Fixes", saves: "Saves" };
+const runsHere = (e) => !linux() || e.fix !== "dxvk";
 function past() { // made up, from the mods this library has
   const on = MODS.find((m) => m.name === "Hair Pack") || MODS.find((m) => m.on), off = MODS.find((m) => !m.on && !m.warn);
   if (!on || !off) return [];
@@ -10,7 +11,7 @@ function past() { // made up, from the mods this library has
     { day: "Yesterday", time: "17:50", what: "Turned off DXVK", kind: "fixes", fix: "dxvk", on: false },
     { day: "1 December", time: "21:02", what: `Turned off ${off.name}`, mods: [off], on: false },
     { day: "28 November", time: "19:45", what: "Took over 4 mods that were already in your game" },
-  ].filter((e) => !linux() || e.fix !== "dxvk").map((e) => ({ kind: "mods", ...e }));
+  ].filter(runsHere).map((e) => ({ kind: "mods", ...e }));
 }
 function record(what, change = {}) { HISTORY.unshift({ day: "Today", time: "Just now", what, kind: "mods", ...change }); }
 function undo(e) {
