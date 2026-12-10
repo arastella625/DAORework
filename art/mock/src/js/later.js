@@ -49,11 +49,11 @@ const music = { found: false, playing: false };
 function musicButton() {
   return `<button class="btn" type="button" data-after data-act="music" aria-pressed="${music.playing}" aria-label="${music.playing ? "Stop the music" : "Play your music"}" title="${music.playing ? "Stop the music" : "Play your music"}">${music.playing ? "❚❚" : "♪"}</button>`;
 }
-function playMusic(on) { music.playing = on; drawShell(); if (location.hash === "#settings") route(); }
+function playMusic(on) { music.playing = on; drawShell(); if (location.hash === "#settings") route(); document.querySelector("#bar [data-act=music]").focus(); } // the header's row is drawn again
 function findMusic() {
   ask("Play your own music", ["Plays your files where they are, in random order.", "Stops while the game runs."], { go: "Choose a folder",
     body: S.game === "steam" ? line(icon("folder", "var(--text2)", 20), "Music Steam installed", "Found beside your game.", button("Use it", 'data-act="apply"')) : "",
-    then: () => { music.found = true; playMusic(true); document.querySelector("[data-act=music]").focus(); } });
+    then: () => { music.found = true; playMusic(true); } });
 }
 const soundLines = () => after(line("", "Sound", "A small sound when a mod goes on or a change is undone.", sw({ id: "sound", name: "sound", on: !!S.sound }, "sound"))
   + line("", "Music", music.found ? "Your own music, in random order. It stops while the game runs." : "Your own music, played from the header.",
