@@ -53,5 +53,5 @@ main > .status:empty { display: none; }
 .num { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--text2); font-size: 13px; }
 .move[data-is="now"] .num { border-color: var(--heading); color: var(--heading); } .move:not([data-is="now"]) .dim { display: none; }
 .sheet:has(:is(#hand0, #hand1):not(:checked)) .wins { display: none; } /* only one of the two is taken over */
-.sheet p.warn { align-items: flex-start; margin: 10px 0; } .sheet p.warn .ink { margin-top: 2px; }
+.sheet p.warn { align-items: flex-start; margin: 10px 0; } .sheet p.warn :is(.ink, .lines) { flex: none; margin-top: 2px; }
 .hero[data-state="unfinished"] .btn + .btn { margin-left: 12px; }
