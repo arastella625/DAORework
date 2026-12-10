@@ -20,14 +20,13 @@ function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { cho
 
 const BUTTONS = { // what Home's headline button does
   welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
-  first: () => ask("Take over 4 mods", ["They join your other mods, so you can turn them off or undo them.", "Your game plays as it does now.", "You can undo it in History."],
-    { then: () => { record("Took over 4 mods that were already in your game", { state: "first" }); showHome("checking"); then("ready", 2200); } }),
-  notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); if (m) m.on = true; showHome("ready"); },
+  first: takeOver, vortex: () => { location.hash = "#mods"; }, unfinished: () => settle(true),
+  notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); const done = () => showHome("ready"); if (m) preview([m], true, () => { m.on = true; record("Turned on DAO Lib", { mods: [m], on: true }); done(); }); else done(); },
 };
 const ACTS = {
   toggle: (t) => { const m = MODS.find((x) => x.id === t.dataset.id); preview([m], !m.on); },
   select: (t) => { t.checked ? S.selected.add(t.dataset.id) : S.selected.delete(t.dataset.id); route(); },
-  batch: () => preview(ticked(), true),
+  batch: (t) => preview(ticked(t.dataset.off === "true"), t.dataset.off !== "true"),
   open: (t) => { location.hash = `#mod-${t.dataset.id}`; },
   apply, cancel: dismiss, options: (t) => changeOptions(MODS.find((m) => m.id === t.dataset.id)),
   "show-look": () => { S.show = "look"; S.filter = null; S.find = ""; route(); }, ...ARRANGE_ACTS,
@@ -41,7 +40,7 @@ const ACTS = {
   play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
   "undo-last": () => undoTo(0), "undo-to": (t) => undoTo(+t.dataset.i), ...FIX_ACTS, ...SAVE_ACTS,
   "own-starter": () => ownHeader(STARTER()),
-  ...LOOK_ACTS, ...SETTINGS_ACTS, ...LATER_ACTS,
+  ...LOOK_ACTS, ...SETTINGS_ACTS, ...LATER_ACTS, ...ADD_ACTS,
   nolink: (t, e) => e.preventDefault(),
 };
 document.addEventListener("click", (e) => {
@@ -67,8 +66,8 @@ function custom() {
 function set(key, value) {
   if (key === "look") { pickLook(value); return; }
   choose(key, value);
-  if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
+  if (key === "state") { V.step = 0; showHome(value); return; }
+  if (key === "library") { MODS = [...LIBRARIES[value]]; added.clear(); S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
   if (key === "system" && linux()) { choose("game", "steam"); F.dxvk = false; HISTORY = HISTORY.filter(runsHere); } // Steam's copy is the one Linux runs (ADR-0031)
   if (key === "game" && value === "other") choose("system", "windows");
   if (key === "motion") S.shown = null; // as wear() does

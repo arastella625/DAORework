@@ -4,7 +4,7 @@ const SHOWS = { all: "All", on: "On", off: "Off", look: "Needs a look" };
 const questsClash = () => MODS.filter((m) => m.quests && m.on).length > 1; // two on that change the same script
 const clashes = (m) => m.on && m.quests && questsClash();
 const needsLook = (m) => !!m.warn || clashes(m);
-const ticked = () => MODS.filter((m) => S.selected.has(m.id) && !m.on); // those Turn on selected turns on
+const ticked = (on = false) => MODS.filter((m) => S.selected.has(m.id) && m.on === on); // those Turn on selected turns on, or Turn off selected off
 const warning = (words) => `<span class="warn">${icon("warning", "var(--warning)")}${words}</span>`;
 const signs = (m) => (clashes(m) ? warning("Could break quests") : "") + (m.warn ? warning(m.warn) : "");
 const dropdown = (key, label, options) => box(`<select class="field" data-list="${key}" aria-label="${label}">${Object.entries(options)
@@ -32,15 +32,16 @@ function tile(kind, title) {
     <span><b>${title}</b><small>${on.length} on · <span class="${ok ? "ok" : "look"}">${ok ? "Ready" : "Needs a look"}</span></small></span></button>`;
 }
 function modsView() {
-  if (!MODS.length) return `<section class="card">${frame("card")}${place("no-mods-yet-empty-bookcase",
-    `<p><b>No mods yet</b></p><p class="dim">Add one, and it waits here until you turn it on. Your game doesn't change until then.</p><button class="btn main" type="button">Add mods</button>`)}</section>`;
-  const picked = S.list === "list" ? ticked().length : 0, files = shared().length;
-  return `<div class="tiles">${tile("addin", "Add-ins")}${tile("override", "Override mods")}${tile("ingame", "Runs in the game")}
+  const move = S.state === "vortex" ? vortexCard() : "", main = move ? "" : "main"; // one main button a page
+  if (!MODS.length) return `${move}<div class="status" role="status" data-msg>${S.msg}</div><section class="card">${frame("card")}${place("no-mods-yet-empty-bookcase",
+    `<p><b>No mods yet</b></p><p class="dim">Add one, and it waits here until you turn it on. Your game doesn't change until then.</p><button class="btn ${main}" type="button" data-act="add">Add mods</button>`)}</section>`;
+  const [picked, pickedOn] = [false, true].map((on) => S.list === "list" ? ticked(on).length : 0), files = shared().length;
+  return `${move}<div class="tiles">${tile("addin", "Add-ins")}${tile("override", "Override mods")}${tile("ingame", "Runs in the game")}
       <a class="tile" href="#overlaps">${ink("picture-one-wins-crossed-banners", 24, "var(--text2)", { at: 32 })}<span><b>Where mods overlap</b><small>${questsClash() ? '<span class="look">1 could break quests</span>' : files ? `${files} look${files > 1 ? "s" : ""} shared` : "Nothing to settle"}</small></span></a></div>
     <section class="card">${frame("card")}
       <div class="mods-head"><h3>Your mods</h3>${later() ? setMenu() : ""}</div>
-      <div class="toolbar"><button class="btn" type="button">Add mods</button><button class="btn" type="button">Add a folder</button><a class="btn" href="#arrange">Arrange</a>${later() ? button("Try it on", 'data-after data-act="try-on"') : ""}
-        ${picked ? `<button class="btn main" type="button" data-act="batch">Turn on ${picked} selected</button>` : ""}</div>
+      <div class="toolbar"><button class="btn" type="button" data-act="add">Add mods</button><button class="btn" type="button">Add a folder</button><a class="btn" href="#arrange">Arrange</a>${later() ? button("Try it on", 'data-after data-act="try-on"') : ""}
+        ${picked ? `<button class="btn ${main}" type="button" data-act="batch">Turn on ${picked} selected</button>` : ""}${pickedOn ? button(`Turn off ${pickedOn} selected`, 'data-act="batch" data-off="true"') : ""}</div>
       <div class="toolbar">${box(`<input class="field" type="search" id="q" placeholder="Search your mods" aria-label="Search your mods" value="${clean(S.find)}">`, false, "flex:1 1 180px")}
         ${dropdown("show", "Show", SHOWS)}${dropdown("sort", "Sort", SORTS)}
         <div class="seg" role="group" aria-label="Show as"><button type="button" aria-pressed="${S.list === "list"}" data-act="as" data-as="list">List</button><button type="button" aria-pressed="${S.list === "cards"}" data-act="as" data-as="cards">Cards</button></div></div>

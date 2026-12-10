@@ -26,7 +26,7 @@ function lastGame() { // what's new since a game that went well (ADR-0043)
 }
 function turnFix(key) { // DXVK's switch only turns it off: it's turned on by setting it up
   const on = !F[key];
-  ask(`${on ? "Turn on" : "Turn off"} ${FIX[key]}`, [...(on ? LAA_DOES : ["Puts the original files back."]), "You can undo it in History."],
+  change(`${on ? "Turn on" : "Turn off"} ${FIX[key]}`, [...(on ? LAA_DOES : ["Puts the original files back."]), "You can undo it in History."],
     { then: () => turnedFix(key, on) });
 }
 function turnedFix(key, on) {
@@ -34,7 +34,7 @@ function turnedFix(key, on) {
   F[key] = on; record(did, { kind: "fixes", fix: key, on }); route(); say(`${did}.`);
 }
 function setUpDxvk() {
-  ask("Set up DXVK", ["Nothing changes in your game folder until you apply it.", "You can undo it in History."], {
+  change("Set up DXVK", ["Nothing changes in your game folder until you apply it.", "You can undo it in History."], {
     then: () => turnedFix("dxvk", true),
     body: `<ol class="steps"><li>Download DXVK from its project's page. <button class="btn" type="button">Open the page ${icon("opens-outside")}</button></li>
       <li data-wait>Choose the file you downloaded. <button class="btn" type="button" data-act="chose">Choose the file</button></li></ol>` });
@@ -43,10 +43,10 @@ function setUpDxvk() {
 /* Find the problem mod (ADR-0042): half of what could be the cause goes off each round, and the player says what happened. */
 const half = (ids) => ids.slice(0, Math.ceil(ids.length / 2));
 const modCount = (n) => `${n} mod${n === 1 ? "" : "s"}`;
-const tickLine = (id, words) => `<label class="tickline"><span class="ck"><input class="check" type="checkbox" id="${id}">${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>${words}</label>`;
+const tickLine = (id, words, on) => `<label class="tickline"><span class="ck"><input class="check" type="checkbox" id="${id}" ${on ? "checked" : ""}>${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>${words}</label>`;
 function startSearch() {
   if (F.search || !onCount()) { location.hash = "#fixes"; return; } // the one under way, or nothing to look through
-  ask("Find the problem mod", ["Each round turns off half of the mods that could be the one.", "Nothing is removed, and everything goes back at the end."], { go: "Start",
+  change("Find the problem mod", ["Each round turns off half of the mods that could be the one.", "Nothing is removed, and everything goes back at the end."], { go: "Start",
     body: `<label class="ask">What's going wrong? ${box('<input class="field" id="wrong" placeholder="Such as: the game crashes in Denerim" autocomplete="off">')}</label>
       ${tickLine("keep-looks", "Keep my looks on, and test gameplay mods only")}${tickLine("no-mods", "Check with no mods first, in case it's the game")}`,
     then: (form) => {
@@ -66,12 +66,12 @@ function answered(gone) { // the cause is in the half that went off, if the prob
   const next = { ...s, round: s.round + 1, suspects: left, none: false, gone: s.gone || (gone && !s.none) }, one = left.length === 1;
   if (!left.length || (one && next.gone)) { F.search = { ...next, found: left[0] || "none" }; route(); return; }
   next.off = half(left); next.proof = one; // it never went away, so nothing has shown the last one's to blame
-  ask(`Round ${next.round}: turn off ${modCount(next.off.length)}`, [one ? "One last check, to be sure." : "All your other mods go back on.", "You can undo it in History."],
+  change(`Round ${next.round}: turn off ${modCount(next.off.length)}`, [one ? "One last check, to be sure." : "All your other mods go back on.", "You can undo it in History."],
     { then: () => { startRound(next); route(); } });
 }
 function endSearch(without) {
   const m = without && MODS.find((x) => x.id === F.search.found);
-  ask(m ? `Put everything back without ${m.name}` : "Put everything back", ["Turns your mods back on, in the order you had them.", ...(m ? [`${m.name} stays in your Library, off.`] : [])], {
+  change(m ? `Put everything back without ${m.name}` : "Put everything back", ["Turns your mods back on, in the order you had them.", ...(m ? [`${m.name} stays in your Library, off.`] : [])], {
     then: () => {
       record(`Put everything back${m ? ` without ${m.name}` : ""}`, { search: F.search, mods: m ? [m] : [], on: false });
       F.search = null;

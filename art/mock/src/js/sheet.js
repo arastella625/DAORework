@@ -24,11 +24,15 @@ function ask(title, points, { mods = [], picks = [], body = "", go = "Apply", th
     <div class="ask-head">${mods.slice(0, 5).map(thumb).join("")}<h3 id="sh">${title}</h3></div>
     ${body}${picks.map(pickFrom).join("")}<ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul>
     <div class="acts"><button class="btn main" type="button" data-act="apply">${go}</button><button class="btn" type="button" data-act="cancel">Cancel</button>${mods.length ? '<button class="btn quiet" type="button" data-act="files">Details</button>' : ""}</div>
-    <div class="files" id="files" hidden>${mods.map((m) => m.from).join("<br>")}</div></div></div>`);
+    <div class="files" id="files" tabindex="0" role="region" aria-label="Details" hidden>${mods.map(filesOf).join("<br><br>")}</div></div></div>`);
   S.pending = then;
   waitForPicks();
-  sheet.querySelector("input:not(:checked), [data-wait] .btn, .btn.main:not(:disabled)")?.focus();
+  const first = "input:not(:checked, .field[value]), [data-wait] .btn, .btn.main:not(:disabled)"; // what it waits for, or the button that does it
+  (sheet.querySelector(first) || sheet.querySelector("[data-act=cancel]")).focus();
 }
+const change = (...asked) => S.state === "unfinished" ? settle(true) : ask(...asked); // one change at a time (add.js)
+const GOES = { addin: "AddIns", override: "packages/core/override/DAORework", ingame: "bin_ship" };
+const filesOf = (m) => [`<b>${m.from}</b>`, ...Array.from({ length: parseInt(m.files) }, (_, i) => `${GOES[m.kind]}/${m.id}/part${i + 1}.${inGame(m) ? "dll" : "erf"}`.replaceAll("/", linux() ? "/" : "\\"))].join("<br>"); // every file it touches, made up
 const picksFor = (m, all) => Object.keys(m.options || {}).filter((choice) => all || !m.pick[choice]).map((choice) => ({ m, choice }));
 const pickFrom = ({ m, choice }) => `<fieldset class="choice" data-mod="${m.id}" data-of="${choice}"><legend>${choice}: pick one</legend>${m.options[choice].map((option) =>
   `<label class="radio"><input type="radio" name="${m.id}-${choice}" value="${option}" ${m.pick[choice] === option ? "checked" : ""}><span class="ring">${ink("radio-ring-iron", 20, "var(--groove)")}${ink("radio-dot", 8, "var(--heading)")}</span>${option}</label>`).join("")}</fieldset>`;
@@ -36,17 +40,27 @@ const picked = (set) => set.querySelector(":checked")?.value;
 function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [...sheet.querySelectorAll(".choice")].some((set) => !picked(set)) || !!sheet.querySelector("[data-wait]"); }
 document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
 
+/* A mod that runs inside the game (ADR-0033 section 3): Apply waits for this tick, every time. */
+const inGame = (m) => m.kind === "ingame";
+const trust = (mods, one) => mods.filter(inGame).map((m) => `<p class="warn" ${linux() ? "data-wait" : ""}>${icon("warning", "var(--warning)")}${one ? "This mod" : m.name} runs its own program inside the game, with the same access to your computer as you have. ${linux()
+  ? "Nothing scans it for viruses on Linux, so DAORework leaves it off.</p>" // ADR-0033 section 2
+  : `Your antivirus found nothing, but DAORework can't tell what it does.</p><div class="trust" data-wait>${tickLine(`trust-${m.id}`, "I trust this mod and where I got it")}</div>`}`).join("");
+document.addEventListener("change", (e) => { const tick = e.target.closest(".trust"); if (!tick) return; tick.toggleAttribute("data-wait", !e.target.checked); waitForPicks(); });
 const warnings = (mods, one) => mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`);
 function preview(mods, on, then = () => turned(mods, on)) {
+  const apart = on && mods.length > 1 ? mods.filter(inGame) : []; // each by its own switch (ADR-0033 section 3)
+  const left = apart.length && `<span class="warn">Left out: ${inWords(apart.map((m) => m.name))}. A mod that runs inside the game is turned on by its own switch.</span>`;
+  mods = mods.filter((m) => !apart.includes(m));
+  if (!mods.length) { say(left); return; }
   const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
-  ask(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
-    [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
-      ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
-    { mods, picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
+  change(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
+    [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : `Takes ${one ? "its" : "their"} files back out of your game.`, ...(gains ? [gains] : []),
+      ...(left ? [left] : []), ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
+    { mods, body: on ? trust(mods, one) : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
   const pick = { ...m.pick };
-  ask(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
+  change(`Options for ${m.name}`, ["Swaps the files that differ, and no others.", "You can undo it in History."],
     { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
@@ -68,7 +82,7 @@ function dismiss() { // Escape, Cancel or a click outside: back to what was unde
 function apply() {
   const then = S.pending;
   for (const set of sheet.querySelectorAll(".choice")) MODS.find((m) => m.id === set.dataset.mod).pick[set.dataset.of] = picked(set);
-  const form = sheet.cloneNode(true); // what the sheet asked, for what comes next
+  const form = sheet.firstElementChild; // what the sheet asked, for what comes next; a copy of it would lose a list's choice
   closeSheet(); then(form);
 }
 function turned(mods, on) {

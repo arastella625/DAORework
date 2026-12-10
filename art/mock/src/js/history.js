@@ -40,6 +40,7 @@ function historyView() {
     <div class="status" role="status" data-msg>${S.msg}</div><div class="hlist">${rows || '<p class="dim">No changes like that yet.</p>'}</div></section>`;
 }
 function undoTo(i, title) { // this change and every later one of its kind, newest first: mods, fixes and saves each keep their own
+  if (S.state === "unfinished") { settle(false); return; } // one change at a time
   const kind = HISTORY[i].kind, list = HISTORY.slice(0, i + 1).filter((e) => e.kind === kind && !e.undone);
   const rest = { mods: "Your fixes and saves don't change.", fixes: "Your mods and saves don't change.", saves: "Your mods and fixes don't change." }[kind];
   ask(title || (list.length === 1 ? `Undo: ${list[0].what}` : `Undo ${list.length} changes`),

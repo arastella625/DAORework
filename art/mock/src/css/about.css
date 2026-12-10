@@ -1,5 +1,6 @@
 /* ---------- About this mod ---------- */
 .back { color: var(--accent-text); text-decoration: none; }
+:is(.about-nav, .facts) .back { display: inline-block; padding: 4px 0; }
 .about-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
 .about-head h2 { margin: 0; font: 700 24px/1.2 var(--display); letter-spacing: .04em; color: var(--heading); text-wrap: balance; }
 .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }

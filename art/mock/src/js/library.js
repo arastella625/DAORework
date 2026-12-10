@@ -30,7 +30,7 @@ const REAL = Object.entries(NAMES).flatMap(([kind, names]) => names.split("|").m
     warn: WARNED[name], quests: /Party Slots|Dog Slot/.test(name), files: `${40 + h % 200} files, ${2 + h % 60} MB` };
 })).sort((a, b) => a.name.localeCompare(b.name));
 const LIBRARIES = { some: SOME, real: REAL, none: [] };
-let MODS = SOME;
+let MODS = [...SOME]; // a copy, as mods are added to it
 const addsList = (m) => Object.entries(m.adds).map(([what, n]) => `${n} ${what}`);
 const addsText = (m) => !m.adds ? "" : `<span class="adds">Adds ${m.adds.uncounted ? "to character creation" : addsList(m).join(" and ")}</span>`;
 /* What a mod adds, by whom it's for (P2.11-16). Its file names say both; these are made up. */

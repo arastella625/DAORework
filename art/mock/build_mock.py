@@ -15,7 +15,7 @@ THEMES = os.path.join(HERE, "..", "..", "src", "DAORework.App", "Themes")
 OUT = os.path.join(HERE, "out")
 CSS = ("bench", "window", "art", "home", "mods", "about", "overlaps", "arrange", "pages", "guide", "header", "settings", "controls", "shell", "later", "narrow")
 JS = ("state", "art", "emblems", "pictures", "pieces", "library", "home", "guide", "mods", "about",
-      "arrange", "overlaps", "aseprite", "header", "looks", "settings", "first", "fixes", "saves", "history", "sheet", "crest", "later", "shell", "app")
+      "arrange", "overlaps", "aseprite", "header", "looks", "settings", "first", "fixes", "saves", "history", "add", "sheet", "crest", "later", "shell", "app")
 LOOKS = {"witch": "WitchOfTheWilds", "blood": "BloodAndShadow", "fade": "TheFade", "korcari": "Korcari"}
 METAL = {"witch": "#B89A62", "blood": "#C79A5B", "fade": "#9A92C6", "korcari": "#B89A62"}  # a crest's field
 TOKENS = {"bg": "Background", "surface": "Surface", "raised": "SurfaceRaised", "border": "Border",
