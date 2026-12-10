@@ -48,12 +48,13 @@ the remaster track.
 became *Makes sense*: a calmer window that shows what a player got, with pictures, and the guide. Conflicts from the
 inside moved to 0.9.0 with the release candidate.
 
-**Proposed, for the owner (2026-12-02):** a release for the whole window before the release candidate. 0.8.0 adds
-P2.10-08 (the art in the App); a new **0.9.0, *The window, made*** is
-[Phase 2.11](#phase-211-the-window-made-proposed), built from the mock passes in [MOCK-PASSES.md](MOCK-PASSES.md);
-today's 0.9.0 becomes **0.10.0**, so 1.0 ships with the new window and P2.9-04's keyboard and Narrator check runs on
-it. After 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest and saved sets. The table above and the
-roadmap page change only when the owner accepts, in one PR ([ADR-0047](adr/0047-a-roadmap-page-for-players.md)).
+**Changed on 2026-12-09 (P2.11-01):** 0.9.0 is the new window, *The window, made*
+([Phase 2.11](#phase-211-the-window-made)), built from the mock passes in [MOCK-PASSES.md](MOCK-PASSES.md), and what
+was 0.9.0 is 0.10.0 ([#327](https://github.com/arastella625/DAORework/pull/327) changes the table above and the
+roadmap page).
+
+**Proposed, for the owner (2026-12-02):** 0.8.0 adds P2.10-08 (the art in the App). After 1.0,
+[Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest and saved sets.
 
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
 asked for during 0.7.0 and 0.8.0 (P2.9-06), so they don't hold up 1.0.
@@ -793,9 +794,9 @@ textures or models; conflicts from the inside (0.9.0).
 
 ---
 
-## Phase 2.11: The window, made (proposed)
+## Phase 2.11: The window, made
 
-**Status: proposed for a new 0.9.0, for the owner (2026-12-02).** Nothing here is scheduled until she accepts it.
+**Status: scheduled for 0.9.0** (the owner, 2026-12-09), after 0.8.0.
 
 **Why:** every piece of art exists only as exported masks, the window's frames are still a third-party pack, and the
 owner wants 1.0 to feel like part of the game. The art passes ([ART-PASSES.md](../art/blender/ART-PASSES.md), Passes
@@ -805,7 +806,7 @@ anything is built.
 
 **Task IDs:** `P2.11-`.
 
-- P2.11-01 Decide it: the ADR *The window, made* (from M10, amending ADR-0026 and ADR-0050), the window kit's ADR (from
+- P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), the window kit's ADR (from
   Art Passes 29 to 31), and ADR-0056, ADR-0057, ADR-0058 and ADR-0065 accepted.
 - P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
   that reads Windows' animation setting, and the still while the window is in the background.
