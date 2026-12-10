@@ -134,8 +134,9 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - Each change with its undo mark, *Undo* and *Undo to here*, the barred door lifted (the `-undo` clip).
 
 **Done (2026-12-09)**, on the same page:
-- **One list** (the owner, 2026-12-09), newest first and grouped by day, for mods, fixes and saves alike, with *Show* for only one of them. The
-  app has two lists today. Each still undoes on its own: undoing a mod leaves a fix made since alone.
+- **One list** (the owner, 2026-12-09), newest first and grouped by day, for mods, fixes and saves alike, with *Show*
+  for only one of them. The app has two lists today. Each still undoes on its own: undoing a mod leaves a fix made
+  since alone.
 - **Pointing at *Undo to here*** lights every change that goes with it, and the preview names them.
 - **The bars lift** off those changes' doors one after another, and then it's undone. Home's *Last change* is the top
   of this same list.
@@ -145,8 +146,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   game folders, troubleshooting, new downloads.
 
 **Done (2026-12-09)**, on the same page:
-- **Its parts down the side** (the owner, 2026-12-09), one shown at a time: *Look*, *This window*, *New downloads*, *Game folders* and
-  *Troubleshooting*. The app has one long page today.
+- **Its parts down the side** (the owner, 2026-12-09), one shown at a time: *Look*, *This window*, *New
+  downloads*, *Game folders* and *Troubleshooting*. The app has one long page today.
 - **Look**: each look by its own backdrop (Art Pass 32), which changes the window at once, and a look for one profile
   alone (ADR-0017), moved here from the profile's page. *Make your own* starts from the look that's on.
 - **A look of your own**: its name, the look it starts from, its colour (a red is refused) and a picture behind the
@@ -189,5 +190,5 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
   from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5
   seconds (*Play*'s moment is 2.6) and §6's 400 KB (a flame's loop at 96 will likely pass it); and from M3, ADR-0050
-  §3's page (a sheet) and ADR-0038's docked preview (in the middle); from M7, ADR-0017's look for a profile (in Settings); and
-  from M8, ADR-0051 §2's first step (done in the Hall).
+  §3's page (a sheet) and ADR-0038's docked preview (in the middle); from M7, ADR-0017's look for a
+  profile (in Settings); and from M8, ADR-0051 §2's first step (done in the Hall).
