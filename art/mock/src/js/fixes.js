@@ -43,24 +43,27 @@ function setUpDxvk() {
 /* Find the problem mod (ADR-0042): half of what could be the cause goes off each round, and the player says what happened. */
 const half = (ids) => ids.slice(0, Math.ceil(ids.length / 2));
 const modCount = (n) => `${n} mod${n === 1 ? "" : "s"}`;
+const tickLine = (id, words) => `<label class="tickline"><span class="ck"><input class="check" type="checkbox" id="${id}">${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>${words}</label>`;
 function startSearch() {
   if (F.search || !onCount()) { location.hash = "#fixes"; return; } // the one under way, or nothing to look through
   ask("Find the problem mod", ["Each round turns off half of the mods that could be the one.", "Nothing is removed, and everything goes back at the end."], { go: "Start",
     body: `<label class="ask">What's going wrong? ${box('<input class="field" id="wrong" placeholder="Such as: the game crashes in Denerim" autocomplete="off">')}</label>
-      <label class="tickline"><span class="ck"><input class="check" type="checkbox" id="keep-looks">${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>Keep my looks on, and test gameplay mods only</label>`,
+      ${tickLine("keep-looks", "Keep my looks on, and test gameplay mods only")}${tickLine("no-mods", "Check with no mods first, in case it's the game")}`,
     then: (form) => {
       const on = MODS.filter((m) => m.on), gameplay = on.filter((m) => m.kind !== "override");
       const looks = form.querySelector("#keep-looks").checked && gameplay.length > 0; // left out of it, so never ruled out
       const all = (looks ? gameplay : on).map((m) => m.id);
-      startRound({ round: 1, all, suspects: all, off: half(all), said: form.querySelector("#wrong").value, gone: false, looks });
+      const none = form.querySelector("#no-mods").checked; // every mod off once, before any halving
+      startRound({ round: 1, all, suspects: all, none, off: none ? all : half(all), said: form.querySelector("#wrong").value, gone: false, looks });
       if (location.hash === "#fixes") route(); else location.hash = "#fixes";
     } });
 }
 function startRound(next) { record(`Round ${next.round} of finding the problem mod`, { search: F.search }); F.search = next; }
 function answered(gone) { // the cause is in the half that went off, if the problem went with it
-  const s = F.search, left = gone ? s.off : s.suspects.filter((id) => !s.off.includes(id));
+  const s = F.search, left = s.none ? s.all : gone ? s.off : s.suspects.filter((id) => !s.off.includes(id));
+  if (s.none && !gone) { s.found = "none"; route(); return; }
   if (s.proof) { s.found = gone ? s.suspects[0] : "none"; route(); return; }
-  const next = { ...s, round: s.round + 1, suspects: left, gone: s.gone || gone }, one = left.length === 1;
+  const next = { ...s, round: s.round + 1, suspects: left, none: false, gone: s.gone || (gone && !s.none) }, one = left.length === 1;
   if (!left.length || (one && next.gone)) { F.search = { ...next, found: left[0] || "none" }; route(); return; }
   next.off = half(left); next.proof = one; // it never went away, so nothing has shown the last one's to blame
   ask(`Round ${next.round}: turn off ${modCount(next.off.length)}`, [one ? "One last check, to be sure." : "All your other mods go back on.", "You can undo it in History."],
@@ -77,10 +80,11 @@ function endSearch(without) {
     } });
 }
 function foundCard(m) {
-  const { looks } = F.search;
+  const { looks, none } = F.search;
   return `<section class="card search">${frame("card")}<div class="eyebrow">Find the problem mod</div>
     <div class="found">${m ? thumb(m) : ""}<div><h2>${m ? `It looks like ${m.name}` : `It doesn't look like one of your ${looks ? "gameplay " : ""}mods`}</h2>
     <p>${m ? "The problem went away with it off. Two mods that only clash together can look like this too, so if it comes back, look at what it shares with others."
+    : none ? "The problem happened with every mod off, so it's the game itself, or something else on this computer."
     : `The problem happened with each of them off. It could be ${looks ? "one of your looks, " : ""}two mods together, or the game itself.`}</p></div></div>
     <div class="acts">${m ? '<button class="btn main" type="button" data-act="end-without">Put everything back without it</button>' : ""}<button class="btn ${m ? "" : "main"}" type="button" data-act="end">Put everything back</button></div></section>`;
 }
@@ -94,13 +98,13 @@ function searchCard() {
   const suspect = (m) => `<span class="suspect" data-is="${is(m.id)}" title="${m.name}, ${SAYS[is(m.id)]}">${thumb(m)}${is(m.id) === "cleared" ? icon("ok", "var(--success)", 20) : ""}<span class="sr">${m.name}: ${SAYS[is(m.id)]}</span></span>`;
   const answer = (act, words, means) => `<button class="btn" type="button" data-act="${act}"><b>${words}</b><span class="dim">${means}</span></button>`;
   return `<section class="card search">${frame("card")}<div class="eyebrow">Find the problem mod</div>
-    <h2>Round ${s.round}: ${s.proof ? "one last check" : `${modCount(s.suspects.length)} could be the one`}</h2>
+    <h2>Round ${s.round}: ${s.none ? "no mods at all" : s.proof ? "one last check" : `${modCount(s.suspects.length)} could be the one`}</h2>
     ${s.said ? `<p class="dim">You said the problem is: ${clean(s.said)}</p>` : ""}
     <div class="suspects">${s.all.map((id) => suspect(MODS.find((m) => m.id === id))).join("")}</div>
     <ul class="key">${Object.entries(SAYS).map(([k, words]) => `<li data-is="${k}">${s.all.filter((id) => is(id) === k).length} ${words}</li>`).join("")}</ul>
     <p class="warn">${icon("warning", "var(--warning)")}Don't save while testing. A save made with mods off can break for good.</p>
     <p>Press <b>Play</b>, then come back and say what happened.</p>
-    <div class="answers">${answer("still", "Yes, still happening", last ? "So it isn't this mod" : inThe(s.suspects.length - s.off.length, "still on"))}${answer("gone", "No, it's gone", last ? "So it's this mod" : inThe(s.off.length, "turned off"))}</div>
+    <div class="answers">${answer("still", "Yes, still happening", s.none ? "So it isn't your mods" : last ? "So it isn't this mod" : inThe(s.suspects.length - s.off.length, "still on"))}${answer("gone", "No, it's gone", s.none ? "So it's one of your mods" : last ? "So it's this mod" : inThe(s.off.length, "turned off"))}</div>
     <button class="btn quiet" type="button" data-act="end">Stop, and turn everything back on</button></section>`;
 }
 const FIX_ACTS = {

@@ -117,6 +117,8 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
   back to those mods*.
 - **The search** (ADR-0042) shows every mod it's testing as its picture: lit while it's still on, dark while it's off
   this round, and faint with a tick once it's ruled out. *Don't save while testing* stays in sight all the way.
+  *Check with no mods first* is a tick on its first sheet. *Forget this search* isn't drawn: it shows only when going
+  back can't be planned.
 
 ## M5: Saves
 - Backups and restore, the ledger when there are none yet.
