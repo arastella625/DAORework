@@ -1,10 +1,7 @@
 /* Fixes (M4): a card for each fix, and what to do when something goes wrong. */
 const F = { laa: false, dxvk: false, search: null };
 const FIX = { laa: "the 4 GB patch", dxvk: "DXVK" };
-const FIX_DOES = {
-  laa: ["Changes a copy of the game's program, and keeps the original.", "Lets the game use up to 4 GB of memory."],
-  dxvk: ["Adds DXVK's files to your game folder.", "Runs the game's graphics in a newer way."],
-};
+const LAA_DOES = ["Changes a copy of the game's program, and keeps the original.", "Lets the game use up to 4 GB of memory."];
 const fixSwitch = (key) => `<span class="switched"><span class="dim">${F[key] ? "On" : "Off"}</span>${sw({ id: key, name: FIX[key], on: F[key] }, "fix")}</span>`;
 const fixCard = (title, words, state, end) => `<section class="card fix">${frame("card")}<div class="fix-head"><h3>${title}</h3>${state}</div><p>${words}</p>${end}</section>`;
 function fixesView() {
@@ -22,20 +19,24 @@ function fixesView() {
 }
 const newSince = () => HISTORY.filter((e) => e.kind === "mods" && e.day === "Today" && !e.undone);
 function lastGame() { // what's new since a game that went well (ADR-0043)
-  const since = newSince(), title = "Since your game last worked";
+  const since = newSince().filter((e) => !("search" in e) || e.mods?.length), title = "Since your game last worked";
   if (!since.length) return fixCard(title, "If your game last worked yesterday at 18:10, nothing about your mods has changed since.", "", "");
   return fixCard(title, "If your game last worked yesterday at 18:10, this is what's new since then.", "",
     `<ul>${since.map((e) => `<li>${e.what}</li>`).join("")}</ul><button class="btn" type="button" data-act="go-back">Go back to those mods</button>`);
 }
-function turnFix(key) {
-  const on = !F[key], did = `${on ? "Turned on" : "Turned off"} ${FIX[key]}`;
-  ask(`${on ? "Turn on" : "Turn off"} ${FIX[key]}`, [...(on ? FIX_DOES[key] : ["Puts the original files back."]), "You can undo it in History."],
-    { then: () => { F[key] = on; record(did, { kind: "fixes", fix: key, on }); route(); say(`${did}.`); } });
+function turnFix(key) { // DXVK's switch only turns it off: it's turned on by setting it up
+  const on = !F[key];
+  ask(`${on ? "Turn on" : "Turn off"} ${FIX[key]}`, [...(on ? LAA_DOES : ["Puts the original files back."]), "You can undo it in History."],
+    { then: () => turnedFix(key, on) });
+}
+function turnedFix(key, on) {
+  const did = `${on ? "Turned on" : "Turned off"} ${FIX[key]}`;
+  F[key] = on; record(did, { kind: "fixes", fix: key, on }); route(); say(`${did}.`);
 }
 function setUpDxvk() {
   ask("Set up DXVK", ["Nothing changes in your game folder until you apply it.", "You can undo it in History."], {
-    then: () => { F.dxvk = true; record("Turned on DXVK", { kind: "fixes", fix: "dxvk", on: true }); route(); say("Turned on DXVK."); },
-    body: `<ol class="steps"><li>Download DXVK from its project's page. <button class="btn" type="button" data-act="nothing">Open the page ${icon("opens-outside")}</button></li>
+    then: () => turnedFix("dxvk", true),
+    body: `<ol class="steps"><li>Download DXVK from its project's page. <button class="btn" type="button">Open the page ${icon("opens-outside")}</button></li>
       <li data-wait>Choose the file you downloaded. <button class="btn" type="button" data-act="chose">Choose the file</button></li></ol>` });
 }
 
@@ -43,40 +44,44 @@ function setUpDxvk() {
 const half = (ids) => ids.slice(0, Math.ceil(ids.length / 2));
 const modCount = (n) => `${n} mod${n === 1 ? "" : "s"}`;
 function startSearch() {
-  const all = MODS.filter((m) => m.on).map((m) => m.id);
-  ask("Find the problem mod", [`Round 1 turns off ${half(all).length} of your ${modCount(all.length)}.`, "Nothing is removed, and everything goes back at the end."], { go: "Start",
+  if (F.search || !onCount()) { location.hash = "#fixes"; return; } // the one under way, or nothing to look through
+  ask("Find the problem mod", ["Each round turns off half of the mods that could be the one.", "Nothing is removed, and everything goes back at the end."], { go: "Start",
     body: `<label class="ask">What's going wrong? ${box('<input class="field" id="wrong" placeholder="Such as: the game crashes in Denerim" autocomplete="off">')}</label>
       <label class="tickline"><span class="ck"><input class="check" type="checkbox" id="keep-looks">${ink("check-box-iron", 20, "var(--groove)")}${ink("check-tick-iron", 20, "var(--heading)").replace('class="', 'class="tick ')}</span>Keep my looks on, and test gameplay mods only</label>`,
     then: (form) => {
-      const gameplay = all.filter((id) => MODS.find((m) => m.id === id).kind !== "override");
-      const suspects = form.querySelector("#keep-looks").checked && gameplay.length ? gameplay : all;
-      F.search = { round: 1, all, suspects, off: half(suspects), said: form.querySelector("#wrong").value, gone: false };
+      const on = MODS.filter((m) => m.on), gameplay = on.filter((m) => m.kind !== "override");
+      const looks = form.querySelector("#keep-looks").checked && gameplay.length > 0; // left out of it, so never ruled out
+      const all = (looks ? gameplay : on).map((m) => m.id);
+      startRound({ round: 1, all, suspects: all, off: half(all), said: form.querySelector("#wrong").value, gone: false, looks });
       if (location.hash === "#fixes") route(); else location.hash = "#fixes";
     } });
 }
+function startRound(next) { record(`Round ${next.round} of finding the problem mod`, { search: F.search }); F.search = next; }
 function answered(gone) { // the cause is in the half that went off, if the problem went with it
   const s = F.search, left = gone ? s.off : s.suspects.filter((id) => !s.off.includes(id));
   if (s.proof) { s.found = gone ? s.suspects[0] : "none"; route(); return; }
   const next = { ...s, round: s.round + 1, suspects: left, gone: s.gone || gone }, one = left.length === 1;
   if (!left.length || (one && next.gone)) { F.search = { ...next, found: left[0] || "none" }; route(); return; }
   next.off = half(left); next.proof = one; // it never went away, so nothing has shown the last one's to blame
-  ask(`Round ${next.round}: turn off ${modCount(next.off.length)}`, [one ? "One last check, to be sure." : `The other ${left.length - next.off.length} that could be the one go back on.`, "You can undo it in History."],
-    { then: () => { F.search = next; route(); } });
+  ask(`Round ${next.round}: turn off ${modCount(next.off.length)}`, [one ? "One last check, to be sure." : "All your other mods go back on.", "You can undo it in History."],
+    { then: () => { startRound(next); route(); } });
 }
 function endSearch(without) {
   const m = without && MODS.find((x) => x.id === F.search.found);
   ask(m ? `Put everything back without ${m.name}` : "Put everything back", ["Turns your mods back on, in the order you had them.", ...(m ? [`${m.name} stays in your Library, off.`] : [])], {
     then: () => {
+      record(`Put everything back${m ? ` without ${m.name}` : ""}`, { search: F.search, mods: m ? [m] : [], on: false });
       F.search = null;
-      if (m) { m.on = false; record(`Turned off ${m.name}`, { mods: [m], on: false }); }
+      if (m) m.on = false;
       route(); say(m ? `Everything is back, without ${m.name}.` : "Everything is back as it was.");
     } });
 }
 function foundCard(m) {
+  const { looks } = F.search;
   return `<section class="card search">${frame("card")}<div class="eyebrow">Find the problem mod</div>
-    <div class="found">${m ? thumb(m) : ""}<div><h2>${m ? `It looks like ${m.name}` : "It doesn't look like one of your mods"}</h2>
+    <div class="found">${m ? thumb(m) : ""}<div><h2>${m ? `It looks like ${m.name}` : `It doesn't look like one of your ${looks ? "gameplay " : ""}mods`}</h2>
     <p>${m ? "The problem went away with it off. Two mods that only clash together can look like this too, so if it comes back, look at what it shares with others."
-    : "The problem happened with each of them off. It could be two mods together, or the game itself."}</p></div></div>
+    : `The problem happened with each of them off. It could be ${looks ? "one of your looks, " : ""}two mods together, or the game itself.`}</p></div></div>
     <div class="acts">${m ? '<button class="btn main" type="button" data-act="end-without">Put everything back without it</button>' : ""}<button class="btn ${m ? "" : "main"}" type="button" data-act="end">Put everything back</button></div></section>`;
 }
 const inThe = (n, where) => n === 1 ? `It's the one ${where}` : `It's one of the ${n} ${where}`;
@@ -84,6 +89,7 @@ const SAYS = { on: "still on", off: "off this round", cleared: "ruled out" };
 function searchCard() {
   const s = F.search;
   if (s.found) return foundCard(MODS.find((m) => m.id === s.found));
+  const last = s.suspects.length === 1;
   const is = (id) => s.off.includes(id) ? "off" : s.suspects.includes(id) ? "on" : "cleared";
   const suspect = (m) => `<span class="suspect" data-is="${is(m.id)}" title="${m.name}, ${SAYS[is(m.id)]}">${thumb(m)}${is(m.id) === "cleared" ? icon("ok", "var(--success)", 20) : ""}<span class="sr">${m.name}: ${SAYS[is(m.id)]}</span></span>`;
   const answer = (act, words, means) => `<button class="btn" type="button" data-act="${act}"><b>${words}</b><span class="dim">${means}</span></button>`;
@@ -94,11 +100,11 @@ function searchCard() {
     <ul class="key">${Object.entries(SAYS).map(([k, words]) => `<li data-is="${k}">${s.all.filter((id) => is(id) === k).length} ${words}</li>`).join("")}</ul>
     <p class="warn">${icon("warning", "var(--warning)")}Don't save while testing. A save made with mods off can break for good.</p>
     <p>Press <b>Play</b>, then come back and say what happened.</p>
-    <div class="answers">${answer("still", "Yes, still happening", s.proof ? "So it isn't this mod" : inThe(s.suspects.length - s.off.length, "still on"))}${answer("gone", "No, it's gone", s.proof ? "So it's this mod" : inThe(s.off.length, "turned off"))}</div>
+    <div class="answers">${answer("still", "Yes, still happening", last ? "So it isn't this mod" : inThe(s.suspects.length - s.off.length, "still on"))}${answer("gone", "No, it's gone", last ? "So it's this mod" : inThe(s.off.length, "turned off"))}</div>
     <button class="btn quiet" type="button" data-act="end">Stop, and turn everything back on</button></section>`;
 }
 const FIX_ACTS = {
-  fix: (t) => turnFix(t.dataset.id), dxvk: setUpDxvk, find: startSearch, nothing: () => {},
+  fix: (t) => turnFix(t.dataset.id), dxvk: setUpDxvk, find: startSearch,
   still: () => answered(false), gone: () => answered(true), end: () => endSearch(false), "end-without": () => endSearch(true),
   chose: (t) => {
     const li = t.closest("li");

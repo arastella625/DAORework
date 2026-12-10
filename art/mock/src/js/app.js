@@ -66,7 +66,7 @@ function set(key, value) {
   if (key === "look") { pickLook(value); return; }
   choose(key, value);
   if (key === "state") { showHome(value); return; }
-  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; HISTORY = past(); }
+  if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; B.busy = false; clearTimeout(backing); HISTORY = past(); }
   if (key === "motion") S.shown = null; // as wear() does
   if (key === "library") closeSheet(); // its mod, or its change, may be gone
   dress(); route();

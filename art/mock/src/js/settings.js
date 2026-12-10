@@ -16,16 +16,16 @@ function windowPart() {
 function downloadsPart() {
   return card("New downloads", line("", "Notice mods I download", "DAORework looks in this folder and offers to add what it finds. It only reads the folder, and adds nothing until you say so.",
     sw({ id: "downloads", name: "noticing new downloads", on: S.downloads }, "downloads"))
-    + (S.downloads ? line(icon("folder", "var(--text2)", 20), "Your Downloads folder", "2 new downloads are waiting there.", button("Change folder", 'data-act="nothing"')) : ""));
+    + (S.downloads ? line(icon("folder", "var(--text2)", 20), "Your Downloads folder", "2 new downloads are waiting there.", button("Change folder")) : ""));
 }
 
 /* Where the game is, for this profile */
 const GAME_AT = { other: "E:\\Games\\Dragon Age Origins", steam: "E:\\SteamLibrary\\steamapps\\common\\Dragon Age Ultimate Edition" };
 function foldersPart() {
-  const lost = S.state === "nogame", change = button("Change", 'data-act="nothing"'), ok = icon("ok", "var(--success)", 20);
+  const lost = S.state === "nogame", change = button("Change"), ok = icon("ok", "var(--success)", 20);
   const path = (words) => `<span class="path">${words}</span>`;
   return card(`Game folders for ${clean(S.profile)}`,
-    line(lost ? icon("warning", "var(--warning)", 20) : ok, "Your game", lost ? "Not found yet." : path(GAME_AT[S.game]), lost ? button("Choose the folder", 'data-act="nothing"') : change)
+    line(lost ? icon("warning", "var(--warning)", 20) : ok, "Your game", lost ? "Not found yet." : path(GAME_AT[S.game]), lost ? button("Choose the folder") : change)
     + line(ok, "Your saves and mods", path("D:\\Documents\\BioWare\\Dragon Age"), change)
     + line("", "Play starts", "The launcher has the game's own settings, such as screen size.", box('<select class="field" aria-label="Play starts"><option>The game</option><option>Its launcher</option></select>', true))
     + line("", "Moved something?", "DAORework looks on every drive, and in Steam's and GOG's own lists.", button("Find them again", 'data-act="find-folders"')));

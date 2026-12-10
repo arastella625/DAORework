@@ -7,7 +7,7 @@ function past() { // made up, from the mods this library has
   return [
     { day: "Today", time: "20:33", what: `Turned on ${on.name}`, mods: [on], on: true },
     { day: "Yesterday", time: "18:04", what: "Changed the order" },
-    { day: "Yesterday", time: "17:50", what: "Turned off the 4 GB patch", kind: "fixes", fix: "laa", on: false },
+    { day: "Yesterday", time: "17:50", what: "Turned off DXVK", kind: "fixes", fix: "dxvk", on: false },
     { day: "1 December", time: "21:02", what: `Turned off ${off.name}`, mods: [off], on: false },
     { day: "28 November", time: "19:45", what: "Took over 4 mods that were already in your game" },
   ].map((e) => ({ kind: "mods", ...e }));
@@ -17,7 +17,9 @@ function undo(e) {
   e.undone = true;
   for (const m of e.mods || []) m.on = !e.on;
   if (e.fix) F[e.fix] = !e.on;
+  if (e.options) e.options.pick = e.pick;
   if (e.order) S.order = e.order;
+  if ("search" in e) F.search = e.search;
 }
 const barred = () => ink("mark-shield-applied-barred-door", 24, "var(--text2)");
 const unbarred = (clip) => ink("mark-shield-applying-doors-shut", 64, "var(--text2)", { at: 24, clip });
