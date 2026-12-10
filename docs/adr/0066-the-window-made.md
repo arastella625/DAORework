@@ -1,6 +1,6 @@
 # ADR-0066: The window, made
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-09)
 - **Date:** 2026-12-09
 - **Amends:**
   - [ADR-0026](0026-workflow-first-layout.md) §1 (the header, *Arrange*, Fixes, History and Settings), §2 (what comes
