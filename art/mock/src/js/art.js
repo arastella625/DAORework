@@ -25,7 +25,6 @@ document.addEventListener("animationend", (e) => { // a clip that ends is its st
   e.target.outerHTML = ink(name, size, tint, { clip: then, at: +at || 0 });
 });
 const frame = (kind) => `<i class="fr fr-${kind} m-frame-${kind}-${kind === "sheet" ? 24 : 16}" aria-hidden="true"></i>`;
-const divider = () => `<div class="divider" aria-hidden="true"><i class="ink rule m-divider-rule-12"></i><i class="ink m-divider-knot-12"></i><i class="ink rule m-divider-rule-12"></i></div>`;
 const place = (name, words) => `<div class="place">${ink(`place-${name}`, 120, "var(--text2)")}${words}</div>`;
 
 /* The backdrop (ADR-0058): each layer's colour and strength, and how fast it drifts, in pixels a second. A custom look

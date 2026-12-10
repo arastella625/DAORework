@@ -1,5 +1,6 @@
 /* Which tab shows, what a click does, and the switches above the window. */
 const VIEWS = { home: homeView, mods: modsView, overlaps: overlapsView, arrange: arrangeView, fixes: fixesView, saves: savesView, history: historyView, settings: settingsView };
+const sameAs = (el) => Object.entries(el.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(""); // finds a control drawn again, by its data-*
 function route() {
   const h = location.hash.slice(1) || "home", mod = h.startsWith("mod-") && MODS.find((m) => m.id === h.slice(4));
   const tab = h.startsWith("mod-") || h === "overlaps" || h === "arrange" ? "mods" : h;
@@ -7,7 +8,7 @@ function route() {
   for (const a of document.querySelectorAll("nav.tabs a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${tab}`);
   for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
   drawBanner();
-  const was = view.contains(document.activeElement) && Object.entries(document.activeElement.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join("");
+  const was = view.contains(document.activeElement) && sameAs(document.activeElement);
   view.innerHTML = (VIEWS[h] || VIEWS[tab] || homeView)();
   if (was) view.querySelector(`${was}:not(:disabled)`)?.focus({ preventScroll: true }); // the same control, drawn again
   if (mod && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
@@ -24,10 +25,10 @@ const BUTTONS = { // what Home's headline button does
 const ACTS = {
   toggle: (t) => { const m = MODS.find((x) => x.id === t.dataset.id); preview([m], !m.on); },
   select: (t) => { t.checked ? S.selected.add(t.dataset.id) : S.selected.delete(t.dataset.id); route(); },
-  batch: () => preview(MODS.filter((m) => S.selected.has(m.id) && !m.on), true),
+  batch: () => preview(ticked(), true),
   open: (t) => { location.hash = `#mod-${t.dataset.id}`; },
   apply, cancel: dismiss, options: (t) => changeOptions(MODS.find((m) => m.id === t.dataset.id)),
-  "show-look": () => { S.show = "look"; route(); }, ...ARRANGE_ACTS,
+  "show-look": () => { S.show = "look"; S.filter = null; S.find = ""; route(); }, ...ARRANGE_ACTS,
   files: () => { const f = document.getElementById("files"); f.hidden = !f.hidden; },
   lead: (t) => { S.lead[t.dataset.id] = +t.dataset.i; route(); },
   as: (t) => { S.list = t.dataset.as; try { localStorage.setItem("mock-list", S.list); } catch (e) { /* private browsing */ } route(); },
@@ -67,6 +68,7 @@ function set(key, value) {
   if (key === "state") { showHome(value); return; }
   if (key === "library") { MODS = LIBRARIES[value]; S.selected.clear(); S.filter = null; S.find = S.msg = ""; S.show = "all"; S.order = []; S.draft = F.search = null; B.made = []; HISTORY = past(); }
   if (key === "motion") S.shown = null; // as wear() does
+  if (key === "library") closeSheet(); // its mod, or its change, may be gone
   dress(); route();
 }
 function dress() { // the window itself: its look, its size, and which of each mask's two sizes it draws
@@ -88,7 +90,7 @@ for (const id of ["c-tint", "c-surface"]) document.getElementById(id).addEventLi
 window.addEventListener("hashchange", (e) => {
   const from = new URL(e.oldURL).hash, mod = location.hash.startsWith("#mod-");
   S.beside = mod && from.startsWith("#mod-");
-  closeSheet(); route();
+  kept = null; closeSheet(); route();
   if (location.hash === "#mods" && from.startsWith("#mod-")) view.querySelector(`:is(.mrow, .mcard)[data-id="${from.slice(5)}"]`)?.focus(); // the same place in the list
 });
 HISTORY = past(); dress(); route();
