@@ -38,15 +38,16 @@ function waitForPicks() { sheet.querySelector("[data-act=apply]").disabled = [..
 document.addEventListener("change", (e) => { if (e.target.closest(".choice")) waitForPicks(); });
 
 /* A mod that runs inside the game (ADR-0033 section 3): Apply waits for this tick, every time. */
-const trust = () => `<p class="warn">${icon("warning", "var(--warning)")}This mod runs its own program inside the game, with the same access to your computer as you have. Your antivirus found nothing, but DAORework can't tell what it does.</p><div class="trust" data-wait>${tickLine("trust", "I trust this mod and where I got it")}</div>`;
+const trust = (mods) => !mods.some((m) => m.kind === "ingame") ? "" : `<p class="warn">${icon("warning", "var(--warning)")}This mod runs its own program inside the game, with the same access to your computer as you have. Your antivirus found nothing, but DAORework can't tell what it does.</p><div class="trust" data-wait>${tickLine("trust", "I trust this mod and where I got it")}</div>`;
 document.addEventListener("change", (e) => { if (e.target.id !== "trust") return; e.target.closest(".trust").toggleAttribute("data-wait", !e.target.checked); waitForPicks(); });
+const warnings = (mods, one) => mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`);
 function preview(mods, on, then = () => turned(mods, on)) {
   if (S.state === "unfinished") { settle(true); return; } // one change at a time
   const one = mods.length === 1, gains = on && gained(mods).trim().replace(" has ", " will have ");
   ask(`${on ? "Turn on" : "Turn off"} ${one ? mods[0].name : `${mods.length} mods`}`,
     [on ? `Puts ${one ? mods[0].files.split(",")[0] : "their files"} into your game.` : "Takes its files back out of your game.", ...(gains ? [gains] : []),
-      ...(on ? mods.filter((m) => m.warn).map((m) => `<span class="warn">${one ? "" : `${m.name}: `}${m.warn}</span>`) : []), "Nothing else in your game changes.", "You can undo it in History."],
-    { mods, body: on && mods.some((m) => m.kind === "ingame") ? trust() : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
+      ...(on ? warnings(mods, one) : []), "Nothing else in your game changes.", "You can undo it in History."],
+    { mods, body: on ? trust(mods) : "", picks: on ? mods.flatMap((m) => picksFor(m)) : [], then });
 }
 function changeOptions(m) {
   const pick = { ...m.pick };
@@ -54,7 +55,7 @@ function changeOptions(m) {
     { mods: [m], picks: picksFor(m, true), then: () => { record(`Changed the options for ${m.name}`, { options: m, pick }); route(); say(`Changed the options for ${m.name}.`); } });
 }
 let opener; // what had the focus before the sheet, and has it back after
-function openSheet(html) { keep(); opener = document.activeElement; sheet.innerHTML = html; hold(); }
+function openSheet(html) { keep(); if (!sheet.contains(document.activeElement)) opener = document.activeElement; sheet.innerHTML = html; hold(); }
 function closeSheet() {
   S.pending = null;
   if (!sheet.firstChild) return;

@@ -27,7 +27,7 @@ const PICTURES = [
 const choice = (key, title, words) => `<button class="pick" type="button" role="radio" aria-checked="${G.picked === key}" data-act="guide-pick" data-key="${key}"><b>${title}</b><span class="dim">${words}</span></button>`;
 const BODIES = [
   () => `<p>DAORework found a copy on this computer. Is it the one you play?</p><div class="picks" role="radiogroup" aria-label="Your game">
-    ${choice("found", "Dragon Age: Origins", "Steam, on drive D")}${choice("other", "Somewhere else", "Choose the folder yourself")}</div>
+    ${choice("found", "Dragon Age: Origins", linux() ? "From Steam" : "Steam, on drive D")}${choice("other", "Somewhere else", "Choose the folder yourself")}</div>
     ${G.picked === "other" ? '<p class="dim">Here the app asks for the folder.</p>' : ""}`,
   () => `<p>These are in your Downloads folder. Drag one onto the shelf, or press it. Your game doesn't change yet.</p><div class="picks">${DOWNLOADS.map((m) => {
     const in_ = G.shelf.has(m.id);
