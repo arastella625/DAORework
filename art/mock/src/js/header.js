@@ -52,21 +52,21 @@ function paintFrame(f, seconds) {
 }
 const brightness = (rgb) => rgb.map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
 const token = (name) => { const c = blank(1, 1).getContext("2d"); c.fillStyle = getComputedStyle(app).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+const reads = (text, lights) => (text + .05) / (lights.sort((a, b) => a - b)[Math.floor(lights.length * .98)] + .05) >= 4.5; // over all but its brightest specks
 /* How strongly to draw it behind the header's words: full, or as faint as keeps them at 4.5:1 over its brightest parts,
    in its brightest frame. */
 function readable() {
   const surface = token("--surface"), text = brightness(token("--text2")), { canvas } = own;
-  const reads = (px, strength) => {
+  const readsAt = (px, strength) => {
     const lights = [], step = 4 * Math.ceil(px.length * S.own.times.length / 400000);
     for (let i = 0; i < px.length; i += step) { const a = px[i + 3] / 255 * strength; lights.push(brightness(surface.map((s, k) => s * (1 - a) + px[i + k] * a))); }
-    lights.sort((a, b) => a - b);
-    return (text + .05) / (lights[Math.floor(lights.length * .98)] + .05) >= 4.5;
+    return reads(text, lights);
   };
   let strength = 1;
   for (let f = 0; f < S.own.times.length; f++) {
     paintFrame(f, 0);
     const px = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-    while (strength > .1 && !reads(px, strength)) strength = +(strength - .05).toFixed(2);
+    while (strength > .1 && !readsAt(px, strength)) strength = +(strength - .05).toFixed(2);
   }
   return strength;
 }

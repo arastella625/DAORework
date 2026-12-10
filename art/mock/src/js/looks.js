@@ -34,9 +34,9 @@ function lookTile(key) {
 const choices = (of, now, name) => of.map((k) => `<option value="${k}" ${k === now ? "selected" : ""}>${name(k)}</option>`).join("");
 function lookPart() {
   const forOne = box(`<select class="field" data-for="" aria-label="The look for ${clean(S.profile)}"><option value="">Same as the rest</option>${choices(looksNow(), S.looks[S.profile], lookName)}</select>`, true);
-  return `<section class="card wal">${frame("card")}<h3>Look</h3><div class="tiles">${looksNow().map(lookTile).join("")}
+  return card("Look", `<div class="tiles">${looksNow().map(lookTile).join("")}
       ${S.mine ? "" : '<button class="tile look-tile new" type="button" data-act="new-look"><b>Make your own</b><span class="dim">Your colour, and a picture of yours behind it</span></button>'}</div>
-      ${line("", `A look for ${clean(S.profile)} alone`, "Switching to this profile changes the look too.", forOne)}</section>${worn() ? ownLook(S.mine) : ""}${headerCard()}`;
+      ${line("", `A look for ${clean(S.profile)} alone`, "Switching to this profile changes the look too.", forOne)}`) + (worn() ? ownLook(S.mine) : "") + headerCard();
 }
 function ownLook(m) {
   const swatch = (hex, name) => `<button class="swatch" type="button" style="--c:${hex || "var(--heading)"}" aria-pressed="${m.accent === hex}" aria-label="${name}" title="${name}" data-act="accent" data-hex="${hex || ""}"></button>`;
@@ -64,8 +64,7 @@ async function measure(src) {
   for (let veil = 0; veil < 95; veil += 5) {
     const lights = [];
     for (let i = 0; i < px.length; i += 4) lights.push(brightness(bg.map((b, k) => b * veil / 100 + px[i + k] * (1 - veil / 100))));
-    lights.sort((a, b) => a - b);
-    if ((text + .05) / (lights[Math.floor(lights.length * .98)] + .05) >= 4.5) return veil;
+    if (reads(text, lights)) return veil;
   }
   return 95;
 }
