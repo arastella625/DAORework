@@ -20,7 +20,7 @@ as another worktree's. `out/` is never committed, like `export/` (ADR-0052 §1):
 | `js/state.js`, `js/app.js` | What the switches offer, which tab shows, what a click does |
 | `js/shell.js`, `css/shell.css`, `css/controls.css` | The header, tabs, change banner and the kit's controls |
 | `js/home.js`, `mods.js`, `about.js`, `arrange.js`, `overlaps.js` | Home and Mods, a part each |
-| `js/guide.js` | The cozy guide, done by hand |
+| `js/first.js`, `js/guide.js` | The first run, and the cozy guide, done by hand |
 | `js/header.js`, `js/aseprite.js` | Your own art behind the header, and the reader for an `.aseprite` file |
 | `js/fixes.js`, `saves.js`, `history.js`, `css/pages.css` | Fixes, Saves and History |
 | `js/settings.js`, `js/looks.js`, `css/settings.css` | Settings, and its looks |

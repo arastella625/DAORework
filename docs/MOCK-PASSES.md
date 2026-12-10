@@ -169,6 +169,17 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
     its preview); the doors that swing open on *Play*.
   - Four lanterns along the bottom, one a step. Each lights when its step is done, and pressing one goes to it.
 
+**Drawn (2026-12-09)**, for the owner to settle:
+- **One card at a time**, its picture larger over its words: the open door, the Hall, the guide. *Play* waits until
+  there's a game to play.
+- **Welcome** also offers the four looks, and the window changes as one is pressed.
+- **The Hall's lanterns** light by themselves as each check passes; then *Start the guide*.
+- **The guide starts at *Add mods***, its first lantern lit, as the Hall found the game already (ADR-0051 §2). *Find
+  your game* is still there to press.
+- **No game found yet** has the compass, how to find the folder in Steam, and *Look again*.
+- **Taking over mods already in the game** shows its preview first, like any other change.
+- **Settles**: the looks on *Welcome*, or only in Settings?
+
 ## M9: Room for after 1.0
 - The crest maker, saved sets, the companions, *Try it on* (a character built from the mods' hair and faces, P2.12-15
   to P2.12-17), the music control, Nexus *Mod Manager Download* links arriving, *Look
@@ -176,6 +187,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - **Settles**: each fits without a seventh tab.
 
 ## M10: The whole window
+- **Not drawn yet**, so drawn here: moving from Vortex, the *Combined files* card, and a change too long for the sheet.
 - Real scale, every look, Korcari, motion off, the keyboard's order and contrast, all together.
 - **Out of it**: the ADR *The window, made*, with M0 to M10's answers and their screenshots. Where an answer differs
   from an ADR, it amends that one too. So far: ADR-0058 §2's header height (104, M1); and from M2, ADR-0057 §1's 1.5

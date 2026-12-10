@@ -8,18 +8,20 @@ function route() {
   for (const a of document.querySelectorAll("nav.tabs a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${tab}`);
   for (const a of document.querySelectorAll("nav.tabs a[aria-current]")) a.setAttribute("aria-current", "page");
   drawBanner();
+  document.querySelector(".play").disabled = FIRST.includes(S.state);
   const was = view.contains(document.activeElement) && sameAs(document.activeElement);
   view.innerHTML = (VIEWS[h] || VIEWS[tab] || homeView)();
   if (was) view.querySelector(`${was}:not(:disabled)`)?.focus({ preventScroll: true }); // the same control, drawn again
   if (mod && (!sheet.firstChild || sheet.querySelector(".drawer"))) aboutSheet(mod);
 }
 let moment; // what comes after a moment that passes on its own, as a change or a game starting does
-function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
+function showHome(state) { choose("state", state); S.hall = 0; guideStart(); closeSheet(); clearTimeout(moment); if (state === "hall") lightHall(); if (state === "applying") then("applied", 6500); if ((location.hash || "#home") === "#home") route(); else location.hash = "#home"; }
 function then(state, ms) { clearTimeout(moment); moment = setTimeout(() => { choose("state", state); route(); }, ms); } // wherever the player is by then
 
 const BUTTONS = { // what Home's headline button does
   welcome: () => showHome("hall"), without: () => { location.hash = "#mods"; }, ready: () => { location.hash = "#mods"; }, applied: () => { location.hash = "#mods"; },
-  first: () => { showHome("checking"); then("ready", 2200); },
+  first: () => ask("Take over 4 mods", ["They join your other mods, so you can turn them off or undo them.", "Your game plays as it does now.", "You can undo it in History."],
+    { then: () => { record("Took over 4 mods that were already in your game"); showHome("checking"); then("ready", 2200); } }),
   notready: () => { const m = MODS.find((x) => x.name === "DAO Lib"); if (m) m.on = true; showHome("ready"); },
 };
 const ACTS = {
@@ -34,7 +36,7 @@ const ACTS = {
   as: (t) => { S.list = t.dataset.as; try { localStorage.setItem("mock-list", S.list); } catch (e) { /* private browsing */ } route(); },
   filter: (t) => { S.filter = S.filter === t.dataset.kind ? null : t.dataset.kind; route(); },
   ...GUIDE_ACTS, guide: () => showHome("guide"),
-  hall: () => { if (S.hall < 3) { S.hall++; route(); } else showHome("guide"); },
+  ...FIRST_ACTS,
   hero: () => BUTTONS[S.state](),
   play: () => { if (S.state === "guide" && G.step === 3 && !G.open && view.querySelector(".guide")) { GUIDE_ACTS["guide-play"](); return; } playMoment(); },
   "undo-last": () => undoTo(0), "undo-to": (t) => undoTo(+t.dataset.i), ...FIX_ACTS, ...SAVE_ACTS,

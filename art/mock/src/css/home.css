@@ -16,8 +16,12 @@
 .wal .row:first-of-type { border-top: 0; }
 .wal b { display: block; }
 
-.hero[data-state="hall"], .hero[data-state="nogame"] { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+/* the first run: one card, its picture over its words */
+.hero.first { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; min-height: 400px; align-content: center; }
+.hero.first p { margin-inline: auto; } .hero.first .guide-actions { justify-content: center; }
+.choose { width: 100%; margin-top: 10px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
 .checks { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: center; color: var(--text2); }
+.checks .ink, .checks .lines { vertical-align: -3px; margin-right: 6px; }
 .checks [data-done="true"] { color: var(--success); }
 .hero-words h2 { margin: 4px 0 0; font: 700 24px/1.2 var(--display); letter-spacing: .05em; color: var(--heading); text-transform: uppercase; }
 .hero-words p { margin: 6px 0 14px; max-width: 56ch; }
