@@ -34,9 +34,10 @@ The phases below still run in order, but in this order from here, each a release
 
 | Release | Theme | Tasks |
 |---|---|---|
-| 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-08), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
+| 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) and P2.9-06 (testers from outside the project) moved in |
-| 0.9.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with *See what it adds* on a mod and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
@@ -49,6 +50,10 @@ inside moved to 0.9.0 with the release candidate.
 
 **Changed on 2026-12-02 (P2.6-87):** 0.6.x was folded into 0.7.0. Its fixes were all done, and `main` already held
 0.7.0's work, so a 0.6.x couldn't ship apart from it. What players asked for on 0.6.0 joined 0.7.0 too.
+
+**Changed on 2026-12-09 (P2.11-01):** the owner settled how the whole window will look, and made it a release of its own:
+0.9.0 is the new window, and what was 0.9.0 became 0.10.0. So 1.0 ships with it, and P2.9-04's keyboard and Narrator
+check runs on the window players will use.
 
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
 asked for during 0.7.0 and 0.8.0 (P2.9-06), so they don't hold up 1.0.
@@ -693,10 +698,10 @@ a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's 
 
 ## Phase 2.8: Mods that run inside the game
 
-**Status: in progress, for 0.7.0** ([the road to 1.0](#the-road-to-10)). P2.8-01 to P2.8-03 are in `v0.5.0`, so these mods are recognised and never half-installed;
-P2.8-04 to P2.8-07, which install them, are on `main`. P2.8-08's website and Nexus text change when 0.7.0 is
-published, and the exit gate's real runs remain. [ADR-0033](adr/0033-mods-that-run-inside-the-game.md) is accepted. Added
-2026-11-03, after comparing DAORework with the tools on Nexus.
+**Status: released in `v0.7.0` on 2026-12-10** ([the road to 1.0](#the-road-to-10)). P2.8-01 to P2.8-03 came first, in
+`v0.5.0`, so these mods were recognised and never half-installed; P2.8-04 to P2.8-09 install them. A run on Steam's
+protected copy is still wanted, and isn't claimed until then. [ADR-0033](adr/0033-mods-that-run-inside-the-game.md) is
+accepted. Added 2026-11-03, after comparing DAORework with the tools on Nexus.
 The owner chose the same day to run it before Phase 2.7, so it comes first here; it keeps its number because Phase 2.7's
 task IDs were already published. Issues are opened when the phase is scheduled.
 
@@ -722,8 +727,8 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
   `--allow-programs <modId>` on the command line. *Done: the switch opens the mod's own preview, whose *Apply* stays off
   until "I trust this mod and where I got it" is ticked ([screenshot](screenshots/p2.8-05/01-preview.png)); turning off
   needs no tick. *Turn on selected* leaves these mods out and names them. `mods activate <id> --allow-programs <id>`
-  changes one by itself, and `--yes` doesn't cover it. A row shows as on while the game folder's record says so; ADR-0033
-  §4's rule that only the program files' hashes count is still to come.*
+  changes one by itself, and `--yes` doesn't cover it. A row shows as on while the game folder's record says so, and
+  P2.8-09 says when its program files no longer match.*
 - P2.8-06 What a mod needs: the catalog's `needs` list and its preview warning, with entries for DAO Lib, the controller
   mod and Luma, and a conflict entry linking DAO Lib's `dinput8.chain.dll` page. *Done for DAO Lib and the controller
   mod, read from their 0.11.0 and 2.2.1b downloads: the controller mod needs the 4 GB patch, and turning it on warns
@@ -738,25 +743,33 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
 - P2.8-08 Say so: the README, the website, the Nexus description, the plan warning, `docs/VOICE.md` and ADR-0018 stop
   promising that programs are never installed, in the same release as P2.8-05. *The app's own words, the README,
   ADR-0018, `docs/VOICE.md` (*Runs in the game*), the SDD and `HOW_IT_IS_BUILT.md` are done. The website and the Nexus
-  description go live as soon as `main` changes, so they change in a PR merged when 0.7.0 is published, as 0.6.0's
-  were (#209).*
+  description go live as soon as `main` changes, so they changed when 0.7.0 was published (#224), as 0.6.0's were
+  (#209).*
+
+- P2.8-09 Only the program files count (ADR-0033 §4): a mod that is on, but whose program file is gone or was changed
+  outside DAORework, says so on its row and names the file; an edited `.ini` doesn't count. The switch still follows the
+  record, so the mod can always be turned off, and turning it on again puts the file back. *Done: `FindProgramsNotInEffect`,
+  which knows a program by how the Library classified the copy it placed, so Luma's `.addon` counts
+  ([screenshot](screenshots/p2.8-09/01-not-in-effect.png), [at real scale](screenshots/p2.8-09/02-real-scale.png)).*
 
 **Not in this phase:** mods that ship game data as well as programs; renaming a DLL; taking over a DLL placed by hand;
 these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
 
 **Exit gate:**
-- [ ] P2.8-01 to P2.8-08 are done.
-- [ ] On the owner's real install, DAO Lib is turned on, loads in the game, is turned off and undone, and the folder
+- [x] P2.8-01 to P2.8-09 are done.
+- [x] On the owner's real install, DAO Lib is turned on, loads in the game, is turned off and undone, and the folder
   ends as it started, apart from files the mod wrote itself. Luma is run the same way once its page is back and it
-  states a license; its author hid it on 2026-11-08 (P2.8-06), so it doesn't hold up 0.7.0.
+  states a license; its author hid it on 2026-11-08 (P2.8-06), so it doesn't hold up 0.7.0. *Passed on 2026-12-09 with
+  DAO Lib 0.12.0 (#242).*
 - [ ] A tester with Steam's protected executable runs ADR-0033's *Not yet seen* items, recorded in `docs/testing/`.
-  Anything not run there is not claimed as supported.
+  Anything not run there is not claimed as supported. *Not run yet: the owner chose on 2026-12-03 to release without
+  it, so 0.7.0's notes say it isn't claimed.*
 
 ---
 
 ## Phase 2.10: Makes sense
 
-**Status: scheduled for 0.8.0** ([the road to 1.0](#the-road-to-10)), after 0.7.0 is published. Added 2026-11-15.
+**Status: in progress, for 0.8.0** ([the road to 1.0](#the-road-to-10)). Added 2026-11-15.
 It runs before Phase 2.9's remaining tasks and keeps its number, as Phase 2.8 did.
 
 **Why:** on 2026-11-15 the owner said the window "isn't much for people yet", and that turning on character-creation
@@ -779,7 +792,11 @@ before conflicts from the inside.
   [ADR-0051](adr/0051-the-cozy-guide.md) and their words in [VOICE.md](VOICE.md).
 - P2.10-02 One headline and one next step on Home (ADR-0050 §1): one Core rule beside `NextMoves` decides both, from the
   readiness facts and the last check; the Ready card, *Almost there* and the next-step card become one card; the game is
-  checked when the window opens and after each change. *Last change · Undo* stays.
+  checked when the window opens and after each change. *Last change · Undo* stays. *Done, ahead of 0.7.0 while CI was
+  down (the owner's choice, 2026-11-22): `HomeHeadlines` and `GameCheck` in Core, one card on Home with one button
+  ([screenshot](screenshots/p2.10-02/01-home-one-thing-first.png), [ready](screenshots/p2.10-02/02-home-ready.png)),
+  and `GameRecheck` checking on open and after each new backup, never two at once. *New downloads* and *Find the
+  problem mod* still have their own cards; moving them into *Worth a look* (ADR-0050 §1) is left for P2.10-06.*
 - P2.10-03 What you got (ADR-0050 §4): `ChargenMorphCounts` beside `ChargenMorphCombiner` counts what each mod's
   `chargenmorphcfg.xml` adds to character creation (hairstyles, faces, beards, colours, tattoos, skins), against the
   game's own copy on the player's PC where it can be read, else against what every copy shares. It shows on the row,
@@ -788,9 +805,9 @@ before conflicts from the inside.
   own copy ([ADR-0025](adr/0025-combining-chargenmorphcfg.md), amended): `ErfEntryReader` and `GameChargenMorphSource`
   find it in `packages/core/data`, `ChargenMorphTally` counts by section, `CountChargenMorphAdds` reads each copy once,
   and the row, the message and the combined file's line say it ([screenshot](screenshots/p2.10-03/01-what-you-got.png)).
-  The section names were checked against the owner's own copy on 2026-11-23: `brow_stubble_colors` and
-  `crew_cut_colors` run alongside `hair_colors`, so a hair colour is counted once. Still to check on the owner's
-  install: which archive the game reads its copy from, patch folders included.*
+  Checked on the owner's install on 2026-12-11: the game's only copy is in `packages/core/data/misc.erf`, and no patch,
+  add-in or DLC archive holds another. Its sections are the ones counted; `brow_stubble_colors` and `crew_cut_colors`
+  run alongside `hair_colors`, so a hair colour is counted once.*
 - P2.10-04 Pictures and words from the download (ADR-0049): the Library keeps a `.dazip`'s outer readme and pictures,
   shows the pictures a mod came with (never `.dds` or `.tga` textures), reads a description and author from an add-in's
   `Manifest.xml` or a readme's first paragraph, and makes small thumbnails safely. `mod.json` goes to schema 4, with a
@@ -814,7 +831,7 @@ this release too.
 
 **Not in this phase:** fetching anything from Nexus Mods or any other site (still no network access, SDD §12);
 pictures in the repository or the release that come from a mod; showing mods the player doesn't have; drawing a mod's
-textures or models; conflicts from the inside (0.9.0).
+textures or models; conflicts from the inside (0.10.0).
 
 **Exit gate:**
 - [ ] P2.10-01 to P2.10-07, P2.9-03 and P2.9-06's two runs are done.
@@ -831,8 +848,8 @@ textures or models; conflicts from the inside (0.9.0).
 
 ## Phase 2.9: Ready for 1.0
 
-**Status: scheduled for 0.9.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03 and P2.9-06,
-which run in 0.8.0 with Phase 2.10. Added 2026-11-11.
+**Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03 and P2.9-06,
+which run in 0.8.0 with Phase 2.10. Added 2026-11-11; moved from 0.9.0 on 2026-12-09.
 
 **Goal:** what 1.0 promises that no earlier phase covers: a guide for a first game with mods, a window usable by
 keyboard and screen reader, files that every later version reads, and real players on every Windows copy.
@@ -931,8 +948,8 @@ Flatpak, AppImage or distribution packages; macOS; malware scanning on Linux; ch
 **Goal:** understand the game's data through clean-room readers and give the tooling a GUI.
 
 **Scheduled in part (2026-11-11, [the road to 1.0](#the-road-to-10)):** P3-01's GFF and TLK readers, P3-08 and P3-09
-for 0.9.0 (moved from 0.8.0 on 2026-11-15), and P3-06 for 0.9.0 if ADR-0035 is accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit
-gate is still the real-install round trip.
+for 0.10.0 (moved from 0.8.0 on 2026-11-15, and from 0.9.0 on 2026-12-09), and P3-06 for 0.10.0 if ADR-0035 is
+accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate is still the real-install round trip.
 
 - P3-01 The `DAORework.Formats` library (BCL only). Readers for ERF v2.0/v2.2, GFF v4.0 and TLK are built from public community specifications, which are cited in `docs/formats/`. DAOTools (MIT) may be ported with attribution; xoreos (GPL-3) supplies specifications and observed behavior only ([ADR-0009](adr/0009-third-party-mods-and-tools.md) tier 3). Each reader gets fuzz tests.
   *ERF done (`docs/formats/erf.md`); GFF and TLK to come. The exit gate's run over a real install is the owner's:

@@ -68,6 +68,9 @@
                       <TextBlock Name="ConflictMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="{Binding ConflictMark}"
                                  ToolTip.Tip="This mod shares files with another. Arrange shows which and decides who wins."
                                  IsVisible="{Binding ConflictMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <TextBlock Name="NotInEffectMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="changed outside DAORework"
+                                 ToolTip.Tip="A program file this mod placed in your game folder is gone or was changed. Its page says which."
+                                 IsVisible="{Binding NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       <TextBlock Name="PriorityMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="{Binding PriorityMark.Text}"
                                  ToolTip.Tip="When two add-ins have a file of the same name, the game uses the copy from the one with the lower Priority. Its page says which files."
                                  IsVisible="{Binding PriorityMark, Converter={x:Static ObjectConverters.IsNotNull}}" />
