@@ -54,6 +54,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");
         ModsTab.Working.Watch(Saves, "Working on your saves");
+        AfterTheCheck.Hold(GameCheckedAsync, Change, Fixes.Change, ModsTab.Programs);
         Home.PlayAsync = async _ =>
         {
             await Launch.LaunchCommand.ExecuteAsync(null);
@@ -226,6 +227,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Profile.Paths.AfterSave = Changed;
         Profile.Installs.Applied += (_, _) => Changed();
     }
+
+    // The check running now, whether in the background or started from Troubleshooting. WhenAny: one that failed has still ended.
+    private Task GameCheckedAsync() =>
+        Task.WhenAny(Task.WhenAll(CheckingGame, Diagnostics.RunDiagnosticsCommand.ExecutionTask ?? Task.CompletedTask));
 
     // Waits for a check started from Troubleshooting first, so two never run at once. A check for a profile no longer
     // chosen ends quietly: the new profile's own check follows.

@@ -54,6 +54,32 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.True(viewModel.Library.Mods.Single().IsActive);
     }
 
+    /// <summary>Windows won't replace a file the check is reading (P2.10-02).</summary>
+    [AvaloniaFact]
+    public async Task Apply_WhileTheGameIsChecked_WaitsForTheCheck()
+    {
+        var (_, viewModel) = await _scenario.OpenAsync();
+        await ImportDaoLibAsync(viewModel);
+        await viewModel.CheckingGame;
+        var programs = viewModel.ModsTab.Programs;
+        await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        programs.IsTrusted = true;
+        var reading = new TaskCompletionSource();
+        viewModel.Diagnostics.BeforeWorkAsync = () => reading.Task;
+        var check = viewModel.Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+
+        var apply = programs.ApplyCommand.ExecuteAsync(null);
+        await Task.WhenAny(apply, Task.Delay(500, TestContext.Current.CancellationToken));
+
+        Assert.False(_host.FileSystem.File.Exists(PlacedDll));
+        Assert.True(programs.IsBusy);
+
+        reading.SetResult();
+        await check;
+        await apply;
+        Assert.True(_host.FileSystem.File.Exists(PlacedDll));
+    }
+
     [AvaloniaFact]
     public async Task TurnOn_AModThatNeedsThe4GbPatch_WarnsInThePreview()
     {
