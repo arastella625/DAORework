@@ -40,7 +40,7 @@ public sealed partial class RowPicturesViewModel : ObservableObject
 
             if (thumbnail.TryGetValue(out var png, out _))
             {
-                row.Picture = await Task.Run(() => Decode(png));
+                row.Picture = Decode(png); // On the window's thread, as the page's are: a copy no bigger than 480 decodes at once.
             }
             else
             {
