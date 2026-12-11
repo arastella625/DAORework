@@ -13,7 +13,7 @@ namespace DAORework.App.Tests;
 
 /// <summary>
 /// What a real library showed (P2.6-61 to 63): the window called everything fine while it was still reading the mods, a second
-/// copy could open, and <i>Find the problem mod</i> sat behind a card that can say <i>None needed</i>.
+/// copy could open, and <i>Find the problem mod</i> sat behind a card that can say <i>None</i>.
 /// </summary>
 public sealed class SharedCheckScreenTests : IDisposable
 {
@@ -69,7 +69,7 @@ public sealed class SharedCheckScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Everything is in place", tab.Setup.Title);
-        Assert.Equal("None needed", Part(tab, "Where mods overlap").Count);
+        Assert.Equal("None", Part(tab, "Where mods overlap").Count);
         Assert.True(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.False(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
     }

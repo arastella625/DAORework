@@ -90,6 +90,7 @@ public sealed partial class LibraryModRow : ObservableObject
 
     /// <summary>Gets or sets a value indicating whether a file it shares is of the kind a quest can depend on (P2.6-54), which its row says.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMark))]
     public partial bool CouldBreakQuests { get; set; }
 
     /// <summary>
@@ -97,7 +98,11 @@ public sealed partial class LibraryModRow : ObservableObject
     /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMark))]
     public partial string? NotInEffect { get; set; }
+
+    /// <summary>Gets a value indicating whether its row has a line of marks, under the name.</summary>
+    public bool HasMark => CouldBreakQuests || NotInEffect is not null;
 
     /// <summary>Gets or sets its Priority and the files it shares with other add-ins, or null when it isn't an enabled add-in (P2.5-23).</summary>
     [ObservableProperty]

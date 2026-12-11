@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DAORework.Core.Mods.Planning;
 
 namespace DAORework.App.ViewModels;
 
@@ -13,13 +14,17 @@ public sealed partial class ModActivationViewModel
 
     public bool HasReasons => Reasons.Count > 0;
 
+    /// <summary>Gets or sets a value indicating whether <i>Details</i> is open.</summary>
+    [ObservableProperty]
+    public partial bool ShowsReasons { get; set; }
+
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPropertyChanged(e);
         if (e.PropertyName == nameof(StatusMessage))
         {
-            Reasons = []; // They belong to the message that has just gone.
+            (Reasons, ShowsReasons) = ([], false); // They belong to the message that has just gone.
         }
     }
 
@@ -27,7 +32,7 @@ public sealed partial class ModActivationViewModel
     {
         if (planned is { LeftOut.Count: > 0 })
         {
-            ReportLeftOut($"Turned on {Counted.Of(planned.Mods.Count, "mod")}.", planned.LeftOut);
+            ReportLeftOut($"{(planned.Kind == ModChangeKind.Activate ? "Turned on" : "Turned off")} {Counted.Of(planned.Mods.Count, "mod")}.", planned.LeftOut);
         }
         else
         {

@@ -54,6 +54,7 @@
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="!Conflicts.Count" />
             <Binding Path="!PackedConflicts.Count" />
+            <Binding Path="!CombinedFiles.Count" />
             <Binding Path="SharedCheckNote" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
           </MultiBinding>
         </TextBlock.IsVisible>

@@ -27,7 +27,7 @@
                  IsVisible="{Binding RemoveMod.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Name="ActivationStatus" Classes="Status" Classes.Error="{Binding Activation.IsError}" Text="{Binding Activation.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Activation.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <Expander Name="ActivationReasons" Header="Details" HorizontalAlignment="Stretch" IsVisible="{Binding Activation.HasReasons}">
+      <Expander Name="ActivationReasons" Header="Details" HorizontalAlignment="Stretch" IsExpanded="{Binding Activation.ShowsReasons}" IsVisible="{Binding Activation.HasReasons}">
         <ItemsControl ItemsSource="{Binding Activation.Reasons}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -69,7 +69,7 @@
                 <!-- The mod's own picture, or else a crest by kind (ADR-0050 §2). A screen reader passes over both: the name says it. -->
                 <Panel Grid.Column="1" Width="36" Height="36" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
                   <Border Name="RowPicture" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding HasPicture}">
-                    <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                    <Image Source="{Binding Picture}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
                   </Border>
                   <Panel Width="32" Height="32" IsVisible="{Binding !HasPicture}">
                     <PathIcon Width="32" Height="32" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
@@ -84,8 +84,9 @@
                           Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Library.About.OpenCommand}"
                           AutomationProperties.Name="{Binding Title, StringFormat='About {0}'}" ToolTip.Tip="See what this mod is and what it adds">
                     <StackPanel Spacing="1">
-                      <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                      <TextBlock Name="RowTitle" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                      <!-- On a line of their own, so a long name can't push a warning off the row. -->
+                      <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasMark}">
                         <TextBlock Name="QuestsMark" Classes="Warning" VerticalAlignment="Center" Text="Could break quests"
                                    ToolTip.Tip="It shares a script, table or conversation with another mod. Where mods overlap says which, and what to do."
                                    IsVisible="{Binding CouldBreakQuests}" />
@@ -93,7 +94,7 @@
                                    ToolTip.Tip="A program file this mod placed in your game folder is gone or was changed. Its page says which."
                                    IsVisible="{Binding NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
-                      <TextBlock Name="RowGlance" Classes="Secondary" Text="{Binding Glance}"
+                      <TextBlock Name="RowGlance" Classes="Secondary" Text="{Binding Glance}" TextTrimming="CharacterEllipsis"
                                  IsVisible="{Binding Glance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     </StackPanel>
                   </Button>

@@ -43,9 +43,16 @@ public sealed partial class OverlapSections : ObservableObject
     public bool HasHarmless => Harmless.Count > 0;
 
     /// <summary>Gets the one line the harmless ones are folded to.</summary>
-    public string HarmlessLine => Harmless.Any(r => r.SameContent)
-        ? $"{Counted.Of(Harmless.Count, "overlap")} that can't hurt: only looks, or the same in each mod."
-        : $"{Counted.Of(Harmless.Count, "overlap")} that only {(Harmless.Count == 1 ? "changes" : "change")} how things look.";
+    public string HarmlessLine
+    {
+        get
+        {
+            var files = Harmless.Sum(r => r.FileCount);
+            return Harmless.Any(r => r.SameContent)
+                ? $"{Counted.Of(files, "file")} can't hurt: only looks, or the same in each mod."
+                : $"{Counted.Of(files, "file")} only {(files == 1 ? "changes" : "change")} how things look.";
+        }
+    }
 
     public string HarmlessLabel => ShowsHarmless ? "Hide" : "Show";
 

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,9 +12,10 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed partial class RowPicturesViewModel : ObservableObject
 {
-    /// <summary>How wide a row's copy is kept: twice the size it is drawn at, for a screen at 200%.</summary>
-    public const int Width = 96;
+    /// <summary>How long a row's copy's shorter edge is kept: over twice the size it is drawn at, for a screen at 200%.</summary>
+    public const int Edge = 96;
 
+    private readonly HashSet<(string Mod, string Picture)> _unreadable = [];
     private int _filling;
 
     /// <summary>Gets or sets where the small copies come from, set by the Mods tab.</summary>
@@ -28,7 +30,7 @@ public sealed partial class RowPicturesViewModel : ObservableObject
             return;
         }
 
-        foreach (var row in rows.Where(r => r.Picture is null && r.Pictures.Count > 0))
+        foreach (var row in rows.Where(r => r.Picture is null && r.Pictures.Count > 0 && !_unreadable.Contains((r.Id, r.Pictures[0]))))
         {
             var thumbnail = await Thumbnails.ReadAsync(row.Id, row.Pictures[0]);
             if (filling != _filling)
@@ -40,12 +42,27 @@ public sealed partial class RowPicturesViewModel : ObservableObject
             {
                 row.Picture = await Task.Run(() => Decode(png));
             }
+            else
+            {
+                _unreadable.Add((row.Id, row.Pictures[0])); // It can be up to 50 MB, so it isn't read again with each change.
+            }
         }
     }
 
     private static Bitmap Decode(byte[] png)
     {
         using var stream = new MemoryStream(png);
-        return Bitmap.DecodeToWidth(stream, Width);
+        var picture = new Bitmap(stream);
+        var size = picture.PixelSize;
+        var scale = (double)Edge / Math.Min(size.Width, size.Height);
+        if (scale >= 1)
+        {
+            return picture; // Small, or long and thin; scaling a thin one by its long edge would leave it no height.
+        }
+
+        using (picture)
+        {
+            return picture.CreateScaledBitmap(new PixelSize((int)(size.Width * scale), (int)(size.Height * scale)));
+        }
     }
 }

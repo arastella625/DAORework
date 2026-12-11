@@ -184,6 +184,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
             Show([], null);
             PackedConflicts.Clear();
             Overlaps.Show([]);
+            ConflictMarks = new Dictionary<string, ModOverlap>();
             SharedCount = 0;
             SharedCheck = SharedFilesCheck.Done;
             return;

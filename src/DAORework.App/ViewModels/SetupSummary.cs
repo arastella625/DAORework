@@ -118,10 +118,10 @@ public sealed partial class SetupSummary : ObservableObject
         _ => null,
     };
 
-    /// <summary>The card lists files mods share as well as merged ones, so "None needed" is only true of neither.</summary>
+    /// <summary>The card lists files mods share as well as merged ones, so "None" is only true of neither.</summary>
     private static string CombinedCount(int combined, int shared) => (combined, shared) switch
     {
-        (0, 0) => "None needed",
+        (0, 0) => "None",
         (0, _) => $"{shared} shared",
         (_, 0) => $"{combined} combined",
         _ => $"{combined} combined · {shared} shared",

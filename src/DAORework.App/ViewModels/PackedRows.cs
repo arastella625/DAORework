@@ -28,6 +28,14 @@ public static class PackedRows
             .ToList();
         return rows.Count <= MaxRows
             ? rows
-            : [.. rows.Take(MaxRows), new FileConflictRow($"{rows.Count - MaxRows} more", "Inside an archive", "More of what these mods share inside their archives.")];
+            : [.. rows.Take(MaxRows), Rest([.. rows.Skip(MaxRows)])];
     }
+
+    // The rows come the most serious first, so the first of the rest is the worst of them.
+    private static FileConflictRow Rest(IReadOnlyList<FileConflictRow> rows) =>
+        new($"{rows.Count} more", "Inside an archive", "More of what these mods share inside their archives.")
+        {
+            Impact = rows[0].Impact,
+            FileCount = rows.Sum(r => r.FileCount),
+        };
 }
