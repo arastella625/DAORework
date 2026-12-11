@@ -44,8 +44,14 @@
       <TextBlock Name="LibraryEmpty" Classes="Secondary" TextWrapping="Wrap"
                  Text="No mods yet. A mod you add is kept here and scanned by your antivirus; it reaches your game only when you turn it on."
                  IsVisible="{Binding !Library.Mods.Count}" />
-      <StackPanel Name="LibrarySelectionBar" Orientation="Horizontal" Spacing="8"
-                  IsVisible="{Binding Library.Mods.Count, Converter={x:Static views:CountConverters.IsPositive}}">
+      <!-- Ticking several mods is in List only (ADR-0050 §5). -->
+      <StackPanel Name="LibrarySelectionBar" Orientation="Horizontal" Spacing="8">
+        <StackPanel.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="Library.Mods.Count" Converter="{x:Static views:CountConverters.IsPositive}" />
+            <Binding Path="Layout.AsList" />
+          </MultiBinding>
+        </StackPanel.IsVisible>
         <Button Name="ActivateSelectedButton" Classes="accent" Content="Turn on selected" Command="{Binding Selection.ActivateSelectedCommand}" />
         <Button Name="DeactivateSelectedButton" Content="Turn off selected" Command="{Binding Selection.DeactivateSelectedCommand}" />
         <Button Name="SelectAllModsButton" Content="Select all" Command="{Binding Selection.SelectAllCommand}" />
@@ -54,7 +60,7 @@
                 ToolTip.Tip="For every mod you have more than once, keep one copy and remove the others from your Library. You'll see a preview first."
                 IsVisible="{Binding Library.CopySets, Converter={x:Static views:CountConverters.IsPositive}}" />
       </StackPanel>
-      <ItemsControl Name="LibraryMods" ItemsSource="{Binding Filter.VisibleMods}">
+      <ItemsControl Name="LibraryMods" ItemsSource="{Binding Filter.VisibleMods}" IsVisible="{Binding Layout.AsList}">
         <!-- Only the rows on screen are built, so search and scrolling don't depend on how many mods there are (P2.6-49). -->
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -113,6 +119,55 @@
                           Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Activation.DeactivateCommand}" />
                 </StackPanel>
               </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <!-- The same mods as picture cards (ADR-0050 §5): the lead picture, the name, what it adds, a warning, and the switch. -->
+      <ItemsControl Name="LibraryCards" ItemsSource="{Binding Filter.VisibleMods}" IsVisible="{Binding Layout.AsCards}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LibraryModRow">
+            <Border Width="216" Margin="0,0,12,12" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+              <StackPanel>
+                <Panel Height="128" AutomationProperties.AccessibilityView="Raw">
+                  <Image Name="CardPicture" Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" AutomationProperties.AccessibilityView="Raw" />
+                  <Panel Width="64" Height="64" IsVisible="{Binding !HasPicture}">
+                    <PathIcon Width="64" Height="64" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
+                    <PathIcon Width="30" Height="30" Margin="0,0,0,6" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestOverride}" IsVisible="{Binding IsOverride}" />
+                    <PathIcon Width="30" Height="30" Margin="0,0,0,6" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestAddIn}" IsVisible="{Binding IsAddIn}" />
+                    <PathIcon Width="30" Height="30" Margin="0,0,0,6" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestProgram}" IsVisible="{Binding RunsInGame}" />
+                  </Panel>
+                </Panel>
+                <Button Name="CardName" Classes="rowName" Margin="4,6,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CommandParameter="{Binding}"
+                        Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Library.About.OpenCommand}"
+                        AutomationProperties.Name="{Binding Title, StringFormat='About {0}'}" ToolTip.Tip="{Binding Title}">
+                  <StackPanel Spacing="1">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Name="CardQuestsMark" Classes="Warning" Text="Could break quests" IsVisible="{Binding CouldBreakQuests}" />
+                    <TextBlock Classes="Secondary" FontStyle="Italic" Text="changed outside DAORework"
+                               IsVisible="{Binding NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="Warning" Text="Needs a look" ToolTip.Tip="{Binding Warning}"
+                               IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                </Button>
+                <Grid Margin="14,2,10,10" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="{Binding Glance}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Glance}" />
+                  <Panel Grid.Column="1">
+                    <Button Classes="switch" Content="Off" IsVisible="{Binding !IsActive}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title, StringFormat='Turn on {0}'}" ToolTip.Tip="Turn on"
+                            Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Activation.ActivateCommand}" />
+                    <Button Classes="switch on" Content="On" IsVisible="{Binding IsActive}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title, StringFormat='Turn off {0}'}" ToolTip.Tip="Turn off"
+                            Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Activation.DeactivateCommand}" />
+                  </Panel>
+                </Grid>
+              </StackPanel>
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

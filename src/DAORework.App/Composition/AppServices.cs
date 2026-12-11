@@ -52,6 +52,7 @@ public static class AppServices
         services.AddTransient<KeepActionsViewModel>();
         services.AddTransient<GameProgramChangeViewModel>();
         services.AddTransient<LibraryActionsViewModel>();
+        services.AddTransient<ModsLayoutViewModel>();
         services.AddTransient<ModsTabViewModel>();
         services.AddTransient<SavesPageViewModel>();
         services.AddTransient<FixStatusViewModel>();

@@ -15,7 +15,8 @@ public sealed class ModsTabViewModel
         ModsPageViewModel folders,
         ModListsViewModel lists,
         DeployedModsViewModel deployed,
-        LibraryActionsViewModel actions)
+        LibraryActionsViewModel actions,
+        ModsLayoutViewModel layout)
     {
         ArgumentNullException.ThrowIfNull(lists);
         ArgumentNullException.ThrowIfNull(deployed);
@@ -23,6 +24,7 @@ public sealed class ModsTabViewModel
         var (library, handInstalled) = (lists.Library, lists.HandInstalled);
         _refreshes = lists.Refreshes;
         Folders = folders;
+        Layout = layout;
         ModPage = actions.ModPage;
         library.About.Pictures.Thumbnails = library.RowPictures.Thumbnails = ModPage.Thumbnails;
         LookFirst = actions.LookFirst;
@@ -90,6 +92,9 @@ public sealed class ModsTabViewModel
 
     /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7), and the small copies of a mod's pictures (ADR-0049).</summary>
     public ModPageViewModel ModPage { get; }
+
+    /// <summary>Gets <i>List | Cards</i> (ADR-0050 §5).</summary>
+    public ModsLayoutViewModel Layout { get; }
 
     /// <summary>Gets what the window is working on, for its footer (P2.6-45).</summary>
     public WorkingLine Working { get; }

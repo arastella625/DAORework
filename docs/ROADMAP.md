@@ -830,8 +830,9 @@ before conflicts from the inside.
   *Details*. *Combined files* becomes *Where mods overlap*, with *Could break quests* first and *Only looks* folded.
   *Part 1 (2026-12-11): the rows ([screenshot](screenshots/p2.10-06/01-calmer-rows.png),
   [what a mod adds](screenshots/p2.10-06/03-what-a-mod-adds.png)), the one-line message, and* Where mods overlap
-  *([screenshot](screenshots/p2.10-06/02-where-mods-overlap.png)). Still to come: cards, and* New downloads *and* Find
-  the problem mod *moving into* Worth a look *on Home.*
+  *([screenshot](screenshots/p2.10-06/02-where-mods-overlap.png)). Part 2: cards
+  ([screenshot](screenshots/p2.10-06/04-cards.png)), remembered, with no ticking in them. Still to come:* New downloads
+  *and* Find the problem mod *moving into* Worth a look *on Home.*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
 
 P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) and P2.9-06 (testers from outside the project) run in
