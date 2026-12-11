@@ -51,7 +51,7 @@ public sealed partial class LookListViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                var listing = (await _listLooks.ExecuteAsync(new ListLooksRequest(), token)).Value; // Listing never fails: bad looks are reported in it.
+                var listing = (await Task.Run(() => _listLooks.ExecuteAsync(new ListLooksRequest(), token), token)).Value; // Listing never fails: bad looks are reported in it.
                 Looks.Clear();
                 foreach (var look in listing.Looks)
                 {
@@ -102,7 +102,8 @@ public sealed partial class LookListViewModel : PageViewModel
             async token =>
             {
                 var name = $"My look {Looks.Count + 1}";
-                if (!(await _createLook.ExecuteAsync(new CreateLookRequest(name, _themes.Current.Id), token)).TryGetValue(out var look, out var error))
+                var request = new CreateLookRequest(name, _themes.Current.Id); // Read here, on the window's thread.
+                if (!(await Task.Run(() => _createLook.ExecuteAsync(request, token), token)).TryGetValue(out var look, out var error))
                 {
                     ReportError(error);
                     return;
@@ -152,7 +153,7 @@ public sealed partial class LookListViewModel : PageViewModel
                     return;
                 }
 
-                if (!(await _deleteLook.ExecuteAsync(new DeleteLookRequest(look.Id), token)).TryGetValue(out var preferences, out var error))
+                if (!(await Task.Run(() => _deleteLook.ExecuteAsync(new DeleteLookRequest(look.Id), token), token)).TryGetValue(out var preferences, out var error))
                 {
                     ReportError(error);
                     return;

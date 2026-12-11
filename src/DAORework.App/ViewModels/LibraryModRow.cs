@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DAORework.Core.Common;
+using DAORework.Core.Mods.AddIns;
 using DAORework.Core.Mods.Library;
 using DAORework.Core.Mods.Safety;
 
@@ -28,6 +29,12 @@ public sealed partial class LibraryModRow : ObservableObject
 
     /// <summary>Gets a value indicating whether the mod is an add-in (a <c>.dazip</c>), rather than an override mod (ADR-0026).</summary>
     public bool IsAddIn { get; private init; }
+
+    /// <summary>Gets its UID in <c>AddIns.xml</c> when it is an add-in, which its Priority is found by (P2.5-23).</summary>
+    public string? AddInUid { get; private init; }
+
+    /// <summary>Gets a value indicating whether it comes with options, which can be changed while it is on (ADR-0053 §7).</summary>
+    public bool HasOptions { get; private init; }
 
     /// <summary>Gets a value indicating whether it runs inside the game, so it is turned on by itself (ADR-0033 §3).</summary>
     public bool RunsInGame { get; private init; }
@@ -68,6 +75,17 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     public partial string? ConflictMark { get; set; }
 
+    /// <summary>
+    /// Gets or sets what a mod that runs in the game says when it is on but a program file it placed is gone or changed
+    /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? NotInEffect { get; set; }
+
+    /// <summary>Gets or sets its Priority and the files it shares with other add-ins, or null when it isn't an enabled add-in (P2.5-23).</summary>
+    [ObservableProperty]
+    public partial AddInMark? PriorityMark { get; set; }
+
     /// <summary>Gets or sets a value indicating whether its row is expanded to show its details (ADR-0038).</summary>
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
@@ -85,6 +103,14 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets or sets a value indicating whether it is ticked for <i>Activate selected</i> or <i>Deactivate selected</i> (P2.5-14).</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>The note for <see cref="NotInEffect"/>: the files by their place in the game folder, and how to put them back.</summary>
+    public static string NotInEffectNote(IReadOnlyList<string> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var them = files.Count == 1 ? "it" : "them";
+        return $"Gone or changed since DAORework placed {them}, so the game may not load this mod: {string.Join(", ", files)}. Turn it off and on again to put {them} back.";
+    }
 
     /// <summary>Whether this row says all that <paramref name="other"/> does, so the row on screen can stay (P2.6-49).</summary>
     public bool ShowsTheSameAs(LibraryModRow other)
@@ -104,10 +130,8 @@ public sealed partial class LibraryModRow : ObservableObject
         ArgumentNullException.ThrowIfNull(check);
         var imported = entry.ImportedAtUtc.ToLocalTime().ToString("d MMM yyyy", CultureInfo.InvariantCulture);
         var notes = new List<string> { LibraryEntryNotes.Scan(entry) };
-        if (LibraryEntryNotes.Programs(entry) is { } programs)
-        {
-            notes.Add(programs);
-        }
+        var choices = ModOptions.Find(entry.Mod);
+        notes.AddRange(new[] { LibraryEntryNotes.Programs(entry), ModOptions.Note(choices) }.OfType<string>());
 
         if (entry.Origin.Kind == ModOriginKind.Adopted)
         {
@@ -141,6 +165,8 @@ public sealed partial class LibraryModRow : ObservableObject
             warning)
         {
             IsAddIn = entry.Mod.AddInUid is not null,
+            AddInUid = entry.Mod.AddInUid,
+            HasOptions = choices.Count > 0,
             RunsInGame = entry.Mod.Kind == ModKind.GameProgram,
             AddedAt = entry.ImportedAtUtc,
             PageLink = check.IsSuccess ? check.Value.Item?.Source : null,

@@ -70,7 +70,7 @@ public sealed partial class ModsPageViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _inspectModFolders.ExecuteAsync(new InspectModFoldersRequest(profile), token);
+                var result = await Task.Run(() => _inspectModFolders.ExecuteAsync(new InspectModFoldersRequest(profile), token), token);
                 if (!result.TryGetValue(out var report, out var error))
                 {
                     ReportError(error);
@@ -96,14 +96,15 @@ public sealed partial class ModsPageViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _buildModInventory.ExecuteAsync(new BuildModInventoryRequest(profile, IncludeHashes), token);
+                var request = new BuildModInventoryRequest(profile, IncludeHashes); // Read here, on the window's thread.
+                var result = await Task.Run(() => _buildModInventory.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var inventory, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
-                InventoryPath = await _inventoryWriter.WriteAsync(inventory, token);
+                InventoryPath = await Task.Run(() => _inventoryWriter.WriteAsync(inventory, token), token);
                 Inventory = inventory;
                 ReportStatus($"Inventory written to {InventoryPath}.");
             },
@@ -116,7 +117,8 @@ public sealed partial class ModsPageViewModel : PageViewModel
             return null;
         }
 
-        var result = await _getProfile.ExecuteAsync(new GetProfileRequest(ProfileName), cancellationToken);
+        var request = new GetProfileRequest(ProfileName); // Read here, on the window's thread.
+        var result = await Task.Run(() => _getProfile.ExecuteAsync(request, cancellationToken), cancellationToken);
         if (result.TryGetValue(out var profile, out var error))
         {
             return profile;

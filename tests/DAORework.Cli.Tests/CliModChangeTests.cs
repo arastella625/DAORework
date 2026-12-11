@@ -112,7 +112,7 @@ public sealed class CliModChangeTests : IDisposable
         Assert.Equal(ExitCodes.InvalidUsage, _host.Run("mods", "recover", "-p", "Mods").ExitCode);
     }
 
-    private static byte[] Dazip()
+    internal static byte[] Dazip()
     {
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))

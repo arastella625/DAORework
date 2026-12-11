@@ -130,7 +130,7 @@ public sealed partial class NewDownloadsViewModel : PageViewModel
 
     private async Task DealtWithAsync(NewDownloadRow row, CancellationToken cancellationToken)
     {
-        var result = await _handled.ExecuteAsync(row.Download.File, cancellationToken);
+        var result = await Task.Run(() => _handled.ExecuteAsync(row.Download.File, cancellationToken), cancellationToken);
         if (result.Error is { } error)
         {
             ReportError(error);

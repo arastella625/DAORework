@@ -26,12 +26,14 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Take them over | Manage all, adopt all | The next step's button for everything found in the game. |
 | Manage it, Add anyway | Duplicate detected | Asked before adding a mod that looks already held ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). Always *looks like*: names can't prove it. |
 | Keep this one, Remove the other copy | Delete duplicates, dominant copy | On a mod with copies ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). |
+| Remove from Library | Delete, uninstall | Takes any mod out of the Library, to the Recycle Bin ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). A mod that is on is turned off in the same preview. |
 | Keep one of each, Keep all of them | Remove all duplicates, dedupe | Every set of copies in one preview ([ADR-0039](adr/0039-look-first-and-keep-one-copy.md)). *Keep all of them* leaves a set as it is. The next step says *in your Library more than once*: a part of a mod counts, so *twice* wouldn't always be true. |
 | Left out, needs a look | Failed, skipped, error | What a batch went on without (P2.6-53): *Left out: Blue Hair.* in the preview, *Blue Hair needs a look: ...* once it is done. |
 | Could break quests, Only looks | High risk, cosmetic | How a shared file is ranked by its kind (P2.6-54). Always *could*: a kind of file can't prove it. |
 | Also in, Keep ZDF Complete | Subset, contained mod | A mod inside a bigger one ([ADR-0041](adr/0041-mods-inside-mods.md)). *Looks to be in* when an archive was compared by name. |
 | Find the problem mod, Round, Still happening, It's gone, Put everything back | Bisect, binary search, a bare Yes / No | Finding which mod causes a problem ([ADR-0042](adr/0042-finding-the-problem-mod.md)). Each answer says what it means: *Yes, still happening. The problem is in the 44 still on*. |
 | What changed, If your game last worked | Last known good, snapshot | The last game with other mods ([ADR-0043](adr/0043-last-known-good.md)). Always *if*: DAORework can't see whether it worked. |
+| Options, Pick one, As it comes | Variants, installer, FOMOD | A mod that ships several versions of a file ([ADR-0053](adr/0053-options-inside-a-mod.md)). Each choice is named by its folder, and each option by its folder below that, as the author named them. *As it comes* is the option in the folder they share. |
 | Who wins, Swap | Conflict resolution | Mods with different files of the same name, in a *Manage* preview. |
 | Found in your game | Installed by hand, unmanaged | A tag on the mod, and a filter. |
 | Undo, Undo to here | Roll back, Roll back to before this | *Undo* is always confirmed first. |
@@ -40,9 +42,18 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |
 | Play | Launch game | The one large button. |
+| Welcome, One thing first, Not ready yet, Ready to play | Not checked yet, Almost there, Setup incomplete | Home's one headline ([ADR-0050](adr/0050-a-calmer-window.md) §1), always with one sentence and one button. |
+| About this mod, Back to your mods | Mod details, properties, mod page | A mod's own page ([ADR-0050](adr/0050-a-calmer-window.md) §3). *Open the mod's page* stays the link to its web page. |
+| Adds 12 hairstyles, Adds to character creation, Character creation has 48 more hairstyles | Entries, morphs, resources | What a mod gave the player ([ADR-0050](adr/0050-a-calmer-window.md) §4). Only counted, never guessed: with no count, *Adds to character creation*. |
+| Add a picture | Upload, set thumbnail | The player's own picture for a mod ([ADR-0049](adr/0049-pictures-and-words-a-mod-brings.md)). |
+| List, Cards | Grid view, tiles | How *Your mods* is shown. |
+| Skip the guide, Show the guide again, You're set | Tutorial, onboarding, wizard | The cozy guide ([ADR-0051](adr/0051-the-cozy-guide.md)). Never *simply* or *just*. |
 | Add-in | addin, DAZIP mod | A packaged `.dazip` mod; the game lists it under Downloadable Content. |
+| Priority 100 · wins, Add-ins sharing files | Add-in load order, conflict | An add-in's tag and filter on Mods (P2.5-23). *Priority* is the game's own field in `AddIns.xml`, so it keeps that name; the override load order stays *Arrange*. *Wins* or *loses* only when another add-in has a file of the same name. From 0.8.0 it is under *Details* on *About this mod* ([ADR-0050](adr/0050-a-calmer-window.md) §2). |
 | Override mod | override folder mod | Files that replace the game's own. |
-| Combined files | merged files, conflicts | Files several mods need at once. |
+| Runs in the game, I trust this mod and where I got it | Native mod, DLL mod, plugin, ASI | A mod whose program goes into the game folder ([ADR-0033](adr/0033-mods-that-run-inside-the-game.md)): the tag on its row, and the tick box its preview asks every time. |
+| changed outside DAORework | Not in effect, tampered, corrupted | On the row of a mod that runs in the game and is on, when a program file it placed is gone or was changed ([ADR-0033](adr/0033-mods-that-run-inside-the-game.md) §4). Its details name the file and say *Turn it off and on again to put it back*. An edited `.ini` never says it. |
+| Where mods overlap; Combined, so both work | Combined files, conflicts, merged files | Files more than one mod ships, *Could break quests* first ([ADR-0050](adr/0050-a-calmer-window.md) §5). *Combined, so both work* is the files DAORework merges, such as `chargenmorphcfg.xml`. |
 | New downloads | download watcher, auto-import | Mods noticed in the player's Downloads folder ([ADR-0034](adr/0034-picking-up-new-downloads.md)). *Add*, *Not this one*, *Add all*. |
 | Move from Vortex | Vortex handover, migrate | The card that takes mods over from Vortex ([ADR-0028](adr/0028-taking-over-from-vortex.md)): *Copy*, *Purge in Vortex*, *Turn them on*. |
 | Placed by Vortex | Vortex-deployed | A tag on a mod Vortex installed ([ADR-0028](adr/0028-taking-over-from-vortex.md)), named as Vortex names it. |

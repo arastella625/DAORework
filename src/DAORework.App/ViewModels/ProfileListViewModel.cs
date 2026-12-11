@@ -48,7 +48,8 @@ public sealed partial class ProfileListViewModel : PageViewModel
             async token =>
             {
                 var first = Profiles.Count == 0;
-                var result = await _createProfile.ExecuteAsync(new CreateProfileRequest(NewProfileName), token);
+                var request = new CreateProfileRequest(NewProfileName); // Read here, on the window's thread.
+                var result = await Task.Run(() => _createProfile.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
@@ -70,7 +71,7 @@ public sealed partial class ProfileListViewModel : PageViewModel
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        var names = (await _listProfiles.ExecuteAsync(new ListProfilesRequest(), cancellationToken)).Value;
+        var names = (await Task.Run(() => _listProfiles.ExecuteAsync(new ListProfilesRequest(), cancellationToken), cancellationToken)).Value;
         var selected = SelectedProfile;
         Profiles.Clear();
         foreach (var name in names.Order(StringComparer.OrdinalIgnoreCase))

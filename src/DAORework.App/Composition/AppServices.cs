@@ -27,6 +27,8 @@ public static class AppServices
         services.AddTransient<ModAdoptionViewModel>();
         services.AddTransient<HandInstalledViewModel>();
         services.AddTransient<LibraryViewModel>();
+        services.AddTransient<PanelRefreshes>();
+        services.AddTransient<ModListsViewModel>();
         services.AddSingleton<ChangeInProgress>();
         services.AddSingleton<StallWatch>();
         services.AddTransient<ModActivationViewModel>();
@@ -40,10 +42,12 @@ public static class AppServices
         services.AddTransient<LookFirstViewModel>();
         services.AddTransient<CopyRemoval>();
         services.AddTransient<KeepCopyViewModel>();
+        services.AddTransient<RemoveModViewModel>();
         services.AddTransient<KeepEachViewModel>();
         services.AddTransient<ProblemSearchViewModel>();
         services.AddTransient<LastGameViewModel>();
         services.AddTransient<TroubleshootingViewModel>();
+        services.AddTransient<AddInPriorityViewModel>();
         services.AddTransient<KeepActionsViewModel>();
         services.AddTransient<GameProgramChangeViewModel>();
         services.AddTransient<LibraryActionsViewModel>();

@@ -14,4 +14,10 @@ public sealed class ModsActivateCommand(GetProfile getProfile, ModChangeSteps st
         ArgumentNullException.ThrowIfNull(settings);
         return settings.AllowPrograms;
     }
+
+    protected override IReadOnlyList<string> Options(ModActivateSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings.Options;
+    }
 }

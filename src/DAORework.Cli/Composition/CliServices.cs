@@ -20,6 +20,8 @@ public static class CliServices
 
         // Not renderers either: what mods activate and deactivate reach for, grouped to stay within five dependencies.
         services.AddSingleton<ModChangeSteps>();
+        services.AddSingleton<ModRemovalSteps>();
+        services.AddSingleton<RemovalRenderer>();
         services.AddSingleton<ProgramModChange>();
         services.AddSingleton<FixRenderer>();
         services.AddSingleton<ProfileRenderer>();
@@ -27,6 +29,8 @@ public static class CliServices
         services.AddSingleton<DocumentsFolderRenderer>();
         services.AddSingleton<DiagnosticReportRenderer>();
         services.AddSingleton<ModInspectionRenderer>();
+        services.AddSingleton<AddInsRenderer>();
+        services.AddSingleton<InspectSteps>();
         services.AddSingleton<ModInventoryRenderer>();
         services.AddSingleton<SaveBackupRenderer>();
         return services;

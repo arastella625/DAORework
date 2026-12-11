@@ -35,6 +35,11 @@ public static class DiagnosticCodes
     public const string AddInsDirectoryFound = "DAO_ADDINS_DIRECTORY_FOUND";
     public const string AddInsDirectoryNotFound = "DAO_ADDINS_DIRECTORY_NOT_FOUND";
 
+    // P2.5-23: add-ins against each other. The game uses the copy from the add-in with the lower Priority.
+    public const string AddInsShareFile = "DAO_ADDINS_SHARE_FILE";
+    public const string AddInsListUnreadable = "DAO_ADDINS_LIST_UNREADABLE";
+    public const string AddInsArchiveUnreadable = "DAO_ADDINS_ARCHIVE_UNREADABLE";
+
     public const string ProfileValid = "DAO_PROFILE_VALID";
 
     // P1-03: the extended rule set. Every code below is report-only; none blocks a launch.
@@ -113,6 +118,10 @@ public static class DiagnosticCodes
     public const string ModUndoNeedsRemovedMod = "DAO_MOD_UNDO_NEEDS_REMOVED_MOD";
     public const string ModDocumentsNotSet = "DAO_MOD_DOCUMENTS_NOT_SET";
     public const string ModScanFailed = "DAO_MOD_SCAN_FAILED";
+
+    // P2.6-86: mods activate --option, for a mod that comes with options (ADR-0053).
+    public const string ModOptionUnknown = "DAO_MOD_OPTION_UNKNOWN";
+    public const string ModOptionTwice = "DAO_MOD_OPTION_TWICE";
 
     // P2.5-20: combining chargenmorphcfg.xml from several mods (ADR-0025).
     public const string ModChargenMorphUnreadable = "DAO_MOD_CHARGENMORPH_UNREADABLE";

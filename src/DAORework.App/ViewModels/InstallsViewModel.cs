@@ -56,8 +56,8 @@ public sealed partial class InstallsViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                var installations = (await _detectInstallations.ExecuteAsync(new DetectInstallationsRequest(), token)).Value;
-                var documents = (await _detectDocumentsFolders.ExecuteAsync(new DetectDocumentsFoldersRequest(), token)).Value;
+                var installations = (await Task.Run(() => _detectInstallations.ExecuteAsync(new DetectInstallationsRequest(), token), token)).Value;
+                var documents = (await Task.Run(() => _detectDocumentsFolders.ExecuteAsync(new DetectDocumentsFoldersRequest(), token), token)).Value;
                 Replace(Installs, installations);
                 Replace(DocumentsFolders, documents.Candidates);
 
@@ -78,7 +78,8 @@ public sealed partial class InstallsViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _applyInstallation.ExecuteAsync(new ApplyInstallationRequest(ProfileName, installation), token);
+                var request = new ApplyInstallationRequest(ProfileName, installation); // Read here, on the window's thread.
+                var result = await Task.Run(() => _applyInstallation.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
@@ -101,7 +102,7 @@ public sealed partial class InstallsViewModel : PageViewModel
                 }
 
                 var request = new UpdateProfilePathRequest(ProfileName, ProfilePathKind.Documents, folder.Path);
-                var result = await _updateProfilePath.ExecuteAsync(request, token);
+                var result = await Task.Run(() => _updateProfilePath.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
