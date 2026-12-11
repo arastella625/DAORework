@@ -698,10 +698,10 @@ a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's 
 
 ## Phase 2.8: Mods that run inside the game
 
-**Status: in progress, for 0.7.0** ([the road to 1.0](#the-road-to-10)). P2.8-01 to P2.8-03 are in `v0.5.0`, so these mods are recognised and never half-installed;
-P2.8-04 to P2.8-07, which install them, are on `main`. P2.8-08's website and Nexus text change when 0.7.0 is
-published, and the exit gate's real runs remain. [ADR-0033](adr/0033-mods-that-run-inside-the-game.md) is accepted. Added
-2026-11-03, after comparing DAORework with the tools on Nexus.
+**Status: released in `v0.7.0` on 2026-12-10** ([the road to 1.0](#the-road-to-10)). P2.8-01 to P2.8-03 came first, in
+`v0.5.0`, so these mods were recognised and never half-installed; P2.8-04 to P2.8-09 install them. A run on Steam's
+protected copy is still wanted, and isn't claimed until then. [ADR-0033](adr/0033-mods-that-run-inside-the-game.md) is
+accepted. Added 2026-11-03, after comparing DAORework with the tools on Nexus.
 The owner chose the same day to run it before Phase 2.7, so it comes first here; it keeps its number because Phase 2.7's
 task IDs were already published. Issues are opened when the phase is scheduled.
 
@@ -743,8 +743,8 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
 - P2.8-08 Say so: the README, the website, the Nexus description, the plan warning, `docs/VOICE.md` and ADR-0018 stop
   promising that programs are never installed, in the same release as P2.8-05. *The app's own words, the README,
   ADR-0018, `docs/VOICE.md` (*Runs in the game*), the SDD and `HOW_IT_IS_BUILT.md` are done. The website and the Nexus
-  description go live as soon as `main` changes, so they change in a PR merged when 0.7.0 is published, as 0.6.0's
-  were (#209).*
+  description go live as soon as `main` changes, so they changed when 0.7.0 was published (#224), as 0.6.0's were
+  (#209).*
 
 - P2.8-09 Only the program files count (ADR-0033 §4): a mod that is on, but whose program file is gone or was changed
   outside DAORework, says so on its row and names the file; an edited `.ini` doesn't count. The switch still follows the
@@ -756,18 +756,20 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
 these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
 
 **Exit gate:**
-- [ ] P2.8-01 to P2.8-09 are done.
-- [ ] On the owner's real install, DAO Lib is turned on, loads in the game, is turned off and undone, and the folder
+- [x] P2.8-01 to P2.8-09 are done.
+- [x] On the owner's real install, DAO Lib is turned on, loads in the game, is turned off and undone, and the folder
   ends as it started, apart from files the mod wrote itself. Luma is run the same way once its page is back and it
-  states a license; its author hid it on 2026-11-08 (P2.8-06), so it doesn't hold up 0.7.0.
+  states a license; its author hid it on 2026-11-08 (P2.8-06), so it doesn't hold up 0.7.0. *Passed on 2026-12-09 with
+  DAO Lib 0.12.0 (#242).*
 - [ ] A tester with Steam's protected executable runs ADR-0033's *Not yet seen* items, recorded in `docs/testing/`.
-  Anything not run there is not claimed as supported.
+  Anything not run there is not claimed as supported. *Not run yet: the owner chose on 2026-12-03 to release without
+  it, so 0.7.0's notes say it isn't claimed.*
 
 ---
 
 ## Phase 2.10: Makes sense
 
-**Status: scheduled for 0.8.0** ([the road to 1.0](#the-road-to-10)), after 0.7.0 is published. Added 2026-11-15.
+**Status: in progress, for 0.8.0** ([the road to 1.0](#the-road-to-10)). Added 2026-11-15.
 It runs before Phase 2.9's remaining tasks and keeps its number, as Phase 2.8 did.
 
 **Why:** on 2026-11-15 the owner said the window "isn't much for people yet", and that turning on character-creation
@@ -790,7 +792,11 @@ before conflicts from the inside.
   [ADR-0051](adr/0051-the-cozy-guide.md) and their words in [VOICE.md](VOICE.md).
 - P2.10-02 One headline and one next step on Home (ADR-0050 §1): one Core rule beside `NextMoves` decides both, from the
   readiness facts and the last check; the Ready card, *Almost there* and the next-step card become one card; the game is
-  checked when the window opens and after each change. *Last change · Undo* stays.
+  checked when the window opens and after each change. *Last change · Undo* stays. *Done, ahead of 0.7.0 while CI was
+  down (the owner's choice, 2026-11-22): `HomeHeadlines` and `GameCheck` in Core, one card on Home with one button
+  ([screenshot](screenshots/p2.10-02/01-home-one-thing-first.png), [ready](screenshots/p2.10-02/02-home-ready.png)),
+  and `GameRecheck` checking on open and after each new backup, never two at once. *New downloads* and *Find the
+  problem mod* still have their own cards; moving them into *Worth a look* (ADR-0050 §1) is left for P2.10-06.*
 - P2.10-03 What you got (ADR-0050 §4): `ChargenMorphCounts` beside `ChargenMorphCombiner` counts what each mod's
   `chargenmorphcfg.xml` adds to character creation (hairstyles, faces, beards, colours, tattoos, skins), against the
   game's own copy on the player's PC where it can be read, else against what every copy shares. It shows on the row,
