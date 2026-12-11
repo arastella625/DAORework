@@ -14,6 +14,12 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
     /// <summary>Gets a value indicating whether every copy is the same, so the order changes nothing for this file.</summary>
     public bool SameContent { get; init; }
 
+    /// <summary>Gets a value indicating whether the mods' copies are merged into one, so every mod's part works (ADR-0025).</summary>
+    public bool IsCombined { get; init; }
+
+    /// <summary>Gets how many files the row stands for.</summary>
+    public int FileCount { get; init; } = 1;
+
     /// <summary>Gets what can go wrong here, which orders the rows (P2.6-54).</summary>
     public SharedFileImpact Impact { get; init; } = SharedFileImpact.Other;
 
@@ -23,25 +29,23 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
     /// <summary>Gets a value indicating whether this is worth a player's attention, so it shows in amber.</summary>
     public bool IsRisky => Impact == SharedFileImpact.CouldBreakQuests && !SameContent;
 
-    /// <summary>Gets the row's tag.</summary>
-    public string Badge => this switch
-    {
-        { SameContent: true } => "Same in each",
-        { Impact: SharedFileImpact.CouldBreakQuests } => "Could break quests",
-        { Impact: SharedFileImpact.Looks } => "Only looks",
-        _ => "One wins",
-    };
+    /// <summary>Gets a value indicating whether the overlap makes no difference to play: only looks, or the same in each mod.</summary>
+    public bool IsHarmless => !IsCombined && (SameContent || Impact == SharedFileImpact.Looks);
+
+    /// <summary>Gets the tag of one that is harmless; the others are under a heading that says it.</summary>
+    public string Badge => SameContent ? "Same in each" : "Only looks";
 
     /// <summary>Many files the same mods share, as one row (P2.6-16).</summary>
     public static FileConflictRow From(SharedFileGroup group)
     {
         ArgumentNullException.ThrowIfNull(group);
         var more = group.FileNames.Count - FilesNamed;
-        var names = string.Join(", ", group.FileNames.Take(FilesNamed));
+        var names = string.Join(", ", group.FileNames.OrderBy(SharedFileRank.Of).Take(FilesNamed));
         return new FileConflictRow(group.Title, group.Kinds, more > 0 ? $"{names} and {more} more." : $"{names}.")
         {
             SameContent = group.SameContent,
             Impact = group.FileNames.Min(SharedFileRank.Of),
+            FileCount = group.FileNames.Count,
         };
     }
 
@@ -89,6 +93,7 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
         return new FileConflictRow(mods, "Inside an archive", $"{files.Count} files, such as {names}. The game uses one copy of each, and DAORework can't tell which. {NextStepForMany(impact)}")
         {
             Impact = impact,
+            FileCount = files.Count,
         };
     }
 

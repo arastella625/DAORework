@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.AddIns;
@@ -87,12 +88,21 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     public partial string? ConflictMark { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether a file it shares is of the kind a quest can depend on (P2.6-54), which its row says.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMark))]
+    public partial bool CouldBreakQuests { get; set; }
+
     /// <summary>
     /// Gets or sets what a mod that runs in the game says when it is on but a program file it placed is gone or changed
     /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMark))]
     public partial string? NotInEffect { get; set; }
+
+    /// <summary>Gets a value indicating whether its row has a line of marks, under the name.</summary>
+    public bool HasMark => CouldBreakQuests || NotInEffect is not null;
 
     /// <summary>Gets or sets its Priority and the files it shares with other add-ins, or null when it isn't an enabled add-in (P2.5-23).</summary>
     [ObservableProperty]
@@ -103,15 +113,18 @@ public sealed partial class LibraryModRow : ObservableObject
     [NotifyPropertyChangedFor(nameof(Glance))]
     public partial string? Adds { get; set; }
 
-    /// <summary>Gets what a one-line row says beside the name: its kind, and anything worth a glance (ADR-0038).</summary>
-    public string Glance
-    {
-        get
-        {
-            var kind = Details.Split(" · ")[0].StartsWith("add-in", StringComparison.Ordinal) ? "add-in" : Details.Split(" · ")[0];
-            return string.Join(" · ", new[] { kind, Adds, IsInGame ? "in your game" : null, Copy is null ? null : $"{Copy.Count} copies" }.OfType<string>());
-        }
-    }
+    /// <summary>Gets what its row says under the name: what it adds, and whether it is in the game already (ADR-0050 §2). Its kind and copies are on its page.</summary>
+    public string Glance => string.Join(" · ", new[] { Adds, IsInGame ? "Already in your game" : null }.OfType<string>());
+
+    /// <summary>Gets or sets the small copy of its lead picture, or null while it has none to show.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPicture))]
+    public partial Bitmap? Picture { get; set; }
+
+    public bool HasPicture => Picture is not null;
+
+    /// <summary>Gets a value indicating whether its crest is an override mod's, which is what it is when it is neither of the others.</summary>
+    public bool IsOverride => !IsAddIn && !RunsInGame;
 
     /// <summary>Gets or sets a value indicating whether it is ticked for <i>Activate selected</i> or <i>Deactivate selected</i> (P2.5-14).</summary>
     [ObservableProperty]

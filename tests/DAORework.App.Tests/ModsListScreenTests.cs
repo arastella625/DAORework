@@ -7,7 +7,7 @@ using Xunit;
 
 namespace DAORework.App.Tests;
 
-/// <summary>The Mods tab as one page (ADR-0026, P2.5-26): the kind cards, the chips, Arrange and Combined files.</summary>
+/// <summary>The Mods tab as one page (ADR-0026, P2.5-26): the kind cards, the chips, Arrange and Where mods overlap.</summary>
 public sealed class ModsListScreenTests : IDisposable
 {
     private readonly AppTestHost _host = new();
@@ -83,7 +83,7 @@ public sealed class ModsListScreenTests : IDisposable
 
         filter.ShowOnlyCommand.Execute(ModShowFilter.All);
         Assert.False(filter.Arranging);
-        Assert.True(filter.ShowsList); // A chip brings the list back from the Combined files card too.
+        Assert.True(filter.ShowsList); // A chip brings the list back from the Where mods overlap card too.
     }
 
     // Two library mods, one of them on, and an add-in found in the game beside the realistic install's override folders.

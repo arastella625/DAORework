@@ -14,7 +14,7 @@
         <!-- The mod's own lead picture (ADR-0049), or else a crest in the theme's colours, by kind. A screen reader passes over both. -->
         <Border Name="AboutLeadPicture" Width="240" MaxHeight="240" VerticalAlignment="Top" CornerRadius="6" ClipToBounds="True"
                 IsVisible="{Binding Library.About.Pictures.HasPicture}" AutomationProperties.AccessibilityView="Raw">
-          <Image Source="{Binding Library.About.Pictures.Lead}" Stretch="Uniform" />
+          <Image Source="{Binding Library.About.Pictures.Lead}" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
         </Border>
         <Panel Width="96" Height="96" VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !Library.About.Pictures.HasPicture}">
           <PathIcon Width="96" Height="96" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
@@ -37,6 +37,11 @@
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Library.About.Mod.Warning, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Library.About.Mod.Warning, FallbackValue={x:Null}}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid Name="AboutQuests" ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Library.About.Mod.CouldBreakQuests, FallbackValue=False}">
+            <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+            <TextBlock Grid.Column="1" Classes="Warning" TextWrapping="Wrap"
+                       Text="Could break quests: it shares a script, table or conversation with another mod. Where mods overlap says which, and what to do." />
           </Grid>
           <TextBlock Name="NotInEffectNote" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Library.About.Mod.NotInEffect, FallbackValue={x:Null}}"
                      IsVisible="{Binding Library.About.Mod.NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
@@ -74,7 +79,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="imaging:Bitmap">
             <Border Width="160" Height="100" Margin="0,0,8,8" CornerRadius="4" ClipToBounds="True">
-              <Image Source="{Binding}" Stretch="UniformToFill" />
+              <Image Source="{Binding}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

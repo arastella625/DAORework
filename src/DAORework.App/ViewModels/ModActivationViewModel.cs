@@ -123,15 +123,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
 
                 await ReadActiveAsync(token);
                 await (AfterChangeAsync?.Invoke(token) ?? Task.CompletedTask);
-
-                if (planned is { LeftOut.Count: > 0 })
-                {
-                    ReportStatus(LeftOut.Outcome($"Turned on {Counted.Of(planned.Mods.Count, "mod")}.", planned.LeftOut));
-                }
-                else
-                {
-                    ReportSuccess("Done. You can undo it in History.");
-                }
+                ReportDone(planned);
             },
             cancellationToken);
 
@@ -225,7 +217,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
         {
             if (change.LeftOut.Count > 0)
             {
-                ReportStatus(LeftOut.Outcome("Nothing was changed.", change.LeftOut));
+                ReportLeftOut("Nothing was changed.", change.LeftOut);
             }
 
             return;

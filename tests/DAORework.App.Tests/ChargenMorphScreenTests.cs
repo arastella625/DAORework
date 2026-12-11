@@ -118,7 +118,7 @@ public sealed class ChargenMorphScreenTests : IDisposable
 
         // No game copy in this install, so each is counted against the base hair both copies share.
         Assert.All(viewModel.Library.Mods, m => Assert.Equal("Adds 1 hairstyle", m.Adds));
-        Assert.Contains("Adds 1 hairstyle", viewModel.Library.Mods[0].Glance, StringComparison.Ordinal);
+        Assert.Equal("Adds 1 hairstyle", viewModel.Library.Mods[0].Glance);
         var activation = viewModel.ModsTab.Activation;
         viewModel.ModsTab.Selection.SelectAllCommand.Execute(null);
         await viewModel.ModsTab.Selection.ActivateSelectedCommand.ExecuteAsync(null);
