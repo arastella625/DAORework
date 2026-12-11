@@ -39,6 +39,9 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
     /// <summary>Gets or sets what runs after a change was applied, such as reading the Library again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
 
+    /// <summary>Gets or sets what applying a change waits for, such as a check that is reading the same files.</summary>
+    public Func<Task>? BeforeChangeAsync { get; set; }
+
     /// <summary>Gets the mods of this kind that are on in the profile's game folder.</summary>
     public IReadOnlyList<string> ActiveModIds { get; private set; } = [];
 
@@ -131,6 +134,7 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
 
                 var trusted = IsTrusted;
                 ClearPlan();
+                await (BeforeChangeAsync?.Invoke() ?? Task.CompletedTask);
                 var result = await Task.Run(() => _steps.Apply.ExecuteAsync(new ApplyGameProgramModRequest(pending.Install, pending.Planned, trusted), token), token);
                 await ReadActiveAsync(token);
                 if (AfterChangeAsync is not null)
