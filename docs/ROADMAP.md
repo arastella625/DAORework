@@ -796,7 +796,8 @@ before conflicts from the inside.
   down (the owner's choice, 2026-11-22): `HomeHeadlines` and `GameCheck` in Core, one card on Home with one button
   ([screenshot](screenshots/p2.10-02/01-home-one-thing-first.png), [ready](screenshots/p2.10-02/02-home-ready.png)),
   and `GameRecheck` checking on open and after each new backup, never two at once. *New downloads* and *Find the
-  problem mod* still have their own cards; moving them into *Worth a look* (ADR-0050 §1) is left for P2.10-06.*
+  problem mod* still have their own cards; moving them into *Worth a look* (ADR-0050 §1) is left for P2.10-06, which
+  did it.*
 - P2.10-03 What you got (ADR-0050 §4): `ChargenMorphCounts` beside `ChargenMorphCombiner` counts what each mod's
   `chargenmorphcfg.xml` adds to character creation (hairstyles, faces, beards, colours, tattoos, skins), against the
   game's own copy on the player's PC where it can be read, else against what every copy shares. It shows on the row,
@@ -831,8 +832,9 @@ before conflicts from the inside.
   *Part 1 (2026-12-11): the rows ([screenshot](screenshots/p2.10-06/01-calmer-rows.png),
   [what a mod adds](screenshots/p2.10-06/03-what-a-mod-adds.png)), the one-line message, and* Where mods overlap
   *([screenshot](screenshots/p2.10-06/02-where-mods-overlap.png)). Part 2: cards
-  ([screenshot](screenshots/p2.10-06/04-cards.png)), remembered, with no ticking in them. Still to come:* New downloads
-  *and* Find the problem mod *moving into* Worth a look *on Home.*
+  ([screenshot](screenshots/p2.10-06/04-cards.png)), remembered, with no ticking in them. Part 3:* New downloads *and*
+  Find the problem mod *are steps in* Worth a look *on Home, at most three
+  ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)).*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
 
 P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) and P2.9-06 (testers from outside the project) run in

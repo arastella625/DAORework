@@ -5,7 +5,7 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.NewDownloadsHomePanel"
              x:DataType="vm:NewDownloadsViewModel">
-  <!-- Home's part of ADR-0034: the question, asked once, and how many mods are waiting. -->
+  <!-- Home's part of ADR-0034: the question, asked once. How many mods are waiting is a step in Worth a look. -->
   <StackPanel Spacing="12">
     <controls:Card Name="NewDownloadsQuestion" Margin="12,0" IsVisible="{Binding Settings.ShowsQuestion}">
       <StackPanel Spacing="8">
@@ -16,12 +16,6 @@
           <Button Name="DownloadsNo" Content="No thanks" Command="{Binding Settings.TurnOffCommand}" />
         </StackPanel>
       </StackPanel>
-    </controls:Card>
-    <controls:Card Name="NewDownloadsWaiting" Margin="12,0" IsVisible="{Binding HomeLine, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding HomeLine}" />
-        <Button Grid.Column="1" Content="See them" Command="{Binding $parent[views:HomePage].((vm:HomeViewModel)DataContext).SeeNewDownloadsCommand}" />
-      </Grid>
     </controls:Card>
   </StackPanel>
 </UserControl>

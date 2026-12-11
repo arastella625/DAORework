@@ -19,6 +19,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide)
     {
         NextSteps = nextSteps;
+        WorthALook = new WorthALookViewModel(nextSteps);
         Guide = guide;
         Guide.OpenAsync = (target, token) => NavigateAsync is { } open ? open(target, null, token) : Task.CompletedTask;
         Guide.PlayAsync = token => PlayAsync?.Invoke(token) ?? Task.FromResult(false);
@@ -40,6 +41,9 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets the suggestions ("Worth a look"); P2.5-07's Next steps, moved here.</summary>
     public NextStepsViewModel NextSteps { get; }
+
+    /// <summary>Gets <i>Worth a look</i>: the check's steps, new downloads and <i>Find the problem mod</i>, at most three.</summary>
+    public WorthALookViewModel WorthALook { get; }
 
     /// <summary>Gets the readiness strip, once <see cref="Watch"/> has given it the Mods tab; on Home only for <i>Find the problem mod</i>.</summary>
     [ObservableProperty]
@@ -99,6 +103,7 @@ public sealed partial class HomeViewModel : ObservableObject
             }
         };
         NewDownloads = mods.NewDownloads;
+        WorthALook.Watch(mods.NewDownloads, mods.Setup);
         NotifyCollectionChangedEventHandler changed = (_, _) => ShowLastChange(mods.Changes.Backups, fixes.Status.Backups);
         mods.Changes.Backups.CollectionChanged += changed;
         fixes.Status.Backups.CollectionChanged += changed;
@@ -108,10 +113,6 @@ public sealed partial class HomeViewModel : ObservableObject
             Guide.Follow(known);
         }
     }
-
-    [RelayCommand]
-    private Task SeeNewDownloadsAsync(CancellationToken cancellationToken) =>
-        NavigateAsync?.Invoke(HomeTarget.ModsLibrary, null, cancellationToken) ?? Task.CompletedTask;
 
     /// <summary>Starts over for <paramref name="profileName"/>: the game is being checked, or there is nothing to check without a profile.</summary>
     public void Show(string? profileName)

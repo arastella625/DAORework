@@ -4,12 +4,12 @@
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.NextStepsPanel"
-             x:DataType="vm:NextStepsViewModel">
+             x:DataType="vm:WorthALookViewModel">
   <controls:Card Classes="framed" IsVisible="{Binding HasContent}">
     <StackPanel Spacing="10">
       <TextBlock Classes="SectionTitle" Text="Worth a look" />
-      <TextBlock Name="NextStepsStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
-                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Name="NextStepsStatus" Classes="Status" Classes.Error="{Binding Check.IsError}" Text="{Binding Check.StatusMessage}" TextWrapping="Wrap"
+                 IsVisible="{Binding ShowsStatus}" />
       <ItemsControl Name="Steps" ItemsSource="{Binding Steps}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:NextStep">
@@ -19,8 +19,8 @@
                   <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                   <TextBlock Classes="Secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
                 </StackPanel>
-                <Button Grid.Column="1" VerticalAlignment="Top" Content="{Binding Action}" CommandParameter="{Binding}"
-                        Command="{Binding $parent[views:NextStepsPanel].((vm:NextStepsViewModel)DataContext).TakeCommand}" />
+                <Button Name="StepButton" Grid.Column="1" VerticalAlignment="Top" Content="{Binding Action}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[views:NextStepsPanel].((vm:WorthALookViewModel)DataContext).TakeCommand}" />
               </Grid>
             </Border>
           </DataTemplate>
