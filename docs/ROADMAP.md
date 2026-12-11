@@ -849,6 +849,10 @@ keyboard and screen reader, files that every later version reads, and real playe
 - P2.9-01 Decide it: the road to 1.0, this phase, and Phase 2.7 moved after 1.0. *Done.*
 - P2.9-02 The roadmap for players: `site/public/roadmap.html`, linked from the website and the Nexus description,
   in players' words ([ADR-0047](adr/0047-a-roadmap-page-for-players.md)). *Done.*
+- P2.9-08 A picture of the road *(the owner's wish, 2026-12-08)*: the roadmap page's road as one picture, banners on
+  a gilt rod from DAORework's own art (the owner's pick of three), above the page's words and at the top of the Nexus
+  description, where a page can't be shown. Remade with the page ([ADR-0047](adr/0047-a-roadmap-page-for-players.md)).
+  *Done: `docs/release/nexus/roadmap.html`, screenshotted to `site/public/images/nexus/roadmap.jpg`.*
 - P2.9-03 A guide for a first game with mods, the owner's *cozy guide*: a short walk through finding the game, adding
   mods, turning them on and pressing Play, that can be skipped and opened again from Settings. It builds on P2.6-36's
   first steps. An ADR comes first: what it shows, when it comes back, and its words in [VOICE.md](VOICE.md).

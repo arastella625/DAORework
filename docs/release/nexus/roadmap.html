@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- The roadmap picture, site/public/images/nexus/roadmap.png (ADR-0047): the road to 1.0 as banners on a gilt rod,
+     from DAORework's own art. Change it with site/public/roadmap.html, in the same PR. It needs art/blender/export/
+     (export_all.py makes it). Screenshot at 1920x1080 with headless Edge, as README.md says. -->
+<html lang="en"><head><meta charset="utf-8"><title>DAORework, the roadmap picture</title><style>
+@font-face { font-family: Cinzel; src: url(../../../site/public/fonts/Cinzel.ttf); font-weight: 400 900; }
+html { background: #120d18; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { background: radial-gradient(ellipse at 20% 0%, #3a2550 0%, #1d1328 45%, #120d18 85%); color: #e8dfcf;
+  font: 26px/1.35 "Segoe UI", system-ui, sans-serif; position: relative; }
+/* A grey mask with alpha tinted in hard light, as the window draws it (ADR-0052 §3). */
+.mk { position: absolute; inset: 0; isolation: isolate; }
+.mk::before, .mk::after { content: ""; position: absolute; inset: 0; }
+.mk::before { background: var(--t); -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; }
+.mk::after { background: var(--m) 0 0 / 100% 100% no-repeat; mix-blend-mode: hard-light; }
+.gold { --t: #c9a96e; }
+.cloth { --t: #6d45c4; }
+h1 { position: absolute; left: 70px; top: 56px; margin: 0; font: 600 76px/1 Cinzel, serif; color: #c9a96e; }
+.sub { position: absolute; left: 70px; top: 146px; color: #a99bb8; font-size: 28px; }
+.where { position: absolute; right: 60px; top: 70px; color: #a99bb8; font-size: 22px; }
+.rod { position: absolute; left: 50px; right: 50px; top: 236px; height: 8px; border-radius: 4px;
+  background: linear-gradient(#f0d9a0, #c9a96e 40%, #6b5a3a); box-shadow: 0 4px 10px #000a; }
+.knob { position: absolute; top: 228px; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0d9a0, #c9a96e 50%, #6b5a3a); }
+.stops { position: absolute; left: 70px; top: 240px; display: grid; grid-template-columns: repeat(5, 340px);
+  column-gap: 22px; }
+.pic { position: relative; width: 190px; height: 190px; margin-bottom: 14px; }
+.ver { font: 600 46px/1 Cinzel, serif; }
+.goal .ver { color: #c9a96e; }
+.chip { display: inline-block; font-size: 19px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 14px;
+  border-radius: 999px; border: 2px solid #6b5a3a; color: #a99bb8; vertical-align: middle; }
+.now .chip { background: #c9a96e; border-color: #c9a96e; color: #120d18; font-weight: 700; }
+.building .chip { background: #a98bfa; border-color: #a98bfa; color: #120d18; font-weight: 700; }
+.next .chip { border-color: #a98bfa; color: #a98bfa; }
+.planned .chip { border-style: dashed; }
+.goal .chip { border-color: #c9a96e; color: #c9a96e; }
+.title { font: 600 29px/1.2 Cinzel, serif; color: #c9a96e; margin: 10px 0 8px; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { margin: 4px 0; }
+li::before { content: "\25C6"; color: #c9a96e; font-size: 14px; margin-right: 10px; vertical-align: 4px; }
+.later { position: absolute; left: 70px; top: 820px; width: 1780px; }
+.later .title { display: inline; margin-right: 24px; }
+.forest { position: absolute; left: 0; top: 910px; width: 2720px; height: 170px; }
+</style></head><body>
+<h1>The road to 1.0</h1>
+<div class="sub">No dates: each release ships when it is ready and checked on a real install.</div>
+<div class="where">Plans can change · daorework.dilly-world.net/roadmap</div>
+<div class="rod"></div><div class="knob" style="left:40px"></div><div class="knob" style="left:1856px"></div>
+
+<div class="stops">
+  <div class="now"><div class="pic">
+      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-lantern@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-lantern@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
+    <span class="ver">0.6</span> <span class="chip">Out now</span>
+    <div class="title">Help when something goes wrong</div>
+    <ul><li>Find the problem mod</li><li>What changed since it worked</li><li>Keep one of each copy</li></ul></div>
+  <div class="building"><div class="pic">
+      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-wheel@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-wheel@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
+    <span class="ver">0.7</span> <span class="chip">Being built</span>
+    <div class="title">Mods that run inside the game</div>
+    <ul><li>DAO Lib and the like, with Undo</li><li>Which add-in wins</li><li>Options inside a mod</li></ul></div>
+  <div class="next"><div class="pic">
+      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-signpost@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-signpost@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
+    <span class="ver">0.8</span> <span class="chip">Next</span>
+    <div class="title">Easier to follow, nicer to look at</div>
+    <ul><li>One line: are you ready?</li><li>A page and pictures per mod</li><li>A friendly first-game guide</li></ul></div>
+  <div class="planned"><div class="pic">
+      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-key@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-key@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
+    <span class="ver">0.9</span> <span class="chip">Planned</span>
+    <div class="title">Conflicts from the inside</div>
+    <ul><li>Which table lines two mods change</li><li>Keyboard and screen readers</li><li>Your Library carries over</li></ul></div>
+  <div class="goal"><div class="pic">
+      <i class="mk gold" style="--m:url(../../../art/blender/export/mark-shield-play-doors-flung-open@128@2x.png)"></i></div>
+    <span class="ver">1.0</span> <span class="chip">The goal</span>
+    <div class="title">Ready for everyone</div>
+    <ul><li>Tried by players outside the project</li><li>On Steam, GOG and EA App copies</li>
+      <li>No known bug can lose your mods</li></ul></div>
+</div>
+
+<div class="later"><span class="title">After 1.0</span>Linux, through Proton · Mod Manager Download, if Nexus agrees ·
+  A music player for your own music · A look inside the game's files</div>
+
+<div class="forest">
+  <i class="mk" style="--t:#3a2550;opacity:.9;--m:url(../../../art/blender/export/backdrop-witch-far@64@2x.png)"></i>
+  <i class="mk" style="--t:#2a1e38;--m:url(../../../art/blender/export/backdrop-witch-near@64@2x.png)"></i>
+  <i class="mk" style="--t:#a98bfa;opacity:.35;--m:url(../../../art/blender/export/backdrop-witch-air@64@2x.png)"></i>
+</div>
+</body></html>

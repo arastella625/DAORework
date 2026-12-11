@@ -1,6 +1,7 @@
 Nexus image captions (paste each into the image's description when uploading). The files are in site/public/images/nexus.
 
 00-cover.png        DAORework: mod manager, launcher and troubleshooter for Dragon Age: Origins. (Set as the main image.)
+roadmap.jpg         The road to 1.0: what each release brings. Plans can change; daorework.dilly-world.net/roadmap has the latest. (Second, after the cover.)
 01-home.png         Home: the next step, your last change with Undo, and your add-ins, override mods and combined files at a glance.
 02-mods.png         Mods: one line for each mod, with its switch. Search, sort, and turn many on at once. Add .dazip, .zip, .7z or .rar files, or drop them on the window.
 03-manage.png       Already modded by hand? Mods found in your game are managed without reinstalling anything, and you choose who wins a shared file.
