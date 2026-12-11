@@ -7,13 +7,16 @@ using DAORework.Application.Abstractions;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The small picture on each mod's row (ADR-0050 §2): the lead picture the mod came with, read after the list is on
+/// The small picture on each mod's row (ADR-0050 §2) and card (§5): the lead picture the mod came with, read after the list is on
 /// screen so it never waits for one. A row whose picture won't read keeps its crest; the mod's page says which it was.
 /// </summary>
 public sealed partial class RowPicturesViewModel : ObservableObject
 {
-    /// <summary>How long a row's copy's shorter edge is kept: over twice the size it is drawn at, for a screen at 200%.</summary>
-    public const int Edge = 96;
+    /// <summary>
+    /// How long a copy's shorter edge is kept: a card's picture at 100% and 125%, and a row's at 200%. Each mod's copy
+    /// stays in memory, about 140 KB of it at this size.
+    /// </summary>
+    public const int Edge = 160;
 
     private readonly HashSet<(string Mod, string Picture)> _unreadable = [];
     private int _filling;

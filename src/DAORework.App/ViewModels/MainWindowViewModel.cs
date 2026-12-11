@@ -116,7 +116,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Loads the profile list and the custom looks once; the first profile becomes selected and the pages follow.</summary>
     public Task InitializeAsync(CancellationToken cancellationToken = default) =>
-        _initialization ??= Task.WhenAll(LoadProfilesThenGuideAsync(cancellationToken), Settings.LoadAsync(cancellationToken));
+        _initialization ??= Task.WhenAll(LoadProfilesThenGuideAsync(cancellationToken), Settings.LoadAsync(cancellationToken), ModsTab.Layout.LoadAsync(cancellationToken));
 
     // The guide waits for the selected profile, so it opens on where the player is and never shows to one with mods on.
     private async Task LoadProfilesThenGuideAsync(CancellationToken cancellationToken)

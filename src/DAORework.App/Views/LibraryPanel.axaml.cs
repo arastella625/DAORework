@@ -15,6 +15,8 @@ public sealed partial class LibraryPanel : UserControl
         AddHandler(DragDrop.DropEvent, OnDrop);
     }
 
+    private void FitTheCards(object? sender, SizeChangedEventArgs e) => (DataContext as ModsTabViewModel)?.Cards.FitTo(e.NewSize.Width);
+
     /// <summary>The local paths of the files and folders in a drop; items with none, such as a browser link, are left out.</summary>
     private static List<string> LocalPaths(IDataTransfer data) =>
         (data.TryGetFiles() ?? []).Select(item => item.TryGetLocalPath()).OfType<string>().ToList();
