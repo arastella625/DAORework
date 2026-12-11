@@ -26,6 +26,7 @@ internal sealed class LibraryImporter
     private readonly string _root;
     private readonly TimeProvider _clock;
     private readonly LibraryFileClassifier _classifier;
+    private readonly LibraryWordsFiller _words;
     private readonly IMalwareScanner? _scanner;
 
     /// <summary>Imports go through <paramref name="scanner"/>, the antivirus scan; without one, they are recorded as not scanned.</summary>
@@ -36,6 +37,7 @@ internal sealed class LibraryImporter
         _root = root;
         _clock = clock;
         _classifier = new LibraryFileClassifier(fileSystem, root);
+        _words = new LibraryWordsFiller(fileSystem, _classifier);
     }
 
     /// <summary>Imports one opened source, or finds it already in the library.</summary>
@@ -82,7 +84,9 @@ internal sealed class LibraryImporter
         }
 
         _fileSystem.Directory.Move(staging, _fileSystem.Path.Combine(_root, id));
-        var entry = new LibraryEntry(new LibraryMod(id, name, kind, files, uid), source.Name, source.Sha256, _clock.GetUtcNow()) { Origin = origin, Scan = scan };
+        var entry = await _words.WithWordsAsync(
+            new LibraryEntry(new LibraryMod(id, name, kind, files, uid), source.Name, source.Sha256, _clock.GetUtcNow()) { Origin = origin, Scan = scan },
+            cancellationToken);
         await AtomicWrite.TextAsync(_fileSystem, MetadataPath(id), JsonSerializer.Serialize(entry, JsonDefaults.Options), cancellationToken);
         return Result.Success(new LibraryImport(entry, AlreadyInLibrary: false));
     }
@@ -113,7 +117,7 @@ internal sealed class LibraryImporter
         try
         {
             var entry = await MigratingJsonFile.ReadAsync<LibraryEntry>(_fileSystem, metadata, MigrationChains.LibraryEntries, cancellationToken);
-            return entry is null ? null : await _classifier.ClassifyUnclassifiedAsync(entry, metadata, cancellationToken);
+            return entry is null ? null : await _words.FillAsync(await _classifier.ClassifyUnclassifiedAsync(entry, metadata, cancellationToken), metadata, cancellationToken);
         }
         catch (InvalidDataException exception) when (exception.InnerException is JsonException)
         {

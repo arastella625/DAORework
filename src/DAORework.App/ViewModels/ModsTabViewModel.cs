@@ -24,6 +24,7 @@ public sealed class ModsTabViewModel
         _refreshes = lists.Refreshes;
         Folders = folders;
         ModPage = actions.ModPage;
+        library.About.Pictures.Thumbnails = ModPage.Thumbnails;
         LookFirst = actions.LookFirst;
         KeepCopy = actions.KeepCopy;
         library.FindInside = KeepCopy.FindInside;
@@ -57,7 +58,7 @@ public sealed class ModsTabViewModel
                 library.ShowConflicts(LoadOrder.ConflictMarks);
             }
         };
-        Working = WorkingOn();
+        Working = ModsTabWork.Line(this);
         Filter = new ModListFilter(library.Mods, handInstalled.Candidates);
         AddIns.PropertyChanged += (_, e) =>
         {
@@ -87,7 +88,7 @@ public sealed class ModsTabViewModel
         Changes.NameOf = NameOf;
     }
 
-    /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7).</summary>
+    /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7), and the small copies of a mod's pictures (ADR-0049).</summary>
     public ModPageViewModel ModPage { get; }
 
     /// <summary>Gets what the window is working on, for its footer (P2.6-45).</summary>
@@ -244,26 +245,6 @@ public sealed class ModsTabViewModel
         Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which a chip may be hiding.
         var rows = modIds.Select(id => Library.Mods.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))).OfType<LibraryModRow>().ToList();
         return Activation.PlanChangeAsync(ModChangeKind.Activate, rows, restoredAddIns, cancellationToken);
-    }
-
-    private WorkingLine WorkingOn()
-    {
-        var line = new WorkingLine(Activation.Change);
-        line.Watch(Library, "Reading your mods");
-        line.Watch(HandInstalled, "Looking at what's in your game");
-        line.Watch(LoadOrder, "Working out which mods win");
-        line.Watch(AddIns, "Comparing your add-ins");
-        line.Watch(Activation, "Working out the preview");
-        line.Watch(Programs, "Checking the mod and working out the preview");
-        line.Watch(HandInstalled.Adoption, "Copying to your Library and working out the preview");
-        line.Watch(LookFirst, "Looking at what you added");
-        line.Watch(Handover, "Working on your mods from Vortex");
-        line.Watch(KeepCopy, "Working out what to keep");
-        line.Watch(KeepEach, "Working out what to keep");
-        line.Watch(RemoveMod, "Working out what removing it does");
-        line.Watch(ProblemSearch, "Working out the next round");
-        line.Watch(LastGame, "Working out what changed");
-        return line;
     }
 
     private List<AdoptionCandidate> FoundInGame() => [.. HandInstalled.Candidates.Select(c => c.Candidate).OfType<AdoptionCandidate>()];

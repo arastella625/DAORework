@@ -4,6 +4,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Looks;
+using DAORework.Infrastructure.Pictures;
 using Microsoft.Extensions.Options;
 using SkiaSharp;
 
@@ -17,7 +18,7 @@ namespace DAORework.Infrastructure.Looks;
 public sealed class SkiaBackgroundImageImporter : IBackgroundImageImporter
 {
     public const long MaxBytes = 50L * 1024 * 1024;
-    public const long MaxPixels = 100_000_000;
+    public const long MaxPixels = SkiaPictures.MaxPixels;
     public const int MaxEdge = 3840;
     public const string FileName = "background.png";
 
@@ -64,7 +65,7 @@ public sealed class SkiaBackgroundImageImporter : IBackgroundImageImporter
         }
 
         using (original)
-        using (var scaled = ScaleDown(original))
+        using (var scaled = SkiaPictures.FitWithin(original, MaxEdge))
         {
             var brightest = PictureBrightness.Brightest(scaled);
             await SaveAsync(folder, scaled, cancellationToken);
@@ -100,35 +101,14 @@ public sealed class SkiaBackgroundImageImporter : IBackgroundImageImporter
 
     private static Result<SKBitmap> Decode(string sourcePath, byte[] bytes)
     {
-        using var data = SKData.CreateCopy(bytes);
-        using var codec = SKCodec.Create(data);
-        if (codec is null || !_formats.Contains(codec.EncodedFormat))
+        var bitmap = SkiaPictures.Decode(bytes, _formats, out var refusal, out var size);
+        return refusal switch
         {
-            return Result.Failure<SKBitmap>(UnreadableError(sourcePath, "it is not a PNG, JPEG or WebP picture"));
-        }
-
-        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels)
-        {
-            return Result.Failure<SKBitmap>(TooLargeError(sourcePath, $"it is {codec.Info.Width} by {codec.Info.Height} pixels"));
-        }
-
-        var bitmap = SKBitmap.Decode(codec, codec.Info.WithColorType(SKColorType.Rgba8888).WithAlphaType(SKAlphaType.Unpremul));
-        return bitmap is null
-            ? Result.Failure<SKBitmap>(UnreadableError(sourcePath, "it could not be decoded"))
-            : Result.Success(bitmap);
-    }
-
-    private static SKBitmap ScaleDown(SKBitmap original)
-    {
-        var longEdge = Math.Max(original.Width, original.Height);
-        if (longEdge <= MaxEdge)
-        {
-            return original.Copy();
-        }
-
-        var scale = (double)MaxEdge / longEdge;
-        var size = new SKImageInfo(Math.Max(1, (int)Math.Round(original.Width * scale)), Math.Max(1, (int)Math.Round(original.Height * scale)), SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        return original.Resize(size, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+            SkiaPictures.Refusal.NotAPicture => Result.Failure<SKBitmap>(UnreadableError(sourcePath, "it is not a PNG, JPEG or WebP picture")),
+            SkiaPictures.Refusal.TooManyPixels => Result.Failure<SKBitmap>(TooLargeError(sourcePath, $"it is {size.Width} by {size.Height} pixels")),
+            SkiaPictures.Refusal.Undecodable => Result.Failure<SKBitmap>(UnreadableError(sourcePath, "it could not be decoded")),
+            _ => Result.Success(bitmap!),
+        };
     }
 
     private async Task SaveAsync(string folder, SKBitmap picture, CancellationToken cancellationToken)

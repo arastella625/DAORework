@@ -3,6 +3,7 @@
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
+             xmlns:imaging="using:Avalonia.Media.Imaging"
              x:Class="DAORework.App.Views.AboutModPanel"
              x:DataType="vm:ModsTabViewModel">
   <!-- About this mod (ADR-0050 §3, P2.10-05): the mod's own page, in place of the list. What the row used to unfold is under Details. -->
@@ -10,8 +11,12 @@
     <StackPanel Spacing="12">
       <Button Name="BackToModsButton" Content="Back to your mods" HorizontalAlignment="Left" Command="{Binding Library.About.BackCommand}" />
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20">
-        <!-- No picture yet (P2.10-04): a crest in the theme's colours, by kind. A screen reader passes over it; the kind is said below. -->
-        <Panel Width="96" Height="96" VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw">
+        <!-- The mod's own lead picture (ADR-0049), or else a crest in the theme's colours, by kind. A screen reader passes over both. -->
+        <Border Name="AboutLeadPicture" Width="240" MaxHeight="240" VerticalAlignment="Top" CornerRadius="6" ClipToBounds="True"
+                IsVisible="{Binding Library.About.Pictures.HasPicture}" AutomationProperties.AccessibilityView="Raw">
+          <Image Source="{Binding Library.About.Pictures.Lead}" Stretch="Uniform" />
+        </Border>
+        <Panel Width="96" Height="96" VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !Library.About.Pictures.HasPicture}">
           <PathIcon Width="96" Height="96" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
           <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestOverride}" IsVisible="{Binding Library.About.IsOverride}" />
           <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestAddIn}" IsVisible="{Binding Library.About.IsAddIn}" />
@@ -20,6 +25,11 @@
         <StackPanel Grid.Column="1" Spacing="6">
           <TextBlock Name="AboutTitle" Classes="PageTitle" TextWrapping="Wrap" Text="{Binding Library.About.Mod.Title, FallbackValue={x:Null}}" />
           <TextBlock Name="AboutKind" Classes="Secondary" Text="{Binding Library.About.Kind}" />
+          <TextBlock Name="AboutAuthor" Classes="Secondary" Text="{Binding Library.About.Byline}"
+                     IsVisible="{Binding Library.About.Byline, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <!-- The mod's own words, as plain text: nothing in them is a link or markup (ADR-0049 §3). -->
+          <TextBlock Name="AboutDescription" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Text="{Binding Library.About.Mod.Description, FallbackValue={x:Null}}"
+                     IsVisible="{Binding Library.About.Mod.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           <TextBlock Name="AboutAdds" FontWeight="SemiBold" Text="{Binding Library.About.Mod.Adds, FallbackValue={x:Null}}"
                      IsVisible="{Binding Library.About.Mod.Adds, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Library.About.Mod.IsInGame, FallbackValue=False}"
@@ -54,9 +64,26 @@
                   Command="{Binding Activation.DeactivateCommand}" />
         </StackPanel>
       </Grid>
+      <ItemsControl Name="AboutMorePictures" ItemsSource="{Binding Library.About.Pictures.More}" IsVisible="{Binding Library.About.Pictures.HasMore}"
+                    AutomationProperties.AccessibilityView="Raw">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="imaging:Bitmap">
+            <Border Width="160" Height="100" Margin="0,0,8,8" CornerRadius="4" ClipToBounds="True">
+              <Image Source="{Binding}" Stretch="UniformToFill" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
       <Expander Name="AboutDetails" Header="Details" IsExpanded="{Binding Library.About.ShowsDetails}" HorizontalAlignment="Stretch">
         <StackPanel Spacing="6">
           <TextBlock Classes="Mono Secondary" Text="{Binding Library.About.Mod.Details, FallbackValue={x:Null}}" TextWrapping="Wrap" />
+          <TextBlock Name="AboutUnreadablePictures" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Library.About.Pictures.Unreadable}"
+                     IsVisible="{Binding Library.About.Pictures.Unreadable, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Classes="Secondary" FontStyle="Italic" Text="{Binding Library.About.Mod.PriorityMark.Text, FallbackValue={x:Null}}"
                      IsVisible="{Binding Library.About.Mod.PriorityMark, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
           <TextBlock Classes="Secondary" FontStyle="Italic" Text="{Binding Library.About.Mod.ConflictMark, FallbackValue={x:Null}}"
