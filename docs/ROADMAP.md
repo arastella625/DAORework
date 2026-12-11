@@ -41,8 +41,8 @@ The phases below still run in order, but in this order from here, each a release
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
-P3-12 (`nxm://` links, once Nexus answers); P3-05 (the music player); P3-02 and P3-03 (browsing the game's data); and
-the remaster track.
+P3-12 (`nxm://` links, once Nexus answers) and P3-15 (asking Nexus for newer versions, proposed); P3-05 (the music
+player); P3-02 and P3-03 (browsing the game's data); and the remaster track.
 
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
 became *Makes sense*: a calmer window that shows what a player got, with pictures, and the guide. Conflicts from the
@@ -977,7 +977,7 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
 
 **New downloads** *(the owner's wish, 2026-11-03: a built-in browser so downloads are dealt with automatically;
 [ADR-0034](adr/0034-picking-up-new-downloads.md), accepted, meets the wish from the player's own browser)*. Not format
-work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12 decides.
+work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12 and P3-15 decide.
 
 - P3-10 Picking up new downloads: an opt-in, asked once, off by default. When the window comes back into focus,
   DAORework looks in the player's Downloads folder, wherever it is, or a folder they name. Finished archives that look
@@ -991,7 +991,21 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   ([screenshot](screenshots/p3-11/01-open-page.png)).*
 - P3-12 Asking Nexus about `nxm://` links: the owner asks Nexus how a registered app should handle *Mod Manager
   Download*, for free and premium accounts. A go-ahead needs its own ADR before any code (SDD §12): the opt-in, what is
-  sent, registering the app, and sharing the link type with Vortex.
+  sent, registering the app, and sharing the link type with Vortex. The same message asks what
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2 leaves open: which request gives a mod's latest
+  version, whether a free account's key may make it, and whether a check once a day counts as the player's own.
+- P3-14 A newer download, noticed *(proposed, for the owner; not yet scheduled.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, proposed)*: when a download carries the same Nexus
+  id as a mod in the Library (from its file name, a Vortex record or the catalog) and a later upload time, its entry
+  and New downloads say *A newer version of Better Hair*, with *Use the new one*: one preview, one History entry and
+  one Undo that turns the old one off and the new one on in its place, its options offered again. The old one stays
+  until *Remove the old one*. Offline: no opt-in, no network.
+- P3-15 Asking Nexus for newer versions *(proposed, for the owner; after P3-12.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2, proposed)*: once DAORework is registered with Nexus,
+  *Sign in to Nexus* in Settings (Nexus's single sign-on in the player's browser, no pasted key, the key kept encrypted
+  on the player's computer) and *Check for newer versions* on Mods, only when pressed. Each mod with a Nexus id is
+  asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there. Nothing is
+  downloaded. Needs `/security-review`.
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
 
