@@ -51,7 +51,8 @@ a `name` (hairs also a `cut`; the same hair with two cuts is two entries the gam
   or a loose copy there. The archive is untrusted like any file: a compressed or encrypted entry, or one that doesn't
   fit, is not read. Without the game's copy, counts are against what every mod's copy shares, and with one such mod
   there is nothing to count against, so it only says it adds to character creation. Nothing from the game's copy is
-  written, combined or shipped.)*
+  written, combined or shipped. Checked on the owner's Steam install on 2026-12-11: its only copy is in `misc.erf`,
+  version 2.0 and plain data, and none of the five `packages/core/patch` archives or the add-ins' holds another.)*
 
 ## Consequences
 - Hair, head and colour mods work together without hand-merging, and the combined file goes away with the mods.

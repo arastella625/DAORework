@@ -103,7 +103,7 @@ public sealed class ChargenMorphTallyTests
     [Fact]
     public void AddsOf_AHairColourMod_CountsEachColourOnce_ThoughItFillsThreeLists()
     {
-        // The game's own section names (checked 2026-11-23); every entry here is made up.
+        // The game's own section names (checked 2026-12-11); every entry here is made up.
         const string game = """
             <morph_config>
               <heads><human_male><resource name="hm_hed_a" /></human_male></heads>
@@ -122,6 +122,22 @@ public sealed class ChargenMorphTallyTests
         var tally = new ChargenMorphTally(Copies(("tints", tints)), Read(game));
 
         Assert.Equal("Adds 3 colours", tally.AddsOf("tints")!.Adds()); // 2 hair colours and 1 lipstick, not 2 brow or crew-cut ones too.
+    }
+
+    [Fact]
+    public void Adds_MoreThanTwoKinds_NamesTheTwoBiggest_WhileAChangeNamesThemAll()
+    {
+        var adds = new ChargenMorphAdds(
+            new Dictionary<ChargenMorphKind, int>
+            {
+                [ChargenMorphKind.Hairstyle] = 831,
+                [ChargenMorphKind.Face] = 15,
+                [ChargenMorphKind.Colour] = 383,
+            },
+            Counted: true);
+
+        Assert.Equal("Adds 831 hairstyles, 383 colours and more", adds.Adds());
+        Assert.Equal("Character creation has 831 more hairstyles, 15 more faces and 383 more colours", adds.Gained());
     }
 
     [Fact]

@@ -9,8 +9,8 @@ namespace DAORework.Core.Mods.Combining;
 /// </summary>
 public sealed class ChargenMorphEntries
 {
-    // The sections of the game's own copy, checked against the owner's on 2026-11-23. brow_stubble_colors and
-    // crew_cut_colors run alongside hair_colors (207 entries each), so a hair colour counts once, from hair_colors.
+    // The sections of the game's own copy, checked against the owner's game on 2026-12-11. brow_stubble_colors and
+    // crew_cut_colors run alongside hair_colors, entry for entry, so a hair colour counts once, from hair_colors.
     private static readonly (string Section, ChargenMorphKind Kind)[] _kinds =
     [
         ("hairs", ChargenMorphKind.Hairstyle),
