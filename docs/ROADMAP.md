@@ -34,7 +34,7 @@ The phases below still run in order, but in this order from here, each a release
 
 | Release | Theme | Tasks |
 |---|---|---|
-| 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-08), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
+| 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) and P2.9-06 (testers from outside the project) moved in |
 | 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with *See what it adds* on a mod and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
 | 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
@@ -727,8 +727,8 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
   `--allow-programs <modId>` on the command line. *Done: the switch opens the mod's own preview, whose *Apply* stays off
   until "I trust this mod and where I got it" is ticked ([screenshot](screenshots/p2.8-05/01-preview.png)); turning off
   needs no tick. *Turn on selected* leaves these mods out and names them. `mods activate <id> --allow-programs <id>`
-  changes one by itself, and `--yes` doesn't cover it. A row shows as on while the game folder's record says so; ADR-0033
-  §4's rule that only the program files' hashes count is still to come.*
+  changes one by itself, and `--yes` doesn't cover it. A row shows as on while the game folder's record says so, and
+  P2.8-09 says when its program files no longer match.*
 - P2.8-06 What a mod needs: the catalog's `needs` list and its preview warning, with entries for DAO Lib, the controller
   mod and Luma, and a conflict entry linking DAO Lib's `dinput8.chain.dll` page. *Done for DAO Lib and the controller
   mod, read from their 0.11.0 and 2.2.1b downloads: the controller mod needs the 4 GB patch, and turning it on warns
@@ -746,11 +746,17 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
   description go live as soon as `main` changes, so they change in a PR merged when 0.7.0 is published, as 0.6.0's
   were (#209).*
 
+- P2.8-09 Only the program files count (ADR-0033 §4): a mod that is on, but whose program file is gone or was changed
+  outside DAORework, says so on its row and names the file; an edited `.ini` doesn't count. The switch still follows the
+  record, so the mod can always be turned off, and turning it on again puts the file back. *Done: `FindProgramsNotInEffect`,
+  which knows a program by how the Library classified the copy it placed, so Luma's `.addon` counts
+  ([screenshot](screenshots/p2.8-09/01-not-in-effect.png), [at real scale](screenshots/p2.8-09/02-real-scale.png)).*
+
 **Not in this phase:** mods that ship game data as well as programs; renaming a DLL; taking over a DLL placed by hand;
 these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
 
 **Exit gate:**
-- [ ] P2.8-01 to P2.8-08 are done.
+- [ ] P2.8-01 to P2.8-09 are done.
 - [ ] On the owner's real install, DAO Lib is turned on, loads in the game, is turned off and undone, and the folder
   ends as it started, apart from files the mod wrote itself. Luma is run the same way once its page is back and it
   states a license; its author hid it on 2026-11-08 (P2.8-06), so it doesn't hold up 0.7.0.
