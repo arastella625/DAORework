@@ -115,6 +115,30 @@ public sealed class FixesScreenTests : IDisposable
         Assert.Empty(status.Applied);
     }
 
+    /// <summary>The check reads the game's program, which looked as if the game had it open (P2.10-02).</summary>
+    [AvaloniaFact]
+    public async Task AFixAndAChange_AskedWhileTheGameIsChecked_WaitForTheCheck()
+    {
+        var (_, viewModel) = await OpenFixesTabAsync();
+        await viewModel.CheckingGame;
+        var reading = new TaskCompletionSource();
+        viewModel.Diagnostics.BeforeWorkAsync = () => reading.Task;
+        var check = viewModel.Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+
+        var preview = viewModel.Fixes.Change.ApplyLargeAddressAwareCommand.ExecuteAsync(null);
+        var change = viewModel.Change.RunAsync("A change", _ => Task.FromResult(check.IsCompleted));
+        await Task.WhenAny(preview, change, Task.Delay(500, TestContext.Current.CancellationToken));
+
+        Assert.False(preview.IsCompleted);
+        Assert.False(change.IsCompleted);
+
+        reading.SetResult();
+        await preview;
+
+        Assert.True(await change);
+        Assert.True(viewModel.Fixes.Change.CanApply);
+    }
+
     [AvaloniaFact]
     public async Task RollBack_Cancelled_KeepsTheFix()
     {
