@@ -38,6 +38,8 @@
             <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Library.About.Mod.Warning, FallbackValue={x:Null}}" TextWrapping="Wrap" />
           </Grid>
+          <TextBlock Name="NotInEffectNote" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Library.About.Mod.NotInEffect, FallbackValue={x:Null}}"
+                     IsVisible="{Binding Library.About.Mod.NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           <Button Name="ChangeOptionsButton" Content="Change options" HorizontalAlignment="Left" CommandParameter="{Binding Library.About.Mod}"
                   ToolTip.Tip="Pick another of the options this mod comes with. You'll see a preview first."
                   Command="{Binding Activation.ChangeOptionsCommand}">

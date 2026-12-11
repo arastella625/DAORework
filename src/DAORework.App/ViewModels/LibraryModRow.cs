@@ -87,6 +87,13 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     public partial string? ConflictMark { get; set; }
 
+    /// <summary>
+    /// Gets or sets what a mod that runs in the game says when it is on but a program file it placed is gone or changed
+    /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? NotInEffect { get; set; }
+
     /// <summary>Gets or sets its Priority and the files it shares with other add-ins, or null when it isn't an enabled add-in (P2.5-23).</summary>
     [ObservableProperty]
     public partial AddInMark? PriorityMark { get; set; }
@@ -109,6 +116,14 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets or sets a value indicating whether it is ticked for <i>Activate selected</i> or <i>Deactivate selected</i> (P2.5-14).</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>The note for <see cref="NotInEffect"/>: the files by their place in the game folder, and how to put them back.</summary>
+    public static string NotInEffectNote(IReadOnlyList<string> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var them = files.Count == 1 ? "it" : "them";
+        return $"Gone or changed since DAORework placed {them}, so the game may not load this mod: {string.Join(", ", files)}. Turn it off and on again to put {them} back.";
+    }
 
     /// <summary>Whether this row says all that <paramref name="other"/> does, so the row on screen can stay (P2.6-49).</summary>
     public bool ShowsTheSameAs(LibraryModRow other)

@@ -238,7 +238,7 @@ public sealed class ModsTabViewModel
         };
     }
 
-    private void ShowActive() => Library.ShowActive([.. Activation.ActiveModIds, .. Programs.ActiveModIds]);
+    private void ShowActive() => Library.ShowActive([.. Activation.ActiveModIds, .. Programs.ActiveModIds], Programs.NotInEffect);
 
     private Task TurnOnAsync(IReadOnlyList<string> modIds, IReadOnlyList<AddInsListChange> restoredAddIns, CancellationToken cancellationToken)
     {

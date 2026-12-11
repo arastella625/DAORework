@@ -25,6 +25,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     private readonly IPathPicker _picker;
     private HashSet<string> _active = new(StringComparer.Ordinal);
     private IReadOnlyDictionary<string, string> _marks = new Dictionary<string, string>();
+    private IReadOnlyDictionary<string, IReadOnlyList<string>> _notInEffect = new Dictionary<string, IReadOnlyList<string>>();
 
     public LibraryViewModel(ListLibrary listLibrary, ImportMod importMod, CheckKnownDownload checkKnownDownload, IPathPicker picker, ILogger<LibraryViewModel> logger)
         : base(logger)
@@ -60,13 +61,17 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     public Task LoadAsync(CancellationToken cancellationToken = default) => GuardAsync(RefreshAsync, cancellationToken);
 
-    /// <summary>Marks the mods active in the selected profile's documents folder, now and after every refresh.</summary>
-    public void ShowActive(IEnumerable<string> modIds)
+    /// <summary>
+    /// Marks the mods active in the selected profile's folders, now and after every refresh, and those that run in the
+    /// game whose program files are no longer as placed (<paramref name="notInEffect"/>, ADR-0033 §4).
+    /// </summary>
+    public void ShowActive(IEnumerable<string> modIds, IReadOnlyDictionary<string, IReadOnlyList<string>>? notInEffect = null)
     {
         _active = new HashSet<string>(modIds, StringComparer.Ordinal);
+        _notInEffect = notInEffect ?? new Dictionary<string, IReadOnlyList<string>>();
         foreach (var row in Mods)
         {
-            row.IsActive = _active.Contains(row.Id);
+            Mark(row);
         }
     }
 
@@ -206,7 +211,7 @@ public sealed partial class LibraryViewModel : PageViewModel
             var copy = copies.GetValueOrDefault(entry.Mod.Id);
             var read = LibraryModRow.From(entry, _checkKnownDownload.Execute(entry), copy, copy is null ? inside.GetValueOrDefault(entry.Mod.Id) : null);
             var row = onScreen.TryGetValue(read.Id, out var same) && same.ShowsTheSameAs(read) ? same : read;
-            row.IsActive = _active.Contains(row.Id);
+            Mark(row);
             row.ConflictMark = _marks.GetValueOrDefault(row.Id);
             row.Adds = chargen.AddsOf(row.Id)?.Adds();
             row.IsSelected = false;
@@ -220,4 +225,10 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     private Task<ChargenMorphTally> CountChargenAsync(IReadOnlyList<LibraryEntry> shown, CancellationToken cancellationToken) =>
         CountChargenMorph is null ? Task.FromResult(ChargenMorphTally.Empty) : CountChargenMorph([.. shown.Select(e => e.Mod)], cancellationToken);
+
+    private void Mark(LibraryModRow row)
+    {
+        row.IsActive = _active.Contains(row.Id);
+        row.NotInEffect = row.IsActive && _notInEffect.TryGetValue(row.Id, out var files) ? LibraryModRow.NotInEffectNote(files) : null;
+    }
 }

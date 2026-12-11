@@ -19,7 +19,10 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
     /// <summary>Gets a mod with a copy but nothing to count it against.</summary>
     public static ChargenMorphAdds Uncounted { get; } = new(new Dictionary<ChargenMorphKind, int>(), Counted: false);
 
-    /// <summary>For a mod's row: <i>Adds 12 hairstyles</i>; null when it adds nothing new.</summary>
+    /// <summary>
+    /// For a mod's row: <i>Adds 12 hairstyles</i>, or the two it adds most of, <i>Adds 831 hairstyles, 383 colours and
+    /// more</i>, since a row is one line with its warnings at the end; null when it adds nothing new.
+    /// </summary>
     public string? Adds()
     {
         if (!Counted)
@@ -27,7 +30,7 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
             return "Adds to character creation";
         }
 
-        var named = Named(static (count, words) => $"{count} {words}");
+        var named = Named(static (count, words) => $"{count} {words}", atMost: 2);
         return named is not null
             ? "Adds " + named
             : Counts.GetValueOrDefault(ChargenMorphKind.Other) > 0
@@ -39,12 +42,19 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
     public string? Gained() =>
         Counted && Named(static (count, words) => $"{count} more {words}") is { } named ? "Character creation has " + named : null;
 
-    // The kinds with a word, as one list: "3 faces and 8 colours"; null when none was added.
-    private string? Named(Func<int, string, string> each)
+    // The kinds with a word, as one list: "3 faces and 8 colours"; null when none was added. Over atMost, the biggest, "and more".
+    private string? Named(Func<int, string, string> each, int atMost = int.MaxValue)
     {
-        var named = _words.Where(w => Counts.GetValueOrDefault(w.Kind) > 0)
+        var added = _words.Where(w => Counts.GetValueOrDefault(w.Kind) > 0).ToList();
+        var biggest = added.OrderByDescending(w => Counts[w.Kind]).Take(atMost).Select(w => w.Kind).ToHashSet();
+        var named = added.Where(w => biggest.Contains(w.Kind))
             .Select(w => Counts[w.Kind] == 1 ? each(1, w.One) : each(Counts[w.Kind], w.Many))
             .ToList();
+        if (added.Count > named.Count)
+        {
+            named.Add("more");
+        }
+
         return named.Count switch
         {
             0 => null,
