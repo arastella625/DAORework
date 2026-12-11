@@ -5,64 +5,50 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.CombinedFilesPanel"
              x:DataType="vm:LoadOrderViewModel">
-  <!-- Files more than one mod changes, and what happened to each (ADR-0026 §1). -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="Overlap" x:DataType="vm:FileConflictRow">
+      <Border Padding="0,10" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="{Binding PlainName}" IsVisible="{Binding PlainName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="Mono" FontWeight="SemiBold" Text="{Binding FileName}" />
+            <TextBlock Text="{Binding Winner}" IsVisible="{Binding Winner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Detail}" />
+          </StackPanel>
+          <!-- Only where the section's heading doesn't say it already. -->
+          <TextBlock Grid.Column="1" Classes="Secondary" Text="{Binding Badge}" VerticalAlignment="Top" IsVisible="{Binding IsHarmless}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <!-- Where mods overlap (ADR-0050 §5): the files more than one mod changes, the most serious first. -->
   <controls:Card Margin="12,0,12,12">
     <StackPanel Spacing="10">
-      <TextBlock Classes="SectionTitle" Text="Combined files" />
+      <TextBlock Classes="SectionTitle" Text="Where mods overlap" />
       <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                 Text="Files more than one of your mods changes. Some are merged so every mod's part works; for the rest, one copy is used." />
+                 Text="Files more than one of your mods changes. Some are combined so every mod's part works; for the rest, the game uses one mod's copy." />
       <TextBlock Name="SharedSummary" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding SharedSummary}"
                  IsVisible="{Binding SharedSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <ItemsControl Name="CombinedFiles" ItemsSource="{Binding CombinedFiles}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:FileConflictRow">
-            <Border Padding="0,10" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel Spacing="2">
-                  <TextBlock Classes="Mono" FontWeight="SemiBold" Text="{Binding FileName}" />
-                  <TextBlock TextWrapping="Wrap" Text="{Binding Detail}" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Classes="Status" Text="Combined" VerticalAlignment="Top" />
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <ItemsControl Name="PackedFiles" ItemsSource="{Binding PackedConflicts}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:FileConflictRow">
-            <Border Padding="0,10" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel Spacing="2">
-                  <TextBlock FontWeight="SemiBold" Text="{Binding PlainName}" IsVisible="{Binding PlainName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <TextBlock Classes="Mono" FontWeight="SemiBold" Text="{Binding FileName}" />
-                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Detail}" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Badge}" VerticalAlignment="Top" IsVisible="{Binding IsRisky}" />
-                <TextBlock Grid.Column="1" Classes="Secondary" Text="{Binding Winner}" VerticalAlignment="Top" IsVisible="{Binding !IsRisky}" />
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <ItemsControl Name="SharedFiles" ItemsSource="{Binding SharedRows}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:FileConflictRow">
-            <Border Padding="0,10" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel Spacing="2">
-                  <TextBlock FontWeight="SemiBold" Text="{Binding PlainName}" IsVisible="{Binding PlainName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <TextBlock Classes="Mono" FontWeight="SemiBold" Text="{Binding FileName}" />
-                  <TextBlock Text="{Binding Winner}" />
-                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Detail}" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Badge}" VerticalAlignment="Top" IsVisible="{Binding IsRisky}" />
-                <TextBlock Grid.Column="1" Classes="Secondary" Text="{Binding Badge}" VerticalAlignment="Top" IsVisible="{Binding !IsRisky}" />
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <StackPanel Spacing="4" IsVisible="{Binding Overlaps.HasRisky}">
+        <TextBlock Classes="Warning" FontWeight="SemiBold" Text="Could break quests" />
+        <ItemsControl Name="RiskyOverlaps" ItemsSource="{Binding Overlaps.Risky}" ItemTemplate="{StaticResource Overlap}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding Overlaps.HasCombined}">
+        <TextBlock FontWeight="SemiBold" Text="Combined, so both work" />
+        <ItemsControl Name="CombinedOverlaps" ItemsSource="{Binding Overlaps.Combined}" ItemTemplate="{StaticResource Overlap}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding Overlaps.HasOther}">
+        <TextBlock FontWeight="SemiBold" Text="One mod wins" />
+        <ItemsControl Name="OtherOverlaps" ItemsSource="{Binding Overlaps.Other}" ItemTemplate="{StaticResource Overlap}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding Overlaps.HasHarmless}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Name="HarmlessLine" VerticalAlignment="Center" Text="{Binding Overlaps.HarmlessLine}" />
+          <Button Name="ShowHarmlessButton" Content="{Binding Overlaps.HarmlessLabel}" Command="{Binding Overlaps.ToggleHarmlessCommand}"
+                  AutomationProperties.HelpText="{Binding Overlaps.HarmlessLine}" />
+        </StackPanel>
+        <ItemsControl Name="HarmlessOverlaps" ItemsSource="{Binding Overlaps.Harmless}" ItemTemplate="{StaticResource Overlap}" IsVisible="{Binding Overlaps.ShowsHarmless}" />
+      </StackPanel>
       <TextBlock Name="NoSharedFiles" Classes="Secondary" Text="No two mods change the same file right now.">
         <TextBlock.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -77,7 +63,7 @@
       <TextBlock Name="SharedCheckError" Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
                  IsVisible="{Binding SharedCheckFailed}" />
       <TextBlock Classes="Secondary" TextWrapping="Wrap" FontSize="12"
-                 Text="Combined: merged into one file. Arrange chooses which mod wins any other file. Could break quests: a script, table or conversation, which may need a compatibility patch from the mods' authors." />
+                 Text="Arrange chooses which mod wins. Could break quests: a script, table or conversation, which may need a compatibility patch from the mods' authors." />
     </StackPanel>
   </controls:Card>
 </UserControl>

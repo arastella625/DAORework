@@ -27,6 +27,15 @@
                  IsVisible="{Binding RemoveMod.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Name="ActivationStatus" Classes="Status" Classes.Error="{Binding Activation.IsError}" Text="{Binding Activation.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Activation.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Expander Name="ActivationReasons" Header="Details" HorizontalAlignment="Stretch" IsVisible="{Binding Activation.HasReasons}">
+        <ItemsControl ItemsSource="{Binding Activation.Reasons}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Expander>
       <!-- What the last change gained in character creation (ADR-0050 §4, P2.10-03), under its message. -->
       <TextBlock Name="CharacterCreationGain" Classes="Status" Text="{Binding ChargenAdds.LastGain}" TextWrapping="Wrap"
                  IsVisible="{Binding ChargenAdds.LastGain, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -55,25 +64,37 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:LibraryModRow">
             <Border Padding="0,4" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <CheckBox VerticalAlignment="Top" IsChecked="{Binding IsSelected}" ToolTip.Tip="Tick to activate or deactivate it with the others" />
-                <!-- One line; the name opens the mod's page (ADR-0050 §3). A warning stays on the row: it is never behind a click. -->
-                <StackPanel Grid.Column="1" Spacing="3">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                <CheckBox VerticalAlignment="Center" IsChecked="{Binding IsSelected}" ToolTip.Tip="Tick to turn it on or off with the others" />
+                <!-- The mod's own picture, or else a crest by kind (ADR-0050 §2). A screen reader passes over both: the name says it. -->
+                <Panel Grid.Column="1" Width="36" Height="36" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
+                  <Border Name="RowPicture" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding HasPicture}">
+                    <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                  </Border>
+                  <Panel Width="32" Height="32" IsVisible="{Binding !HasPicture}">
+                    <PathIcon Width="32" Height="32" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
+                    <PathIcon Width="15" Height="15" Margin="0,0,0,3" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestOverride}" IsVisible="{Binding IsOverride}" />
+                    <PathIcon Width="15" Height="15" Margin="0,0,0,3" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestAddIn}" IsVisible="{Binding IsAddIn}" />
+                    <PathIcon Width="15" Height="15" Margin="0,0,0,3" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestProgram}" IsVisible="{Binding RunsInGame}" />
+                  </Panel>
+                </Panel>
+                <!-- The name opens the mod's page (ADR-0050 §3). A warning stays on the row: it is never behind a click. -->
+                <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
                   <Button Name="ModDetails" Classes="rowName" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CommandParameter="{Binding}"
                           Command="{Binding $parent[views:LibraryPanel].((vm:ModsTabViewModel)DataContext).Library.About.OpenCommand}"
                           AutomationProperties.Name="{Binding Title, StringFormat='About {0}'}" ToolTip.Tip="See what this mod is and what it adds">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
-                      <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="{Binding Glance}" />
-                      <TextBlock Name="ConflictMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="{Binding ConflictMark}"
-                                 ToolTip.Tip="This mod shares files with another. Arrange shows which and decides who wins."
-                                 IsVisible="{Binding ConflictMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      <TextBlock Name="NotInEffectMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="changed outside DAORework"
-                                 ToolTip.Tip="A program file this mod placed in your game folder is gone or was changed. Its page says which."
-                                 IsVisible="{Binding NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      <TextBlock Name="PriorityMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="{Binding PriorityMark.Text}"
-                                 ToolTip.Tip="When two add-ins have a file of the same name, the game uses the copy from the one with the lower Priority. Its page says which files."
-                                 IsVisible="{Binding PriorityMark, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <StackPanel Spacing="1">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                        <TextBlock Name="QuestsMark" Classes="Warning" VerticalAlignment="Center" Text="Could break quests"
+                                   ToolTip.Tip="It shares a script, table or conversation with another mod. Where mods overlap says which, and what to do."
+                                   IsVisible="{Binding CouldBreakQuests}" />
+                        <TextBlock Name="NotInEffectMark" Classes="Secondary" FontStyle="Italic" VerticalAlignment="Center" Text="changed outside DAORework"
+                                   ToolTip.Tip="A program file this mod placed in your game folder is gone or was changed. Its page says which."
+                                   IsVisible="{Binding NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                      <TextBlock Name="RowGlance" Classes="Secondary" Text="{Binding Glance}"
+                                 IsVisible="{Binding Glance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     </StackPanel>
                   </Button>
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -81,7 +102,7 @@
                     <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Warning}" TextWrapping="Wrap" />
                   </Grid>
                 </StackPanel>
-<StackPanel Grid.Column="2" VerticalAlignment="Top">
+                <StackPanel Grid.Column="3" VerticalAlignment="Center">
                   <!-- A switch (ADR-0026 §4): clicking it shows the preview; it moves once the change is applied. -->
                   <Button Classes="switch" Content="Off" IsVisible="{Binding !IsActive}" CommandParameter="{Binding}"
                           AutomationProperties.Name="{Binding Title, StringFormat='Turn on {0}'}" ToolTip.Tip="Turn on"

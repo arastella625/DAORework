@@ -5,6 +5,7 @@ using DAORework.Application.Mods.Library;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Combining;
+using DAORework.Core.Mods.Conflicts;
 using DAORework.Core.Mods.Downloads;
 using DAORework.Core.Mods.Library;
 using Microsoft.Extensions.Logging;
@@ -24,7 +25,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     private readonly CheckKnownDownload _checkKnownDownload;
     private readonly IPathPicker _picker;
     private HashSet<string> _active = new(StringComparer.Ordinal);
-    private IReadOnlyDictionary<string, string> _marks = new Dictionary<string, string>();
+    private IReadOnlyDictionary<string, ModOverlap> _marks = new Dictionary<string, ModOverlap>();
     private IReadOnlyDictionary<string, IReadOnlyList<string>> _notInEffect = new Dictionary<string, IReadOnlyList<string>>();
 
     public LibraryViewModel(ListLibrary listLibrary, ImportMod importMod, CheckKnownDownload checkKnownDownload, IPathPicker picker, ILogger<LibraryViewModel> logger)
@@ -41,6 +42,9 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     /// <summary>Gets <i>About this mod</i>, the page a row's name opens on the Mods tab (P2.10-05).</summary>
     public AboutModViewModel About { get; }
+
+    /// <summary>Gets the small picture on each mod's row (ADR-0050 §2).</summary>
+    public RowPicturesViewModel RowPictures { get; } = new();
 
     /// <summary>Gets how many mods the library holds more than once (ADR-0039).</summary>
     [ObservableProperty]
@@ -76,12 +80,12 @@ public sealed partial class LibraryViewModel : PageViewModel
     }
 
     /// <summary>Shows what each mod's row says about its shared files, now and after every refresh (P2.6-33).</summary>
-    public void ShowConflicts(IReadOnlyDictionary<string, string> marks)
+    public void ShowConflicts(IReadOnlyDictionary<string, ModOverlap> marks)
     {
         _marks = marks;
         foreach (var row in Mods)
         {
-            row.ConflictMark = marks.GetValueOrDefault(row.Id);
+            MarkOverlap(row);
         }
     }
 
@@ -212,7 +216,7 @@ public sealed partial class LibraryViewModel : PageViewModel
             var read = LibraryModRow.From(entry, _checkKnownDownload.Execute(entry), copy, copy is null ? inside.GetValueOrDefault(entry.Mod.Id) : null);
             var row = onScreen.TryGetValue(read.Id, out var same) && same.ShowsTheSameAs(read) ? same : read;
             Mark(row);
-            row.ConflictMark = _marks.GetValueOrDefault(row.Id);
+            MarkOverlap(row);
             row.Adds = chargen.AddsOf(row.Id)?.Adds();
             row.IsSelected = false;
             rows.Add(row);
@@ -221,10 +225,17 @@ public sealed partial class LibraryViewModel : PageViewModel
         // Building a row on screen is the slowest thing the window does, so one that says the same stays (P2.6-49). The
         // list is still replaced, since the counts on the cards hear of a change from it, and that alone rebuilds nothing.
         Mods.ReplaceAll(rows);
+        RowPictures.FillCommand.Execute(rows);
     }
 
     private Task<ChargenMorphTally> CountChargenAsync(IReadOnlyList<LibraryEntry> shown, CancellationToken cancellationToken) =>
         CountChargenMorph is null ? Task.FromResult(ChargenMorphTally.Empty) : CountChargenMorph([.. shown.Select(e => e.Mod)], cancellationToken);
+
+    private void MarkOverlap(LibraryModRow row)
+    {
+        var overlap = _marks.GetValueOrDefault(row.Id);
+        (row.ConflictMark, row.CouldBreakQuests) = (overlap?.Mark, overlap?.CouldBreakQuests == true);
+    }
 
     private void Mark(LibraryModRow row)
     {

@@ -1,0 +1,51 @@
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DAORework.Application.Abstractions;
+
+namespace DAORework.App.ViewModels;
+
+/// <summary>
+/// The small picture on each mod's row (ADR-0050 §2): the lead picture the mod came with, read after the list is on
+/// screen so it never waits for one. A row whose picture won't read keeps its crest; the mod's page says which it was.
+/// </summary>
+public sealed partial class RowPicturesViewModel : ObservableObject
+{
+    /// <summary>How wide a row's copy is kept: twice the size it is drawn at, for a screen at 200%.</summary>
+    public const int Width = 96;
+
+    private int _filling;
+
+    /// <summary>Gets or sets where the small copies come from, set by the Mods tab.</summary>
+    public IModThumbnails? Thumbnails { get; set; }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task FillAsync(IReadOnlyList<LibraryModRow> rows)
+    {
+        var filling = ++_filling;
+        if (Thumbnails is null)
+        {
+            return;
+        }
+
+        foreach (var row in rows.Where(r => r.Picture is null && r.Pictures.Count > 0))
+        {
+            var thumbnail = await Thumbnails.ReadAsync(row.Id, row.Pictures[0]);
+            if (filling != _filling)
+            {
+                return; // The Library was read again, and its rows are being filled instead.
+            }
+
+            if (thumbnail.TryGetValue(out var png, out _))
+            {
+                row.Picture = await Task.Run(() => Decode(png));
+            }
+        }
+    }
+
+    private static Bitmap Decode(byte[] png)
+    {
+        using var stream = new MemoryStream(png);
+        return Bitmap.DecodeToWidth(stream, Width);
+    }
+}

@@ -3,7 +3,7 @@ using DAORework.Core.Mods.Conflicts;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// What <i>Combined files</i> lists for files inside archives (P2.6-65). One real pair of mods shared 41 files that could break
+/// What <i>Where mods overlap</i> lists for files inside archives (P2.6-65). One real pair of mods shared 41 files that could break
 /// quests, which read as 41 rows saying the same thing, so many files with the same mods and the same risk are one row.
 /// </summary>
 public static class PackedRows

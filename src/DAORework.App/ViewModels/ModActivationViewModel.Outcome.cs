@@ -1,0 +1,49 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace DAORework.App.ViewModels;
+
+/// <content>What a change says once it is made: one line, and why some mods need a look behind <i>Details</i> (ADR-0050 §2).</content>
+public sealed partial class ModActivationViewModel
+{
+    /// <summary>Gets each mod the last change went on without, and why, while its message is on screen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReasons))]
+    public partial IReadOnlyList<string> Reasons { get; private set; } = [];
+
+    public bool HasReasons => Reasons.Count > 0;
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(StatusMessage))
+        {
+            Reasons = []; // They belong to the message that has just gone.
+        }
+    }
+
+    private void ReportDone(PlannedChange? planned)
+    {
+        if (planned is { LeftOut.Count: > 0 })
+        {
+            ReportLeftOut($"Turned on {Counted.Of(planned.Mods.Count, "mod")}.", planned.LeftOut);
+        }
+        else
+        {
+            ReportSuccess("Done. You can undo it in History.");
+        }
+    }
+
+    private void ReportLeftOut(string done, IReadOnlyList<LeftOutMod> mods)
+    {
+        if (mods.Count == 1)
+        {
+            ReportStatus(LeftOut.Outcome(done, mods));
+            return;
+        }
+
+        ReportStatus($"{done} {mods.Count} need a look.");
+        Reasons = [.. mods.Select(m => $"{m.Title}: {m.Why}")];
+    }
+}

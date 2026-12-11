@@ -14,6 +14,9 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
     /// <summary>Gets a value indicating whether every copy is the same, so the order changes nothing for this file.</summary>
     public bool SameContent { get; init; }
 
+    /// <summary>Gets a value indicating whether the mods' copies are merged into one, so every mod's part works (ADR-0025).</summary>
+    public bool IsCombined { get; init; }
+
     /// <summary>Gets what can go wrong here, which orders the rows (P2.6-54).</summary>
     public SharedFileImpact Impact { get; init; } = SharedFileImpact.Other;
 
@@ -23,9 +26,13 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
     /// <summary>Gets a value indicating whether this is worth a player's attention, so it shows in amber.</summary>
     public bool IsRisky => Impact == SharedFileImpact.CouldBreakQuests && !SameContent;
 
+    /// <summary>Gets a value indicating whether the overlap makes no difference to play: only looks, or the same in each mod.</summary>
+    public bool IsHarmless => !IsCombined && (SameContent || Impact == SharedFileImpact.Looks);
+
     /// <summary>Gets the row's tag.</summary>
     public string Badge => this switch
     {
+        { IsCombined: true } => "Combined",
         { SameContent: true } => "Same in each",
         { Impact: SharedFileImpact.CouldBreakQuests } => "Could break quests",
         { Impact: SharedFileImpact.Looks } => "Only looks",

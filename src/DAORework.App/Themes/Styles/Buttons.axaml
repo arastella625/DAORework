@@ -44,20 +44,21 @@
   </Style>
 
   <!-- A mod's name on its one-line row (ADR-0038): reads as text, and shows it can be pressed only when pointed at. -->
-  <Style Selector="ToggleButton.rowName">
+  <Style Selector="Button.rowName">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="8,4" />
   </Style>
-  <Style Selector="ToggleButton.rowName /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.rowName /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="none" />
   </Style>
-  <Style Selector="ToggleButton.rowName:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
-  </Style>
-  <Style Selector="ToggleButton.rowName:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.rowName:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource BorderSoftBrush}" />
+  </Style>
+  <Style Selector="Button.rowName:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusGlowBrush}" />
   </Style>
   <Style Selector="Button.switch">
     <Setter Property="Background" Value="Transparent" />

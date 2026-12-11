@@ -52,12 +52,12 @@ public sealed partial class LoadOrderViewModel : PageViewModel
     /// <summary>Gets the override files more than one mod in <see cref="Order"/> ships.</summary>
     public ObservableCollection<FileConflictRow> Conflicts { get; } = [];
 
-    /// <summary>Gets what <i>Combined files</i> lists: each shared file, or a row for each set of mods once there are too many to read.</summary>
+    /// <summary>Gets each shared file, or a row for each set of mods once there are too many to read.</summary>
     public ObservableCollection<FileConflictRow> SharedRows { get; } = [];
 
     /// <summary>Gets what each mod's row says about its shared files in the saved order (P2.6-33).</summary>
     [ObservableProperty]
-    public partial IReadOnlyDictionary<string, string> ConflictMarks { get; private set; } = new Dictionary<string, string>();
+    public partial IReadOnlyDictionary<string, ModOverlap> ConflictMarks { get; private set; } = new Dictionary<string, ModOverlap>();
 
     /// <summary>Gets what can go wrong with the shared files, such as <i>3 could break quests, 47 only change how things look</i> (P2.6-54).</summary>
     [ObservableProperty]
@@ -74,7 +74,9 @@ public sealed partial class LoadOrderViewModel : PageViewModel
     /// <summary>Gets the files combined from several mods' copies, each with the mods it came from.</summary>
     public ObservableCollection<FileConflictRow> CombinedFiles { get; } = [];
 
-    /// <summary>Gets the plan for the edited order, empty while it is the saved one.</summary>
+    /// <summary>Gets what <i>Where mods overlap</i> lists, the most serious first (ADR-0050 §5).</summary>
+    public OverlapSections Overlaps { get; } = new();
+
     /// <summary>Gets the plan for the new order: a summary, its warnings, and its full text behind Show details (P2.5-18).</summary>
     public PlanPreview Preview { get; } = new();
 
@@ -180,6 +182,8 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error))
         {
             Show([], null);
+            PackedConflicts.Clear();
+            Overlaps.Show([]);
             SharedCount = 0;
             SharedCheck = SharedFilesCheck.Done;
             return;
@@ -196,13 +200,14 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         if (order is null)
         {
             _saved = plan.TargetModIds;
-            ConflictMarks = Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods);
         }
 
         var details = await Task.Run(() => _details.ExecuteAsync(plan.TargetModIds, cancellationToken), cancellationToken);
+        ConflictMarks = order is null ? Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods, details.Packed) : ConflictMarks;
         var names = details.Names.ToDictionary(n => n.Key, n => ModDisplayName.For(n.Value), StringComparer.OrdinalIgnoreCase);
         Show(plan.TargetModIds.Select((id, i) => new LoadOrderRow(id, names.TryGetValue(id, out var name) ? name : id, i + 1)).ToList(), plan, names);
         ShowPacked(details, names);
+        Overlaps.Show([.. CombinedFiles, .. PackedConflicts, .. SharedRows]);
         SharedSummary = SharedFileRank.Summary([.. plan.Conflicts.BetweenMods.Where(c => !c.SameContent).Select(c => c.FileName), .. details.Packed.Select(p => p.FileName)]);
         IsReordered = !plan.TargetModIds.SequenceEqual(_saved, StringComparer.OrdinalIgnoreCase);
         SharedCheck = order is null ? SharedFilesCheck.Done : SharedCheck;
@@ -279,7 +284,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         {
             var from = string.Join(", ", file.FromModIds.Select(nameOf));
             var gain = DescribeCombined?.Invoke(file.FromModIds) is { } gained ? $" {gained}." : string.Empty;
-            CombinedFiles.Add(new FileConflictRow(file.FileName, "Combined", $"Merged from {from}, so every mod's part works.{gain}"));
+            CombinedFiles.Add(new FileConflictRow(file.FileName, string.Empty, $"Merged from {from}, so every mod's part works.{gain}") { IsCombined = true });
         }
 
         CombinedCount = CombinedFiles.Count;

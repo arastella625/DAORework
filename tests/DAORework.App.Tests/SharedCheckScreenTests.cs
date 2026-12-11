@@ -59,7 +59,7 @@ public sealed class SharedCheckScreenTests : IDisposable
 
         Assert.Equal("Checking your mods", tab.Setup.Title);
         Assert.Equal("Checking", Part(tab, "Override mods").Status);
-        Assert.Equal("Not known yet", Part(tab, "Combined files").Count);
+        Assert.Equal("Not known yet", Part(tab, "Where mods overlap").Count);
         Assert.All(tab.Setup.Parts.Skip(1), p => Assert.False(p.IsReady || p.NeedsALook));
         Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
@@ -69,7 +69,7 @@ public sealed class SharedCheckScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Everything is in place", tab.Setup.Title);
-        Assert.Equal("None needed", Part(tab, "Combined files").Count);
+        Assert.Equal("None needed", Part(tab, "Where mods overlap").Count);
         Assert.True(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.False(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
     }
@@ -87,8 +87,8 @@ public sealed class SharedCheckScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Almost there", tab.Setup.Title);
-        Assert.Equal("Couldn't check", Part(tab, "Combined files").Status);
-        Assert.True(Part(tab, "Combined files").NeedsALook);
+        Assert.Equal("Couldn't check", Part(tab, "Where mods overlap").Status);
+        Assert.True(Part(tab, "Where mods overlap").NeedsALook);
         Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckError").IsVisible);
 

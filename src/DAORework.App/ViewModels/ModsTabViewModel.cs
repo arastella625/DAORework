@@ -24,7 +24,7 @@ public sealed class ModsTabViewModel
         _refreshes = lists.Refreshes;
         Folders = folders;
         ModPage = actions.ModPage;
-        library.About.Pictures.Thumbnails = ModPage.Thumbnails;
+        library.About.Pictures.Thumbnails = library.RowPictures.Thumbnails = ModPage.Thumbnails;
         LookFirst = actions.LookFirst;
         KeepCopy = actions.KeepCopy;
         library.FindInside = KeepCopy.FindInside;

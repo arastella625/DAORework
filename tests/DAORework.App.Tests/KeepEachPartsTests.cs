@@ -135,7 +135,7 @@ public sealed class KeepEachPartsTests : IDisposable
     {
         var (_, viewModel) = await OpenWithAPartAsync();
 
-        Assert.All(viewModel.Library.Mods, m => Assert.Contains("2 copies", m.Glance, StringComparison.Ordinal));
+        Assert.All(viewModel.Library.Mods, m => Assert.Equal(2, m.Copy!.Count));
         Assert.Contains(viewModel.Library.Mods.Single(m => m.Title == "Tat-toos").Notes, n => n.StartsWith("Everything in this mod is also in Tattoos.", StringComparison.Ordinal));
     }
 
