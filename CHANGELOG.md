@@ -6,6 +6,9 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- What a mod gives you in character creation (P2.10-03, [ADR-0050](docs/adr/0050-a-calmer-window.md) §4): a hair, face or colour mod's row says *Adds 12 hairstyles* or *Adds 3 faces and 8 colours*, the message after turning mods on says *Character creation has 48 more hairstyles*, and so does a combined `chargenmorphcfg.xml` under *Combined files*. Mods are counted against the game's own copy in your install, read and never changed ([ADR-0025](docs/adr/0025-combining-chargenmorphcfg.md), amended), else against what their copies share. Where nothing can be counted, a row says *Adds to character creation*.
+
 ### Changed
 - Home has one card that answers *can I play?* and *what now?* (P2.10-02, [ADR-0050](docs/adr/0050-a-calmer-window.md)): *Welcome*, *One thing first* with the step and its button, *Not ready yet*, *Ready to play*, or *Ready to play, without your mods*. It replaces the ready card, the next-step card and the *Almost there* strip, whose tiles stay on Mods. The game is checked when the window opens and after each change, in the background, so *Not checked yet* and Home's *Check the game* are gone; Settings › Troubleshooting has *Check again*.
 
