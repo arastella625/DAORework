@@ -51,7 +51,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         NextSteps.TakeStepAsync = TakeStepAsync;
         Home.Watch(ModsTab, Fixes);
         CheckAfterEachChange();
-        ModsTab.Working.Watch(Diagnostics, "Checking your game");
+        ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");
         ModsTab.Working.Watch(Saves, "Working on your saves");
         Home.PlayAsync = _ => Launch.LaunchCommand.ExecuteAsync(null);
