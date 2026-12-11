@@ -26,6 +26,9 @@ public sealed partial class ChangeInProgress : ObservableObject
         _recover = recover;
     }
 
+    /// <summary>Gets or sets what a change waits for before it starts, such as a check that is reading the same files.</summary>
+    public Func<Task>? BeforeWorkAsync { get; set; }
+
     [ObservableProperty]
     public partial bool IsRunning { get; private set; }
 
@@ -66,6 +69,11 @@ public sealed partial class ChangeInProgress : ObservableObject
         IsRunning = true;
         try
         {
+            if (BeforeWorkAsync is { } before)
+            {
+                await before();
+            }
+
             var progress = new Progress<ChangeSteps>(Show); // Made here, so its reports come back to the window.
             return await Task.Run(() => work(progress)); // Off the window's thread (ADR-0061).
         }
