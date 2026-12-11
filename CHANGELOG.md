@@ -11,6 +11,7 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Changed
 - Home has one card that answers *can I play?* and *what now?* (P2.10-02, [ADR-0050](docs/adr/0050-a-calmer-window.md)): *Welcome*, *One thing first* with the step and its button, *Not ready yet*, *Ready to play*, or *Ready to play, without your mods*. It replaces the ready card, the next-step card and the *Almost there* strip, whose tiles stay on Mods. The game is checked when the window opens and after each change, in the background, so *Not checked yet* and Home's *Check the game* are gone; Settings › Troubleshooting has *Check again*.
+- *About this mod* (P2.10-05, [ADR-0050](docs/adr/0050-a-calmer-window.md) §3): clicking a mod's name opens its own page in place of the list, with what it adds, its switch, its warnings, *Change options* and *Open the mod's page*; its kind, files, notes and *Keep this one* are under *Details*. *Back to your mods* returns to the same place in the list. A mod with no picture shows a crest in your theme's colours. The row no longer unfolds in place.
 - A guide to your first game with mods (P2.9-03, [ADR-0051](docs/adr/0051-the-cozy-guide.md)): *Find your game*, *Add mods*, *Turn them on* and *Play*, one step at a time on Home, each with a button that goes where it's done. A step you've done already is ticked, so a player with mods starts further on. *Skip the guide* closes it for good, and Settings has *Show the guide again*. Finishing it says *You're set. Every change can be undone in History.*
 
 ## [0.7.0] - 2026-12-10

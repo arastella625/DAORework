@@ -1,5 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Common;
@@ -81,9 +83,10 @@ public sealed class PickOptionsScreenTests : IDisposable
         await PickAsync(activation, 1, "Vanilla");
         await activation.ApplyCommand.ExecuteAsync(null);
         Assert.True(Weapons(viewModel).IsActive && Weapons(viewModel).HasOptions);
-        Weapons(viewModel).IsExpanded = true;
-        ModsTabScenario.Show<LibraryPanel>(window);
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(Weapons(viewModel)); // Change options is on the mod's page (ADR-0050 §3).
+        ModsTabScenario.Show<AboutModPanel>(window);
         Screenshots.Save(window, "52-change-options-button");
+        Assert.True(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ChangeOptionsButton").IsVisible);
 
         await activation.ChangeOptionsCommand.ExecuteAsync(Weapons(viewModel));
 

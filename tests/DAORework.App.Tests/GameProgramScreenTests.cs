@@ -1,5 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Abstractions;
@@ -226,8 +228,11 @@ public sealed class GameProgramScreenTests : IDisposable
         var mod = viewModel.Library.Mods.Single();
         Assert.True(mod.IsActive);
         Assert.Equal("Gone or changed since DAORework placed it, so the game may not load this mod: bin_ship/dinput8.dll. Turn it off and on again to put it back.", mod.NotInEffect);
-        mod.IsExpanded = true;
-        ModsTabScenario.Show<LibraryPanel>(window);
+        viewModel.Library.About.OpenCommand.Execute(mod);
+        ModsTabScenario.Show<AboutModPanel>(window);
+        var note = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "NotInEffectNote");
+        Assert.True(note.IsEffectivelyVisible);
+        Assert.Equal(mod.NotInEffect, note.Text);
         Screenshots.Save(window, "54-game-program-not-in-effect");
 
         await viewModel.ModsTab.Activation.DeactivateCommand.ExecuteAsync(mod);

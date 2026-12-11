@@ -42,7 +42,6 @@ public sealed class RealScaleGameProgramTests : IDisposable
 
         var marked = Assert.Single(viewModel.Library.Mods, m => m.NotInEffect is not null);
         Assert.Equal("DAO Lib", marked.Title);
-        marked.IsExpanded = true;
         viewModel.ModsTab.Filter.SearchText = "dao lib";
         ModsTabScenario.Show<LibraryPanel>(window);
         Screenshots.Save(window, "real-scale-10-not-in-effect");
