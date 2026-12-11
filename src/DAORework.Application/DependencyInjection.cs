@@ -137,6 +137,7 @@ public static class DependencyInjection
         services.AddSingleton<PlanGameProgramMod>();
         services.AddSingleton<ApplyGameProgramMod>();
         services.AddSingleton<GetGameProgramStatus>();
+        services.AddSingleton<FindProgramsNotInEffect>();
         services.AddSingleton<FindMissingNeeds>();
         services.AddSingleton<GameProgramSteps>();
         services.AddSingleton<GetFixStatus>();

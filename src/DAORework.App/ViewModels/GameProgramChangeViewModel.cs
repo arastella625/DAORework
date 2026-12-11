@@ -21,14 +21,16 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
     private readonly GetProfile _getProfile;
     private readonly GameProgramSteps _steps;
     private readonly GetGameProgramStatus _status;
+    private readonly FindProgramsNotInEffect _notInEffect;
     private (string Install, PlannedGameProgramMod Planned)? _pending;
 
-    public GameProgramChangeViewModel(GetProfile getProfile, GameProgramSteps steps, GetGameProgramStatus status, ILogger<GameProgramChangeViewModel> logger)
+    public GameProgramChangeViewModel(GetProfile getProfile, GameProgramSteps steps, GetGameProgramStatus status, FindProgramsNotInEffect notInEffect, ILogger<GameProgramChangeViewModel> logger)
         : base(logger)
     {
         _getProfile = getProfile;
         _steps = steps;
         _status = status;
+        _notInEffect = notInEffect;
     }
 
     /// <summary>Raised when <see cref="ActiveModIds"/> has been read again.</summary>
@@ -39,6 +41,9 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
 
     /// <summary>Gets the mods of this kind that are on in the profile's game folder.</summary>
     public IReadOnlyList<string> ActiveModIds { get; private set; } = [];
+
+    /// <summary>Gets each mod that is on whose program files are gone or changed (ADR-0033 §4), with those files.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> NotInEffect { get; private set; } = new Dictionary<string, IReadOnlyList<string>>();
 
     /// <summary>Gets what the plan notes, such as 64-bit DLLs or a file left in place.</summary>
     public ObservableCollection<string> Notes { get; } = [];
@@ -193,11 +198,22 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
     private async Task ReadActiveAsync(CancellationToken cancellationToken)
     {
         ActiveModIds = [];
+        NotInEffect = new Dictionary<string, IReadOnlyList<string>>();
         if ((await ProfileInstall.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var install, out _))
         {
             if ((await Task.Run(() => _status.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var active, out var error))
             {
                 ActiveModIds = active;
+            }
+            else
+            {
+                ReportError(error);
+            }
+
+            // Read apart, so a file that can't be hashed still leaves the switches as the record says.
+            if ((await Task.Run(() => _notInEffect.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var notInEffect, out error))
+            {
+                NotInEffect = notInEffect;
             }
             else
             {
