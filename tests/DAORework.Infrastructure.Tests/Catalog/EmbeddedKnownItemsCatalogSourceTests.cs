@@ -64,6 +64,8 @@ public sealed class EmbeddedKnownItemsCatalogSourceTests
     [Theory]
     [InlineData("qwinn-fixpack", "6a2788e24d900bea771a27353f17e0f88dd96914175c731f385504a3155f2674", "3.5")]
     [InlineData("extra-dog-slot", "973f9879f5301581adb922c14c89581d97c3a30b8b90151a3e9cfa4e784cb8d2", "1.41")]
+    [InlineData("dao-lib", "a1d5083afe99d3d39b6819f843ad9e872897980491ae6f69a7fa9048dbc1f0c1", "0.11.0")]
+    [InlineData("dao-lib", "aad95e7626fffef11c606115cc2458c00b7494369e41466b91a52d852d2733f9", "0.12.0")]
     public void Load_TheShippedCatalog_KnowsTheOfficialDownloads(string id, string sha256, string version)
     {
         var item = Assert.Single(new EmbeddedKnownItemsCatalogSource().Load().Value.Items, i => i.Id == id);

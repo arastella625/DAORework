@@ -48,6 +48,7 @@ public sealed class ModActivationScreenTests : IDisposable
         await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
 
         Assert.Contains("Working out the preview", said);
+        await viewModel.CheckingGame; // The game may still be being checked behind it (ADR-0050 §1).
         Assert.False(working.IsWorking);
     }
 
