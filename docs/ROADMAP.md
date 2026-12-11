@@ -35,7 +35,7 @@ The phases below still run in order, but in this order from here, each a release
 | Release | Theme | Tasks |
 |---|---|---|
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
-| 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) and P2.9-06 (testers from outside the project) moved in |
+| 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
 | 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with *See what it adds* on a mod and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
 | 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
@@ -55,8 +55,12 @@ inside moved to 0.9.0 with the release candidate.
 0.9.0 is the new window, and what was 0.9.0 became 0.10.0. So 1.0 ships with it, and P2.9-04's keyboard and Narrator
 check runs on the window players will use.
 
+**Changed on 2026-12-11 (P2.9-06):** the owner chose to keep moving without waiting for a playtest by players from outside
+the project. Their runs are checked once, at 1.0 (Phase 2.9's exit gate), instead of before and after 0.8.0. Testers
+are still asked for, and what they find is fixed in whichever release is being built.
+
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
-asked for during 0.7.0 and 0.8.0 (P2.9-06), so they don't hold up 1.0.
+asked for from 0.7.0 on (P2.9-06), so they don't hold up 1.0.
 
 ---
 
@@ -837,30 +841,29 @@ before conflicts from the inside.
   ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)).*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
 
-P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) and P2.9-06 (testers from outside the project) run in
-this release too.
+P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) runs in this release too. P2.9-06's runs by players
+from outside the project were moved to 1.0's gate on 2026-12-11.
 
 **Not in this phase:** fetching anything from Nexus Mods or any other site (still no network access, SDD §12);
 pictures in the repository or the release that come from a mod; showing mods the player doesn't have; drawing a mod's
 textures or models; conflicts from the inside (0.10.0).
 
 **Exit gate:**
-- [ ] P2.10-01 to P2.10-07, P2.9-03 and P2.9-06's two runs are done.
+- [ ] P2.10-01 to P2.10-07 and P2.9-03 are done.
 - [ ] Every changed screen has a headless screenshot at real scale (70 mods), and the owner has looked at each one in
   the real window.
 - [ ] Checked read-only against scratch copies of the owner's real downloads: the pictures shown are the mods'
   previews, not their textures, and the counts for the owner's hair and face mods match what the character creator
   shows.
-- [ ] A player from outside the project, with no help, says whether the game is ready, turns on a hair mod and says
-  what it added.
 - [ ] Released as `v0.8.0`, with the roadmap page's card moved to *Out now*.
 
 ---
 
 ## Phase 2.9: Ready for 1.0
 
-**Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03 and P2.9-06,
-which run in 0.8.0 with Phase 2.10. Added 2026-11-11; moved from 0.9.0 on 2026-12-09.
+**Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03, which runs in
+0.8.0 with Phase 2.10, and P2.9-06, whose request is out and whose runs are checked at 1.0. Added 2026-11-11; moved from
+0.9.0 on 2026-12-09.
 
 **Goal:** what 1.0 promises that no earlier phase covers: a guide for a first game with mods, a window usable by
 keyboard and screen reader, files that every later version reads, and real players on every Windows copy.
@@ -882,12 +885,12 @@ keyboard and screen reader, files that every later version reads, and real playe
 - P2.9-05 Files that last: every file DAORework keeps carries a schema version (the journal, fixes and looks already
   do), a test reads one of each as 0.3.0 onward wrote it, and an older DAORework given a newer file says so instead of
   misreading it. An ADR comes first, with what *stable* means for the command line and diagnostic codes.
-- P2.9-06 Testers from outside the project, asked for during 0.7.0 and 0.8.0: a short test script in `docs/testing/`,
+- P2.9-06 Testers from outside the project, asked for from 0.7.0 on: a short test script in `docs/testing/`,
   a request on the Nexus page and the website, and GOG and EA App players first ([#5](https://github.com/arastella625/DAORework/issues/5),
-  [#70](https://github.com/arastella625/DAORework/issues/70)). *In 0.8.0 with Phase 2.10: a first run before P2.10-02
-  shows where players get stuck today, and a second after P2.10-06 shows what changed. The request is out: the script is
+  [#70](https://github.com/arastella625/DAORework/issues/70)). *The request is out: the script is
   [tester-script.md](testing/tester-script.md), asked for on the website and the Nexus page, with a section for Steam's
-  protected copy that Phase 2.8's gate needs.*
+  protected copy that Phase 2.8's gate needs. Their runs are checked at 1.0, not before and after 0.8.0 (the owner's
+  choice, 2026-12-11).*
 - P2.9-07 Release 1.0.0: the version, the changelog's section, the audit re-run, this roadmap, and the roadmap page.
 
 **Not in this phase:** Linux (Phase 2.7), `nxm://` links, translations, and anything after 1.0.
@@ -898,6 +901,7 @@ keyboard and screen reader, files that every later version reads, and real playe
   accepted.
 - [ ] Steam, GOG and EA App copies each have a real run recorded in `docs/testing/`, and at least two players from
   outside the project complete *Manage*, *Add mods*, *Turn on*, *Undo* and *Find the problem mod* on their own installs.
+  With no help, each says whether the game is ready, and what a hair mod they turned on added (moved from 0.8.0).
 - [ ] `scripts/verify-real-install.ps1` reports no FAIL on the owner's PC.
 - [ ] No open issue can lose a player's mods, saves or game files.
 - [ ] Released as `v1.0.0`, with the audit re-run, this roadmap and the roadmap page updated.
