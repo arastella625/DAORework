@@ -61,12 +61,26 @@ public sealed partial class ModsListPanel : UserControl
             () =>
             {
                 scroller.Offset = offset;
-                if (row is not null && this.GetLogicalDescendants().OfType<ItemsControl>().FirstOrDefault(i => i.Name == "LibraryMods") is { } list)
+                if (row is not null)
                 {
-                    list.ScrollIntoView(row);
-                    list.ContainerFromItem(row)?.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "ModDetails")?.Focus();
+                    FocusTheMod(row);
                 }
             },
             DispatcherPriority.Background);
+    }
+
+    // Its row in List, or its card in Cards, whose row of cards is brought into view first.
+    private void FocusTheMod(LibraryModRow mod)
+    {
+        var cards = _tab!.Layout.AsCards;
+        object? item = cards ? _tab.Cards.RowOf(mod) : mod;
+        if (item is null || this.GetLogicalDescendants().OfType<ItemsControl>().FirstOrDefault(i => i.Name == (cards ? "LibraryCards" : "LibraryMods")) is not { } list)
+        {
+            return;
+        }
+
+        list.ScrollIntoView(item);
+        list.ContainerFromItem(item)?.GetLogicalDescendants().OfType<Button>()
+            .FirstOrDefault(b => b.Name == (cards ? "CardName" : "ModDetails") && b.DataContext == mod)?.Focus();
     }
 }

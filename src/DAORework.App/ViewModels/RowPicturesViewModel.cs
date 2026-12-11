@@ -12,8 +12,11 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed partial class RowPicturesViewModel : ObservableObject
 {
-    /// <summary>How long a copy's shorter edge is kept: enough for a card's picture, and a row's at 200%.</summary>
-    public const int Edge = 240;
+    /// <summary>
+    /// How long a copy's shorter edge is kept: a card's picture at 100% and 125%, and a row's at 200%. Each mod's copy
+    /// stays in memory, about 140 KB of it at this size.
+    /// </summary>
+    public const int Edge = 160;
 
     private readonly HashSet<(string Mod, string Picture)> _unreadable = [];
     private int _filling;

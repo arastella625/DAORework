@@ -12,28 +12,49 @@ namespace DAORework.App.ViewModels;
 public sealed partial class ModsLayoutViewModel(GetPreferences getPreferences, SetModsAsCards setModsAsCards, ILogger<ModsLayoutViewModel> logger)
     : PageViewModel(logger)
 {
+    private Task _saving = Task.CompletedTask;
+    private bool _picked;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AsList))]
     public partial bool AsCards { get; private set; }
 
     public bool AsList => !AsCards;
 
-    /// <summary>Reads the choice. A preferences file that can't be read shows rows.</summary>
+    /// <summary>Reads the choice, once at the start. A preferences file that can't be read shows rows.</summary>
     public Task LoadAsync(CancellationToken cancellationToken = default) =>
         GuardAsync(
-            async token => AsCards = (await Task.Run(() => getPreferences.ExecuteAsync(new GetPreferencesRequest(), token), token)).TryGetValue(out var preferences, out _) && preferences.ModsAsCards,
+            async token =>
+            {
+                var read = await Task.Run(() => getPreferences.ExecuteAsync(new GetPreferencesRequest(), token), token);
+                if (!_picked)
+                {
+                    AsCards = read.TryGetValue(out var preferences, out _) && preferences.ModsAsCards; // A pick made meanwhile stands.
+                }
+            },
             cancellationToken);
 
-    [RelayCommand]
-    private Task ShowCardsAsync(CancellationToken cancellationToken) => ShowAsync(asCards: true, cancellationToken);
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task ShowCardsAsync(CancellationToken cancellationToken) => PickAsync(asCards: true, cancellationToken);
 
-    [RelayCommand]
-    private Task ShowListAsync(CancellationToken cancellationToken) => ShowAsync(asCards: false, cancellationToken);
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task ShowListAsync(CancellationToken cancellationToken) => PickAsync(asCards: false, cancellationToken);
 
-    // Shown at once; saving it can't fail in a way the player needs to hear about before the next start.
-    private Task ShowAsync(bool asCards, CancellationToken cancellationToken)
+    // Shown at once. Each save waits for the one before and saves the latest pick, so quick clicks keep the last one.
+    private Task PickAsync(bool asCards, CancellationToken cancellationToken)
     {
-        AsCards = asCards;
-        return GuardAsync(token => Task.Run(() => setModsAsCards.ExecuteAsync(asCards, token), token), cancellationToken); // Off the window's thread (ADR-0061).
+        (AsCards, _picked) = (asCards, true);
+        var before = _saving;
+        return _saving = GuardAsync(
+            async token =>
+            {
+                await before;
+                var saved = await Task.Run(() => setModsAsCards.ExecuteAsync(AsCards, token), token); // Off the window's thread (ADR-0061).
+                if (saved.Error is { } error)
+                {
+                    ReportError(error);
+                }
+            },
+            cancellationToken);
     }
 }

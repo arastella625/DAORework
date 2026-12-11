@@ -70,6 +70,7 @@ public sealed class ModsTabViewModel
             }
         };
         Selection = new LibrarySelectionViewModel(library.Mods, Filter.VisibleMods, Activation);
+        Cards = new ModCardRows(Filter.VisibleMods, Layout);
         Setup = new SetupSummary(this);
         NextMove = new NextMoveCard(this);
 
@@ -95,6 +96,9 @@ public sealed class ModsTabViewModel
 
     /// <summary>Gets <i>List | Cards</i> (ADR-0050 §5).</summary>
     public ModsLayoutViewModel Layout { get; }
+
+    /// <summary>Gets the cards, a row at a time.</summary>
+    public ModCardRows Cards { get; }
 
     /// <summary>Gets what the window is working on, for its footer (P2.6-45).</summary>
     public WorkingLine Working { get; }

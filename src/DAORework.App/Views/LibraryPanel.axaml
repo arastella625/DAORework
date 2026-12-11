@@ -124,12 +124,21 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <!-- The same mods as picture cards (ADR-0050 §5): the lead picture, the name, what it adds, a warning, and the switch. -->
-      <ItemsControl Name="LibraryCards" ItemsSource="{Binding Filter.VisibleMods}" IsVisible="{Binding Layout.AsCards}">
+      <TextBlock Name="LayoutError" Classes="Warning" TextWrapping="Wrap" Text="{Binding Layout.StatusMessage}" IsVisible="{Binding Layout.IsError}" />
+      <ItemsControl Name="LibraryCards" ItemsSource="{Binding Cards.Rows}" IsVisible="{Binding Layout.AsCards}" SizeChanged="FitTheCards">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <WrapPanel />
+            <VirtualizingStackPanel />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ModCardRow">
+            <ItemsControl ItemsSource="{Binding Mods}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:LibraryModRow">
             <Border Width="216" Margin="0,0,12,12" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource SurfaceBrush}"
@@ -152,10 +161,11 @@
                     <TextBlock Name="CardQuestsMark" Classes="Warning" Text="Could break quests" IsVisible="{Binding CouldBreakQuests}" />
                     <TextBlock Classes="Secondary" FontStyle="Italic" Text="changed outside DAORework"
                                IsVisible="{Binding NotInEffect, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <TextBlock Classes="Warning" Text="Needs a look" ToolTip.Tip="{Binding Warning}"
-                               IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </Button>
+                <TextBlock Name="CardWarning" Margin="14,2,10,0" Classes="Warning" Text="{Binding Warning}" TextWrapping="Wrap" MaxLines="3"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Warning}"
+                           IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <Grid Margin="14,2,10,10" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                   <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="{Binding Glance}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Glance}" />
                   <Panel Grid.Column="1">
@@ -169,6 +179,9 @@
                 </Grid>
               </StackPanel>
             </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

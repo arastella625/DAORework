@@ -36,7 +36,7 @@ public sealed class ModRowScreenTests : IDisposable
         window.UpdateLayout();
         Screenshots.Save(window, "mod-rows");
 
-        Assert.Equal(new PixelSize(320, 240), Row(viewModel, "Ashen Braids").Picture!.PixelSize);
+        Assert.Equal(new PixelSize(213, 160), Row(viewModel, "Ashen Braids").Picture!.PixelSize);
         Assert.False(Row(viewModel, "Plain Pack").HasPicture);
         Assert.False(Row(viewModel, "Broken Pack").HasPicture);
         Assert.Single(window.GetVisualDescendants().OfType<Border>(), b => b.Name == "RowPicture" && b.IsEffectivelyVisible);
