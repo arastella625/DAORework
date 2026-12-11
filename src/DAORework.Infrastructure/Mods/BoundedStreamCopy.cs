@@ -1,38 +1,31 @@
 namespace DAORework.Infrastructure.Mods;
 
-internal static class BoundedStreamCopy
+/// <summary>Copies a stream that may be bigger than it says, such as an entry of an archive, up to a limit.</summary>
+public static class BoundedStreamCopy
 {
-    // Will read at most one extra buffer size to detect maxBytes was exceeded but will never write it to destination.
-    public static async Task CopyAsync(
-        Stream source,
-        Stream destination,
-        long maxBytes,
-        CancellationToken cancellationToken)
+    private const int BufferBytes = 81920;
+
+    /// <summary>
+    /// True when all of <paramref name="source"/> fit in <paramref name="maxBytes"/>; false as soon as it doesn't. It
+    /// reads at most one buffer past the limit to find out, and never writes past it.
+    /// </summary>
+    public static async Task<bool> CopyAsync(Stream source, Stream destination, long maxBytes, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxBytes);
-
-        // 80KiB buffer for chunk size
-        var buffer = new byte[81920];
+        var buffer = new byte[BufferBytes];
         long copied = 0;
-
-        while (true)
+        while (await source.ReadAsync(buffer.AsMemory(), cancellationToken) is var read and > 0)
         {
-            var read = await source.ReadAsync(buffer.AsMemory(), cancellationToken);
-
-            if (read == 0)
-            {
-                return;
-            }
-
-            // Checking to avoid overflow
+            // Compared this way round so copied + read can't overflow.
             if (read > maxBytes - copied)
             {
-                throw new InvalidDataException($"The embedded archive exceeds the {maxBytes}-byte limit.");
+                return false;
             }
 
             await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-
             copied += read;
         }
+
+        return true;
     }
 }

@@ -1,5 +1,4 @@
 using System.IO.Abstractions;
-using System.Security.Cryptography;
 using System.Text.Json;
 using DAORework.Application.Abstractions;
 using DAORework.Core.Common;
@@ -20,14 +19,6 @@ namespace DAORework.Infrastructure.Mods;
 /// </summary>
 internal sealed class LibraryImporter
 {
-    // TODO: Update this as seen fit. This is an example inner byte limit: tune against supported mod size and disk usage? Let user set limit?
-    // Maximum temprorary archive bytes across all wrapper layers on an import, for now 10GB seemed reasonable enough?
-    private const long MaxEmbeddedArchiveBytes = 10L * 1024 * 1024 * 1024;
-
-    // Allows for a structure like Outer.dazip --> inner1.dazip --> inner2.dazip --> actual.dazip
-    // TODO: Adjust as seen fit. May just want it to be 2, not sure how many valid mods have a ton of depth.
-    private const int MaxWrapperDepth = 3;
-
     public const string MetadataSuffix = ".mod.json";
 
     private readonly IFileSystem _fileSystem;
@@ -35,6 +26,7 @@ internal sealed class LibraryImporter
     private readonly TimeProvider _clock;
     private readonly LibraryFileClassifier _classifier;
     private readonly LibraryWordsFiller _words;
+    private readonly WrappedDazipUnwrapper _unwrapper;
     private readonly IMalwareScanner? _scanner;
 
     /// <summary>Imports go through <paramref name="scanner"/>, the antivirus scan; without one, they are recorded as not scanned.</summary>
@@ -46,6 +38,7 @@ internal sealed class LibraryImporter
         _clock = clock;
         _classifier = new LibraryFileClassifier(fileSystem, root);
         _words = new LibraryWordsFiller(fileSystem, _classifier);
+        _unwrapper = new WrappedDazipUnwrapper(fileSystem, root);
     }
 
     /// <summary>Imports one opened source, or finds it already in the library.</summary>
@@ -53,17 +46,18 @@ internal sealed class LibraryImporter
         ImportAsync(source, ModOrigin.Download, cancellationToken);
 
     /// <summary>Imports one opened source with where it came from (ADR-0015); a source already in the library keeps its entry.</summary>
-    public async Task<Result<LibraryImport>> ImportAsync(ModSource source, ModOrigin origin, CancellationToken cancellationToken) =>
-        await ImportCoreAsync(source, origin, wrapperDepth: 0, remainingArchiveBytes: MaxEmbeddedArchiveBytes, cancellationToken);
-
-    private async Task<Result<LibraryImport>> ImportCoreAsync(ModSource source, ModOrigin origin, int wrapperDepth, long remainingArchiveBytes, CancellationToken cancellationToken)
+    public Task<Result<LibraryImport>> ImportAsync(ModSource source, ModOrigin origin, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        _unwrapper.ClearLeftovers();
+        return ImportAsync(source, origin, WrappedDazipUnwrapper.Start, cancellationToken);
+    }
 
-        var validation = ValidateSource(source);
-        if (validation.IsFailure)
+    private async Task<Result<LibraryImport>> ImportAsync(ModSource source, ModOrigin origin, WrappedDazipUnwrapper.Budget budget, CancellationToken cancellationToken)
+    {
+        var size = SizeCheck(source);
+        if (size.IsFailure)
         {
-            return Result.Failure<LibraryImport>(validation.Error!);
+            return Result.Failure<LibraryImport>(size.Error!);
         }
 
         if (!ArchiveClassifier.Classify(source.Files).TryGetValue(out var shape, out var error))
@@ -73,15 +67,7 @@ internal sealed class LibraryImporter
 
         if (shape.Shape == ArchiveShape.WrappedAddIn)
         {
-            if (wrapperDepth >= MaxWrapperDepth)
-            {
-                return Result.Failure<LibraryImport>(new Error(DiagnosticCodes.ModImportInvalid, $"The archive exceeds the maximum of {MaxWrapperDepth} " + "wrapper layers. Extract the DAZIP and import it directly."));
-            }
-
-            var unwrapped = await UnwrapAsync(source, shape.InnerDazip!, remainingArchiveBytes, cancellationToken);
-
-            using var inner = unwrapped.Source;
-            return await ImportCoreAsync(inner, origin, wrapperDepth + 1, remainingArchiveBytes - unwrapped.Bytes, cancellationToken);
+            return await ImportWrappedAsync(source, shape.InnerDazip!, origin, budget, cancellationToken);
         }
 
         var described = await DescribeAsync(source, shape.Shape);
@@ -166,51 +152,16 @@ internal sealed class LibraryImporter
         return shape == ArchiveShape.GameProgram && origin.Kind == ModOriginKind.Download ? ModKind.GameProgram : ModKind.Override;
     }
 
-    private async Task<(ZipModSource Source, long Bytes)> UnwrapAsync(ModSource outer, string dazip, long maxBytes, CancellationToken cancellationToken)
+    /// <summary>Imports the <c>.dazip</c> a download wraps, within what is left of the import's budget.</summary>
+    private async Task<Result<LibraryImport>> ImportWrappedAsync(ModSource outer, string dazip, ModOrigin origin, WrappedDazipUnwrapper.Budget budget, CancellationToken cancellationToken)
     {
-        var tempDirectory = _fileSystem.Path.Combine(_root, ".import-temp");
-        _fileSystem.Directory.CreateDirectory(tempDirectory);
-
-        var tempPath = _fileSystem.Path.Combine(tempDirectory, $"{Guid.NewGuid():N}.tmp");
-
-        var temporary = _fileSystem.FileStream.New(
-            tempPath,
-            FileMode.CreateNew,
-            FileAccess.ReadWrite,
-            FileShare.None,
-            bufferSize: 81920,
-            options: FileOptions.Asynchronous | FileOptions.DeleteOnClose);
-
-        var ownershipTransferred = false;
-
-        try
+        if (!(await _unwrapper.OpenAsync(outer, dazip, budget, cancellationToken)).TryGetValue(out var opened, out var error))
         {
-            await using (var input = outer.Open(dazip))
-            {
-                await BoundedStreamCopy.CopyAsync(input, temporary, maxBytes, cancellationToken);
-            }
-
-            await temporary.FlushAsync(cancellationToken);
-            var bytes = temporary.Length;
-
-            // Hash the embedded DAZIP, then rewind for ZipArchive
-            temporary.Position = 0;
-            var sha = Convert.ToHexStringLower(await SHA256.HashDataAsync(temporary, cancellationToken));
-
-            temporary.Position = 0;
-
-            var inner = new ZipModSource(dazip[(dazip.LastIndexOf('/') + 1)..], sha, temporary);
-
-            ownershipTransferred = true;
-            return (inner, bytes);
+            return Result.Failure<LibraryImport>(error);
         }
-        finally
-        {
-            if (!ownershipTransferred)
-            {
-                await temporary.DisposeAsync();
-            }
-        }
+
+        using var inner = opened.Inner;
+        return await ImportAsync(inner, origin, opened.Left, cancellationToken);
     }
 
     private static async Task<string> ReadTextAsync(ModSource source, string file)
@@ -220,7 +171,7 @@ internal sealed class LibraryImporter
         return await reader.ReadToEndAsync();
     }
 
-    /// <summary>Checks the mod's size and finds its name, and its UID when it is an add-in.</summary>
+    /// <summary>Finds the mod's name, and its UID when it is an add-in.</summary>
     private static async Task<Result<(string Name, string? Uid)>> DescribeAsync(ModSource source, ArchiveShape shape)
     {
         if (shape != ArchiveShape.AddIn)
@@ -265,28 +216,26 @@ internal sealed class LibraryImporter
 
     private string MetadataPath(string id) => _fileSystem.Path.Combine(_root, id + MetadataSuffix);
 
-    private static Result ValidateSource(ModSource source)
+    /// <summary>
+    /// Refuses a source over the library's limits before anything is read from it, a wrapping download included. Sizes
+    /// that add up past what a number holds come from a damaged or made-up archive.
+    /// </summary>
+    private static Result SizeCheck(ModSource source)
     {
-        if (source.Files.Count > FolderModLibrary.MaxFiles)
-        {
-            return Result.Failure(new Error(DiagnosticCodes.ModImportInvalid, $"{source.Name} contains too many files."));
-        }
-
-        long totalBytes;
+        long bytes;
         try
         {
-            totalBytes = source.TotalBytes;
+            bytes = source.TotalBytes;
         }
         catch (OverflowException)
         {
-            return Result.Failure(new Error(DiagnosticCodes.ModImportInvalid, $"{source.Name} reports an invalid expanded size."));
+            return TooBig($"{source.Name} says it holds more than any mod DAORework accepts.");
         }
 
-        if (totalBytes < 0 || totalBytes > FolderModLibrary.MaxBytes)
-        {
-            return Result.Failure(new Error(DiagnosticCodes.ModImportInvalid, $"{source.Name} exceeds the allowed expanded size."));
-        }
-
-        return Result.Success();
+        return source.Files.Count > FolderModLibrary.MaxFiles || bytes > FolderModLibrary.MaxBytes
+            ? TooBig($"{source.Name} holds {source.Files.Count} files, {new ByteSize(bytes)} in all: more than any mod DAORework accepts.")
+            : Result.Success();
     }
+
+    private static Result TooBig(string message) => Result.Failure(new Error(DiagnosticCodes.ModImportInvalid, message));
 }
