@@ -1,5 +1,6 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
+using System.Text.Json.Nodes;
 using DAORework.Application.Common;
 using DAORework.Application.Mods.Library;
 using DAORework.Core.Diagnostics;
@@ -16,7 +17,7 @@ namespace DAORework.Infrastructure.Tests.Mods;
 /// <i>Add a picture</i> and picking the lead one against the Library (P2.10-04, ADR-0049 §4, §6): the copy goes under
 /// <c>pictures/</c>, the mod's own files never change, and its <c>mod.json</c> changes only its list of pictures.
 /// </summary>
-public sealed class ModPictureStoreTests
+public sealed class ModPictureStoreTests : IDisposable
 {
     private static readonly string _appData = MockUnixSupport.Path(@"C:\AppData\DAORework");
     private static readonly string _download = MockUnixSupport.Path(@"C:\Users\Me\Downloads\Ashen Braids.zip");
@@ -45,6 +46,8 @@ public sealed class ModPictureStoreTests
 
         _fileSystem.AddFile(_download, new MockFileData(buffer.ToArray()));
     }
+
+    public void Dispose() => _pictures.Dispose();
 
     [Fact]
     public async Task AddedPicture_IsAScaledCopyUnderPictures_AndLeads()
@@ -98,6 +101,8 @@ public sealed class ModPictureStoreTests
     [Theory]
     [InlineData("missing")]
     [InlineData("../library")]
+    [InlineData("..")]
+    [InlineData(".")]
     public async Task AModNotInTheLibrary_GetsNoCopy(string modId)
     {
         await ImportAsync();
@@ -121,6 +126,71 @@ public sealed class ModPictureStoreTests
         Assert.Equal((mod.Description, mod.SourceSha256, mod.Scan), (listed.Description, listed.SourceSha256, listed.Scan));
         Assert.Equal(mod.Mod.Files, listed.Mod.Files);
     }
+
+    [Fact]
+    public async Task APictureOver50MB_OrOver100MillionPixels_IsRefusedUnread()
+    {
+        var mod = await ImportAsync();
+        var big = MockUnixSupport.Path(@"C:\Users\Me\Pictures\big.png");
+        _fileSystem.AddFile(big, new MockFileData(new byte[(50 * 1024 * 1024) + 1]));
+        _fileSystem.AddFile(_mine, new MockFileData(HugeBmpHeader()));
+
+        var tooBig = await _importer.ImportAsync(mod.Mod.Id, big);
+        var tooMany = await _importer.ImportAsync(mod.Mod.Id, _mine);
+
+        Assert.Contains("over 50 MB", tooBig.Error!.Message, StringComparison.Ordinal);
+        Assert.Contains("over 100 million pixels", tooMany.Error!.Message, StringComparison.Ordinal);
+        Assert.False(_fileSystem.Directory.Exists(Path.Combine(_appData, "library", mod.Mod.Id, "pictures")));
+    }
+
+    [Fact]
+    public async Task AnOlderModJson_HasItsPicturesAndWordsFoundFirst()
+    {
+        var mod = await ImportAsync();
+        var json = JsonNode.Parse(_fileSystem.File.ReadAllText(Metadata(mod)))!.AsObject();
+        json["schemaVersion"] = 3;
+        json.Remove("pictures");
+        json.Remove("description");
+        _fileSystem.File.WriteAllText(Metadata(mod), json.ToJsonString());
+
+        var result = await new ChooseLeadPicture(_pictures).ExecuteAsync(mod.Mod.Id, "shots/side.png");
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        var listed = Assert.Single(await _library.ListAsync());
+        Assert.Equal(["shots/side.png", "shots/front.png"], listed.Pictures);
+        Assert.Equal("Four braids.", listed.Description);
+    }
+
+    [Fact]
+    public async Task AModJsonFromANewerDAORework_IsNeverWrittenOver()
+    {
+        var mod = await ImportAsync();
+        var json = JsonNode.Parse(_fileSystem.File.ReadAllText(Metadata(mod)))!.AsObject();
+        json["schemaVersion"] = 99;
+        _fileSystem.File.WriteAllText(Metadata(mod), json.ToJsonString());
+
+        var result = await new ChooseLeadPicture(_pictures).ExecuteAsync(mod.Mod.Id, "shots/side.png");
+
+        Assert.Equal(DiagnosticCodes.ModPictureUnreadable, result.Error!.Code);
+        Assert.Equal(json.ToJsonString(), _fileSystem.File.ReadAllText(Metadata(mod)));
+    }
+
+    // A BMP's header says how big it is before a pixel is read, so 20,000 by 20,000 is refused without decoding.
+    private static byte[] HugeBmpHeader()
+    {
+        var bmp = new byte[54 + 16];
+        "BM"u8.CopyTo(bmp);
+        BitConverter.GetBytes(bmp.Length).CopyTo(bmp, 2);
+        BitConverter.GetBytes(54).CopyTo(bmp, 10);
+        BitConverter.GetBytes(40).CopyTo(bmp, 14);
+        BitConverter.GetBytes(20_000).CopyTo(bmp, 18);
+        BitConverter.GetBytes(20_000).CopyTo(bmp, 22);
+        BitConverter.GetBytes((short)1).CopyTo(bmp, 26);
+        BitConverter.GetBytes((short)24).CopyTo(bmp, 28);
+        return bmp;
+    }
+
+    private static string Metadata(LibraryEntry entry) => Path.Combine(_appData, "library", entry.Mod.Id + ".mod.json");
 
     private async Task<LibraryEntry> ImportAsync() => (await _library.ImportAsync(_download, CancellationToken.None)).Value.Entry;
 

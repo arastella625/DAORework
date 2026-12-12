@@ -46,6 +46,7 @@ public sealed class ModsTabViewModel
         Handover = deployed.Handover;
         Handover.AfterCopyAsync = library.LoadAsync;
         ModPage.Pictures.AfterChangeAsync = library.LoadAsync;
+        library.About.OpenedOrClosed += (_, _) => ModPage.Pictures.Forget();
         NewDownloads = deployed.NewDownloads;
         NewDownloads.AddAsync = library.AddPathsAsync;
         library.LookFirstAsync = (paths, token) => LookFirst.HoldBackAsync(paths, FoundInGame(), token);

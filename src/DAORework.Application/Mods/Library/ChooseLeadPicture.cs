@@ -22,17 +22,18 @@ public sealed class ChooseLeadPicture
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modId);
         ArgumentException.ThrowIfNullOrWhiteSpace(picture);
-        if (!(await _pictures.ReadAsync(modId, cancellationToken)).TryGetValue(out var entry, out var error))
-        {
-            return Result.Failure<LibraryEntry>(error);
-        }
-
-        var pictures = entry.Pictures ?? [];
-        if (PictureOrder.WithLead(pictures, picture) is not { } ordered)
-        {
-            return Result.Failure<LibraryEntry>(new Error(DiagnosticCodes.ModPictureUnreadable, "That picture isn't one of this mod's any more.", "Open the mod again to see its pictures."));
-        }
-
-        return ordered.SequenceEqual(pictures) ? Result.Success(entry) : await _pictures.SaveAsync(modId, ordered, cancellationToken);
+        var known = true;
+        var result = await _pictures.ChangeAsync(
+            modId,
+            pictures =>
+            {
+                var ordered = PictureOrder.WithLead(pictures, picture);
+                known = ordered is not null;
+                return ordered;
+            },
+            cancellationToken);
+        return result.IsFailure || known
+            ? result
+            : Result.Failure<LibraryEntry>(new Error(DiagnosticCodes.ModPictureUnreadable, "That picture isn't one of this mod's any more.", "Open the mod again to see its pictures."));
     }
 }

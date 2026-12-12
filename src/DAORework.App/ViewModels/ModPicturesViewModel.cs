@@ -43,7 +43,7 @@ public sealed partial class ModPicturesViewModel : ObservableObject
     private async Task ShowAsync(LibraryModRow? mod, CancellationToken cancellationToken)
     {
         var showing = ++_showing;
-        Show(string.Empty, null, null);
+        Show(string.Empty, null, null, null);
         if (mod is null || Thumbnails is null)
         {
             return;
@@ -81,7 +81,7 @@ public sealed partial class ModPicturesViewModel : ObservableObject
             }
         }
 
-        Show(mod.Id, shown, unreadable.Count == 0 ? null : $"{Counted.Of(unreadable.Count, "picture")} couldn't be shown: {string.Join(", ", unreadable)}.");
+        Show(mod.Id, mod.Pictures.Count > 0 ? mod.Pictures[0] : null, shown, unreadable.Count == 0 ? null : $"{Counted.Of(unreadable.Count, "picture")} couldn't be shown: {string.Join(", ", unreadable)}.");
     }
 
     private static void Dispose(IEnumerable<Bitmap> bitmaps)
@@ -93,11 +93,12 @@ public sealed partial class ModPicturesViewModel : ObservableObject
     }
 
     // The window lets go of the old pictures as these replace them, so they can be freed now rather than when collected.
-    private void Show(string modId, List<(string Path, Bitmap Picture)>? shown, string? unreadable)
+    // The ring goes on the picture mod.json leads with: when that one won't read, none is ringed, and any can be picked.
+    private void Show(string modId, string? lead, List<(string Path, Bitmap Picture)>? shown, string? unreadable)
     {
         List<Bitmap> old = Lead is null ? [] : [Lead, .. More.Skip(1).Select(t => t.Picture)];
         IReadOnlyList<ModPictureThumb> thumbs = shown is { Count: > 1 }
-            ? [.. shown.Select((s, i) => new ModPictureThumb(modId, s.Path, s.Picture, i + 1, i == 0))]
+            ? [.. shown.Select((s, i) => new ModPictureThumb(modId, s.Path, s.Picture, i + 1, string.Equals(s.Path, lead, StringComparison.OrdinalIgnoreCase)))]
             : [];
         (Lead, More, Unreadable) = (shown is { Count: > 0 } ? shown[0].Picture : null, thumbs, unreadable);
         Dispose(old);

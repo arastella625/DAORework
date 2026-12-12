@@ -23,12 +23,12 @@ public sealed class AddModPicture
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modId);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
-        if (!(await _pictures.ReadAsync(modId, cancellationToken)).TryGetValue(out var entry, out var error)
-            || !(await _importer.ImportAsync(modId, sourcePath, cancellationToken)).TryGetValue(out var added, out error))
+        if (!(await _importer.ImportAsync(modId, sourcePath, cancellationToken)).TryGetValue(out var added, out var error))
         {
             return Result.Failure<LibraryEntry>(error);
         }
 
-        return await _pictures.SaveAsync(modId, PictureOrder.WithAdded(entry.Pictures ?? [], added), cancellationToken);
+        // A copy left unlisted by a failed save goes with the mod, and adding the picture again lists it.
+        return await _pictures.ChangeAsync(modId, pictures => PictureOrder.WithAdded(pictures, added), cancellationToken);
     }
 }

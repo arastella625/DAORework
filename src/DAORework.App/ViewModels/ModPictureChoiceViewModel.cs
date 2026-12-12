@@ -13,7 +13,7 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed partial class ModPictureChoiceViewModel : PageViewModel
 {
-    private static readonly string[] _patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp"]; // What the importer takes.
+    private static readonly string[] _patterns = [.. ModWords.PictureExtensions.Select(e => "*" + e)];
 
     private readonly AddModPicture _add;
     private readonly ChooseLeadPicture _choose;
@@ -29,6 +29,9 @@ public sealed partial class ModPictureChoiceViewModel : PageViewModel
 
     /// <summary>Gets or sets what runs once a mod's pictures changed: the Library reading again, set by the Mods tab.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
+
+    /// <summary>Clears what the last change said, as another mod's page opens or the list comes back.</summary>
+    public void Forget() => ReportSuccess(string.Empty);
 
     [RelayCommand]
     private Task AddAsync(LibraryModRow? mod, CancellationToken cancellationToken) =>

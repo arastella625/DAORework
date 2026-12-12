@@ -35,14 +35,25 @@ public sealed class ModPictureTests
     }
 
     [Fact]
-    public async Task AModThatHasGone_GetsNoCopy()
+    public async Task AModThatHasGone_SavesNothing()
     {
         _pictures.Entry = null;
 
         var result = await new AddModPicture(_importer, _pictures).ExecuteAsync("hair", "mine.png");
 
         Assert.Equal(DiagnosticCodes.ModNotInLibrary, result.Error!.Code);
-        Assert.Null(_importer.Imported);
+        Assert.Null(_pictures.Saved);
+    }
+
+    [Fact]
+    public async Task APickMadeWhileAPictureIsAdded_IsKept()
+    {
+        var add = new AddModPicture(_importer, _pictures);
+        _importer.Meanwhile = () => _pictures.Entry = _pictures.Entry! with { Pictures = ["shots/side.png", "shots/front.png"] };
+
+        await add.ExecuteAsync("hair", "mine.png");
+
+        Assert.Equal(["pictures/abc.png", "shots/side.png", "shots/front.png"], _pictures.Saved);
     }
 
     [Fact]
@@ -78,9 +89,13 @@ public sealed class ModPictureTests
 
         public (string ModId, string Source)? Imported { get; private set; }
 
+        /// <summary>Gets or sets what happens while the picture is decoded, such as the player picking another lead.</summary>
+        public Action? Meanwhile { get; set; }
+
         public Task<Result<string>> ImportAsync(string modId, string sourcePath, CancellationToken cancellationToken = default)
         {
             Imported = (modId, sourcePath);
+            Meanwhile?.Invoke();
             return Task.FromResult(Next);
         }
     }
@@ -94,13 +109,21 @@ public sealed class ModPictureTests
 
         public IReadOnlyList<string>? Saved { get; private set; }
 
-        public Task<Result<LibraryEntry>> ReadAsync(string modId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Entry is null ? Result.Failure<LibraryEntry>(new Error(DiagnosticCodes.ModNotInLibrary, "Gone.")) : Result.Success(Entry));
-
-        public Task<Result<LibraryEntry>> SaveAsync(string modId, IReadOnlyList<string> pictures, CancellationToken cancellationToken = default)
+        public Task<Result<LibraryEntry>> ChangeAsync(string modId, Func<IReadOnlyList<string>, IReadOnlyList<string>?> reorder, CancellationToken cancellationToken = default)
         {
-            Saved = pictures;
-            return Task.FromResult(Result.Success(Entry! with { Pictures = pictures }));
+            if (Entry is null)
+            {
+                return Task.FromResult(Result.Failure<LibraryEntry>(new Error(DiagnosticCodes.ModNotInLibrary, "Gone.")));
+            }
+
+            var pictures = Entry.Pictures ?? [];
+            if (reorder(pictures) is not { } changed || changed.SequenceEqual(pictures))
+            {
+                return Task.FromResult(Result.Success(Entry));
+            }
+
+            Saved = changed;
+            return Task.FromResult(Result.Success(Entry with { Pictures = changed }));
         }
     }
 }

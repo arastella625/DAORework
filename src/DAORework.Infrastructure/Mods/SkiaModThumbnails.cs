@@ -22,9 +22,6 @@ public sealed class SkiaModThumbnails : IModThumbnails
 {
     public const int MaxEdge = 480;
 
-    private static readonly SKEncodedImageFormat[] _formats =
-        [SKEncodedImageFormat.Png, SKEncodedImageFormat.Jpeg, SKEncodedImageFormat.Webp, SKEncodedImageFormat.Gif, SKEncodedImageFormat.Bmp];
-
     private readonly IFileSystem _fileSystem;
     private readonly string _library;
     private readonly string _cache;
@@ -75,18 +72,10 @@ public sealed class SkiaModThumbnails : IModThumbnails
         }
     }
 
-    private static Result<byte[]> Shrink(byte[] bytes)
-    {
-        using var picture = SkiaPictures.Decode(bytes, _formats, out var refusal, out _);
-        if (picture is null)
-        {
-            return Refused(refusal == SkiaPictures.Refusal.TooManyPixels ? "it is over 100 million pixels" : "it isn't a picture DAORework can read");
-        }
-
-        using var small = SkiaPictures.FitWithin(picture, MaxEdge);
-        using var encoded = small?.Encode(SKEncodedImageFormat.Png, 100);
-        return encoded is null ? Refused("it couldn't be made smaller") : Result.Success(encoded.ToArray());
-    }
+    private static Result<byte[]> Shrink(byte[] bytes) =>
+        SkiaPictures.ShrinkToPng(bytes, SkiaPictures.ModFormats, MaxEdge, out var refusal) is { } png
+            ? Result.Success(png)
+            : Refused(refusal == SkiaPictures.Refusal.TooManyPixels ? "it is over 100 million pixels" : "it isn't a picture DAORework can read");
 
     // A copy in the cache that was cut short or damaged is made again rather than handed to the window.
     private static bool IsWhole(byte[] png)

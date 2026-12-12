@@ -8,7 +8,6 @@ using DAORework.Core.Mods.Library;
 using DAORework.Infrastructure.Looks;
 using DAORework.Infrastructure.Pictures;
 using Microsoft.Extensions.Options;
-using SkiaSharp;
 
 namespace DAORework.Infrastructure.Mods;
 
@@ -21,9 +20,6 @@ public sealed class SkiaModPictureImporter : IModPictureImporter
 {
     /// <summary>The page shows a picture at most 480 wide, so a copy twice a screen's height is plenty, and stays small.</summary>
     public const int MaxEdge = 1920;
-
-    private static readonly SKEncodedImageFormat[] _formats =
-        [SKEncodedImageFormat.Png, SKEncodedImageFormat.Jpeg, SKEncodedImageFormat.Webp, SKEncodedImageFormat.Gif, SKEncodedImageFormat.Bmp];
 
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
@@ -39,7 +35,7 @@ public sealed class SkiaModPictureImporter : IModPictureImporter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modId);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
-        if (_fileSystem.Path.GetFileName(modId) != modId || !_fileSystem.File.Exists(_fileSystem.Path.Combine(_root, modId + LibraryImporter.MetadataSuffix)))
+        if (!LibraryPictures.IsModId(_fileSystem, modId) || !_fileSystem.File.Exists(_fileSystem.Path.Combine(_root, modId + LibraryImporter.MetadataSuffix)))
         {
             return Result.Failure<string>(new Error(DiagnosticCodes.ModNotInLibrary, "This mod isn't in your Library any more."));
         }
@@ -63,20 +59,12 @@ public sealed class SkiaModPictureImporter : IModPictureImporter
         }
     }
 
-    private static Result<byte[]> Shrink(byte[] bytes)
-    {
-        using var picture = SkiaPictures.Decode(bytes, _formats, out var refusal, out _);
-        if (picture is null)
-        {
-            return Result.Failure<byte[]>(RefusedError(refusal == SkiaPictures.Refusal.TooManyPixels
+    private static Result<byte[]> Shrink(byte[] bytes) =>
+        SkiaPictures.ShrinkToPng(bytes, SkiaPictures.ModFormats, MaxEdge, out var refusal) is { } png
+            ? Result.Success(png)
+            : Result.Failure<byte[]>(RefusedError(refusal == SkiaPictures.Refusal.TooManyPixels
                 ? "it is over 100 million pixels"
                 : "it isn't a PNG, JPEG, WebP, GIF or BMP picture DAORework can read"));
-        }
-
-        using var scaled = SkiaPictures.FitWithin(picture, MaxEdge);
-        using var encoded = scaled.Encode(SKEncodedImageFormat.Png, 100);
-        return encoded is null ? Result.Failure<byte[]>(RefusedError("it couldn't be made smaller")) : Result.Success(encoded.ToArray());
-    }
 
     private async Task<string> KeepAsync(string modId, byte[] png, CancellationToken cancellationToken)
     {
