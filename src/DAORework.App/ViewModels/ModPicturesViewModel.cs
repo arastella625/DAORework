@@ -7,8 +7,9 @@ using DAORework.Core.Common;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The pictures on <i>About this mod</i> (ADR-0049, P2.10-04): small copies of the pictures a mod came with, the lead
-/// one large. A picture that won't decode is left out and named under <i>Details</i>, never on the row.
+/// The pictures on <i>About this mod</i> (ADR-0049, P2.10-04): small copies of the pictures a mod came with or the player
+/// added, the lead one large and, when there are more, each of them small beneath it to pick the lead from. A picture that
+/// won't decode is left out and named under <i>Details</i>, never on the row.
 /// </summary>
 public sealed partial class ModPicturesViewModel : ObservableObject
 {
@@ -25,10 +26,10 @@ public sealed partial class ModPicturesViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPicture))]
     public partial Bitmap? Lead { get; private set; }
 
-    /// <summary>Gets the others, in a strip under the words.</summary>
+    /// <summary>Gets every picture shown, the lead one first, small, when there is more than one to pick from.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMore))]
-    public partial IReadOnlyList<Bitmap> More { get; private set; } = [];
+    public partial IReadOnlyList<ModPictureThumb> More { get; private set; } = [];
 
     /// <summary>Gets which pictures couldn't be shown, for <i>Details</i>, or null.</summary>
     [ObservableProperty]
@@ -42,13 +43,13 @@ public sealed partial class ModPicturesViewModel : ObservableObject
     private async Task ShowAsync(LibraryModRow? mod, CancellationToken cancellationToken)
     {
         var showing = ++_showing;
-        Show(null, null);
+        Show(string.Empty, null, null);
         if (mod is null || Thumbnails is null)
         {
             return;
         }
 
-        var shown = new List<Bitmap>();
+        var shown = new List<(string Path, Bitmap Picture)>();
         var unreadable = new List<string>();
         foreach (var picture in mod.Pictures.Take(MaxShown))
         {
@@ -59,20 +60,20 @@ public sealed partial class ModPicturesViewModel : ObservableObject
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                Dispose(shown); // Another mod's page opened, which cancels this one.
+                Dispose(shown.Select(s => s.Picture)); // Another mod's page opened, which cancels this one.
                 return;
             }
 
             if (showing != _showing)
             {
-                Dispose(shown); // Another mod's page opened meanwhile.
+                Dispose(shown.Select(s => s.Picture)); // Another mod's page opened meanwhile.
                 return;
             }
 
             if (thumbnail.TryGetValue(out var png, out _))
             {
                 using var stream = new MemoryStream(png);
-                shown.Add(new Bitmap(stream));
+                shown.Add((picture, new Bitmap(stream)));
             }
             else
             {
@@ -80,7 +81,7 @@ public sealed partial class ModPicturesViewModel : ObservableObject
             }
         }
 
-        Show(shown, unreadable.Count == 0 ? null : $"{Counted.Of(unreadable.Count, "picture")} couldn't be shown: {string.Join(", ", unreadable)}.");
+        Show(mod.Id, shown, unreadable.Count == 0 ? null : $"{Counted.Of(unreadable.Count, "picture")} couldn't be shown: {string.Join(", ", unreadable)}.");
     }
 
     private static void Dispose(IEnumerable<Bitmap> bitmaps)
@@ -92,10 +93,13 @@ public sealed partial class ModPicturesViewModel : ObservableObject
     }
 
     // The window lets go of the old pictures as these replace them, so they can be freed now rather than when collected.
-    private void Show(List<Bitmap>? shown, string? unreadable)
+    private void Show(string modId, List<(string Path, Bitmap Picture)>? shown, string? unreadable)
     {
-        List<Bitmap> old = Lead is null ? [] : [Lead, .. More];
-        (Lead, More, Unreadable) = (shown is { Count: > 0 } ? shown[0] : null, [.. shown?.Skip(1) ?? []], unreadable);
+        List<Bitmap> old = Lead is null ? [] : [Lead, .. More.Skip(1).Select(t => t.Picture)];
+        IReadOnlyList<ModPictureThumb> thumbs = shown is { Count: > 1 }
+            ? [.. shown.Select((s, i) => new ModPictureThumb(modId, s.Path, s.Picture, i + 1, i == 0))]
+            : [];
+        (Lead, More, Unreadable) = (shown is { Count: > 0 } ? shown[0].Picture : null, thumbs, unreadable);
         Dispose(old);
     }
 }
