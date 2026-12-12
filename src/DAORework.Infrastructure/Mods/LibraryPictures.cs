@@ -30,11 +30,17 @@ public sealed class LibraryPictures : ILibraryPictures, IDisposable
         _library = new LibraryImporter(fileSystem, _root, clock);
     }
 
-    /// <summary>Whether <paramref name="modId"/> names a folder of its own in the Library: one name, and not <c>.</c> or <c>..</c>.</summary>
+    /// <summary>
+    /// Whether <paramref name="modId"/> names a folder of its own in the Library: one plain name, not <c>.</c> or <c>..</c>,
+    /// with no separator, no <c>:</c> (a Windows stream name) and no trailing dot or space (which Windows drops).
+    /// </summary>
     public static bool IsModId(IFileSystem fileSystem, string modId)
     {
         ArgumentNullException.ThrowIfNull(fileSystem);
-        return !string.IsNullOrWhiteSpace(modId) && modId is not ("." or "..") && fileSystem.Path.GetFileName(modId) == modId;
+        return !string.IsNullOrWhiteSpace(modId) && modId is not ("." or "..")
+            && modId.IndexOfAny(['/', '\\', ':']) < 0
+            && modId.IndexOfAny(fileSystem.Path.GetInvalidFileNameChars()) < 0
+            && modId.TrimEnd('.', ' ') == modId;
     }
 
     public async Task<Result<LibraryEntry>> ChangeAsync(string modId, Func<IReadOnlyList<string>, IReadOnlyList<string>?> reorder, CancellationToken cancellationToken = default)

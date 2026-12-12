@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace DAORework.Infrastructure.Mods;
 
 /// <summary>
-/// <i>Add a picture</i>'s copy (ADR-0049 §4): the picked file is read once, decoded under a look's limits, scaled to at
+/// <i>Add a picture</i>'s copy (ADR-0049 §4): the picked file is read once (at most 50 MB), decoded under a look's limits, scaled to at
 /// most <see cref="MaxEdge"/> and written as <c>pictures/{hash}.png</c> in the mod's Library folder. The name comes from
 /// the copy itself, so the same picture added twice is kept once and a file already there is never written over.
 /// </summary>
@@ -42,12 +42,14 @@ public sealed class SkiaModPictureImporter : IModPictureImporter
 
         try
         {
-            if (!_fileSystem.File.Exists(sourcePath) || _fileSystem.FileInfo.New(sourcePath).Length > SkiaBackgroundImageImporter.MaxBytes)
+            var bytes = _fileSystem.File.Exists(sourcePath)
+                ? await CappedRead.ReadAtMostAsync(_fileSystem, sourcePath, SkiaBackgroundImageImporter.MaxBytes, cancellationToken)
+                : null;
+            if (bytes is null)
             {
                 return Refused("it is missing, or over 50 MB");
             }
 
-            var bytes = await _fileSystem.File.ReadAllBytesAsync(sourcePath, cancellationToken);
             var made = await Task.Run(() => Shrink(bytes), cancellationToken); // Decoding a big picture would hold up the window.
             return made.TryGetValue(out var png, out var error)
                 ? Result.Success(await KeepAsync(modId, png, cancellationToken))

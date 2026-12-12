@@ -103,6 +103,10 @@ public sealed class ModPictureStoreTests : IDisposable
     [InlineData("../library")]
     [InlineData("..")]
     [InlineData(".")]
+    [InlineData("braids:hidden")]
+    [InlineData("braids.")]
+    [InlineData("braids ")]
+    [InlineData(@"..\library")]
     public async Task AModNotInTheLibrary_GetsNoCopy(string modId)
     {
         await ImportAsync();
