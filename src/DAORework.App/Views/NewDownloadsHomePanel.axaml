@@ -6,16 +6,14 @@
              x:Class="DAORework.App.Views.NewDownloadsHomePanel"
              x:DataType="vm:NewDownloadsViewModel">
   <!-- Home's part of ADR-0034: the question, asked once. How many mods are waiting is a step in Worth a look. -->
-  <StackPanel Spacing="12">
-    <controls:Card Name="NewDownloadsQuestion" Margin="12,0" IsVisible="{Binding Settings.ShowsQuestion}">
-      <StackPanel Spacing="8">
-        <TextBlock FontWeight="SemiBold" Text="Add mods straight from your downloads?" />
-        <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="DAORework would notice mods you download from now on and offer them on the Mods tab. It only reads that folder, and adds nothing until you say so." />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Name="DownloadsYes" Classes="accent" Content="Turn on" Command="{Binding Settings.TurnOnCommand}" />
-          <Button Name="DownloadsNo" Content="No thanks" Command="{Binding Settings.TurnOffCommand}" />
-        </StackPanel>
+  <controls:Card Name="NewDownloadsQuestion" Margin="12,0" IsVisible="{Binding Settings.ShowsQuestion}">
+    <StackPanel Spacing="8">
+      <TextBlock FontWeight="SemiBold" Text="Add mods straight from your downloads?" />
+      <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="DAORework would notice mods you download from now on and offer them on the Mods tab. It only reads that folder, and adds nothing until you say so." />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Name="DownloadsYes" Classes="accent" Content="Turn on" Command="{Binding Settings.TurnOnCommand}" />
+        <Button Name="DownloadsNo" Content="No thanks" Command="{Binding Settings.TurnOffCommand}" />
       </StackPanel>
-    </controls:Card>
-  </StackPanel>
+    </StackPanel>
+  </controls:Card>
 </UserControl>

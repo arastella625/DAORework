@@ -6,7 +6,10 @@ namespace DAORework.App.ViewModels;
 
 /// <summary>
 /// <i>Worth a look</i> on Home (ADR-0050 §1, P2.10-06): the check's steps first, then mods waiting in the downloads
-/// folder, then <i>Find the problem mod</i> once a mod is on. At most three, so Home stays one answer and a few things.
+/// folder, then <i>Find the problem mod</i> once a mod is on. At most three, so Home stays one answer and a few things,
+/// but never fewer than the check found: those are about the game, and one may be a warning. The list waits while the
+/// check or the downloads are read again, and is left as it is when nothing changed, so a button doesn't move or lose
+/// its focus under the player.
 /// </summary>
 public sealed partial class WorthALookViewModel : ObservableObject
 {
@@ -43,7 +46,7 @@ public sealed partial class WorthALookViewModel : ObservableObject
         (_downloads, _setup) = (downloads, setup);
         downloads.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(NewDownloadsViewModel.HomeLine))
+            if (e.PropertyName is nameof(NewDownloadsViewModel.HomeLine) or nameof(NewDownloadsViewModel.IsBusy))
             {
                 Fill();
             }
@@ -58,22 +61,40 @@ public sealed partial class WorthALookViewModel : ObservableObject
         Fill();
     }
 
-    private void Fill()
+    /// <summary>The steps to show: the check's, then mods waiting in the downloads, then <i>Find the problem mod</i>.</summary>
+    public static IReadOnlyList<NextStep> Compose(IReadOnlyList<NextStep> check, string? waiting, bool modsOn)
     {
-        IEnumerable<NextStep> steps = Check.Steps;
-        if (_downloads?.HomeLine is { } waiting)
+        ArgumentNullException.ThrowIfNull(check);
+        IEnumerable<NextStep> steps = check;
+        if (waiting is not null)
         {
             steps = steps.Append(new NextStep(NextStepKind.SeeNewDownloads, waiting, "They're on Mods, ready to add. Nothing changes in your game until you turn one on.", "See them"));
         }
 
-        if (_setup?.HasModsOn == true)
+        if (modsOn)
         {
             steps = steps.Append(new NextStep(NextStepKind.FindProblemMod, "Something going wrong in your game?", "This finds which mod is the cause, a few at a time.", "Find the problem mod"));
         }
 
-        Steps.ReplaceAll(steps.Take(MaxShown));
-        HasContent = Steps.Count > 0 || Check.HasContent;
+        return [.. steps.Take(Math.Max(MaxShown, check.Count))];
+    }
+
+    // Each finishes by changing IsBusy, which fills the list once with what it found.
+    private void Fill()
+    {
+        if (Check.IsBusy || _downloads?.IsBusy == true)
+        {
+            return;
+        }
+
+        var steps = Compose([.. Check.Steps], _downloads?.HomeLine, _setup?.HasModsOn == true);
+        if (!steps.SequenceEqual(Steps))
+        {
+            Steps.ReplaceAll(steps);
+        }
+
         ShowsStatus = !string.IsNullOrEmpty(Check.StatusMessage) && (Check.IsError || Steps.Count == 0);
+        HasContent = Steps.Count > 0 || ShowsStatus;
     }
 
     [RelayCommand]
