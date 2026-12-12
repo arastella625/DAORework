@@ -139,16 +139,18 @@ public sealed class SharedCheckScreenTests : IDisposable
         var (window, viewModel) = await OpenWithNothingInTheGameAsync();
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "FindProblemButton" && b.IsEffectivelyVisible);
+        Assert.DoesNotContain(viewModel.Home.WorthALook.Steps, s => s.Kind == NextStepKind.FindProblemMod);
 
         await _scenario.ImportHairPackAsync(viewModel);
         await _scenario.ActivateHairPackAsync(viewModel);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
-        var button = Named<Button>(window, "FindProblemButton");
-        Assert.True(button.IsEffectivelyVisible);
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "StepButton" && b.DataContext is NextStep { Kind: NextStepKind.FindProblemMod });
+        Assert.True(button.IsEffectivelyVisible); // A step in Worth a look (ADR-0050 §1).
+        ModsTabScenario.Show<NextStepsPanel>(window);
+        Screenshots.Save(window, "home-worth-a-look");
 
-        await viewModel.Home.OpenCommand.ExecuteAsync((HomeTarget)button.CommandParameter!);
+        await viewModel.Home.WorthALook.TakeCommand.ExecuteAsync((NextStep)button.CommandParameter!);
 
         Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
         Assert.True(viewModel.ModsTab.Filter.ShowsCombined);

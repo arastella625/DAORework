@@ -172,6 +172,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             case NextStepKind.ChooseGameDocumentsFolder:
                 await OpenFromHomeAsync(HomeTarget.GameFolders, null, cancellationToken);
                 break;
+            case NextStepKind.SeeNewDownloads:
+                await OpenFromHomeAsync(HomeTarget.ModsLibrary, null, cancellationToken);
+                break;
+            case NextStepKind.FindProblemMod:
+                await OpenFromHomeAsync(HomeTarget.ModsCombined, null, cancellationToken);
+                break;
             default:
                 SelectedPage = ModsPage;
                 await ModsTab.Handover.RefreshAsync(cancellationToken);

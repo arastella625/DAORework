@@ -98,16 +98,8 @@
         </controls:Card>
       </Grid>
 
-      <controls:Card IsVisible="{Binding Setup.HasModsOn, FallbackValue=False}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <TextBlock Classes="Secondary" VerticalAlignment="Center" TextWrapping="Wrap" Text="Something going wrong in your game? This finds which mod is the cause." />
-          <Button Name="FindProblemButton" Grid.Column="1" Content="Find the problem mod"
-                  Command="{Binding OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsCombined}" />
-        </Grid>
-      </controls:Card>
-
       <views:NewDownloadsHomePanel DataContext="{Binding NewDownloads}" />
-      <views:NextStepsPanel DataContext="{Binding NextSteps}" />
+      <views:NextStepsPanel DataContext="{Binding WorthALook}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>
