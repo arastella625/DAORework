@@ -19,6 +19,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide)
     {
         NextSteps = nextSteps;
+        WorthALook = new WorthALookViewModel(nextSteps);
         Guide = guide;
         Guide.OpenAsync = (target, token) => NavigateAsync is { } open ? open(target, null, token) : Task.CompletedTask;
         Guide.PlayAsync = token => PlayAsync?.Invoke(token) ?? Task.FromResult(false);
@@ -38,10 +39,13 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start or a change is unfinished.</summary>
     public bool ShowsGuide => Guide.IsShown && Card.Kind != HomeHeadlineKind.NotReady && NextMove?.Kind != NextMoveKind.SettleTheLastChange;
 
-    /// <summary>Gets the suggestions ("Worth a look"); P2.5-07's Next steps, moved here.</summary>
+    /// <summary>Gets the steps from the last check of the game (P2.5-07); <see cref="WorthALook"/> shows them first.</summary>
     public NextStepsViewModel NextSteps { get; }
 
-    /// <summary>Gets the readiness strip, once <see cref="Watch"/> has given it the Mods tab; on Home only for <i>Find the problem mod</i>.</summary>
+    /// <summary>Gets <i>Worth a look</i>: the check's steps, new downloads and <i>Find the problem mod</i>, at most three.</summary>
+    public WorthALookViewModel WorthALook { get; }
+
+    /// <summary>Gets the readiness strip, once <see cref="Watch"/> has given it the Mods tab; Home reads whether a mod is on from it.</summary>
     [ObservableProperty]
     public partial SetupSummary? Setup { get; private set; }
 
@@ -49,7 +53,7 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial NextMoveCard? NextMove { get; private set; }
 
-    /// <summary>Gets the question about new downloads and how many are waiting, once <see cref="Watch"/> has given it the Mods tab.</summary>
+    /// <summary>Gets the question about watching the downloads folder, once <see cref="Watch"/> has given it the Mods tab.</summary>
     [ObservableProperty]
     public partial NewDownloadsViewModel? NewDownloads { get; private set; }
 
@@ -99,6 +103,7 @@ public sealed partial class HomeViewModel : ObservableObject
             }
         };
         NewDownloads = mods.NewDownloads;
+        WorthALook.Watch(mods.NewDownloads, mods.Setup);
         NotifyCollectionChangedEventHandler changed = (_, _) => ShowLastChange(mods.Changes.Backups, fixes.Status.Backups);
         mods.Changes.Backups.CollectionChanged += changed;
         fixes.Status.Backups.CollectionChanged += changed;
@@ -108,10 +113,6 @@ public sealed partial class HomeViewModel : ObservableObject
             Guide.Follow(known);
         }
     }
-
-    [RelayCommand]
-    private Task SeeNewDownloadsAsync(CancellationToken cancellationToken) =>
-        NavigateAsync?.Invoke(HomeTarget.ModsLibrary, null, cancellationToken) ?? Task.CompletedTask;
 
     /// <summary>Starts over for <paramref name="profileName"/>: the game is being checked, or there is nothing to check without a profile.</summary>
     public void Show(string? profileName)
