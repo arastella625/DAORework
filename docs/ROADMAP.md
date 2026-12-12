@@ -818,9 +818,10 @@ before conflicts from the inside.
   test that reads schema 3. Mods already in the Library are filled in from what they kept, and *Add a picture* covers
   the rest.
   *Part 1 (2026-12-03): words and pictures, schema 4 with the fill-in for mods already in the Library, and safe
-  thumbnails on* About this mod *([screenshot](screenshots/p2.10-04/01-about-this-mod-pictures.png)). Still to come:*
-  Add a picture *and choosing the lead one, and keeping a `.dazip` download's extras once
-  [#237](https://github.com/arastella625/DAORework/pull/237) has merged.*
+  thumbnails on* About this mod *([screenshot](screenshots/p2.10-04/01-about-this-mod-pictures.png)). Part 2
+  (2026-12-11):* Add a picture *and choosing the lead one, under the lead picture as the settled mock (M3) has them
+  ([screenshot](screenshots/p2.10-04/02-add-a-picture.png)). Still to come: keeping a `.dazip` download's extras once
+  [#337](https://github.com/arastella625/DAORework/pull/337), which carries #237, has merged.*
 - P2.10-05 *About this mod* (ADR-0050 §3): a page for each mod with its pictures, description, author, what it adds, its
   switch, its warnings and *Open the mod's page*; kind, files, *wins/loses* and Priority go under *Details*. A mod with
   no picture shows a crest drawn in the theme's colours.

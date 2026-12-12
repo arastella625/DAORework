@@ -46,6 +46,8 @@ public static class DependencyInjection
         services.AddSingleton<ILookStore, JsonLookStore>();
         services.AddSingleton<IBackgroundImageImporter, SkiaBackgroundImageImporter>();
         services.AddSingleton<IModThumbnails, SkiaModThumbnails>();
+        services.AddSingleton<IModPictureImporter, SkiaModPictureImporter>();
+        services.AddSingleton<ILibraryPictures, LibraryPictures>();
         services.AddSingleton<IDiagnosticReportWriter, JsonDiagnosticReportWriter>();
         services.AddSingleton<IModInventoryWriter, JsonModInventoryWriter>();
         services.AddSingleton<IDaoModProfileService, JsonDaoModProfileService>();
