@@ -120,6 +120,8 @@ public static class DependencyInjection
         services.AddSingleton<PlanRemoveMod>();
         services.AddSingleton<CheckKnownDownload>();
         services.AddSingleton<ListLibrary>();
+        services.AddSingleton<AddModPicture>();
+        services.AddSingleton<ChooseLeadPicture>();
         services.AddSingleton<PlanModChange>();
         services.AddSingleton<ReadOptionPicks>();
         services.AddSingleton<PlanTurnOn>();

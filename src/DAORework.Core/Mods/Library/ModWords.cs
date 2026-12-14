@@ -22,6 +22,9 @@ public static partial class ModWords
     private static readonly string[] _pictures = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"];
     private static readonly string[] _readmes = [".txt", ".md"];
 
+    /// <summary>Gets the extensions a picture may have, as <c>.png</c>.</summary>
+    public static IReadOnlyList<string> PictureExtensions => _pictures;
+
     public static bool IsPicture(string relativePath) =>
         _pictures.Contains(Path.GetExtension(relativePath), StringComparer.OrdinalIgnoreCase);
 

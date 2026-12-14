@@ -39,6 +39,7 @@ public static class AppServices
         services.AddTransient<NewDownloadsViewModel>();
         services.AddTransient<DeployedModsViewModel>();
         services.AddTransient<ModPageViewModel>();
+        services.AddTransient<ModPictureChoiceViewModel>();
         services.AddTransient<LookFirstViewModel>();
         services.AddTransient<CopyRemoval>();
         services.AddTransient<KeepCopyViewModel>();

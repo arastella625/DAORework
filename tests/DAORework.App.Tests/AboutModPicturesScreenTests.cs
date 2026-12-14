@@ -1,6 +1,11 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using SkiaSharp;
 using Xunit;
@@ -48,7 +53,8 @@ public sealed class AboutModPicturesScreenTests : IDisposable
         Assert.Equal("Four braided styles for elves and humans, with a preview.", about.Mod!.Description);
         Assert.NotNull(about.Pictures.Lead);
         Assert.True(about.Pictures.Lead!.Size.Width <= 480);
-        Assert.Single(about.Pictures.More);
+        Assert.Equal(2, about.Pictures.More.Count); // Both that read, small under the lead, to pick the lead from.
+        Assert.True(about.Pictures.More[0].IsLead);
         Assert.Equal("1 picture couldn't be shown: 3-broken.png.", about.Pictures.Unreadable);
         Assert.Null(about.Byline); // A readme has no author to name.
     }
@@ -76,6 +82,59 @@ public sealed class AboutModPicturesScreenTests : IDisposable
         Assert.Equal(new Avalonia.Size(400, 300), about.Pictures.Lead!.Size);
         Assert.Empty(about.Pictures.More);
         Assert.Null(about.Pictures.Unreadable); // The first mod's broken picture isn't named on the second's page.
+    }
+
+    [AvaloniaFact]
+    public async Task AddingAPicture_LeadsThePage_AndPickingAnotherLeadsTheRow()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        var mine = MockUnixSupport.Path(@"C:\Users\Me\Pictures\my braids.png");
+        SaveDownload(_download, ("1-front.png", Picture(1600, 900, SKColors.SlateGray)), ("2-side.png", Picture(1200, 900, SKColors.DarkOliveGreen)));
+        _host.FileSystem.AddFile(mine, new MockFileData(Picture(1000, 1000, SKColors.Maroon)));
+        await viewModel.Library.ImportPathsAsync([_download], TestContext.Current.CancellationToken);
+        var (about, pictures) = (viewModel.ModsTab.Library.About, viewModel.ModsTab.ModPage.Pictures);
+        about.OpenCommand.Execute(viewModel.Library.Mods.Single());
+        await about.Pictures.ShowCommand.ExecutionTask!;
+
+        _host.Picker.Enqueue(mine);
+        await pictures.AddCommand.ExecuteAsync(about.Mod);
+        await about.Pictures.ShowCommand.ExecutionTask!;
+        ModsTabScenario.Show<AboutModPanel>(window);
+        Screenshots.Save(window, "about-this-mod-add-a-picture");
+
+        Assert.False(pictures.IsError, pictures.StatusMessage);
+        Assert.Equal(3, about.Pictures.More.Count);
+        Assert.StartsWith("pictures/", about.Mod!.Pictures[0], StringComparison.Ordinal);
+        Assert.Equal(new Avalonia.Size(480, 480), about.Pictures.Lead!.Size); // Yours, as the page's small copy.
+
+        var side = window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "ShowFirstButton" && Equals(b.DataContext, about.Pictures.More[2]));
+        side.Focus(NavigationMethod.Tab);
+        await pictures.ShowFirstCommand.ExecuteAsync(about.Pictures.More[2]);
+        await about.Pictures.ShowCommand.ExecutionTask!;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("2-side.png", viewModel.Library.Mods.Single().Pictures[0]); // The row and its card lead with it too.
+        Assert.True(about.Pictures.More.Single(p => p.Path == "2-side.png").IsLead);
+        var focused = Assert.IsType<Button>(TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement());
+        Assert.Equal(("ShowFirstButton", "2-side.png"), (focused.Name, ((ModPictureThumb)focused.DataContext!).Path)); // The focus stays with the pictures.
+
+        about.BackCommand.Execute(null);
+        Assert.Empty(pictures.StatusMessage); // What adding said stays with that mod.
+    }
+
+    [AvaloniaFact]
+    public async Task ALeadPictureThatWontShow_RingsNoOther_SoAnyCanBePicked()
+    {
+        var (_, viewModel) = await _scenario.OpenAsync();
+        SaveDownload(_download, ("1-broken.png", "not a picture"u8.ToArray()), ("2.png", Picture(400, 300, SKColors.Teal)), ("3.png", Picture(400, 300, SKColors.Tan)));
+        await viewModel.Library.ImportPathsAsync([_download], TestContext.Current.CancellationToken);
+        var about = viewModel.ModsTab.Library.About;
+
+        about.OpenCommand.Execute(viewModel.Library.Mods.Single());
+        await about.Pictures.ShowCommand.ExecutionTask!;
+
+        Assert.Equal(2, about.Pictures.More.Count);
+        Assert.DoesNotContain(about.Pictures.More, p => p.IsLead);
     }
 
     [AvaloniaFact]

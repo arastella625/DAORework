@@ -3,7 +3,6 @@
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
-             xmlns:imaging="using:Avalonia.Media.Imaging"
              x:Class="DAORework.App.Views.AboutModPanel"
              x:DataType="vm:ModsTabViewModel">
   <!-- About this mod (ADR-0050 §3, P2.10-05): the mod's own page, in place of the list. What the row used to unfold is under Details. -->
@@ -11,17 +10,44 @@
     <StackPanel Spacing="12">
       <Button Name="BackToModsButton" Content="Back to your mods" HorizontalAlignment="Left" Command="{Binding Library.About.BackCommand}" />
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20">
-        <!-- The mod's own lead picture (ADR-0049), or else a crest in the theme's colours, by kind. A screen reader passes over both. -->
-        <Border Name="AboutLeadPicture" Width="240" MaxHeight="240" VerticalAlignment="Top" CornerRadius="6" ClipToBounds="True"
-                IsVisible="{Binding Library.About.Pictures.HasPicture}" AutomationProperties.AccessibilityView="Raw">
-          <Image Source="{Binding Library.About.Pictures.Lead}" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
-        </Border>
-        <Panel Width="96" Height="96" VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !Library.About.Pictures.HasPicture}">
-          <PathIcon Width="96" Height="96" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
-          <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestOverride}" IsVisible="{Binding Library.About.IsOverride}" />
-          <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestAddIn}" IsVisible="{Binding Library.About.IsAddIn}" />
-          <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestProgram}" IsVisible="{Binding Library.About.RunsInGame}" />
-        </Panel>
+        <!-- The mod's own lead picture (ADR-0049), or else a crest in the theme's colours, by kind. A screen reader passes over both.
+             Under it, each picture small to pick the lead from, and Add a picture (§4), as the settled mock (M3) has them. -->
+        <StackPanel Width="240" Spacing="8" VerticalAlignment="Top">
+          <Border Name="AboutLeadPicture" MaxHeight="240" CornerRadius="6" ClipToBounds="True"
+                  IsVisible="{Binding Library.About.Pictures.HasPicture}" AutomationProperties.AccessibilityView="Raw">
+            <Image Source="{Binding Library.About.Pictures.Lead}" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
+          </Border>
+          <Panel Width="96" Height="96" HorizontalAlignment="Left" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !Library.About.Pictures.HasPicture}">
+            <PathIcon Width="96" Height="96" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
+            <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestOverride}" IsVisible="{Binding Library.About.IsOverride}" />
+            <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestAddIn}" IsVisible="{Binding Library.About.IsAddIn}" />
+            <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestProgram}" IsVisible="{Binding Library.About.RunsInGame}" />
+          </Panel>
+          <ItemsControl Name="AboutMorePictures" ItemsSource="{Binding Library.About.Pictures.More}" IsVisible="{Binding Library.About.Pictures.HasMore}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ModPictureThumb">
+                <Button Name="ShowFirstButton" Classes="picturePick" Classes.lead="{Binding IsLead}" Margin="0,0,6,6"
+                        AutomationProperties.Name="{Binding Name}" ToolTip.Tip="Show this picture first"
+                        Command="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).ModPage.Pictures.ShowFirstCommand}"
+                        CommandParameter="{Binding}">
+                  <Border Width="52" Height="36" CornerRadius="3" ClipToBounds="True">
+                    <Image Source="{Binding Picture}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+                  </Border>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Name="AddPictureButton" Content="Add a picture" HorizontalAlignment="Left" CommandParameter="{Binding Library.About.Mod}"
+                  ToolTip.Tip="Pick a picture of your own for this mod. DAORework keeps a copy; your file and your game are not changed."
+                  Command="{Binding ModPage.Pictures.AddCommand}" />
+          <TextBlock Name="AddPictureStatus" Classes="Status" Classes.Error="{Binding ModPage.Pictures.IsError}" Text="{Binding ModPage.Pictures.StatusMessage}"
+                     TextWrapping="Wrap" IsVisible="{Binding ModPage.Pictures.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
         <StackPanel Grid.Column="1" Spacing="6">
           <TextBlock Name="AboutTitle" Classes="PageTitle" TextWrapping="Wrap" Text="{Binding Library.About.Mod.Title, FallbackValue={x:Null}}" />
           <TextBlock Name="AboutKind" Classes="Secondary" Text="{Binding Library.About.Kind}" />
@@ -69,21 +95,6 @@
                   Command="{Binding Activation.DeactivateCommand}" />
         </StackPanel>
       </Grid>
-      <ItemsControl Name="AboutMorePictures" ItemsSource="{Binding Library.About.Pictures.More}" IsVisible="{Binding Library.About.Pictures.HasMore}"
-                    AutomationProperties.AccessibilityView="Raw">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <WrapPanel />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="imaging:Bitmap">
-            <Border Width="160" Height="100" Margin="0,0,8,8" CornerRadius="4" ClipToBounds="True">
-              <Image Source="{Binding}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
       <Expander Name="AboutDetails" Header="Details" IsExpanded="{Binding Library.About.ShowsDetails}" HorizontalAlignment="Stretch">
         <StackPanel Spacing="6">
           <TextBlock Classes="Mono Secondary" Text="{Binding Library.About.Mod.Details, FallbackValue={x:Null}}" TextWrapping="Wrap" />

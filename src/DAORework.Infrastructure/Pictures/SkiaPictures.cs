@@ -11,6 +11,10 @@ internal static class SkiaPictures
 {
     public const long MaxPixels = 100_000_000;
 
+    /// <summary>The formats a mod's pictures may be in (ADR-0049 §1), checked from the bytes, never the name.</summary>
+    public static readonly IReadOnlyCollection<SKEncodedImageFormat> ModFormats =
+        [SKEncodedImageFormat.Png, SKEncodedImageFormat.Jpeg, SKEncodedImageFormat.Webp, SKEncodedImageFormat.Gif, SKEncodedImageFormat.Bmp];
+
     /// <summary>Why a picture was refused, or null when it was decoded.</summary>
     public enum Refusal
     {
@@ -37,6 +41,21 @@ internal static class SkiaPictures
         var bitmap = SKBitmap.Decode(codec!, codec!.Info.WithColorType(SKColorType.Rgba8888).WithAlphaType(SKAlphaType.Unpremul));
         refusal = bitmap is null ? Refusal.Undecodable : null;
         return bitmap;
+    }
+
+    /// <summary>The picture as a PNG no longer than <paramref name="maxEdge"/>, or null with why it was refused.</summary>
+    public static byte[]? ShrinkToPng(byte[] bytes, IReadOnlyCollection<SKEncodedImageFormat> formats, int maxEdge, out Refusal? refusal)
+    {
+        using var picture = Decode(bytes, formats, out refusal, out _);
+        if (picture is null)
+        {
+            return null;
+        }
+
+        using var small = FitWithin(picture, maxEdge);
+        using var encoded = small.Encode(SKEncodedImageFormat.Png, 100);
+        refusal = encoded is null ? Refusal.Undecodable : null;
+        return encoded?.ToArray();
     }
 
     /// <summary>A copy no longer than <paramref name="maxEdge"/> on its long edge.</summary>
