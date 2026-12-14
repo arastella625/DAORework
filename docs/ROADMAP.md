@@ -821,8 +821,9 @@ before conflicts from the inside.
   *Part 1 (2026-12-03): words and pictures, schema 4 with the fill-in for mods already in the Library, and safe
   thumbnails on* About this mod *([screenshot](screenshots/p2.10-04/01-about-this-mod-pictures.png)). Part 2
   (2026-12-11):* Add a picture *and choosing the lead one, under the lead picture as the settled mock (M3) has them
-  ([screenshot](screenshots/p2.10-04/02-add-a-picture.png)). Still to come: keeping a `.dazip` download's extras once
-  [#337](https://github.com/arastella625/DAORework/pull/337), which carries #237, has merged.*
+  ([screenshot](screenshots/p2.10-04/02-add-a-picture.png)). Part 3 (2026-12-14): a wrapped `.dazip` download's
+  readmes and pictures are kept under `download/`, scanned with the mod and never deployed, with a fault-injection case
+  that kills the import at every write. Done.*
 - P2.10-05 *About this mod* (ADR-0050 §3): a page for each mod with its pictures, description, author, what it adds, its
   switch, its warnings and *Open the mod's page*; kind, files, *wins/loses* and Priority go under *Details*. A mod with
   no picture shows a crest drawn in the theme's colours.
