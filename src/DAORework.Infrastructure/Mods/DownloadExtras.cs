@@ -30,7 +30,7 @@ internal sealed class DownloadExtras
     public static DownloadExtras? Of(ModSource download, string dazip, DownloadExtras? outer)
     {
         var files = download.Files
-            .Where(f => !f.Equals(dazip, StringComparison.OrdinalIgnoreCase) && (ModWords.IsPicture(f) || ModWords.IsReadme(f)))
+            .Where(f => !f.Equals(dazip, StringComparison.OrdinalIgnoreCase) && (ModWords.IsPicture(f) || ModWords.IsReadme(f)) && WindowsFileNames.AreKept(f))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Layer[] layers = [.. outer?._layers ?? [], .. files.Count > 0 ? [new Layer(download, files)] : Array.Empty<Layer>()];
         return layers.Length == 0 ? null : new DownloadExtras(layers);

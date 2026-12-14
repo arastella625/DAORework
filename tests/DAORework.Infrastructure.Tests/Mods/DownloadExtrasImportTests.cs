@@ -44,6 +44,21 @@ public sealed class DownloadExtrasImportTests
     }
 
     [Fact]
+    public async Task AnExtraWithANameWindowsWouldChange_IsLeftOut_AndTheModIsStillAdded()
+    {
+        var download = Download("dog.zip", Zip(
+            ("dog.dazip", Dazip()),
+            ("shots./camp.png", "png"u8.ToArray()),
+            ("shots/camp.png", "the kept one"u8.ToArray()),
+            ("Source files /dog.psd", "psd"u8.ToArray())));
+
+        var entry = (await Library().ImportAsync(download)).Value.Entry;
+
+        Assert.Equal(["download/shots/camp.png"], entry.Pictures);
+        Assert.Equal("the kept one", _fileSystem.File.ReadAllText(ModPath(entry.Mod.Id, "download", "shots", "camp.png")));
+    }
+
+    [Fact]
     public async Task TheModsOwnWordsAndPictures_ComeFirst_AndAnExtraNeverLandsOnTheModsFile()
     {
         var dazip = Zip(

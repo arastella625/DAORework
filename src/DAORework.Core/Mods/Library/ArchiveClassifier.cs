@@ -17,9 +17,25 @@ public static class ArchiveClassifier
         var unsafePath = files.FirstOrDefault(f => !ModPath.IsSafe(f));
         if (unsafePath is not null)
         {
-            return Fail($"'{unsafePath}' isn't a safe name for a file in a mod: it would land outside the mod's folder, or Windows would change it.");
+            return Fail($"'{unsafePath}' would be written outside the mod's folder.");
         }
 
+        var shape = Shape(files);
+        if (shape.IsFailure)
+        {
+            return shape;
+        }
+
+        // Of a download that wraps a .dazip, only the .dazip is written as the mod; its extras are checked one by one.
+        IEnumerable<string> written = shape.Value.InnerDazip is { } dazip ? [dazip] : files;
+        var changed = written.FirstOrDefault(f => !WindowsFileNames.AreKept(f));
+        return changed is null
+            ? shape
+            : Fail($"'{changed}' has a name Windows would change. Ask the mod's author for a download without it.");
+    }
+
+    private static Result<ArchiveClassification> Shape(IReadOnlyList<string> files)
+    {
         if (IsAddInLayout(files))
         {
             return Result.Success(new ArchiveClassification(ArchiveShape.AddIn));

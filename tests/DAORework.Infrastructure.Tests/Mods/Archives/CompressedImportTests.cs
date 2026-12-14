@@ -69,8 +69,20 @@ public sealed class CompressedImportTests
         var result = await ImportAsync(name, bytes);
 
         Assert.Equal(DiagnosticCodes.ModImportInvalid, result.Error!.Code);
-        Assert.Contains("land outside the mod's folder", result.Error.Message, StringComparison.Ordinal);
+        Assert.Contains("would be written outside the mod's folder", result.Error.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(_fileSystem.AllFiles, f => f.EndsWith("escaped.dds", StringComparison.Ordinal));
+        Assert.False(_fileSystem.Directory.Exists(Library));
+    }
+
+    [Fact]
+    public async Task Import_TwoNamesForOneFileOnWindows_IsRefusedAndNothingIsWritten()
+    {
+        var bytes = TestArchives.SevenZip(("sub/a.dds", "first"), ("sub./a.dds", "second"));
+
+        var result = await ImportAsync("Twins.7z", bytes);
+
+        Assert.Equal(DiagnosticCodes.ModImportInvalid, result.Error!.Code);
+        Assert.Contains("has a name Windows would change", result.Error.Message, StringComparison.Ordinal);
         Assert.False(_fileSystem.Directory.Exists(Library));
     }
 
