@@ -12,7 +12,7 @@ namespace DAORework.Infrastructure.Mods;
 
 /// <summary>
 /// The library's import pipeline (ADR-0012, ROADMAP P2-07), shared by everything that adds a mod to the library: the
-/// source's shape is classified, a wrapped <c>.dazip</c> is unwrapped, the mod is named, its files are extracted into a
+/// source's shape is classified, a wrapped <c>.dazip</c> is unwrapped (its download's readmes and pictures kept beside it, ADR-0049 §2), the mod is named, its files are extracted into a
 /// <c>.tmp</c> folder, scanned by the user's antivirus (ADR-0018) and only then renamed into place, and its
 /// <c>mod.json</c> is written last. A detection deletes the <c>.tmp</c> folder, so nothing of the mod is kept. A
 /// source already in the library is found by its id and not imported again.
@@ -49,10 +49,11 @@ internal sealed class LibraryImporter
     public Task<Result<LibraryImport>> ImportAsync(ModSource source, ModOrigin origin, CancellationToken cancellationToken)
     {
         _unwrapper.ClearLeftovers();
-        return ImportAsync(source, origin, WrappedDazipUnwrapper.Start, cancellationToken);
+        return ImportAsync(source, origin, WrappedDazipUnwrapper.Start, extras: null, cancellationToken);
     }
 
-    private async Task<Result<LibraryImport>> ImportAsync(ModSource source, ModOrigin origin, WrappedDazipUnwrapper.Budget budget, CancellationToken cancellationToken)
+    // extras: the readmes and pictures of the download that wrapped this source, if any.
+    private async Task<Result<LibraryImport>> ImportAsync(ModSource source, ModOrigin origin, WrappedDazipUnwrapper.Budget budget, DownloadExtras? extras, CancellationToken cancellationToken)
     {
         var size = SizeCheck(source);
         if (size.IsFailure)
@@ -67,7 +68,7 @@ internal sealed class LibraryImporter
 
         if (shape.Shape == ArchiveShape.WrappedAddIn)
         {
-            return await ImportWrappedAsync(source, shape.InnerDazip!, origin, budget, cancellationToken);
+            return await ImportWrappedAsync(source, shape.InnerDazip!, origin, budget, extras ?? DownloadExtras.Of(source, shape.InnerDazip!), cancellationToken);
         }
 
         var described = await DescribeAsync(source, shape.Shape);
@@ -85,7 +86,8 @@ internal sealed class LibraryImporter
         }
 
         var (files, staging) = await ExtractAsync(source, id, cancellationToken);
-        var scan = await ScanAsync(files, staging, cancellationToken);
+        var kept = extras is null ? [] : await extras.CopyAsync(_fileSystem, staging, files, cancellationToken);
+        var scan = await ScanAsync([.. files.Select(f => (f.RelativePath, f.Kind == ModFileKind.Program)), .. kept.Select(k => (k, false))], staging, cancellationToken);
         if (scan.Status == MalwareScanStatus.ThreatFound)
         {
             _fileSystem.Directory.Delete(staging, recursive: true);
@@ -98,7 +100,8 @@ internal sealed class LibraryImporter
         _fileSystem.Directory.Move(staging, _fileSystem.Path.Combine(_root, id));
         var entry = await _words.WithWordsAsync(
             new LibraryEntry(new LibraryMod(id, name, kind, files, uid), source.Name, source.Sha256, _clock.GetUtcNow()) { Origin = origin, Scan = scan },
-            cancellationToken);
+            cancellationToken,
+            kept);
         await AtomicWrite.TextAsync(_fileSystem, MetadataPath(id), JsonSerializer.Serialize(entry, JsonDefaults.Options), cancellationToken);
         return Result.Success(new LibraryImport(entry, AlreadyInLibrary: false));
     }
@@ -153,7 +156,7 @@ internal sealed class LibraryImporter
     }
 
     /// <summary>Imports the <c>.dazip</c> a download wraps, within what is left of the import's budget.</summary>
-    private async Task<Result<LibraryImport>> ImportWrappedAsync(ModSource outer, string dazip, ModOrigin origin, WrappedDazipUnwrapper.Budget budget, CancellationToken cancellationToken)
+    private async Task<Result<LibraryImport>> ImportWrappedAsync(ModSource outer, string dazip, ModOrigin origin, WrappedDazipUnwrapper.Budget budget, DownloadExtras? extras, CancellationToken cancellationToken)
     {
         if (!(await _unwrapper.OpenAsync(outer, dazip, budget, cancellationToken)).TryGetValue(out var opened, out var error))
         {
@@ -161,7 +164,7 @@ internal sealed class LibraryImporter
         }
 
         using var inner = opened.Inner;
-        return await ImportAsync(inner, origin, opened.Left, cancellationToken);
+        return await ImportAsync(inner, origin, opened.Left, extras, cancellationToken);
     }
 
     private static async Task<string> ReadTextAsync(ModSource source, string file)
@@ -207,11 +210,12 @@ internal sealed class LibraryImporter
         return (files.OrderBy(f => f.RelativePath, StringComparer.Ordinal).ToList(), staging);
     }
 
-    private Task<MalwareScan> ScanAsync(List<LibraryModFile> files, string staging, CancellationToken cancellationToken) =>
+    /// <summary>Scans every file in <paramref name="staging"/>: the mod's own, and the download's extras kept beside it.</summary>
+    private Task<MalwareScan> ScanAsync(List<(string RelativePath, bool IsProgram)> files, string staging, CancellationToken cancellationToken) =>
         _scanner is null
             ? Task.FromResult(new MalwareScan(MalwareScanStatus.NotScanned, "No antivirus scan was set up."))
             : _scanner.ScanAsync(
-                files.Select(f => new ScanTarget(f.RelativePath, _fileSystem.Path.Combine(staging, f.RelativePath.Replace('/', _fileSystem.Path.DirectorySeparatorChar)), f.Kind == ModFileKind.Program)).ToList(),
+                files.Select(f => new ScanTarget(f.RelativePath, _fileSystem.Path.Combine(staging, f.RelativePath.Replace('/', _fileSystem.Path.DirectorySeparatorChar)), f.IsProgram)).ToList(),
                 cancellationToken);
 
     private string MetadataPath(string id) => _fileSystem.Path.Combine(_root, id + MetadataSuffix);

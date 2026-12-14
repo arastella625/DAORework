@@ -28,13 +28,24 @@ public static partial class ModWords
     public static bool IsPicture(string relativePath) =>
         _pictures.Contains(Path.GetExtension(relativePath), StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Whether <paramref name="relativePath"/> is a <c>.txt</c> or <c>.md</c> file, which may be a readme.</summary>
+    public static bool IsReadme(string relativePath) =>
+        _readmes.Contains(Path.GetExtension(relativePath), StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The mod's pictures, in the order of their paths.</summary>
     public static IReadOnlyList<string> Pictures(LibraryMod mod) => [.. Outside(mod).Where(IsPicture)];
 
     /// <summary>The mod's readme: one named like a readme or description first, then its first text file; null when it has none.</summary>
     public static string? Readme(LibraryMod mod)
     {
-        var texts = Outside(mod).Where(p => _readmes.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase)).ToList();
+        ArgumentNullException.ThrowIfNull(mod);
+        return Readme(Outside(mod));
+    }
+
+    /// <summary>Of <paramref name="relativePaths"/>, one named like a readme or description first, then the first text file; null when there is none.</summary>
+    public static string? Readme(IEnumerable<string> relativePaths)
+    {
+        var texts = relativePaths.Where(IsReadme).ToList();
         return texts.FirstOrDefault(p => ReadmeName().IsMatch(Path.GetFileNameWithoutExtension(p))) ?? texts.FirstOrDefault();
     }
 
