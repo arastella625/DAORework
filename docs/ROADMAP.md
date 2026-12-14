@@ -842,6 +842,9 @@ before conflicts from the inside.
   Find the problem mod *are steps in* Worth a look *on Home, at most three
   ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)).*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
+  *Part 1 done: the README's pictures are retaken from today's window tests, with two new ones for the guide and
+  *About this mod*. The website's and Nexus's are retaken too, in a pull request merged once v0.8.0 is published, so
+  they show what can be downloaded.*
 
 P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) runs in this release too. P2.9-06's runs by players
 from outside the project were moved to 1.0's gate on 2026-12-11.
