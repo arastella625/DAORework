@@ -32,7 +32,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   works for `DAORework.exe` and `dao.exe`).
 
 **What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. This README describes
-`main`, so a feature marked *from 0.8.0* isn't in the 0.7.0 download.
+`main`, so a feature marked *from 0.9.0* isn't in the 0.8.0 download.
 
 ## What it does
 
@@ -90,11 +90,13 @@ your antivirus scans every mod, downloads compared with the known official ones)
 follows what real use shows: several mods at once, the six-tab window, combining hair and head mods, moving from
 Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. Phase 2.8 (release 0.7.0) installs
 mods that run inside the game, such as DAO Lib, once you say you trust them, and 0.7.0 also brings what players
-asked for on 0.6.0: *Remove from Library* and options inside a mod. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
+asked for on 0.6.0: *Remove from Library* and options inside a mod. Phase 2.10 (release 0.8.0) makes the window
+calmer: one card on Home that says whether you can play, a page and pictures for each mod, what each mod adds to
+character creation, and a guide to your first game with mods. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
 Linux (there is no Linux download yet) and the file-format toolkit.
 
-**Being built now: 0.8.0.** A calmer window that shows what each mod gave you, with pictures, and a friendly guide to
-your first game with mods. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
+**Being built now: 0.9.0.** The window, made new on 0.8.0's foundation: its own frames, buttons and pictures, with
+motion you can turn off. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
 [roadmap page](https://daorework.dilly-world.net/roadmap).
 
 ## How it is built
@@ -151,7 +153,7 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
 | ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a background picture, on the Mods tab](docs/screenshots/readme/09-custom-look.png) |
 | **Themes:** four dark themes | **Your looks:** your own accent and background picture |
 | ![The guide on Home, at its Turn them on step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
-| **The guide** *(from 0.8.0)*: your first game with mods, one step at a time, and *Skip the guide* hides it | **About this mod** *(from 0.8.0)*: the pictures and words it came with, and a picture of your own if you like |
+| **The guide**: your first game with mods, one step at a time, and *Skip the guide* hides it | **About this mod**: the pictures and words it came with, and a picture of your own if you like |
 
 *Screenshots come from the automated window tests, with made-up mods.*
 

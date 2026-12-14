@@ -6,6 +6,8 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - YYYY-MM-DD
+
 ### Added
 - What a mod gives you in character creation (P2.10-03, [ADR-0050](docs/adr/0050-a-calmer-window.md) §4): a hair, face or colour mod's row says *Adds 12 hairstyles* or *Adds 3 faces and 8 colours*, the message after turning mods on says *Character creation has 48 more hairstyles*, and so does a combined `chargenmorphcfg.xml` under *Where mods overlap*. Mods are counted against the game's own copy in your install, read and never changed ([ADR-0025](docs/adr/0025-combining-chargenmorphcfg.md), amended), else against what their copies share. Where nothing can be counted, a row says *Adds to character creation*.
 
@@ -296,7 +298,8 @@ CLI does what it did before, with the fixes listed under *Fixed*.
 - Report JSON uses one consistent camelCase naming (P0-06).
 - The README tree and command list are correct again (P0-14).
 
-[Unreleased]: https://github.com/arastella625/DAORework/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/arastella625/DAORework/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/arastella625/DAORework/releases/tag/v0.8.0
 [0.7.0]: https://github.com/arastella625/DAORework/releases/tag/v0.7.0
 [0.6.0]: https://github.com/arastella625/DAORework/releases/tag/v0.6.0
 [0.5.0]: https://github.com/arastella625/DAORework/releases/tag/v0.5.0
