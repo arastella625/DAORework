@@ -12,7 +12,8 @@ namespace DAORework.Infrastructure.Mods;
 /// </summary>
 internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClassifier files)
 {
-    private const long MaxTextBytes = 1024 * 1024;
+    /// <summary>How big a manifest or readme may be before its words are not read.</summary>
+    public const long MaxTextBytes = 1024 * 1024;
 
     /// <summary>The entry with its words and pictures found, saved to <paramref name="metadata"/> when they hadn't been yet.</summary>
     public async Task<LibraryEntry> FillAsync(LibraryEntry entry, string metadata, CancellationToken cancellationToken)
@@ -22,7 +23,7 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
             return entry;
         }
 
-        var filled = await WithWordsAsync(entry, cancellationToken);
+        var filled = await WithWordsAsync(entry, [], cancellationToken);
         try
         {
             await AtomicWrite.TextAsync(fileSystem, metadata, JsonSerializer.Serialize(filled, JsonDefaults.Options), cancellationToken);
@@ -40,12 +41,12 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
     /// readmes and pictures kept beside the mod (<see cref="DownloadExtras"/>): their pictures follow the mod's own, and
     /// their readme gives the description when the mod has none of its own.
     /// </summary>
-    public async Task<LibraryEntry> WithWordsAsync(LibraryEntry entry, CancellationToken cancellationToken, IReadOnlyList<string>? extras = null)
+    public async Task<LibraryEntry> WithWordsAsync(LibraryEntry entry, IReadOnlyList<string> extras, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(extras);
         var mod = entry.Mod;
-        extras ??= [];
         AddInManifest? manifest = null;
-        if (mod.Kind == ModKind.AddIn && await TextAsync(mod, "Manifest.xml", extras, cancellationToken) is { } xml
+        if (mod.Kind == ModKind.AddIn && await TextAsync(mod, "Manifest.xml", [], cancellationToken) is { } xml
             && AddInManifest.Parse(xml).TryGetValue(out var parsed, out _))
         {
             manifest = parsed;

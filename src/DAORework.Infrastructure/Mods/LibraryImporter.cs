@@ -12,9 +12,9 @@ namespace DAORework.Infrastructure.Mods;
 
 /// <summary>
 /// The library's import pipeline (ADR-0012, ROADMAP P2-07), shared by everything that adds a mod to the library: the
-/// source's shape is classified, a wrapped <c>.dazip</c> is unwrapped (its download's readmes and pictures kept beside it, ADR-0049 §2), the mod is named, its files are extracted into a
-/// <c>.tmp</c> folder, scanned by the user's antivirus (ADR-0018) and only then renamed into place, and its
-/// <c>mod.json</c> is written last. A detection deletes the <c>.tmp</c> folder, so nothing of the mod is kept. A
+/// source's shape is classified, a wrapped <c>.dazip</c> is unwrapped (its download's readmes and pictures kept beside
+/// it, ADR-0049 §2), the mod is named, its files are extracted into a <c>.tmp</c> folder, scanned by the user's
+/// antivirus (ADR-0018) and only then renamed into place, and its <c>mod.json</c> is written last. A detection deletes the <c>.tmp</c> folder, so nothing of the mod is kept. A
 /// source already in the library is found by its id and not imported again.
 /// </summary>
 internal sealed class LibraryImporter
@@ -68,7 +68,7 @@ internal sealed class LibraryImporter
 
         if (shape.Shape == ArchiveShape.WrappedAddIn)
         {
-            return await ImportWrappedAsync(source, shape.InnerDazip!, origin, budget, extras ?? DownloadExtras.Of(source, shape.InnerDazip!), cancellationToken);
+            return await ImportWrappedAsync(source, shape.InnerDazip!, origin, budget, DownloadExtras.Of(source, shape.InnerDazip!, extras), cancellationToken);
         }
 
         var described = await DescribeAsync(source, shape.Shape);
@@ -100,8 +100,8 @@ internal sealed class LibraryImporter
         _fileSystem.Directory.Move(staging, _fileSystem.Path.Combine(_root, id));
         var entry = await _words.WithWordsAsync(
             new LibraryEntry(new LibraryMod(id, name, kind, files, uid), source.Name, source.Sha256, _clock.GetUtcNow()) { Origin = origin, Scan = scan },
-            cancellationToken,
-            kept);
+            kept,
+            cancellationToken);
         await AtomicWrite.TextAsync(_fileSystem, MetadataPath(id), JsonSerializer.Serialize(entry, JsonDefaults.Options), cancellationToken);
         return Result.Success(new LibraryImport(entry, AlreadyInLibrary: false));
     }

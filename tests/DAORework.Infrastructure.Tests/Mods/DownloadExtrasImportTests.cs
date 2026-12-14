@@ -6,6 +6,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Safety;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Mods.Archives;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -60,13 +61,54 @@ public sealed class DownloadExtrasImportTests
     }
 
     [Fact]
-    public async Task TheExtras_OfTheOutermostDownload_AreKept_WhenTheDazipIsWrappedTwice()
+    public async Task EveryLayersExtras_AreKept_TheOuterOnesFirst_AndAnOuterFileOfTheSameNameWins()
     {
-        var download = Download("dog.zip", Zip(("inner.zip.dazip", Zip(("dog.dazip", Dazip()), ("inner.png", "inner"u8.ToArray()))), ("outer.png", "outer"u8.ToArray())));
+        var inner = Zip(("dog.dazip", Dazip()), ("inner.png", "inner"u8.ToArray()), ("readme.txt", "Inner words."u8.ToArray()));
+        var download = Download("dog.zip", Zip(("inner.zip.dazip", inner), ("outer.png", "outer"u8.ToArray()), ("readme.txt", "Outer words."u8.ToArray())));
 
         var entry = (await Library().ImportAsync(download)).Value.Entry;
 
-        Assert.Equal(["download/outer.png"], entry.Pictures);
+        Assert.Equal(["download/outer.png", "download/inner.png"], entry.Pictures);
+        Assert.Equal("Outer words.", entry.Description);
+        Assert.Equal("Outer words.", _fileSystem.File.ReadAllText(ModPath(entry.Mod.Id, "download", "readme.txt")));
+    }
+
+    [Fact]
+    public async Task ASevenZipDownload_KeepsItsExtras_ReadOnce()
+    {
+        var download = Download("dog.7z", TestArchives.SevenZip(("dog.dazip", Dazip()), ("readme.txt", "From the 7z."u8.ToArray()), ("shot.png", "png"u8.ToArray())));
+
+        var entry = (await Library().ImportAsync(download)).Value.Entry;
+
+        Assert.Equal(["download/shot.png"], entry.Pictures);
+        Assert.Equal("From the 7z.", entry.Description);
+    }
+
+    [Fact]
+    public async Task AnExtraThatCantBeCopied_IsLeftOut_AndTheModIsStillAdded()
+    {
+        var blocked = Zip(("Manifest.xml", Encoding.UTF8.GetBytes(Manifest)), ("Contents/addins/Extra_Dog_Slot/dog.gda", "dog"u8.ToArray()), ("download", "a file"u8.ToArray()));
+        var damaged = Damaged(Zip(("dog.dazip", Dazip()), ("readme.txt", Encoding.UTF8.GetBytes(new string('w', 4_000))), ("shot.png", "png"u8.ToArray())), "readme.txt");
+
+        var whereAFolderGoes = await Library().ImportAsync(Download("blocked.zip", Zip(("dog.dazip", blocked), ("shot.png", "png"u8.ToArray()))));
+        var unreadable = (await Library().ImportAsync(Download("damaged.zip", damaged))).Value.Entry;
+
+        Assert.True(whereAFolderGoes.IsSuccess, whereAFolderGoes.Error?.Message);
+        Assert.Empty(whereAFolderGoes.Value.Entry.Pictures!);
+        Assert.Equal(["download/shot.png"], unreadable.Pictures);
+        Assert.False(_fileSystem.File.Exists(ModPath(unreadable.Mod.Id, "download", "readme.txt")));
+    }
+
+    [Fact]
+    public async Task AtMost50Extras_AreKept_AndAReadmeOver1MB_IsLeftOut()
+    {
+        var shots = Enumerable.Range(0, 60).Select(n => ($"shots/{n:D2}.png", "png"u8.ToArray()));
+        var download = Download("dog.zip", Zip([("dog.dazip", Dazip()), ("readme.txt", new byte[(1024 * 1024) + 1]), .. shots]));
+
+        var entry = (await Library().ImportAsync(download)).Value.Entry;
+
+        Assert.Equal(50, entry.Pictures!.Count);
+        Assert.False(_fileSystem.File.Exists(ModPath(entry.Mod.Id, "download", "readme.txt")));
     }
 
     [Fact]
@@ -89,6 +131,21 @@ public sealed class DownloadExtrasImportTests
 
     private IEnumerable<string> Kept(string id) =>
         _fileSystem.Directory.EnumerateFileSystemEntries(ModPath(id, "download")).Select(Path.GetFileName)!;
+
+    // The zip with one entry's stored bytes changed, so reading it fails its checksum.
+    private static byte[] Damaged(byte[] zip, string entry)
+    {
+        var name = Encoding.UTF8.GetBytes(entry);
+        var header = zip.AsSpan().IndexOf("PK\u0003\u0004"u8);
+        while (!zip.AsSpan(header + 30, name.Length).SequenceEqual(name))
+        {
+            header += 4 + zip.AsSpan(header + 4).IndexOf("PK\u0003\u0004"u8);
+        }
+
+        var data = header + 30 + name.Length + BitConverter.ToUInt16(zip, header + 28);
+        zip[data + 2] ^= 0xFF;
+        return zip;
+    }
 
     private static byte[] Dazip() => Zip(("Manifest.xml", Encoding.UTF8.GetBytes(Manifest)), ("Contents/addins/Extra_Dog_Slot/dog.gda", "dog"u8.ToArray()));
 

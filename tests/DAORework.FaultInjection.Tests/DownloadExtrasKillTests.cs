@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using DAORework.FaultInjection.Tests.Gate;
@@ -12,8 +11,6 @@ namespace DAORework.FaultInjection.Tests;
 /// </summary>
 public sealed class DownloadExtrasKillTests
 {
-    private static readonly DateTimeOffset _entryTime = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
-
     [Fact]
     public async Task AWrappedImport_KilledAtAnyWrite_LeavesNoHalfMod_AndAddingItAgainKeepsItsExtras()
     {
@@ -59,27 +56,10 @@ public sealed class DownloadExtrasKillTests
         return found;
     }
 
-    private static byte[] Download() => Zip(
-        ("dog.dazip", Zip(
+    private static byte[] Download() => GateFixtures.Zip(
+        ("dog.dazip", GateFixtures.Zip(
             ("Manifest.xml", Encoding.UTF8.GetBytes("<Manifest Type=\"AddIn\"><AddInsList><AddInItem UID=\"gate_dog\" Name=\"Gate Dog\" /></AddInsList></Manifest>")),
             ("Contents/addins/gate_dog/dog.gda", new byte[20_000]))),
         ("readme.txt", "Lets the dog come along."u8.ToArray()),
         ("shot.png", new byte[5_000]));
-
-    private static byte[] Zip(params (string Name, byte[] Content)[] entries)
-    {
-        using var buffer = new MemoryStream();
-        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            foreach (var (name, content) in entries)
-            {
-                var entry = zip.CreateEntry(name);
-                entry.LastWriteTime = _entryTime;
-                using var stream = entry.Open();
-                stream.Write(content);
-            }
-        }
-
-        return buffer.ToArray();
-    }
 }
