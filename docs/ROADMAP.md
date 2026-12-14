@@ -793,7 +793,8 @@ before conflicts from the inside.
 
 - P2.10-01 Decide it: this phase, the road to 1.0 changed, the roadmap page,
   [ADR-0049](adr/0049-pictures-and-words-a-mod-brings.md), [ADR-0050](adr/0050-a-calmer-window.md),
-  [ADR-0051](adr/0051-the-cozy-guide.md) and their words in [VOICE.md](VOICE.md).
+  [ADR-0051](adr/0051-the-cozy-guide.md) and their words in [VOICE.md](VOICE.md). *Done: the owner accepted the three
+  ADRs on 2026-11-15.*
 - P2.10-02 One headline and one next step on Home (ADR-0050 §1): one Core rule beside `NextMoves` decides both, from the
   readiness facts and the last check; the Ready card, *Almost there* and the next-step card become one card; the game is
   checked when the window opens and after each change. *Last change · Undo* stays. *Done, ahead of 0.7.0 while CI was
@@ -812,7 +813,7 @@ before conflicts from the inside.
   and the row, the message and the combined file's line say it ([screenshot](screenshots/p2.10-03/01-what-you-got.png)).
   Checked on the owner's install on 2026-12-11: the game's only copy is in `packages/core/data/misc.erf`, and no patch,
   add-in or DLC archive holds another. Its sections are the ones counted; `brow_stubble_colors` and `crew_cut_colors`
-  run alongside `hair_colors`, so a hair colour is counted once.*
+  run alongside `hair_colors`, so a hair colour is counted once. Done.*
 - P2.10-04 Pictures and words from the download (ADR-0049): the Library keeps a `.dazip`'s outer readme and pictures,
   shows the pictures a mod came with (never `.dds` or `.tga` textures), reads a description and author from an add-in's
   `Manifest.xml` or a readme's first paragraph, and makes small thumbnails safely. `mod.json` goes to schema 4, with a
@@ -830,7 +831,7 @@ before conflicts from the inside.
   *Built while CI was down (2026-11-23), before P2.10-04's pictures: `AboutModViewModel` and `AboutModPanel` on the
   Mods tab, reusing the row's switch, *Keep this one*, *Change options* (P2.6-85) and *Open the mod's page*; a crest
   per kind in `Shared.axaml` ([screenshot](screenshots/p2.10-05/01-about-this-mod.png)). Pictures, description and
-  author join it with P2.10-04.*
+  author join it with P2.10-04. Done.*
 - P2.10-06 A calmer Mods list (ADR-0050 §2 and §5): rows show a thumbnail, the name, what the mod adds and the switch;
   kind, *wins/loses* and Priority move under *Details* on *About this mod*, and only *Could break quests* stays on it. A
   *List | Cards* switch shows the same mods as picture cards. The message after turning several mods on is one line and
@@ -840,7 +841,7 @@ before conflicts from the inside.
   *([screenshot](screenshots/p2.10-06/02-where-mods-overlap.png)). Part 2: cards
   ([screenshot](screenshots/p2.10-06/04-cards.png)), remembered, with no ticking in them. Part 3:* New downloads *and*
   Find the problem mod *are steps in* Worth a look *on Home, at most three
-  ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)).*
+  ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)). Done.*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
   *Part 1 (2026-12-14): the README's pictures are retaken from today's window tests, with two new ones for the guide
   and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged once v0.8.0 is published,
@@ -856,7 +857,8 @@ textures or models; conflicts from the inside (0.10.0).
 **Exit gate:**
 - [ ] P2.10-01 to P2.10-07 and P2.9-03 are done.
 - [ ] Every changed screen has a headless screenshot at real scale (70 mods), and the owner has looked at each one in
-  the real window.
+  the real window. (The renders are done, with `real-scale-11` to `13` for pictures, cards and *About this mod*. The
+  screens to look at are listed in [0.8.0-draft.md](release/0.8.0-draft.md).)
 - [ ] Checked read-only against scratch copies of the owner's real downloads: the pictures shown are the mods'
   previews, not their textures, and the counts for the owner's hair and face mods match what the character creator
   shows.
@@ -883,7 +885,8 @@ keyboard and screen reader, files that every later version reads, and real playe
   first steps. An ADR comes first: what it shows, when it comes back, and its words in [VOICE.md](VOICE.md).
   *In 0.8.0 with Phase 2.10; its ADR is [ADR-0051](adr/0051-the-cozy-guide.md). Built on P2.10-02's Home while CI was down
   (2026-11-22): `CozyGuide` in Core reuses `FirstSteps`, the choice to close it is `GuideClosed` in the preferences,
-  and four drawings in `Shared.axaml` take the theme's colours ([screenshot](screenshots/p2.9-03/01-turn-them-on.png)).*
+  and four drawings in `Shared.axaml` take the theme's colours ([screenshot](screenshots/p2.9-03/01-turn-them-on.png)).
+  Done.*
 - P2.9-04 Keyboard and screen readers: every action can be reached and done by keyboard with a visible focus, and
   every control has a name a screen reader says. It starts with an audit of the window, recorded in `docs/testing/`,
   and ends with a run through Windows Narrator.

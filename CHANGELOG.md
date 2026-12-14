@@ -7,7 +7,7 @@ All notable changes to DAORework are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
-- What a mod gives you in character creation (P2.10-03, [ADR-0050](docs/adr/0050-a-calmer-window.md) §4): a hair, face or colour mod's row says *Adds 12 hairstyles* or *Adds 3 faces and 8 colours*, the message after turning mods on says *Character creation has 48 more hairstyles*, and so does a combined `chargenmorphcfg.xml` under *Combined files*. Mods are counted against the game's own copy in your install, read and never changed ([ADR-0025](docs/adr/0025-combining-chargenmorphcfg.md), amended), else against what their copies share. Where nothing can be counted, a row says *Adds to character creation*.
+- What a mod gives you in character creation (P2.10-03, [ADR-0050](docs/adr/0050-a-calmer-window.md) §4): a hair, face or colour mod's row says *Adds 12 hairstyles* or *Adds 3 faces and 8 colours*, the message after turning mods on says *Character creation has 48 more hairstyles*, and so does a combined `chargenmorphcfg.xml` under *Where mods overlap*. Mods are counted against the game's own copy in your install, read and never changed ([ADR-0025](docs/adr/0025-combining-chargenmorphcfg.md), amended), else against what their copies share. Where nothing can be counted, a row says *Adds to character creation*.
 
 - *Add a picture* on *About this mod* (P2.10-04, [ADR-0049](docs/adr/0049-pictures-and-words-a-mod-brings.md) §4): pick a picture of your own for any mod, and it shows first on its page, its row and its card. Under the large picture, each of the mod's pictures is small: click one to show it first. DAORework keeps its own copy, checked and scaled down, in the mod's Library folder. Your file is not changed, and the copy never goes into your game.
 - A download's readme and pictures are kept (P2.10-04, [ADR-0049](docs/adr/0049-pictures-and-words-a-mod-brings.md) §2): when a download wraps a `.dazip`, as most on Nexus Mods do, the screenshots and readme beside it are kept in the mod's Library folder (up to 50 of them), scanned with the mod. One that can't be read is left out, and the mod is still added. *About this mod* shows those pictures after the mod's own, and takes its description from that readme when the mod has none of its own. Nothing else in the download is kept, and none of it goes into your game. Mods already in your Library can't get back what was left out when they were added; *Add a picture* covers them.
@@ -24,6 +24,7 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Fixed
 - A download with a file name Windows would change, one ending in a dot or a space or named like a device (`NUL`, `COM1.png`), is refused when added, and says which file and what to do (#347). Before, two such names could reach one file, and adding failed with Windows' own message. A readme or picture beside a wrapped `.dazip` with such a name is left out instead, and mods already in your Library are unchanged.
+- A download that wraps a very large `.dazip` is unwrapped to a temporary file instead of into memory, within a size budget and a limit on how many times it is wrapped (#237). One over either limit says so and what to do, instead of *could not be imported*, and what an import that was stopped leaves behind is cleared at the next one.
 
 ## [0.7.0] - 2026-12-10
 
