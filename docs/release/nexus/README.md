@@ -39,16 +39,17 @@ in order, each with its line from [captions.txt](captions.txt). Replace the gall
 shows the window that can be downloaded. (Or use your own screenshots from a real install, which show Windows paths,
 real mod names and a real antivirus result.)
 
-Where the pictures come from (retaken for 0.6.0, all from the App tests with made-up mods):
-- `01` to `07`, `11` and `12` are copies of the README's pictures (`docs/screenshots/readme/`), mostly the real-scale
+Where the pictures come from (retaken for 0.8.0, all from the App tests with made-up mods):
+- `01` to `07` and `11` to `14` are copies of the README's pictures (`docs/screenshots/readme/`), mostly the real-scale
   library: `01-next-steps`, `02-library`, `05-adopt-plan`, `03-activate-plan`, `04-load-order`, `06-fixes`,
-  `07-rollback`, `10-combined-files` and `11-problem-search`. Copy them again when those are retaken.
+  `07-rollback`, `10-combined-files`, `11-problem-search`, `12-cozy-guide` and `13-about-this-mod`. Copy them again
+  when those are retaken.
 - `08-your-look.png` is the README's `09-custom-look.png`, unchanged since 0.4.0.
 - `09` and `10` are the App tests' `38-move-from-vortex` and `39-new-downloads` (`dotnet test
   tests/DAORework.App.Tests`, with `DAOREWORK_SCREENSHOT_DIR` set to a folder).
 - `00-cover.png` is [cover.html](cover.html) at 1920x1080 (headless Edge: `msedge --headless --window-size=1920,1080
   --screenshot=<file> <cover.html>`). It is still the one built from the 0.4.0 `01-home.png` and `02-mods.png`, since
-  its Home reads *Ready to play*; rebuilt from today's pictures it would read *Not checked yet*. Rebuild it when a
+  its Home reads *Ready to play*; rebuilt from today's pictures it would read *One thing first*. Rebuild it when a
   Home picture shows the game ready.
 
 They show the gilded-tome style (P2.5-28). If the window's look changes again, retake them as above.
