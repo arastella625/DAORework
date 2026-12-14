@@ -70,10 +70,7 @@ public static class PlanNotes
             notes.Add($"{PlanWords.Names(mods, nameOf)} {Verb(mods.Count, "holds", "hold")} programs, which a mod like this never installs.");
         }
 
-        if (plan.MissingRecordedFiles.Count > 0)
-        {
-            notes.Add(ModActivationPlanWarnings.Missing(plan.MissingRecordedFiles.Count));
-        }
+        notes.AddRange(Placed(plan));
 
         if (ModActivationPlanWarnings.Tidied(plan) is { } tidied)
         {
@@ -96,6 +93,23 @@ public static class PlanNotes
         if (plan.InstallOverrideProblem is { } unread)
         {
             notes.Add(unread);
+        }
+
+        return notes;
+    }
+
+    /// <summary>Files DAORework placed that are gone, and those the player changed that stay as they are.</summary>
+    private static List<string> Placed(ModActivationPlan plan)
+    {
+        var notes = new List<string>();
+        if (plan.MissingRecordedFiles.Count > 0)
+        {
+            notes.Add(ModActivationPlanWarnings.Missing(plan.MissingRecordedFiles.Count));
+        }
+
+        if (plan.LeftAsChanged.Count > 0)
+        {
+            notes.Add(ModActivationPlanWarnings.LeftAsChanged(plan.LeftAsChanged.Count));
         }
 
         return notes;

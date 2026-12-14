@@ -49,8 +49,7 @@ public static class ModActivationPlanWarnings
 
         if (plan.LeftAsChanged.Count > 0)
         {
-            var one = plan.LeftAsChanged.Count == 1;
-            warnings.Add($"{Files(plan.LeftAsChanged.Count)} DAORework placed {(one ? "was" : "were")} changed afterwards, so {(one ? "it's" : "they're")} left as {(one ? "it is" : "they are")}.");
+            warnings.Add(LeftAsChanged(plan.LeftAsChanged.Count));
         }
 
         if (Tidied(plan) is { } tidied)
@@ -71,6 +70,11 @@ public static class ModActivationPlanWarnings
         var count = plan.Operations.Count(o => o.Action == PlanAction.Delete && staying.Contains(o.ModId) && NonModFiles.Is(o.TargetPath));
         return count == 0 ? null : $"Takes {Files(count)} that {(count == 1 ? "means" : "mean")} nothing to the game, such as readmes, out of your game. Your Library keeps {(count == 1 ? "it" : "them")}.";
     }
+
+    /// <summary>Files the player changed that stay as they are, since their mods stay on (ADR-0012, amended).</summary>
+    internal static string LeftAsChanged(int count) => count == 1
+        ? "1 file DAORework placed was changed afterwards, so it's left as it is. Show details names it."
+        : $"{Files(count)} DAORework placed were changed afterwards, so they're left as they are. Show details names them.";
 
     internal static string Missing(int count) =>
         $"{Files(count)} DAORework placed earlier {(count == 1 ? "is" : "are")} missing; any still needed are copied again.";
