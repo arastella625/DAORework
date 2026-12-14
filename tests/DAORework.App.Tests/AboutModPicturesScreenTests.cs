@@ -1,10 +1,10 @@
 using System.IO.Abstractions.TestingHelpers;
-using System.IO.Compression;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using DAORework.App.Tests.Fakes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using SkiaSharp;
@@ -152,32 +152,7 @@ public sealed class AboutModPicturesScreenTests : IDisposable
         Assert.Null(about.Mod!.Description);
     }
 
-    private static byte[] Picture(int width, int height, SKColor color)
-    {
-        using var bitmap = new SKBitmap(width, height);
-        using (var canvas = new SKCanvas(bitmap))
-        {
-            canvas.Clear(color);
-            using var paint = new SKPaint { Color = SKColors.Wheat };
-            canvas.DrawCircle(width / 2f, height / 2f, height / 3f, paint);
-        }
+    private void SaveDownload(string path, params (string Name, byte[] Content)[] files) => MadeUpDownloads.Save(_host.FileSystem, path, files);
 
-        using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-        return data.ToArray();
-    }
-
-    private void SaveDownload(string path, params (string Name, byte[] Content)[] files)
-    {
-        using var buffer = new MemoryStream();
-        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            foreach (var (name, content) in files)
-            {
-                using var entry = zip.CreateEntry(name).Open();
-                entry.Write(content);
-            }
-        }
-
-        _host.FileSystem.AddFile(path, new MockFileData(buffer.ToArray()));
-    }
+    private static byte[] Picture(int width, int height, SKColor color) => MadeUpDownloads.Picture(width, height, color);
 }

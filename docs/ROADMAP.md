@@ -830,7 +830,7 @@ before conflicts from the inside.
   *Built while CI was down (2026-11-23), before P2.10-04's pictures: `AboutModViewModel` and `AboutModPanel` on the
   Mods tab, reusing the row's switch, *Keep this one*, *Change options* (P2.6-85) and *Open the mod's page*; a crest
   per kind in `Shared.axaml` ([screenshot](screenshots/p2.10-05/01-about-this-mod.png)). Pictures, description and
-  author join it with P2.10-04.*
+  author join it with P2.10-04. Done.*
 - P2.10-06 A calmer Mods list (ADR-0050 §2 and §5): rows show a thumbnail, the name, what the mod adds and the switch;
   kind, *wins/loses* and Priority move under *Details* on *About this mod*, and only *Could break quests* stays on it. A
   *List | Cards* switch shows the same mods as picture cards. The message after turning several mods on is one line and
@@ -840,7 +840,7 @@ before conflicts from the inside.
   *([screenshot](screenshots/p2.10-06/02-where-mods-overlap.png)). Part 2: cards
   ([screenshot](screenshots/p2.10-06/04-cards.png)), remembered, with no ticking in them. Part 3:* New downloads *and*
   Find the problem mod *are steps in* Worth a look *on Home, at most three
-  ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)).*
+  ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)). Done.*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
   *Part 1 (2026-12-14): the README's pictures are retaken from today's window tests, with two new ones for the guide
   and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged once v0.8.0 is published,
@@ -856,7 +856,8 @@ textures or models; conflicts from the inside (0.10.0).
 **Exit gate:**
 - [ ] P2.10-01 to P2.10-07 and P2.9-03 are done.
 - [ ] Every changed screen has a headless screenshot at real scale (70 mods), and the owner has looked at each one in
-  the real window.
+  the real window. *(The renders are done, with `real-scale-11` to `13` for pictures, cards and* About this mod *; the
+  screens to look at are listed in [0.8.0-draft.md](release/0.8.0-draft.md).)*
 - [ ] Checked read-only against scratch copies of the owner's real downloads: the pictures shown are the mods'
   previews, not their textures, and the counts for the owner's hair and face mods match what the character creator
   shows.
