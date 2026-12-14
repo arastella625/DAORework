@@ -23,7 +23,7 @@ All notable changes to DAORework are recorded here. The format follows
 - *Combined files* is now *Where mods overlap* (P2.10-06, [ADR-0050](docs/adr/0050-a-calmer-window.md) §5): what could break quests comes first, then what DAORework combines so both work, and whatever can't hurt is one line with *Show*.
 
 ### Fixed
-- A game texture that a texture tool saved as a picture, such as `##0x5f4d60ae!0x1814cd01_txtr_1024x1024.png`, is no longer shown as a mod's picture (#356). Mods already in your Library leave it out too.
+- A texture saved as a picture, named as the game names its textures (`hf_har_ha6_0d.png`) or as The Sims 2's tools do (`##0x5f4d60ae!0x1814cd01_txtr_1024x1024.png`), is no longer shown as a mod's picture (#356). Mods already in your Library leave it out too.
 - A download with a file name Windows would change, one ending in a dot or a space or named like a device (`NUL`, `COM1.png`), is refused when added, and says which file and what to do (#347). Before, two such names could reach one file, and adding failed with Windows' own message. A readme or picture beside a wrapped `.dazip` with such a name is left out instead, and mods already in your Library are unchanged.
 
 ## [0.7.0] - 2026-12-10

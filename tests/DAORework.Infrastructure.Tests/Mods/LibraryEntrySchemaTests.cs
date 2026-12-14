@@ -158,7 +158,7 @@ public sealed class LibraryEntrySchemaTests
     }
 
     [Fact]
-    public async Task List_PicturesFoundBefore356_LeaveOutATextureSavedAsAPicture()
+    public async Task List_PicturesSavedWithATexture_LeaveItOutAndKeepTheFile()
     {
         var path = MockUnixSupport.Path(@"C:\Users\Me\Downloads\Hair.zip");
         _fileSystem.AddFile(path, new MockFileData(ZipOf(("hair.mmh", "model"), ("preview.jpg", "jpg"))));
