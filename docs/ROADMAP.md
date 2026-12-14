@@ -36,7 +36,7 @@ The phases below still run in order, but in this order from here, each a release
 |---|---|---|
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
-| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with *See what it adds* on a mod and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
+| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
 | 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
@@ -773,8 +773,10 @@ these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
 
 ## Phase 2.10: Makes sense
 
-**Status: in progress, for 0.8.0** ([the road to 1.0](#the-road-to-10)). Added 2026-11-15.
-It runs before Phase 2.9's remaining tasks and keeps its number, as Phase 2.8 did.
+**Status: released in `v0.8.0` on 2026-12-14, with two gate items carried forward** ([the road to
+1.0](#the-road-to-10)): the owner's look at every changed screen in the real window, and the hairstyle counts compared
+with the character creator. Both go to 1.0's gate. Added 2026-11-15. It ran before Phase 2.9's remaining tasks and kept
+its number, as Phase 2.8 did.
 
 **Why:** on 2026-11-15 the owner said the window "isn't much for people yet", and that turning on character-creation
 mods feels like nothing happens. The README's own screenshots show why: the window explains how DAORework works
@@ -844,12 +846,12 @@ before conflicts from the inside.
   ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)). Done.*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
   *Part 1 (2026-12-14): the README's pictures are retaken from today's window tests, with two new ones for the guide
-  and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged once v0.8.0 is published,
-  so they show what can be downloaded.*
+  and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged when v0.8.0 was published
+  (#350), so they show what can be downloaded.*
   *Part 2 (2026-12-14): the website's and the Nexus page's pictures, the two new ones and a cover rebuilt from today's
   Home. Done.*
 
-P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) runs in this release too. P2.9-06's runs by players
+P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) shipped in this release too. P2.9-06's runs by players
 from outside the project were moved to 1.0's gate on 2026-12-11.
 
 **Not in this phase:** fetching anything from Nexus Mods or any other site (still no network access, SDD §12);
@@ -857,22 +859,24 @@ pictures in the repository or the release that come from a mod; showing mods the
 textures or models; conflicts from the inside (0.10.0).
 
 **Exit gate:**
-- [ ] P2.10-01 to P2.10-07 and P2.9-03 are done.
+- [x] P2.10-01 to P2.10-07 and P2.9-03 are done.
 - [ ] Every changed screen has a headless screenshot at real scale (70 mods), and the owner has looked at each one in
   the real window. (The renders are done, with `real-scale-11` to `13` for pictures, cards and *About this mod*. The
-  screens to look at are listed in [0.8.0-draft.md](release/0.8.0-draft.md).)
+  screens to look at are listed in [0.8.0-draft.md](release/0.8.0-draft.md).) *Partly: the owner tried a trial build
+  of `main` on their own mods on 2026-12-14 and chose to release that day, before looking at every listed screen.*
 - [ ] Checked read-only against scratch copies of the owner's real downloads: the pictures shown are the mods'
   previews, not their textures, and the counts for the owner's hair and face mods match what the character creator
-  shows.
-- [ ] Released as `v0.8.0`, with the roadmap page's card moved to *Out now*.
+  shows. *Pictures: passed on a scratch copy of the owner's Library once #357 left out two textures. Counts: read from
+  the owner's files, but not yet compared with the character creator.*
+- [x] Released as `v0.8.0`, with the roadmap page's card moved to *Out now*.
 
 ---
 
 ## Phase 2.9: Ready for 1.0
 
-**Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03, which runs in
-0.8.0 with Phase 2.10, and P2.9-06, whose request is out and whose runs are checked at 1.0. Added 2026-11-11; moved from
-0.9.0 on 2026-12-09.
+**Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03, which shipped in
+`v0.8.0` with Phase 2.10, and P2.9-06, whose request is out and whose runs are checked at 1.0. Added 2026-11-11; moved
+from 0.9.0 on 2026-12-09.
 
 **Goal:** what 1.0 promises that no earlier phase covers: a guide for a first game with mods, a window usable by
 keyboard and screen reader, files that every later version reads, and real players on every Windows copy.
@@ -906,7 +910,7 @@ keyboard and screen reader, files that every later version reads, and real playe
 **Not in this phase:** Linux (Phase 2.7), `nxm://` links, translations, and anything after 1.0.
 
 **Exit gate (1.0):**
-- [ ] The exit gates of Phases 2.6 and 2.8 are met, with nothing carried forward again.
+- [ ] The exit gates of Phases 2.6, 2.8 and 2.10 are met, with nothing carried forward again.
 - [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06. P3-06 too, if ADR-0035 is
   accepted.
 - [ ] Steam, GOG and EA App copies each have a real run recorded in `docs/testing/`, and at least two players from
