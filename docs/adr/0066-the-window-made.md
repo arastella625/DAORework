@@ -25,8 +25,8 @@ The mock (`art/mock/`) is the picture to build from. Where it and an ADR differ,
 
 ## Decision
 1. **The header** is 104 tall, with the look's backdrop behind it: the profile on the left, *Play* on the right.
-   *New profile…* is the profile menu's last entry, opening a small sheet, as ADR-0026 §1 already said. The tabs under
-   it have an emblem and a word each.
+   *New profile…* is the profile menu's last entry, opening a small sheet, as ADR-0026 §1 already said. The tabs
+   under it have an emblem and a word each.
 2. **Home.**
    - The headline's mark is 96, with its clips and loops; *Welcome*'s is 128. All of them keep to ADR-0057 §6's 400 KB.
    - Pressing *Play* fills the window for 2.6 seconds, as the doors swing open. A click or any key skips it. With

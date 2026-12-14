@@ -81,7 +81,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - *List | Cards*, *About this mod*, *Where mods overlap* (crossed banners), *Arrange* as banners on a rail, search and
   sort, the preview sheet, and the four pictures for empty places.
 - Room for *Set ▾*, saved sets' switcher, after 1.0.
-- Runs before P2.10-06 builds the calmer list, so it's built once.
+- P2.10-06 built the calmer list in 0.8.0; M3 settles how Mods redraws it (P2.11-07 to P2.11-12).
 - **Settles**: now that rows have pictures, do they still open in place, or as a sheet? *Arrange* as banners?
 
 **Done (2026-12-09)**, on the same page:

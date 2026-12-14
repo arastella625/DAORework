@@ -23,9 +23,9 @@ notes are also inside every file as the text `READ ME`.
 To render and export everything at once, close Blender and run `export_all.py` from a terminal (the line in the table).
 
 ## What the pieces are for
-A medieval touch, not a new art style. The window should still feel calm (0.8.0 is the "makes sense" release), and
-the words and buttons stay the main thing. An ornament earns its place if it makes the window feel like a well-kept
-book or a smith's work, and nobody has to look at it to use the app.
+A medieval touch, not a new art style. The window should still feel calm (the calm of 0.8.0, the "makes sense" release,
+carries into 0.9.0), and the words and buttons stay the main thing. An ornament earns its place if it makes the window
+feel like a well-kept book or a smith's work, and nobody has to look at it to use the app.
 
 ## Rules that keep the art usable
 - **Stay grey.** The app paints each theme's colour over the shape (gold in Witch of the Wilds, bronze in Blood and
@@ -141,9 +141,9 @@ and stops if a drawing is over):
   (cord a pixel or two wide needs 3 steps a span, no bevel steps): the audit holds Pictures to 4,000 triangles.
 - Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
   made from another worktree keeps that worktree's path.
-- Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The Hall's
-  lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by empties:
-  edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is
+- Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The
+  Hall's lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by
+  empties: edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is
   *wall_mesh()* in *build_hall.py*: the seed there gives another hand-laid wall.
 - The band's motif and studs repeat with an *Array* modifier: edit the first tile on the left and the other eight
   follow. The leather grain repeats exactly every 4 units, so the render tiles with no seam. Keep the frame 4 wide.

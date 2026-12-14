@@ -117,7 +117,7 @@ grain reads as wood, though it's still more wavy than real oak; a straighter gra
 - Edges polished bright where hands would hold them (an edge mask from the Bevel node or Pointiness).
 - Grime darkening the grooves and around rivets (ambient occlusion).
 - One honest flaw each: a nick in the shield rim, a darned patch on the banner, one rivet replaced with a newer one.
-- Keep it gentle: 0.8.0 is the calm release, so a well-kept heirloom, not a battlefield wreck.
+- Keep it gentle: the calm of 0.8.0 carries into 0.9.0, so a well-kept heirloom, not a battlefield wreck.
 
 **Done on the Shield (2026-11-16)**, sheet in `renders/pass4-sheet.png` (Pass 3, then Pass 4 big and small) and a
 close look in `renders/pass4-closeup.png`. Every node this pass added has "(Pass 4)" in its label.

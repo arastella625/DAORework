@@ -44,8 +44,9 @@ sys.path.insert(0, HERE)  # Blender doesn't look beside the script it runs
 sys.dont_write_bytecode = True
 import grey_png  # noqa: E402 (it's found by the line above)
 RENDERS, EXPORT = os.path.join(HERE, "renders"), os.path.join(HERE, "export")
-PIECES = (("clasp.blend", "render_corners.py"), ("band.blend", "render_band.py"), ("marks.blend", "render_all_marks.py"),
-          ("marks.blend", "render_clips.py"), ("marks.blend", "render_crest.py"),
+PIECES = (("clasp.blend", "render_corners.py"), ("band.blend", "render_band.py"),
+          ("marks.blend", "render_all_marks.py"), ("marks.blend", "render_clips.py"),
+          ("marks.blend", "render_crest.py"),
           ("atmosphere.blend", "render_backdrops.py"), ("frames.blend", "render_frames.py"))
 
 CLASP, BAND = (34,), (80,)  # where they show, in device-independent pixels

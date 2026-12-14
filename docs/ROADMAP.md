@@ -892,9 +892,11 @@ anything is built.
   `src/DAORework.App/Assets/Ornaments/` with a manifest, and a test holds every mask grey with alpha, with its 1x and 2x
   pair. A `TintedMask` control draws a mask with hard light over a theme token (a spike first: Avalonia has no
   hard-light blend built in). The headline marks and the crests are drawn with it. The export's bad render it waited for
-  is fixed (#264, carried by #326).
-- P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), the window kit's ADR (from
-  Art Passes 29 to 31), and ADR-0056, ADR-0057, ADR-0058 and ADR-0065 accepted.
+  is fixed (first in [#264](https://github.com/arastella625/DAORework/pull/264); it reached `main` with
+  [#367](https://github.com/arastella625/DAORework/pull/367)).
+- P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), is accepted
+  (2026-12-09); then [ADR-0067](adr/0067-the-window-kit.md), the window kit (from Art Passes 29 to 31), and ADR-0056,
+  ADR-0057, ADR-0058 and ADR-0065 accepted.
 - P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
   that reads Windows' animation setting, and the still while the window is in the background.
 - P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim
@@ -918,7 +920,7 @@ the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
 anything past 1.0 the mock only makes room for (M9).
 
 **Exit gate:**
-- [ ] P2.11-01 to P2.11-17 are done, and every screen matches the mock the owner settled.
+- [ ] P2.10-08 and P2.11-01 to P2.11-17 are done, and every screen matches the mock the owner settled.
 - [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
 - [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
 
