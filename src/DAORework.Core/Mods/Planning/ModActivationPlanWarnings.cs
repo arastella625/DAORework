@@ -47,6 +47,12 @@ public static class ModActivationPlanWarnings
             warnings.Add(Missing(plan.MissingRecordedFiles.Count));
         }
 
+        if (plan.LeftAsChanged.Count > 0)
+        {
+            var one = plan.LeftAsChanged.Count == 1;
+            warnings.Add($"{Files(plan.LeftAsChanged.Count)} DAORework placed {(one ? "was" : "were")} changed afterwards, so {(one ? "it's" : "they're")} left as {(one ? "it is" : "they are")}.");
+        }
+
         if (Tidied(plan) is { } tidied)
         {
             warnings.Add(tidied);

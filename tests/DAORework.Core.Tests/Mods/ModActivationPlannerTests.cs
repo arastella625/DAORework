@@ -60,6 +60,23 @@ public sealed class ModActivationPlannerTests
     }
 
     [Fact]
+    public void Plan_FileTheUserChanged_OfAModThatStaysAsItIs_IsLeftAndDoesNotBlockTurningOnAnother()
+    {
+        // A player's report: two changed add-in files stopped an unrelated override mod from being turned on.
+        _disk[HairPath] = "edited";
+
+        var plan = Plan(Record(new RecordedFile(HairPath, "h1", "hair")), Mods.Override("hair", "hair.dds#h1"), Mods.Override("eyes", "eyes.dds#e1"));
+
+        Assert.False(plan.IsBlocked);
+        var copy = Assert.Single(plan.Operations);
+        Assert.Equal(PlanAction.Copy, copy.Action);
+        Assert.Equal("eyes", copy.ModId);
+        Assert.Equal([HairPath], plan.LeftAsChanged);
+        Assert.Equal("h1", plan.NextRecord.Files.Single(f => f.TargetPath == HairPath).Sha256); // Still DAORework's, so it stays changed.
+        Assert.Contains("1 file DAORework placed was changed afterwards, so it's left as it is.", ModActivationPlanWarnings.For(plan, id => id));
+    }
+
+    [Fact]
     public void Plan_RecordedFileAlreadyHoldingTheWantedContent_CountsAsUnchanged()
     {
         _disk[HairPath] = "h2";

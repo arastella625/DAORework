@@ -56,6 +56,9 @@ The game reads two kinds of mod, both under the documents folder (`Documents\Bio
   a managed one, it is reported as a conflict the game will resolve on its own. *(Amended 2026-11-05, P2.6-20: only for
   a mod the change adds, and not when the file has the same content, since then nothing depends on which copy the game
   picks. On a real run all 551 files warned about were the same as Vortex's copies.)* *(Amended again 2026-11-05: a file with the same content is taken over when the mod is turned on, [ADR-0037](0037-a-mod-is-one-thing.md).)*
+  *(Amended 2026-12-14, after a player's report on 0.7.0: a recorded file that has since changed stops only a plan that
+  would replace or remove it. One of a mod the plan leaves as it is, with nothing new to put there, stays as the player
+  has it and is named in the preview, as [ADR-0062](0062-a-files-hash-is-remembered.md)'s check already allows.)*
 - The record is written last, atomically, after the applied changes are verified (P2-05). A crash before that point
   is handled by the journal, not the record.
 
