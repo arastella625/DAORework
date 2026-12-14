@@ -773,7 +773,7 @@ these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
 
 ## Phase 2.10: Makes sense
 
-**Status: in progress, for 0.8.0** ([the road to 1.0](#the-road-to-10)). Added 2026-11-15.
+**Status: released in `v0.8.0` on 2026-12-14** ([the road to 1.0](#the-road-to-10)). Added 2026-11-15.
 It runs before Phase 2.9's remaining tasks and keeps its number, as Phase 2.8 did.
 
 **Why:** on 2026-11-15 the owner said the window "isn't much for people yet", and that turning on character-creation
@@ -844,8 +844,8 @@ before conflicts from the inside.
   ([screenshot](screenshots/p2.10-06/05-worth-a-look.png)). Done.*
 - P2.10-07 Release pictures: the README, website and Nexus pictures retaken, as P2.5-28 did.
   *Part 1 (2026-12-14): the README's pictures are retaken from today's window tests, with two new ones for the guide
-  and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged once v0.8.0 is published,
-  so they show what can be downloaded.*
+  and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged when v0.8.0 was published
+  (#350), so they show what can be downloaded.*
   *Part 2 (2026-12-14): the website's and the Nexus page's pictures, the two new ones and a cover rebuilt from today's
   Home. Done.*
 
@@ -857,14 +857,16 @@ pictures in the repository or the release that come from a mod; showing mods the
 textures or models; conflicts from the inside (0.10.0).
 
 **Exit gate:**
-- [ ] P2.10-01 to P2.10-07 and P2.9-03 are done.
+- [x] P2.10-01 to P2.10-07 and P2.9-03 are done.
 - [ ] Every changed screen has a headless screenshot at real scale (70 mods), and the owner has looked at each one in
   the real window. (The renders are done, with `real-scale-11` to `13` for pictures, cards and *About this mod*. The
-  screens to look at are listed in [0.8.0-draft.md](release/0.8.0-draft.md).)
+  screens to look at are listed in [0.8.0-draft.md](release/0.8.0-draft.md).) *Partly: the owner tried a trial build
+  of `main` on their own mods on 2026-12-14 and chose to release that day, before looking at every listed screen.*
 - [ ] Checked read-only against scratch copies of the owner's real downloads: the pictures shown are the mods'
   previews, not their textures, and the counts for the owner's hair and face mods match what the character creator
-  shows.
-- [ ] Released as `v0.8.0`, with the roadmap page's card moved to *Out now*.
+  shows. *Pictures: passed on a scratch copy of the owner's Library once #357 left out two textures. Counts: read from
+  the owner's files, but not yet compared with the character creator.*
+- [x] Released as `v0.8.0`, with the roadmap page's card moved to *Out now*.
 
 ---
 
