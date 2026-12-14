@@ -1,5 +1,6 @@
 using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Headless.XUnit;
+using DAORework.App.Tests.Fakes;
 using DAORework.App.Views;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
@@ -30,8 +31,8 @@ public sealed class ChargenMorphScreenTests : IDisposable
     public async Task TwoHairMods_Activated_DeployOneCombinedFile_AndDeactivatingOneTakesItAway()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_long")), ("hm_har_long_0.mmh", "mesh"));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Short Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_short")), ("hm_har_short_0.mmh", "mesh"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_long")), ("hm_har_long_0.mmh", "mesh"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Short Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_short")), ("hm_har_short_0.mmh", "mesh"));
         var activation = viewModel.ModsTab.Activation;
         viewModel.ModsTab.Selection.SelectAllCommand.Execute(null);
 
@@ -66,8 +67,8 @@ public sealed class ChargenMorphScreenTests : IDisposable
     {
         // Found in a real run: falling back to the last copy installed the broken one, which the game cannot read.
         var (_, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_long")));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Short Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_short")));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_long")));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Short Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_short")));
         await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Zany Hair.zip"), (GamePaths.ChargenMorphFileName, "<morph_config><hairs>"));
         var activation = viewModel.ModsTab.Activation;
         viewModel.ModsTab.Selection.SelectAllCommand.Execute(null);
@@ -90,8 +91,8 @@ public sealed class ChargenMorphScreenTests : IDisposable
     public async Task TwoModsInstalledByHand_AdoptedTogether_AreCombined()
     {
         var overrideFolder = GamePaths.OverrideDirectory(_scenario.DocumentsDirectory);
-        _host.FileSystem.AddFile(Path.Combine(overrideFolder, "Long Hair", GamePaths.ChargenMorphFileName), new MockFileData(Morph("hm_har_long")));
-        _host.FileSystem.AddFile(Path.Combine(overrideFolder, "Short Hair", GamePaths.ChargenMorphFileName), new MockFileData(Morph("hm_har_short")));
+        _host.FileSystem.AddFile(Path.Combine(overrideFolder, "Long Hair", GamePaths.ChargenMorphFileName), new MockFileData(MadeUpDownloads.Morph("hm_har_long")));
+        _host.FileSystem.AddFile(Path.Combine(overrideFolder, "Short Hair", GamePaths.ChargenMorphFileName), new MockFileData(MadeUpDownloads.Morph("hm_har_short")));
         var (_, viewModel) = await _scenario.OpenAsync(seedInstall: false);
         var handInstalled = viewModel.HandInstalled;
         handInstalled.SelectAllCommand.Execute(null);
@@ -113,8 +114,8 @@ public sealed class ChargenMorphScreenTests : IDisposable
     public async Task TwoHairMods_SayWhatEachAdds_AndTurningThemOnSaysWhatCharacterCreationGained()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_long")));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Short Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_short")));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_long")));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Short Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_short")));
 
         // No game copy in this install, so each is counted against the base hair both copies share.
         Assert.All(viewModel.Library.Mods, m => Assert.Equal("Adds 1 hairstyle", m.Adds));
@@ -138,26 +139,14 @@ public sealed class ChargenMorphScreenTests : IDisposable
         _host.SeedRealisticInstall();
         _host.FileSystem.AddFile(
             Path.Combine(GamePaths.CoreDataDirectory(AppTestHost.InstallDirectory), GamePaths.ChargenMorphFileName),
-            new MockFileData(Morph("hm_har_game")));
+            new MockFileData(MadeUpDownloads.Morph("hm_har_game")));
         var (_, viewModel) = await _scenario.OpenAsync(seedInstall: false);
 
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, Morph("hm_har_long")));
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Long Hair.zip"), (GamePaths.ChargenMorphFileName, MadeUpDownloads.Morph("hm_har_long")));
 
         // Against the game's copy, base, game and long: only the long hair is new. Without it, one mod couldn't be counted.
         Assert.Equal("Adds 1 hairstyle", Assert.Single(viewModel.Library.Mods).Adds);
     }
-
-    /// <summary>A small chargenmorphcfg.xml: one base hair every copy shares, and the mod's own.</summary>
-    private static string Morph(string hair) => $"""
-        <morph_config>
-          <hairs>
-            <human_male>
-              <resource name="hm_har_base" cut="0" />
-              <resource name="{hair}" cut="0" />
-            </human_male>
-          </hairs>
-        </morph_config>
-        """;
 
     private List<string> MorphCopies() =>
         [.. _host.FileSystem.AllFiles.Where(f => f.StartsWith(_scenario.DocumentsDirectory, StringComparison.Ordinal) && Path.GetFileName(f) == GamePaths.ChargenMorphFileName)];

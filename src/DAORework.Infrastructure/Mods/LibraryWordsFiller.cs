@@ -9,6 +9,8 @@ namespace DAORework.Infrastructure.Mods;
 /// The description, author and pictures a mod came with (ADR-0049 §1, §3, §6), from the files it kept. A mod imported
 /// now gets them before its <c>mod.json</c> is first written; one from before schema 4 gets them once, when it is next
 /// read, and is saved again. Words are optional: a manifest or readme that can't be read, or is over 1 MB, gives none.
+/// Pictures found before #356 may name a texture saved as a picture: it is left out each time they are read, and the
+/// next change to the pictures saves the list without it.
 /// </summary>
 internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClassifier files)
 {
@@ -20,7 +22,7 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
     {
         if (entry.Pictures is not null)
         {
-            return entry;
+            return entry with { Pictures = [.. entry.Pictures.Where(ModWords.IsPicture)] };
         }
 
         var filled = await WithWordsAsync(entry, [], cancellationToken);
