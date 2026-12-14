@@ -846,6 +846,8 @@ before conflicts from the inside.
   *Part 1 (2026-12-14): the README's pictures are retaken from today's window tests, with two new ones for the guide
   and* About this mod*. The website's and Nexus's are retaken too, in a pull request merged once v0.8.0 is published,
   so they show what can be downloaded.*
+  *Part 2 (2026-12-14): the website's and the Nexus page's pictures, the two new ones and a cover rebuilt from today's
+  Home. Done.*
 
 P2.9-03 (the cozy guide, [ADR-0051](adr/0051-the-cozy-guide.md)) runs in this release too. P2.9-06's runs by players
 from outside the project were moved to 1.0's gate on 2026-12-11.
