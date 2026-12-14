@@ -20,7 +20,8 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
     {
         if (entry.Pictures is not null)
         {
-            return entry;
+            // Found before #356, they may name a texture saved as a picture: it is left out each time they're read.
+            return entry.Pictures.All(ModWords.IsPicture) ? entry : entry with { Pictures = [.. entry.Pictures.Where(ModWords.IsPicture)] };
         }
 
         var filled = await WithWordsAsync(entry, [], cancellationToken);

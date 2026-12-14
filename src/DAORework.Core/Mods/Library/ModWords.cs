@@ -6,7 +6,8 @@ namespace DAORework.Core.Mods.Library;
 /// <summary>
 /// The pictures and words a mod came with (ADR-0049 §1, §3). A picture is a <c>.png</c>, <c>.jpg</c>, <c>.jpeg</c>,
 /// <c>.webp</c>, <c>.gif</c> or <c>.bmp</c> file the mod kept; an add-in's files under <c>Contents/</c> are the game's,
-/// so its pictures are the ones beside them. <c>.dds</c> and <c>.tga</c> are textures and never count. Words are plain
+/// so its pictures are the ones beside them. <c>.dds</c> and <c>.tga</c> are textures and never count, and nor is a
+/// texture a tool saved as a picture (<see cref="TextureDumps"/>). Words are plain
 /// text: no markup, links or pictures in them are kept. Pure.
 /// </summary>
 public static partial class ModWords
@@ -25,8 +26,9 @@ public static partial class ModWords
     /// <summary>Gets the extensions a picture may have, as <c>.png</c>.</summary>
     public static IReadOnlyList<string> PictureExtensions => _pictures;
 
+    /// <summary>Whether <paramref name="relativePath"/> is a picture to show, and not a texture saved as one.</summary>
     public static bool IsPicture(string relativePath) =>
-        _pictures.Contains(Path.GetExtension(relativePath), StringComparer.OrdinalIgnoreCase);
+        _pictures.Contains(Path.GetExtension(relativePath), StringComparer.OrdinalIgnoreCase) && !TextureDumps.Is(relativePath);
 
     /// <summary>Whether <paramref name="relativePath"/> is a <c>.txt</c> or <c>.md</c> file, which may be a readme.</summary>
     public static bool IsReadme(string relativePath) =>

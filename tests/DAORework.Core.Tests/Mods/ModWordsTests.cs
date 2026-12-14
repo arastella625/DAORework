@@ -16,6 +16,17 @@ public sealed class ModWordsTests
         Assert.Equal(["notes.bmp", "screens/after.png", "screens/before.gif"], ModWords.Pictures(overrideMod));
     }
 
+    [Theory]
+    [InlineData("Hair/hair 6/##0x5f4d60ae!0x1814cd01_txtr_1024x1024.png")]
+    [InlineData("Hair/hair 6/##0x5f4d60ae!0x1814cd01_txtr_alpha_1024x1024.png")]
+    [InlineData("hair_txtr.PNG")]
+    [InlineData(@"dump\##0XABCDEF.jpg")]
+    public void Pictures_LeaveOutATextureSavedAsAPicture(string texture)
+    {
+        Assert.False(ModWords.IsPicture(texture)); // #356: a texture sheet, found on a real hair mod.
+        Assert.Equal(["Hair/Screenshot20100106235951391.jpg", "pics/CarolHF.jpg"], ModWords.Pictures(Mod(ModKind.Override, texture, "pics/CarolHF.jpg", "Hair/Screenshot20100106235951391.jpg")));
+    }
+
     [Fact]
     public void Readme_IsOneNamedLikeIt_ElseTheFirstText_OutsideAnAddInsContents()
     {
