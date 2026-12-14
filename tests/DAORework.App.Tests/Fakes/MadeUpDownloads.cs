@@ -22,6 +22,18 @@ internal static class MadeUpDownloads
         return data.ToArray();
     }
 
+    /// <summary>A small chargenmorphcfg.xml: one base hair every copy shares, and the mod's own.</summary>
+    public static string Morph(string hair) => $"""
+        <morph_config>
+          <hairs>
+            <human_male>
+              <resource name="hm_har_base" cut="0" />
+              <resource name="{hair}" cut="0" />
+            </human_male>
+          </hairs>
+        </morph_config>
+        """;
+
     /// <summary>Saves a zip of the files at <paramref name="path"/>.</summary>
     public static void Save(MockFileSystem fileSystem, string path, params (string Name, byte[] Content)[] files)
     {

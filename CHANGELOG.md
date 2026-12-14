@@ -24,6 +24,7 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Fixed
 - A download with a file name Windows would change, one ending in a dot or a space or named like a device (`NUL`, `COM1.png`), is refused when added, and says which file and what to do (#347). Before, two such names could reach one file, and adding failed with Windows' own message. A readme or picture beside a wrapped `.dazip` with such a name is left out instead, and mods already in your Library are unchanged.
+- A download that wraps a very large `.dazip` is unwrapped to a temporary file instead of into memory, within a size budget and a limit on how many times it is wrapped (#237). One over either limit says so and what to do, instead of *could not be imported*, and what an import that was stopped leaves behind is cleared at the next one.
 
 ## [0.7.0] - 2026-12-10
 
