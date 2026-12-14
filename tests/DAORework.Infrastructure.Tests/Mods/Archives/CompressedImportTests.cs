@@ -69,7 +69,7 @@ public sealed class CompressedImportTests
         var result = await ImportAsync(name, bytes);
 
         Assert.Equal(DiagnosticCodes.ModImportInvalid, result.Error!.Code);
-        Assert.Contains("would be written outside the mod's folder", result.Error.Message, StringComparison.Ordinal);
+        Assert.Contains("land outside the mod's folder", result.Error.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(_fileSystem.AllFiles, f => f.EndsWith("escaped.dds", StringComparison.Ordinal));
         Assert.False(_fileSystem.Directory.Exists(Library));
     }

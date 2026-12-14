@@ -17,6 +17,17 @@ public sealed class ImportRulesTests
     [InlineData(@"a\b.dds", false)]
     [InlineData("a//b.dds", false)]
     [InlineData("./a.dds", false)]
+    [InlineData("sub./shot.png", false)]
+    [InlineData("readme.txt ", false)]
+    [InlineData("textures /hair.dds", false)]
+    [InlineData("NUL", false)]
+    [InlineData("nul.txt", false)]
+    [InlineData("textures/COM1.png", false)]
+    [InlineData("lpt9 .dds", false)]
+    [InlineData("CONOUT$", false)]
+    [InlineData("console.txt", true)]
+    [InlineData("com10.dds", true)]
+    [InlineData("v1.2/hair.dds", true)]
     [InlineData("", false)]
     [InlineData(null, false)]
     public void ModPath_IsSafe_OnlyForPathsThatStayInsideTheMod(string? path, bool safe)
@@ -108,7 +119,7 @@ public sealed class ImportRulesTests
     [Theory]
     [InlineData(new string[0], "the archive is empty")]
     [InlineData(new[] { "a.dazip", "b.dazip" }, "holds 2 .dazip files")]
-    [InlineData(new[] { "ok.dds", "../../evil.txt" }, "'../../evil.txt' would be written outside")]
+    [InlineData(new[] { "ok.dds", "../../evil.txt" }, "'../../evil.txt' isn't a safe name")]
     public void Classify_Unusable_Fails(string[] files, string message)
     {
         var error = ArchiveClassifier.Classify(files).Error!;

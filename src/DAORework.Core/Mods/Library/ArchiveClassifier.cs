@@ -17,7 +17,7 @@ public static class ArchiveClassifier
         var unsafePath = files.FirstOrDefault(f => !ModPath.IsSafe(f));
         if (unsafePath is not null)
         {
-            return Fail($"'{unsafePath}' would be written outside the mod's folder.");
+            return Fail($"'{unsafePath}' isn't a safe name for a file in a mod: it would land outside the mod's folder, or Windows would change it.");
         }
 
         if (IsAddInLayout(files))
