@@ -12,8 +12,31 @@ namespace DAORework.App.Tests.Fakes;
 public sealed class WatchedFileSystem : MockFileSystem
 {
     private readonly HashSet<string> _onWindowThread = new(StringComparer.Ordinal);
+    private Thread? _windowThread;
 
-    public bool Watching { get; set; }
+    /// <summary>
+    /// Gets or sets a value indicating whether file use is noted. Turning it on, from a test on the window's thread,
+    /// remembers that thread. Asking Avalonia instead (<c>Dispatcher.UIThread</c>) from a background read would make
+    /// that thread the UI thread whenever no test owns one, and the next test would fail to start (#336).
+    /// </summary>
+    public bool Watching
+    {
+        get
+        {
+            return _windowThread is not null;
+        }
+
+        set
+        {
+            // The sync context is read, not the dispatcher, so this check can't take the UI thread either.
+            if (value && SynchronizationContext.Current is not AvaloniaSynchronizationContext)
+            {
+                throw new InvalidOperationException("Turn watching on from the test itself, on the window's thread.");
+            }
+
+            _windowThread = value ? Thread.CurrentThread : null;
+        }
+    }
 
     /// <summary>Gets the methods of the window's code that reached a file on its thread while watched, by name.</summary>
     public IReadOnlyCollection<string> OnWindowThread => _onWindowThread;
@@ -30,7 +53,7 @@ public sealed class WatchedFileSystem : MockFileSystem
 
     private T Note<T>(T member)
     {
-        if (Watching && Dispatcher.UIThread.CheckAccess())
+        if (_windowThread == Thread.CurrentThread)
         {
             _onWindowThread.Add(WindowCode());
         }
