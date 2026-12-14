@@ -157,6 +157,21 @@ public sealed class LibraryEntrySchemaTests
         Assert.Equal("preview.jpg", json["pictures"]![0]!.GetValue<string>()); // Saved, so it's only looked for once.
     }
 
+    [Fact]
+    public async Task List_PicturesSavedWithATexture_LeaveItOutAndKeepTheFile()
+    {
+        var path = MockUnixSupport.Path(@"C:\Users\Me\Downloads\Hair.zip");
+        _fileSystem.AddFile(path, new MockFileData(ZipOf(("hair.mmh", "model"), ("preview.jpg", "jpg"))));
+        var entry = (await _library.ImportAsync(path)).Value.Entry;
+        const string texture = "Hair/##0x5f4d60ae!0x1814cd01_txtr_1024x1024.png";
+        RewriteMetadata(entry, json => json["pictures"] = new JsonArray(texture, "preview.jpg"));
+
+        var listed = (await _library.ListAsync()).Single(e => e.Mod.Id == entry.Mod.Id);
+
+        Assert.Equal(["preview.jpg"], listed.Pictures);
+        Assert.Contains(texture, _fileSystem.File.ReadAllText(MetadataPath(entry)), StringComparison.Ordinal); // Only read.
+    }
+
     private static byte[] ZipOf(params (string Name, string Content)[] entries)
     {
         using var buffer = new MemoryStream();

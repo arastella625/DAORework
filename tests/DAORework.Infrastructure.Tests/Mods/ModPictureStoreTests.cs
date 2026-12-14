@@ -132,6 +132,21 @@ public sealed class ModPictureStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task PicturesSavedWithATexture_WhenTheLeadIsPicked_AreSavedWithoutIt()
+    {
+        var mod = await ImportAsync();
+        var json = JsonNode.Parse(_fileSystem.File.ReadAllText(Metadata(mod)))!.AsObject();
+        json["pictures"] = new JsonArray("shots/front.png", "Hair/##0x5f4d60ae!0x1814cd01_txtr_1024x1024.png", "shots/side.png");
+        _fileSystem.File.WriteAllText(Metadata(mod), json.ToJsonString());
+
+        var result = await new ChooseLeadPicture(_pictures).ExecuteAsync(mod.Mod.Id, "shots/side.png");
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        var saved = JsonNode.Parse(_fileSystem.File.ReadAllText(Metadata(mod)))!["pictures"]!.AsArray().Select(p => p!.GetValue<string>());
+        Assert.Equal(["shots/side.png", "shots/front.png"], saved); // #356: the texture is gone for good.
+    }
+
+    [Fact]
     public async Task APictureOver50MB_OrOver100MillionPixels_IsRefusedUnread()
     {
         var mod = await ImportAsync();

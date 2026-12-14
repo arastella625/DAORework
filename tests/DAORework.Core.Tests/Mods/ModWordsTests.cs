@@ -16,6 +16,22 @@ public sealed class ModWordsTests
         Assert.Equal(["notes.bmp", "screens/after.png", "screens/before.gif"], ModWords.Pictures(overrideMod));
     }
 
+    [Theory]
+    [InlineData("Hair/hair 6/##0x5f4d60ae!0x1814cd01_txtr_1024x1024.png")]
+    [InlineData("Hair/hair 6/##0x5f4d60ae!0x1814cd01_txtr_alpha_1024x1024.png")]
+    [InlineData("hair_txtr.PNG")]
+    [InlineData(@"dump\##0XABCDEF.jpg")]
+    [InlineData("Hair/hf_har_ha6_0d.png")]
+    [InlineData("robe_0N_l2.PNG")]
+    [InlineData("robe_0sl3.jpg")]
+    public void Pictures_OfATextureSavedAsAPicture_LeaveItOut(string texture)
+    {
+        Assert.False(ModWords.IsPicture(texture)); // #356: a texture sheet, found on a real hair mod.
+        Assert.True(ModWords.IsPicture("shots/hair_txtr_compare.png")); // Only SimPE's suffix, not the word anywhere.
+        Assert.True(ModWords.IsPicture("shots/robe_02.png"));
+        Assert.Equal(["Hair/Screenshot20100106235951391.jpg", "pics/CarolHF.jpg"], ModWords.Pictures(Mod(ModKind.Override, texture, "pics/CarolHF.jpg", "Hair/Screenshot20100106235951391.jpg")));
+    }
+
     [Fact]
     public void Readme_IsOneNamedLikeIt_ElseTheFirstText_OutsideAnAddInsContents()
     {
