@@ -36,7 +36,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
 
 ## What it does
 
-![Home: the next step, the last change with Undo, and the setup at a glance](docs/screenshots/readme/01-next-steps.png)
+![Home: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
 
 - **Takes over the mods you already installed by hand**, in `override` and `AddIns`, without reinstalling them.
   Official DLC is never touched.
@@ -141,15 +141,17 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
 | | |
 |---|---|
 | ![The Library on the Mods tab](docs/screenshots/readme/02-library.png) | ![The plan shown before activating a mod](docs/screenshots/readme/03-activate-plan.png) |
-| **Mods:** one line each, with a switch, and whether it wins or loses the files it shares | **Turn on:** a preview first, what could break quests at the top, nothing written until Apply |
-| ![Arranging the load order and the files mods share](docs/screenshots/readme/04-load-order.png) | ![Managing a mod found in the game](docs/screenshots/readme/05-adopt-plan.png) |
+| **Mods:** one line each, with its switch, and its own picture when it came with one | **Turn on:** a preview first, naming what could break quests, nothing written until Apply |
+| ![Arranging the order of the mods that are on](docs/screenshots/readme/04-load-order.png) | ![Managing a mod found in the game](docs/screenshots/readme/05-adopt-plan.png) |
 | **Arrange:** whose copy of a shared file wins; drag a mod, or send it to the top or bottom | **Manage:** mods you installed by hand, taken over without reinstalling, with *Swap* for who wins |
-| ![Combined files, most serious first](docs/screenshots/readme/10-combined-files.png) | ![A round of Find the problem mod](docs/screenshots/readme/11-problem-search.png) |
-| **Combined files:** what your mods share, what could break quests first | **Find the problem mod:** half off each round, until one is left |
+| ![Where mods overlap, most serious first](docs/screenshots/readme/10-combined-files.png) | ![A round of Find the problem mod](docs/screenshots/readme/11-problem-search.png) |
+| **Where mods overlap:** what your mods share, what could break quests first | **Find the problem mod:** half off each round, until one is left |
 | ![The Fixes tab](docs/screenshots/readme/06-fixes.png) | ![Undoing a change in History](docs/screenshots/readme/07-rollback.png) |
 | **Fixes:** DXVK, the 4 GB patch on copies that allow it, and when Steam's Verify integrity undid one | **History:** every change, each with *Undo to here* |
-| ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a picture](docs/screenshots/readme/09-custom-look.png) |
+| ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a background picture, on the Mods tab](docs/screenshots/readme/09-custom-look.png) |
 | **Themes:** four dark themes | **Your looks:** your own accent and background picture |
+| ![The guide on Home, at its Turn them on step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
+| **The guide** *(from 0.8.0)*: your first game with mods, one step at a time, and *Skip the guide* hides it | **About this mod** *(from 0.8.0)*: the pictures and words it came with, and a picture of your own if you like |
 
 *Screenshots come from the automated window tests, with made-up mods.*
 
