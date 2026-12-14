@@ -22,6 +22,9 @@ All notable changes to DAORework are recorded here. The format follows
 - *List | Cards* on Mods (P2.10-06, [ADR-0050](docs/adr/0050-a-calmer-window.md) §5): the same mods as cards with their picture, name and switch, with the same search, sort and filters. DAORework remembers which you chose. Ticking several mods at once stays in *List*.
 - *Combined files* is now *Where mods overlap* (P2.10-06, [ADR-0050](docs/adr/0050-a-calmer-window.md) §5): what could break quests comes first, then what DAORework combines so both work, and whatever can't hurt is one line with *Show*.
 
+### Fixed
+- A download with a file name Windows would change, one ending in a dot or a space or named like a device (`NUL`, `COM1.png`), is refused when added, and says which file and what to do (#347). Before, two such names could reach one file, and adding failed with Windows' own message. A readme or picture beside a wrapped `.dazip` with such a name is left out instead, and mods already in your Library are unchanged.
+
 ## [0.7.0] - 2026-12-10
 
 Mods that run inside the game, add-ins that share files, and what players asked for on 0.6.0. DAORework now installs mods such as DAO Lib that put a program beside the game's own, once you say you trust them, with the same preview, backup and *Undo* as any other mod. It says what such a mod needs, such as the 4 GB patch, and which add-in's copy the game uses when two ship the same file. Any mod can now be removed from your Library, and a mod that comes with options asks which version you want when you turn it on. The window stays free while DAORework reads, plans and changes your mods. Nothing changes in how other mods are installed, backed up or undone, and there is still no Linux download.

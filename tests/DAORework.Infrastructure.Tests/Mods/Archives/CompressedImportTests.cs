@@ -74,6 +74,18 @@ public sealed class CompressedImportTests
         Assert.False(_fileSystem.Directory.Exists(Library));
     }
 
+    [Fact]
+    public async Task Import_TwoNamesForOneFileOnWindows_IsRefusedAndNothingIsWritten()
+    {
+        var bytes = TestArchives.SevenZip(("sub/a.dds", "first"), ("sub./a.dds", "second"));
+
+        var result = await ImportAsync("Twins.7z", bytes);
+
+        Assert.Equal(DiagnosticCodes.ModImportInvalid, result.Error!.Code);
+        Assert.Contains("has a name Windows would change", result.Error.Message, StringComparison.Ordinal);
+        Assert.False(_fileSystem.Directory.Exists(Library));
+    }
+
     public static TheoryData<string, byte[]> Damaged()
     {
         var rar = TestArchives.Rar(("hair.dds", "DDS hair"), ("eyes.dds", "DDS eyes"));
