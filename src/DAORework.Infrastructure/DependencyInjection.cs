@@ -45,6 +45,9 @@ public static class DependencyInjection
         services.AddSingleton<IPreferencesStore, JsonPreferencesStore>();
         services.AddSingleton<ILookStore, JsonLookStore>();
         services.AddSingleton<IBackgroundImageImporter, SkiaBackgroundImageImporter>();
+        services.AddSingleton<IModThumbnails, SkiaModThumbnails>();
+        services.AddSingleton<IModPictureImporter, SkiaModPictureImporter>();
+        services.AddSingleton<ILibraryPictures, LibraryPictures>();
         services.AddSingleton<IDiagnosticReportWriter, JsonDiagnosticReportWriter>();
         services.AddSingleton<IModInventoryWriter, JsonModInventoryWriter>();
         services.AddSingleton<IDaoModProfileService, JsonDaoModProfileService>();
@@ -56,10 +59,15 @@ public static class DependencyInjection
         services.AddSingleton<IApplyJournalStore, FileApplyJournalStore>();
         services.AddSingleton<IDeploymentWriter, DocumentsDeploymentWriter>();
         services.AddSingleton<ILibraryFileReader, LibraryFileReader>();
-        services.AddSingleton<IModLibrary, FolderModLibrary>();
+        services.AddSingleton<FolderModLibrary>();
+        services.AddSingleton(sp => new SharedLibraryReading(sp.GetRequiredService<FolderModLibrary>()));
+        services.AddSingleton<IModLibrary>(sp => sp.GetRequiredService<SharedLibraryReading>());
+        services.AddSingleton<ILibraryReading>(sp => sp.GetRequiredService<SharedLibraryReading>());
         services.AddSingleton<IModRemover, LibraryRemover>();
         services.AddSingleton<IRecycleBin, ShellRecycleBin>();
         services.AddSingleton<IWindowLock, DataFolderWindowLock>();
+        services.AddSingleton<RememberedHashes>();
+        services.AddSingleton<IFreshHashes>(sp => sp.GetRequiredService<RememberedHashes>());
         services.AddSingleton<IDocumentsScanner, DocumentsScanner>();
         services.AddSingleton<IHandInstalledModsReader, HandInstalledModsReader>();
         services.AddSingleton<IDocumentsAddInsReader, DocumentsAddInsReader>();
@@ -68,6 +76,7 @@ public static class DependencyInjection
         services.AddSingleton<IPlayHistoryStore, JsonPlayHistoryStore>();
         services.AddSingleton<IDownloadsFolder, FolderDownloads>();
         services.AddSingleton<IErfContentsReader, LibraryErfContents>();
+        services.AddSingleton<IGameChargenMorphSource, GameChargenMorphSource>();
         services.AddSingleton<INewDownloadsStore, JsonNewDownloadsStore>();
         services.AddSingleton<IAdoptionImporter, HandInstalledModImporter>();
         services.AddSingleton<IMalwareScanner, AmsiMalwareScanner>();

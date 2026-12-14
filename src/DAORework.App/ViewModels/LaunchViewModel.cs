@@ -39,7 +39,8 @@ public sealed partial class LaunchViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _launchGame.ExecuteAsync(new LaunchGameRequest(ProfileName), token);
+                var request = new LaunchGameRequest(ProfileName); // Read here, on the window's thread.
+                var result = await Task.Run(() => _launchGame.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var launched, out var error))
                 {
                     ReportError(error);
@@ -59,7 +60,7 @@ public sealed partial class LaunchViewModel : PageViewModel
         if ((await ProfileDocuments.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var documents, out _))
         {
             // Logged there. The game has started, and this only helps later, so it isn't the player's problem now.
-            _ = await _recordPlay.ExecuteAsync(documents, cancellationToken);
+            _ = await Task.Run(() => _recordPlay.ExecuteAsync(documents, cancellationToken), cancellationToken);
             if (AfterPlayAsync is { } after)
             {
                 await after(cancellationToken);

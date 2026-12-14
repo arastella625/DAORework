@@ -135,7 +135,7 @@ public sealed partial class ModListFilter : ObservableObject
 
     partial void OnAddInMarksChanged(IReadOnlyDictionary<string, AddInMark> value) => Update();
 
-    /// <summary>Shows only the mods in one state; the list comes back if the Combined files card was showing.</summary>
+    /// <summary>Shows only the mods in one state; the list comes back if the Where mods overlap card was showing.</summary>
     [RelayCommand]
     private void ShowOnly(ModShowFilter show)
     {

@@ -97,7 +97,8 @@ internal static class RealScaleLibrary
         var names = "Better Skies|Forest Retexture|Mage Staves|Clouds Remade|arr-presets|BDM|Better Eyes - Silver|Cosmetics Eyes v1|Cosmetics Presets v1|Cosmetics Skins OLD|CBG|celtic skin|Chargenmorphcfg|Companion Gifts|companion talk everytime|Faces by Someone|Fantasy|Fantasy Sun|Eyeshadow Collection|Eyes DAO|headdress and more ALL-IN-ONE|JB9|Lord Subtle|LOTC's Eye Textures|Makeup|Meine DAO Skins|My TINTS|NEW SKINS 1|NEW SKINS 2|NewTex by MB|next part|Fix for Oghren|Presets with Longer Lashes|Replace Default Colors|RINGMOD|Schwarzalbenheim|skin mask|Videos|ZDF|Better Lashes|Stud Armour".Split('|');
         foreach (var name in names)
         {
-            mods.Add(Override(name).Looks(name.Replace(" ", string.Empty, StringComparison.Ordinal), 62).Own("zevran_kiss_dm_new.cut").Readme().Build());
+            var mod = Override(name).Looks(name.Replace(" ", string.Empty, StringComparison.Ordinal), 62);
+            mods.Add((name is "Better Skies" or "companion talk everytime" or "Better Lashes" ? mod.Own("zevran_kiss_dm_new.cut") : mod).Readme().Build());
         }
 
         mods.Add(Override("__MACOSX").Own("._.DS_Store", "._hair.dds", "._eye.dds", "._skin.dds", "._lash.dds", "._brow.dds").Build());

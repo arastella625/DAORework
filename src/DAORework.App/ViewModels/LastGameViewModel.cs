@@ -77,7 +77,7 @@ public sealed partial class LastGameViewModel : PageViewModel
             ReportSuccess(string.Empty);
             var ids = changes.Then.ModIds.Where(InLibrary).ToList();
             if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, token)).TryGetValue(out var folders, out var error)
-                || !(await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, new ModChange(ModChangeKind.Set, ids), folders.Install), token)).TryGetValue(out var plan, out error))
+                || !(await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, new ModChange(ModChangeKind.Set, ids), folders.Install), token), token)).TryGetValue(out var plan, out error))
             {
                 ReportError(error);
                 return;
@@ -134,7 +134,7 @@ public sealed partial class LastGameViewModel : PageViewModel
         Show(null, default);
         if ((await ProfileDocuments.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var documents, out _))
         {
-            if ((await _read.ExecuteAsync(documents, cancellationToken)).TryGetValue(out var read, out var error))
+            if ((await Task.Run(() => _read.ExecuteAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var read, out var error))
             {
                 Show(read.Changes, read.Now);
             }

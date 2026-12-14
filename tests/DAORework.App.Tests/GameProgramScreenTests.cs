@@ -1,5 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Abstractions;
@@ -52,6 +54,32 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.False(programs.IsError, programs.StatusMessage);
         Assert.True(_host.FileSystem.File.Exists(PlacedDll));
         Assert.True(viewModel.Library.Mods.Single().IsActive);
+    }
+
+    /// <summary>Windows won't replace a file the check is reading (P2.10-02).</summary>
+    [AvaloniaFact]
+    public async Task Apply_WhileTheGameIsChecked_WaitsForTheCheck()
+    {
+        var (_, viewModel) = await _scenario.OpenAsync();
+        await ImportDaoLibAsync(viewModel);
+        await viewModel.CheckingGame;
+        var programs = viewModel.ModsTab.Programs;
+        await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        programs.IsTrusted = true;
+        var reading = new TaskCompletionSource();
+        viewModel.Diagnostics.BeforeWorkAsync = () => reading.Task;
+        var check = viewModel.Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+
+        var apply = programs.ApplyCommand.ExecuteAsync(null);
+        await Task.WhenAny(apply, Task.Delay(500, TestContext.Current.CancellationToken));
+
+        Assert.False(_host.FileSystem.File.Exists(PlacedDll));
+        Assert.True(programs.IsBusy);
+
+        reading.SetResult();
+        await check;
+        await apply;
+        Assert.True(_host.FileSystem.File.Exists(PlacedDll));
     }
 
     [AvaloniaFact]
@@ -185,8 +213,39 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.Contains("It runs its own program inside the game (bin_ship/dinput8.dll). Turning it on asks first whether you trust it.", mod.Notes);
     }
 
+    [AvaloniaFact]
+    public async Task ADllGoneFromTheGameFolder_IsNamedOnTheRow_AndOffAndOnPutsItBack()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await ImportDaoLibAsync(viewModel);
+        var programs = viewModel.ModsTab.Programs;
+        await TurnOnAsync(viewModel);
+        Assert.Null(viewModel.Library.Mods.Single().NotInEffect);
+
+        _host.FileSystem.File.Delete(PlacedDll);
+        await programs.RefreshActiveAsync(TestContext.Current.CancellationToken);
+
+        var mod = viewModel.Library.Mods.Single();
+        Assert.True(mod.IsActive);
+        Assert.Equal("Gone or changed since DAORework placed it, so the game may not load this mod: bin_ship/dinput8.dll. Turn it off and on again to put it back.", mod.NotInEffect);
+        viewModel.Library.About.OpenCommand.Execute(mod);
+        ModsTabScenario.Show<AboutModPanel>(window);
+        var note = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "NotInEffectNote");
+        Assert.True(note.IsEffectivelyVisible);
+        Assert.Equal(mod.NotInEffect, note.Text);
+        Screenshots.Save(window, "54-game-program-not-in-effect");
+
+        await viewModel.ModsTab.Activation.DeactivateCommand.ExecuteAsync(mod);
+        await programs.ApplyCommand.ExecuteAsync(null);
+        await TurnOnAsync(viewModel);
+
+        Assert.False(programs.IsError, programs.StatusMessage);
+        Assert.True(_host.FileSystem.File.Exists(PlacedDll));
+        Assert.Null(viewModel.Library.Mods.Single().NotInEffect);
+    }
+
     /// <summary>A made-up 32-bit DLL header whose bytes are all below 0x80, so the scenario's text zip keeps them as they are.</summary>
-    private static string Dll()
+    internal static string Dll()
     {
         var header = new char[128];
         header[0] = 'M';
@@ -198,6 +257,13 @@ public sealed class GameProgramScreenTests : IDisposable
         header[0x44 + 18] = (char)0x02;
         header[0x44 + 19] = (char)0x21;
         return new string(header);
+    }
+
+    private static async Task TurnOnAsync(MainWindowViewModel viewModel)
+    {
+        await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        viewModel.ModsTab.Programs.IsTrusted = true;
+        await viewModel.ModsTab.Programs.ApplyCommand.ExecuteAsync(null);
     }
 
     private Task ImportDaoLibAsync(MainWindowViewModel viewModel) =>

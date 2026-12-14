@@ -26,12 +26,14 @@ internal sealed class BackupRestorer(IFileSystem fileSystem, DeploymentBackup ba
             }
         }
 
-        return missing.Count == 0 ? await PutEachBackAsync(cancellationToken) : Result.Failure<RestoreReport>(new Error(
-            DiagnosticCodes.ModUndoNeedsRemovedMod,
-            missing.Count == 1
-                ? $"This can't be put back yet: {missing[0]} is gone from your Library or damaged there."
-                : $"This can't be put back yet: {missing.Count} of its files, such as {missing[0]}, are gone from your Library or damaged there.",
-            "If its mod is still in your Library, remove it first, since adding a download you already have repairs nothing. Then add the same download again and try this again. Nothing was changed."));
+        return missing.Count == 0
+            ? await PutEachBackAsync(cancellationToken)
+            : Result.Failure<RestoreReport>(new Error(
+                DiagnosticCodes.ModUndoNeedsRemovedMod,
+                missing.Count == 1
+                    ? $"This can't be put back yet: {missing[0]} is gone from your Library or damaged there."
+                    : $"This can't be put back yet: {missing.Count} of its files, such as {missing[0]}, are gone from your Library or damaged there.",
+                "If its mod is still in your Library, remove it first, since adding a download you already have repairs nothing. Then add the same download again and try this again. Nothing was changed."));
     }
 
     private async Task<Result<RestoreReport>> PutEachBackAsync(CancellationToken cancellationToken)

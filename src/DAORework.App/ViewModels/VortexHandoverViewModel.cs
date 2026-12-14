@@ -75,7 +75,7 @@ public sealed partial class VortexHandoverViewModel : PageViewModel
         async token =>
         {
             if (!(await DocumentsAsync(token)).TryGetValue(out var documents, out var error)
-                || !(await _copy.ExecuteAsync(documents, token)).TryGetValue(out var report, out error))
+                || !(await Task.Run(() => _copy.ExecuteAsync(documents, token), token)).TryGetValue(out var report, out error))
             {
                 ReportError(error);
                 return;
@@ -103,7 +103,7 @@ public sealed partial class VortexHandoverViewModel : PageViewModel
         {
             Show(new VortexHandoverState(VortexHandoverStep.NothingToDo, [], []));
         }
-        else if ((await _read.ExecuteAsync(documents, cancellationToken)).TryGetValue(out var state, out var error))
+        else if ((await Task.Run(() => _read.ExecuteAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var state, out var error))
         {
             Show(state);
         }

@@ -34,11 +34,13 @@ public sealed record VortexHandoverState(VortexHandoverStep Step, IReadOnlyList<
     public static IReadOnlyList<VortexManagedMod> ManagedMods(HandInstalledSnapshot snapshot, IReadOnlySet<string> present)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        return [.. snapshot.VortexRecords
-            .SelectMany(record => record.Files.Where(f => record.IsLive(f.Mod)))
-            .GroupBy(f => f.Mod, _names)
-            .OrderBy(g => g.Key, _names)
-            .Select(g => new VortexManagedMod(g.Key, VortexModNames.Display(g.Key), g.Count(f => present.Contains(f.Path))))];
+        return [
+            .. snapshot.VortexRecords
+                .SelectMany(record => record.Files.Where(f => record.IsLive(f.Mod)))
+                .GroupBy(f => f.Mod, _names)
+                .OrderBy(g => g.Key, _names)
+                .Select(g => new VortexManagedMod(g.Key, VortexModNames.Display(g.Key), g.Count(f => present.Contains(f.Path))))
+        ];
     }
 
     /// <summary>Every file in <c>override</c> now, with the paths Vortex's records use.</summary>

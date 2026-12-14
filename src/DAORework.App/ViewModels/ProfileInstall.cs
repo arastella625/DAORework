@@ -14,7 +14,7 @@ internal static class ProfileInstall
             return Result.Failure<string>(new Error(DiagnosticCodes.FixInstallNotSet, "Select a profile first."));
         }
 
-        if (!(await getProfile.ExecuteAsync(new GetProfileRequest(profileName), cancellationToken)).TryGetValue(out var profile, out var error))
+        if (!(await Task.Run(() => getProfile.ExecuteAsync(new GetProfileRequest(profileName), cancellationToken), cancellationToken)).TryGetValue(out var profile, out var error))
         {
             return Result.Failure<string>(error);
         }

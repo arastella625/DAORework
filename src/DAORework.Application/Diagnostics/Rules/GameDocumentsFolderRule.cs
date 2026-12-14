@@ -39,14 +39,13 @@ public sealed class GameDocumentsFolderRule : IDiagnosticRule
 
         var games = GamePaths.DefaultDocumentsDirectory(_knownFolders.MyDocuments);
         IReadOnlyList<DiagnosticIssue> issues = _fileSystem.Directory.Exists(games) && !_sameFolder.AreSame(games, configured)
-            ?
-            [
+            ? [
                 new DiagnosticIssue(
                     DiagnosticSeverity.Warning,
                     DiagnosticCodes.DocumentsNotTheGames,
                     $"The game uses {games}, but this profile puts mods in {configured}, so the mods you turn on don't reach the game.",
                     $"Choose the game's folder in Settings > Game folders, move your saves and mods into it, or make the game's folder a link to yours. From the command line: profile set-path \"{profile.Name}\" documents \"{games}\""),
-            ]
+              ]
             : [];
 
         return Task.FromResult(issues);

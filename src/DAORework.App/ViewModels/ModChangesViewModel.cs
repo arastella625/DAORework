@@ -46,7 +46,7 @@ public sealed partial class ModChangesViewModel : RecoverableChangesViewModel
             return;
         }
 
-        if (!(await _status.ExecuteAsync(documents, cancellationToken)).TryGetValue(out var status, out var error))
+        if (!(await Task.Run(() => _status.ExecuteAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var status, out var error))
         {
             ReportError(error);
             return;

@@ -43,7 +43,7 @@ public sealed class ThemePreference
     public async Task<Result<AppPreferences>> ChooseLookAsync(string lookId, CancellationToken cancellationToken = default)
     {
         await _presenter.ShowAsync(lookId, cancellationToken);
-        return await _setLook.ExecuteAsync(new SetLookRequest(lookId), cancellationToken);
+        return await Task.Run(() => _setLook.ExecuteAsync(new SetLookRequest(lookId), cancellationToken), cancellationToken);
     }
 
     /// <summary>Shows <paramref name="theme"/> at once, then saves it.</summary>
@@ -51,6 +51,6 @@ public sealed class ThemePreference
     {
         ArgumentNullException.ThrowIfNull(theme);
         _switcher.Apply(theme);
-        return _setLook.ExecuteAsync(new SetLookRequest(theme.Id), cancellationToken);
+        return Task.Run(() => _setLook.ExecuteAsync(new SetLookRequest(theme.Id), cancellationToken), cancellationToken);
     }
 }

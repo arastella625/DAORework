@@ -11,6 +11,8 @@ public sealed class LibraryActionsViewModel(ModPageViewModel modPage, LookFirstV
 
     public KeepEachViewModel KeepEach { get; } = keep.KeepEach;
 
+    public RemoveModViewModel RemoveMod { get; } = keep.RemoveMod;
+
     public TroubleshootingViewModel Troubleshooting { get; } = troubleshooting;
 
     /// <summary>Gets turning a mod that runs inside the game on or off, by itself (ADR-0033 §3).</summary>

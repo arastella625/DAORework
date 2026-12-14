@@ -24,6 +24,48 @@ public sealed class ImportRulesTests
         Assert.Equal(safe, ModPath.IsSafe(path));
     }
 
+    [Theory]
+    [InlineData("textures/hair.dds", true)]
+    [InlineData("console.txt", true)]
+    [InlineData("com10.dds", true)]
+    [InlineData("v1.2/hair.dds", true)]
+    [InlineData("SCREEN~1.PNG", true)] // A short name only clashes where short names are on; writing never overwrites.
+    [InlineData("sub./shot.png", false)]
+    [InlineData("readme.txt.", false)]
+    [InlineData("readme.txt ", false)]
+    [InlineData("textures /hair.dds", false)]
+    [InlineData("...", false)]
+    [InlineData("NUL", false)]
+    [InlineData("nul.txt", false)]
+    [InlineData("NUL.tar.gz", false)]
+    [InlineData("CON ", false)]
+    [InlineData("textures/COM1.png", false)]
+    [InlineData("COM¹", false)]
+    [InlineData("lpt9 .dds", false)]
+    [InlineData("CONOUT$", false)]
+    public void WindowsFileNames_AreKept_OnlyWhenWindowsWouldNotChangeThem(string path, bool kept)
+    {
+        Assert.Equal(kept, WindowsFileNames.AreKept(path));
+    }
+
+    [Fact]
+    public void Classify_ADownloadWithANameWindowsWouldChange_IsRefused_WithWhatToDo()
+    {
+        var result = ArchiveClassifier.Classify(["sub/a.dds", "sub./a.dds"]);
+
+        Assert.Equal(DiagnosticCodes.ModImportInvalid, result.Error!.Code);
+        Assert.Contains("'sub./a.dds' has a name Windows would change. Ask the mod's author", result.Error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Classify_AWrappedDazip_ChecksOnlyTheDazipsName_SinceNothingElseIsWrittenAsTheMod()
+    {
+        var result = ArchiveClassifier.Classify(["Better Hair.dazip", "Source files /hair.psd", "Old/aux.txt"]);
+
+        Assert.Equal(new ArchiveClassification(ArchiveShape.WrappedAddIn, "Better Hair.dazip"), result.Value);
+        Assert.True(ArchiveClassifier.Classify(["NUL.dazip"]).IsFailure);
+    }
+
     [Fact]
     public void AddInManifest_TakesTheUidAndTheLocalizedTitle()
     {
@@ -51,6 +93,18 @@ public sealed class ImportRulesTests
 
         Assert.Equal(DiagnosticCodes.ModImportInvalid, error.Code);
         Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddInManifest_WithADtd_IsRefused_WithoutExpandingItsEntities()
+    {
+        // Nested entities grow tenfold at each level, as a "billion laughs" file does with more of them (#279).
+        const string xml = "<?xml version=\"1.0\"?><!DOCTYPE Manifest [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]>"
+            + "<Manifest><AddInsList><AddInItem UID=\"&b;\" /></AddInsList></Manifest>";
+
+        Assert.False(AddInManifest.Parse(xml).TryGetValue(out var read, out var error), $"The manifest was read, with the UID {read?.Uid}.");
+        Assert.Equal(DiagnosticCodes.ModImportInvalid, error.Code);
+        Assert.Equal("This is not a usable .dazip: its Manifest.xml has a DOCTYPE, which add-ins made with the game's toolset never have.", error.Message);
     }
 
     [Fact]

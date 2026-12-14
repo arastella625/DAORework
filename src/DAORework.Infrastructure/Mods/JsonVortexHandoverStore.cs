@@ -66,9 +66,11 @@ public sealed class JsonVortexHandoverStore : IVortexHandoverStore
         try
         {
             var document = XDocument.Parse(await _fileSystem.File.ReadAllTextAsync(kept, cancellationToken));
-            return Result.Success<IReadOnlyList<KeptAddIn>>([.. document.Descendants("AddInItem")
-                .Where(e => e.Attribute("UID") is not null)
-                .Select(e => new KeptAddIn((string)e.Attribute("UID")!, e.ToString(SaveOptions.DisableFormatting)))]);
+            return Result.Success<IReadOnlyList<KeptAddIn>>([
+                .. document.Descendants("AddInItem")
+                    .Where(e => e.Attribute("UID") is not null)
+                    .Select(e => new KeptAddIn((string)e.Attribute("UID")!, e.ToString(SaveOptions.DisableFormatting)))
+            ]);
         }
         catch (XmlException exception)
         {

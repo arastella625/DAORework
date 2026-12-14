@@ -40,6 +40,8 @@ public sealed class ReadInstallOverride
     }
 
     private List<InstallOverrideFile> Files(string folder) =>
-        [.. _fileSystem.DirectoryInfo.New(folder).EnumerateFiles("*", SearchOption.AllDirectories)
-            .Select(file => new InstallOverrideFile(_fileSystem.Path.GetRelativePath(folder, file.FullName).Replace('\\', '/'), file.Length))];
+        [
+            .. _fileSystem.DirectoryInfo.New(folder).EnumerateFiles("*", SearchOption.AllDirectories)
+                .Select(file => new InstallOverrideFile(_fileSystem.Path.GetRelativePath(folder, file.FullName).Replace('\\', '/'), file.Length))
+        ];
 }

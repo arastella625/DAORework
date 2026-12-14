@@ -41,16 +41,16 @@ public sealed class LookPictureEditor
     }
 
     public Task<Result<Look>> SetAsync(string lookId, string sourcePath, CancellationToken cancellationToken = default) =>
-        ShowAsync(_setBackground.ExecuteAsync(new SetLookBackgroundRequest(lookId, sourcePath), cancellationToken), cancellationToken);
+        ShowAsync(Task.Run(() => _setBackground.ExecuteAsync(new SetLookBackgroundRequest(lookId, sourcePath), cancellationToken), cancellationToken), cancellationToken);
 
     public Task<Result<Look>> RemoveAsync(string lookId, CancellationToken cancellationToken = default) =>
-        ShowAsync(_removeBackground.ExecuteAsync(new RemoveLookBackgroundRequest(lookId), cancellationToken), cancellationToken);
+        ShowAsync(Task.Run(() => _removeBackground.ExecuteAsync(new RemoveLookBackgroundRequest(lookId), cancellationToken), cancellationToken), cancellationToken);
 
     public Task<Result<Look>> AdjustAsync(Look look, BackgroundFit fit, int tint, int dim, int blur, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(look);
         var request = new AdjustLookBackgroundRequest(look.Id, fit, tint, dim, blur, FloorOf(look, tint));
-        return ShowAsync(_adjustBackground.ExecuteAsync(request, cancellationToken), cancellationToken);
+        return ShowAsync(Task.Run(() => _adjustBackground.ExecuteAsync(request, cancellationToken), cancellationToken), cancellationToken);
     }
 
     private async Task<Result<Look>> ShowAsync(Task<Result<Look>> change, CancellationToken cancellationToken)

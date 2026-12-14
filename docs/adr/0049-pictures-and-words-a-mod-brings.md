@@ -21,7 +21,9 @@ only from the mod's own download or from the player.
 ## Decision
 1. **What counts as a picture:** a `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif` or `.bmp` file the mod came with: next to
    a `.dazip` in its download, inside a `.dazip` but outside its `Contents` folder, or anywhere in an override mod.
-   `.dds` and `.tga` are the game's textures and are never shown. Nothing about deploying changes: a picture in an
+   `.dds` and `.tga` are the game's textures and are never shown, nor is a texture saved as a picture: one named as
+   the game names textures (`_0d`, `_0n`) or as SimPE does (`##0x…_txtr`). A list saved before that rule is filtered
+   when it is read (#356). Nothing about deploying changes: a picture in an
    override mod still goes into the game as it does today, so ADR-0036's list stays as it is.
 2. **The download's extras are kept.** When a `.dazip` is unwrapped from a zip, the zip's other files (readmes and
    pictures) are kept in the mod's Library folder under `download/`. They are never deployed and never compared.
@@ -33,7 +35,7 @@ only from the mod's own download or from the player.
 5. **Untrusted pictures:** every picture is decoded in Infrastructure with SkiaSharp under the limits
    `SkiaBackgroundImageImporter` uses (50 MB, 100 million pixels), and only a small thumbnail is kept, in a cache that
    can be deleted and rebuilt. A picture that won't decode is skipped without a word on the row and named under
-   *Details*. Pictures and descriptions never go into a support bundle or a log.
+   *Details* (`DAO_MOD_PICTURE_UNREADABLE`). Pictures and descriptions never go into a support bundle or a log.
 6. **Stored:** `mod.json` goes to schema 4, with optional `Description`, `Author` and `Pictures` (Library-relative
    paths, the lead one first). Schema 3 is read as before. A mod already in the Library is filled in from the files it
    kept; extras already thrown away can't come back, and the page offers *Add a picture*.

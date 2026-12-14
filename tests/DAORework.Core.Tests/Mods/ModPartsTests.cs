@@ -99,7 +99,8 @@ public sealed class ModPartsTests
         var copies = ModCopies.Find([
             Entry("whole-1", "Hair", 0, ("a.dds", "1"), ("b.dds", "2")),
             Entry("whole-2", "Hair", 1, ("a.dds", "1"), ("b.dds", "2")),
-            Entry("part", "Hair", 2, ("a.dds", "1"))]);
+            Entry("part", "Hair", 2, ("a.dds", "1"))
+        ]);
 
         Assert.Equal(3, copies["part"].Count);
         Assert.True(copies["whole-1"].HoldsAll);

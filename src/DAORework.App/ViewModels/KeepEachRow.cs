@@ -31,7 +31,11 @@ public sealed partial class KeepEachRow : ObservableObject
     /// <summary>Gets or sets what is kept. A list being taken away sends null, which isn't a choice.</summary>
     public KeepChoice? Pick
     {
-        get => _pick;
+        get
+        {
+            return _pick;
+        }
+
         set
         {
             if (value is not null && SetProperty(ref _pick, value))

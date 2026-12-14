@@ -73,7 +73,8 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _exportSupportBundle.ExecuteAsync(new ExportSupportBundleRequest(ProfileName), token);
+                var request = new ExportSupportBundleRequest(ProfileName); // Read here, on the window's thread.
+                var result = await Task.Run(() => _exportSupportBundle.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var path, out var error))
                 {
                     ReportError(error);
@@ -90,20 +91,24 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                if (ProfileName is null)
+                if (ProfileName is not { } profileName)
                 {
                     return;
                 }
 
-                var profileResult = await _getProfile.ExecuteAsync(new GetProfileRequest(ProfileName), token);
+                var profileResult = await Task.Run(() => _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token), token);
                 if (!profileResult.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
-                var report = (await _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), token)).Value;
-                ReportPath = await _reportWriter.WriteAsync(report, token);
+                var report = (await Task.Run(() => _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), token), token)).Value;
+                ReportPath = await Task.Run(() => _reportWriter.WriteAsync(report, token), token);
+                if (profileName != ProfileName)
+                {
+                    return; // Another profile was chosen while this one was checked; its own check follows.
+                }
 
                 Issues.Clear();
                 foreach (var issue in report.Issues)
@@ -116,7 +121,7 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                 ReportStatus(report.CanLaunch ? "The profile can launch." : "The profile cannot launch until the errors are fixed.");
                 if (AfterReportAsync is not null)
                 {
-                    await AfterReportAsync(ProfileName, report.Issues, token);
+                    await AfterReportAsync(profileName, report.Issues, token);
                 }
             },
             cancellationToken);

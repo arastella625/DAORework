@@ -17,8 +17,10 @@ public static class LostDlc
         ArgumentNullException.ThrowIfNull(catalog);
         var known = new AdoptionCatalog(catalog);
         var there = registered.Select(a => a.Uid).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return [.. kept.Where(k => known.IsOfficial(k.Uid) && !there.Contains(k.Uid))
-            .Select(k => new AddInsListChange(k.Uid, NameOf(catalog, k.Uid), Add: true) { Item = k.Item })];
+        return [
+            .. kept.Where(k => known.IsOfficial(k.Uid) && !there.Contains(k.Uid))
+                .Select(k => new AddInsListChange(k.Uid, NameOf(catalog, k.Uid), Add: true) { Item = k.Item })
+        ];
     }
 
     private static string NameOf(KnownItemsCatalog catalog, string uid) =>

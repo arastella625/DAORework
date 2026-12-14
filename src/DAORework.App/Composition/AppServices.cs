@@ -27,6 +27,8 @@ public static class AppServices
         services.AddTransient<ModAdoptionViewModel>();
         services.AddTransient<HandInstalledViewModel>();
         services.AddTransient<LibraryViewModel>();
+        services.AddTransient<PanelRefreshes>();
+        services.AddTransient<ModListsViewModel>();
         services.AddSingleton<ChangeInProgress>();
         services.AddSingleton<StallWatch>();
         services.AddTransient<ModActivationViewModel>();
@@ -37,17 +39,21 @@ public static class AppServices
         services.AddTransient<NewDownloadsViewModel>();
         services.AddTransient<DeployedModsViewModel>();
         services.AddTransient<ModPageViewModel>();
+        services.AddTransient<ModPictureChoiceViewModel>();
         services.AddTransient<LookFirstViewModel>();
         services.AddTransient<CopyRemoval>();
         services.AddTransient<KeepCopyViewModel>();
+        services.AddTransient<RemoveModViewModel>();
         services.AddTransient<KeepEachViewModel>();
         services.AddTransient<ProblemSearchViewModel>();
         services.AddTransient<LastGameViewModel>();
         services.AddTransient<TroubleshootingViewModel>();
         services.AddTransient<AddInPriorityViewModel>();
+        services.AddTransient<ChargenMorphAddsViewModel>();
         services.AddTransient<KeepActionsViewModel>();
         services.AddTransient<GameProgramChangeViewModel>();
         services.AddTransient<LibraryActionsViewModel>();
+        services.AddTransient<ModsLayoutViewModel>();
         services.AddTransient<ModsTabViewModel>();
         services.AddTransient<SavesPageViewModel>();
         services.AddTransient<FixStatusViewModel>();
@@ -58,6 +64,7 @@ public static class AppServices
         services.AddTransient<LookPictureViewModel>();
         services.AddTransient<SettingsPageViewModel>();
         services.AddTransient<NextStepsViewModel>();
+        services.AddTransient<CozyGuideViewModel>();
         services.AddTransient<HomeViewModel>();
         services.AddTransient<PagesViewModel>();
         services.AddTransient<LaunchViewModel>();

@@ -61,7 +61,8 @@ The six tabs, the plain words, the gilded-tome style and previews before every c
 ## Consequences
 - Home answers *can I play?* and *what now?* in one place, and the readiness strip's detail lives only on Mods.
 - Checking on open runs in the background, which on a large install may take a while. The card says *Checking your
-  game* until it's done, and nothing waits on it.
+  game* until it's done. *(Amended 2026-12-11, P2.10-02: a change waits for it, and so does previewing a fix, since
+  Windows won't replace a file the check is reading.)*
 - A row no longer says *loses*. A player who wants to know who wins opens *Where mods overlap* or *Arrange*, which is
   where they can change it.
 - The mod's page replaces expanding a row. Comparing two mods' details side by side needs two clicks, where it used to

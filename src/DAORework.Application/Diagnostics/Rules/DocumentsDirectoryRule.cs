@@ -19,14 +19,13 @@ public sealed class DocumentsDirectoryRule : IDiagnosticRule
         var path = profile.UserDocumentsDirectory;
 
         IReadOnlyList<DiagnosticIssue> issues = !string.IsNullOrWhiteSpace(path) && !_fileSystem.Directory.Exists(path)
-            ?
-            [
+            ? [
                 new DiagnosticIssue(
                     DiagnosticSeverity.Warning,
                     DiagnosticCodes.DocumentsDirectoryNotFound,
                     $"The configured DAO documents directory was not found: {path}",
                     "The directory may be created by the game after first launch."),
-            ]
+              ]
             : [];
 
         return Task.FromResult(issues);

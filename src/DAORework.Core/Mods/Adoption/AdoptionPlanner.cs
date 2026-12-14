@@ -86,9 +86,16 @@ public static class AdoptionPlanner
             UnchangedFileCount = plan.UnchangedFileCount - sources.Count(s => _paths.Equals(s.Key, s.Value.Path) && desired.Contains(s.Key)),
             MissingRecordedFiles = plan.MissingRecordedFiles.Where(m => !sources.ContainsKey(m)).ToList(),
             CurrentRecord = current,
+            LeftAsChanged = [.. plan.LeftAsChanged.Where(p => !sources.ContainsKey(p))],
+            Blockers = [.. plan.Blockers, .. ChangedSinceFound(plan, sources)],
             AdoptedInPlaceCount = sources.Count(s => _paths.Equals(s.Key, s.Value.Path) && desired.Contains(s.Key)),
         };
     }
+
+    /// <summary>A found file that changed after it was found isn't one DAORework placed: it stops the change instead.</summary>
+    private static IEnumerable<PlanBlocker> ChangedSinceFound(ModActivationPlan plan, Dictionary<string, Source> sources) =>
+        plan.LeftAsChanged.Where(sources.ContainsKey).Select(p => new PlanBlocker(
+            PlanBlockerKind.ChangedSinceDeployed, p, $"{sources[p].Path} changed after it was found; look for mods again."));
 
     /// <summary>
     /// Every adopted data file's target, with where it is now, its hash and its mod; a deployed file with no source fails.

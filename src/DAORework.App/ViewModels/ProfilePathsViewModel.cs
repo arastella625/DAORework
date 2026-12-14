@@ -32,6 +32,9 @@ public sealed partial class ProfilePathsViewModel : PageViewModel
         _picker = picker;
     }
 
+    /// <summary>Gets or sets what runs after a path is saved, set by the window: the game is checked again.</summary>
+    public Action? AfterSave { get; set; }
+
     [ObservableProperty]
     public partial string? ProfileName { get; set; }
 
@@ -67,7 +70,7 @@ public sealed partial class ProfilePathsViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token);
+                var result = await Task.Run(() => _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
                     Apply(null);
@@ -104,7 +107,8 @@ public sealed partial class ProfilePathsViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _updateProfilePath.ExecuteAsync(new UpdateProfilePathRequest(ProfileName, kind, path), token);
+                var request = new UpdateProfilePathRequest(ProfileName, kind, path); // Read here, on the window's thread.
+                var result = await Task.Run(() => _updateProfilePath.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);
@@ -113,6 +117,7 @@ public sealed partial class ProfilePathsViewModel : PageViewModel
 
                 Apply(profile);
                 ReportSuccess($"Saved the {Describe(kind)} path.");
+                AfterSave?.Invoke();
             },
             cancellationToken);
 
@@ -126,7 +131,8 @@ public sealed partial class ProfilePathsViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _updateLaunchTarget.ExecuteAsync(new UpdateLaunchTargetRequest(ProfileName, target), token);
+                var request = new UpdateLaunchTargetRequest(ProfileName, target); // Read here, on the window's thread.
+                var result = await Task.Run(() => _updateLaunchTarget.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
                     ReportError(error);

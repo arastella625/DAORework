@@ -50,7 +50,7 @@ public sealed partial class SavesPageViewModel : PageViewModel
                 }
 
                 var request = new BackupSavesRequest(ProfileName, (int)(KeepLatest ?? SaveBackupRetention.DefaultKeepLatest));
-                if (!(await _backupSaves.ExecuteAsync(request, token)).TryGetValue(out var result, out var error))
+                if (!(await Task.Run(() => _backupSaves.ExecuteAsync(request, token), token)).TryGetValue(out var result, out var error))
                 {
                     ReportError(error);
                     return;
@@ -72,7 +72,8 @@ public sealed partial class SavesPageViewModel : PageViewModel
             return;
         }
 
-        if (!(await _listSaveBackups.ExecuteAsync(new ListSaveBackupsRequest(ProfileName), cancellationToken)).TryGetValue(out var backups, out var error))
+        var request = new ListSaveBackupsRequest(ProfileName); // Read here, on the window's thread.
+        if (!(await Task.Run(() => _listSaveBackups.ExecuteAsync(request, cancellationToken), cancellationToken)).TryGetValue(out var backups, out var error))
         {
             ReportError(error);
             return;

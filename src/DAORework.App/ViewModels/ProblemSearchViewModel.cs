@@ -236,7 +236,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         ClearPlan();
         ReportSuccess(string.Empty);
         if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
-            || !(await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, new ModChange(ModChangeKind.Set, ids), folders.Install), cancellationToken)).TryGetValue(out var plan, out error))
+            || !(await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, new ModChange(ModChangeKind.Set, ids), folders.Install), cancellationToken), cancellationToken)).TryGetValue(out var plan, out error))
         {
             ReportError(error);
             return;
@@ -262,7 +262,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         }
         else
         {
-            await _store.SaveAsync(documents, next, cancellationToken);
+            await Task.Run(() => _store.SaveAsync(documents, next, cancellationToken), cancellationToken);
         }
 
         Search = next;
@@ -274,7 +274,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         Search = null;
         if ((await ProfileDocuments.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var documents, out _))
         {
-            if ((await _store.LoadAsync(documents, cancellationToken)).TryGetValue(out var search, out var error))
+            if ((await Task.Run(() => _store.LoadAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var search, out var error))
             {
                 Search = search;
             }

@@ -70,11 +70,13 @@ public sealed class BinShipProgramsRule : IDiagnosticRule
         }
 
         var known = _catalog.Load().TryGetValue(out var catalog, out _) ? catalog.Items : [];
-        return [new DiagnosticIssue(
-            DiagnosticSeverity.Info,
-            DiagnosticCodes.InstallProgramFound,
-            $"The game's bin_ship folder holds {names.Count} program(s) DAORework did not place: {string.Join(", ", names.Select(n => Named(n, known)))}. They run when the game starts.",
-            "DAORework leaves them alone. A mod that needs a file of the same name can't be turned on while one is there.")];
+        return [
+            new DiagnosticIssue(
+                DiagnosticSeverity.Info,
+                DiagnosticCodes.InstallProgramFound,
+                $"The game's bin_ship folder holds {names.Count} program(s) DAORework did not place: {string.Join(", ", names.Select(n => Named(n, known)))}. They run when the game starts.",
+                "DAORework leaves them alone. A mod that needs a file of the same name can't be turned on while one is there.")
+        ];
     }
 
     private static DiagnosticIssue Unreadable(string reason) =>
@@ -109,8 +111,10 @@ public sealed class BinShipProgramsRule : IDiagnosticRule
             return [];
         }
 
-        return [.. _fileSystem.Directory.EnumerateFiles(folder, "*.dll", SearchOption.TopDirectoryOnly)
-            .Select(path => _fileSystem.Path.GetFileName(path))
-            .Where(name => !GameOwnDlls.Contains(name))];
+        return [
+            .. _fileSystem.Directory.EnumerateFiles(folder, "*.dll", SearchOption.TopDirectoryOnly)
+                .Select(path => _fileSystem.Path.GetFileName(path))
+                .Where(name => !GameOwnDlls.Contains(name))
+        ];
     }
 }

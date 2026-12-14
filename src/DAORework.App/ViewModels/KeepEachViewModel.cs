@@ -112,7 +112,7 @@ public sealed partial class KeepEachViewModel : PageViewModel
         var folders = await ProfileDocuments.FoldersAsync(_getProfile, _profileName, cancellationToken);
         var picks = Rows.ToDictionary(r => r.Group, r => r.Pick?.ModId, StringComparer.OrdinalIgnoreCase);
         var request = new PlanKeepEachRequest(picks, folders.IsSuccess ? folders.Value.Documents : null, folders.IsSuccess ? folders.Value.Install : null);
-        var planned = await _plan.ExecuteAsync(request, cancellationToken);
+        var planned = await Task.Run(() => _plan.ExecuteAsync(request, cancellationToken), cancellationToken);
         if (asked != _asked)
         {
             return;
