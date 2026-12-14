@@ -38,6 +38,10 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
 
 ![Home: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
 
+- **Shows what each mod gave you.** A hair, face or colour mod says *Adds 12 hairstyles*, and each mod has its own
+  page, *About this mod*, with the pictures and words it came with, or a crest when it came with none. Mods show as a
+  list or as cards.
+- **Walks you to your first game with mods.** A short guide on Home: find your game, add mods, turn them on, play.
 - **Takes over the mods you already installed by hand**, in `override` and `AddIns`, without reinstalling them.
   Official DLC is never touched.
 - **Moves your mods over from Vortex.** *Move from Vortex* takes you through it a step at a time: copy them, purge in
@@ -50,7 +54,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   offered *Manage it* instead of a second copy. *Keep one of each* clears the copies a library builds up, into the
   Recycle Bin, and *Remove from Library* takes out any mod you no longer want.
 - **Asks which version you want** when a mod comes with options, such as a texture in two strengths, and puts only
-  that one in your game. *Change options* on its row picks another later.
+  that one in your game. *Change options* on its page picks another later.
 - **Picks up new downloads, if you turn it on.** When you come back from your browser, the mods you downloaded are
   offered on the Mods page. Nothing is added without a click.
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
@@ -91,12 +95,13 @@ follows what real use shows: several mods at once, the six-tab window, combining
 Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. Phase 2.8 (release 0.7.0) installs
 mods that run inside the game, such as DAO Lib, once you say you trust them, and 0.7.0 also brings what players
 asked for on 0.6.0: *Remove from Library* and options inside a mod. Phase 2.10 (release 0.8.0) makes the window
-calmer: one card on Home that says whether you can play, a page and pictures for each mod, what each mod adds to
-character creation, and a guide to your first game with mods. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
-Linux (there is no Linux download yet) and the file-format toolkit.
+calmer: one card on Home that says whether you can play, a page for each mod with the pictures it came with, what
+each mod adds to character creation, and a guide to your first game with mods. 0.5.0 also carries the first parts of
+three later pieces of work: mods that run inside the game, Steam on Linux (there is no Linux download yet) and the
+file-format toolkit.
 
-**Being built now: 0.9.0.** The window, made new on 0.8.0's foundation: its own frames, buttons and pictures, with
-motion you can turn off. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
+**Being built now: 0.9.0.** The window, drawn with DAORework's own art, with every hairstyle, face and colour a mod
+adds listed by name, and putting your saves back from a backup. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
 [roadmap page](https://daorework.dilly-world.net/roadmap).
 
 ## How it is built
@@ -132,8 +137,7 @@ dotnet run --project src/DAORework.App
 ```
 
 Create a profile in the header: DAORework finds your install and documents folder, checks them, and **Home** says
-whether the game is ready to play, shows your add-ins, override mods and combined files at a glance, and lists what is
-worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
+in one card whether you can play and what to do next, with *Last change* and what is worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
 the load order and the files mods share, and *Move from Vortex* and *New downloads* when they apply; **Fixes** installs DXVK, and the 4 GB patch where the copy allows it;
 **Saves** backs up your saves; **History** lists every change, each with *Undo*; and **Settings** holds your theme or
 look, the game folders and Troubleshooting. Every change shows a preview before anything is written, and **Play**
