@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Threading;
 
 namespace DAORework.App.Tests.Fakes;
 
@@ -20,8 +21,21 @@ public sealed class WatchedFileSystem : MockFileSystem
     /// </summary>
     public bool Watching
     {
-        get => _windowThread is not null;
-        set => _windowThread = value ? Thread.CurrentThread : null;
+        get
+        {
+            return _windowThread is not null;
+        }
+
+        set
+        {
+            // The sync context is read, not the dispatcher, so this check can't take the UI thread either.
+            if (value && SynchronizationContext.Current is not AvaloniaSynchronizationContext)
+            {
+                throw new InvalidOperationException("Turn watching on from the test itself, on the window's thread.");
+            }
+
+            _windowThread = value ? Thread.CurrentThread : null;
+        }
     }
 
     /// <summary>Gets the methods of the window's code that reached a file on its thread while watched, by name.</summary>
