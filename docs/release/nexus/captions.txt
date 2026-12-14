@@ -2,10 +2,10 @@ Nexus image captions (paste each into the image's description when uploading). T
 
 00-cover.png        DAORework: mod manager, launcher and troubleshooter for Dragon Age: Origins. (Set as the main image.)
 01-home.png         Home: one next step, your last change with Undo, and what's worth a look.
-02-mods.png         Mods: one line for each mod, with its picture and its switch. Search, sort, and turn many on at once. Add .dazip, .zip, .7z or .rar files, or drop them on the window.
+02-mods.png         Mods: one line for each mod, with its switch, and its own picture when it came with one. Search, sort, and turn many on at once. Add .dazip, .zip, .7z or .rar files, or drop them on the window.
 03-manage.png       Already modded by hand? Mods found in your game are managed without reinstalling anything, and you choose who wins a shared file.
 04-preview.png      A preview before every change: what it copies, what was left out and why, and what could break quests.
-05-arrange.png      Arrange: when two mods change the same file, see whose copy the game uses and what that means, and reorder them.
+05-arrange.png      Arrange: when two mods change the same file, the lower one wins. Drag a mod, or send it to the top or bottom.
 06-fixes.png        Fixes: DXVK, and the 4 GB patch where your copy allows it. DAORework notices when Steam's Verify integrity has undone one.
 07-history.png      History: every change DAORework made, with Undo. It asks first.
 08-your-look.png    Four dark themes, or your own accent colour and background picture.
@@ -13,5 +13,5 @@ Nexus image captions (paste each into the image's description when uploading). T
 10-new-downloads.png       New downloads: mods you downloaded, ready to add. It stays off until you say yes.
 11-combined-files.png      Where mods overlap, most serious first: what could break quests, then what only changes how things look.
 12-problem-search.png      Find the problem mod: play, say whether it still happens, and it narrows it down to one mod.
-13-guide.png               New to mods? A guide on Home takes you from finding your game to Play, one step at a time.
-14-about-this-mod.png      About this mod: the pictures and words a mod came with, and what it adds.
+13-guide.png               New to mods? A guide on Home takes you from finding your game to Play, one step at a time, and Skip the guide hides it.
+14-about-this-mod.png      About this mod: the pictures and words a mod came with, and a picture of your own if you like.

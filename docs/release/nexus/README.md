@@ -44,13 +44,16 @@ Where the pictures come from (retaken for 0.8.0, all from the App tests with mad
   library: `01-next-steps`, `02-library`, `05-adopt-plan`, `03-activate-plan`, `04-load-order`, `06-fixes`,
   `07-rollback`, `10-combined-files`, `11-problem-search`, `12-cozy-guide` and `13-about-this-mod`. Copy them again
   when those are retaken.
-- `08-your-look.png` is the README's `09-custom-look.png`, unchanged since 0.4.0.
+- `08-your-look.png` is the README's `09-custom-look.png`.
 - `09` and `10` are the App tests' `38-move-from-vortex` and `39-new-downloads` (`dotnet test
   tests/DAORework.App.Tests`, with `DAOREWORK_SCREENSHOT_DIR` set to a folder).
 - `00-cover.png` is [cover.html](cover.html) at 1920x1080 (headless Edge: `msedge --headless --window-size=1920,1080
-  --screenshot=<file> <cover.html>`). It is still the one built from the 0.4.0 `01-home.png` and `02-mods.png`, since
-  its Home reads *Ready to play*; rebuilt from today's pictures it would read *One thing first*. Rebuild it when a
-  Home picture shows the game ready.
+  --screenshot=<file> <cover.html>`). It puts `cover-home.png`, the App tests' `31-home` (Home at the guide's *Play*
+  step), in front of `02-mods.png`. The website's link preview, `site/public/images/00-cover.png`, is the same picture.
+
+After merging new pictures and description to `main`, open `13-guide.png` and `14-about-this-mod.png` (or any new
+picture) on the website. The *Nexus page* workflow sends the description within seconds, but the website may still be
+building: if a picture doesn't load on the Nexus page once the site is up, run *Nexus page* again by hand.
 
 They show the gilded-tome style (P2.5-28). If the window's look changes again, retake them as above.
 
