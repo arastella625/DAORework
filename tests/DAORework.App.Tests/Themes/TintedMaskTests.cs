@@ -82,6 +82,21 @@ public sealed class TintedMaskTests
         Assert.InRange(scaled.Bottom, (once.Bottom * scale) - 3, (once.Bottom * scale) + 3);
     }
 
+    /// <summary>A clip's shape and its light are cut from its strip apart, so one could stay on the first picture while the other moved on.</summary>
+    [AvaloniaFact]
+    public void AClipsPicture_IsTheOneItIsOn_ShapeAndLight()
+    {
+        using var strip = Strip();
+        using var second = Mask();
+        var control = new TintedMask { Source = second, Brush = new SolidColorBrush(_tint), Width = 160, Height = 40 };
+        var still = Render(control);
+        control.Player.Play(strip, new Size(160, 40), ended: null);
+        control.Player.Step();
+
+        Assert.Equal(160, control.Player.Frame.X);
+        Assert.Equal(still, Render(control));
+    }
+
     [AvaloniaFact]
     public void ClearingTheMark_ClearsItsPicture()
     {
@@ -113,22 +128,32 @@ public sealed class TintedMaskTests
     private static Color[] Render(bool flat)
     {
         using var mask = Mask();
-        var control = new TintedMask { Source = mask, Brush = new SolidColorBrush(_tint), Flat = flat, Width = 160, Height = 40 };
+        return Render(new TintedMask { Source = mask, Brush = new SolidColorBrush(_tint), Flat = flat, Width = 160, Height = 40 });
+    }
+
+    private static Color[] Render(TintedMask control)
+    {
         var window = new Window { Width = 160, Height = 40, Background = new SolidColorBrush(_behind), Content = control };
         window.Show();
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
+        window.Content = null;
         window.Close();
         return [.. Enumerable.Range(0, 4).Select(band => PixelAt(frame, (band * 40) + 20, 20))];
     }
 
-    private static Bitmap Mask()
+    private static Bitmap Mask() => Picture(160, x => x / 40);
+
+    // A clip of three: the first is solid all over, so its shape would show past the second's, which is the mask above.
+    private static Bitmap Strip() => Picture(480, x => x is >= 160 and < 320 ? (x - 160) / 40 : 1);
+
+    private static Bitmap Picture(int width, Func<int, int> bandAt)
     {
-        using var bitmap = new SKBitmap(new SKImageInfo(160, 40, SKColorType.Rgba8888, SKAlphaType.Unpremul));
-        for (var x = 0; x < 160; x++)
+        using var bitmap = new SKBitmap(new SKImageInfo(width, 40, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+        for (var x = 0; x < width; x++)
         {
             for (var y = 0; y < 40; y++)
             {
-                var band = x / 40;
+                var band = bandAt(x);
                 bitmap.SetPixel(x, y, band < 3 ? new SKColor(_greys[band], _greys[band], _greys[band], 255) : SKColors.Transparent);
             }
         }
