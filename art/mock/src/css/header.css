@@ -1,0 +1,7 @@
+/* Your own header, and where Settings takes it. */
+.drop .own { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; }
+.own-drop { margin: 4px 0; padding: 14px 16px !important; border: 1px dashed var(--border-strong) !important; border-radius: 8px; }
+.own-drop label { position: relative; }
+.own-drop label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.own-error { display: block; margin-top: 4px; color: var(--warning); }
+a.btn { color: inherit; text-decoration: none; }
