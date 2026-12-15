@@ -65,12 +65,10 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets Home's one card: its headline, sentence and button (P2.10-02).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReady), nameof(HasProblems), nameof(HasButton), nameof(ShowsGuide))]
+    [NotifyPropertyChangedFor(nameof(IsReady), nameof(HasButton), nameof(ShowsGuide))]
     public partial HomeHeadline Card { get; private set; } = HomeHeadlines.For(NextMoves.For(new NextMoveFacts(false, false, false, 0, 0, 0)), null);
 
     public bool IsReady => Card.Kind is HomeHeadlineKind.Ready or HomeHeadlineKind.ReadyWithoutMods;
-
-    public bool HasProblems => Card.Kind == HomeHeadlineKind.NotReady;
 
     public bool HasButton => Card.Button is not null;
 

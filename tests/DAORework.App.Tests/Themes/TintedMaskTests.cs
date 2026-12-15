@@ -19,6 +19,9 @@ public sealed class TintedMaskTests
 {
     private static readonly Color _tint = Color.FromRgb(0x40, 0x80, 0xC0);
 
+    // Not black, so a clear area painted black would show.
+    private static readonly Color _behind = Color.FromRgb(0x90, 0x30, 0x60);
+
     // Four bands, left to right: dark grey, middle grey, light grey, and clear.
     private static readonly byte[] _greys = [64, 128, 230];
 
@@ -30,7 +33,7 @@ public sealed class TintedMaskTests
         Assert.All(Channels(pixels[0]).Zip(Channels(_tint)), c => Near(HardLight(64, c.Second), c.First));
         Assert.All(Channels(pixels[1]).Zip(Channels(_tint)), c => Near(c.Second, c.First));
         Assert.All(Channels(pixels[2]).Zip(Channels(_tint)), c => Near(HardLight(230, c.Second), c.First));
-        Assert.All(Channels(pixels[3]), channel => Near(0, channel));
+        Assert.Equal(_behind, pixels[3]);
     }
 
     [AvaloniaFact]
@@ -43,15 +46,42 @@ public sealed class TintedMaskTests
             Assert.All(Channels(band).Zip(Channels(_tint)), c => Near(c.Second, c.First));
         }
 
-        Assert.All(Channels(pixels[3]), channel => Near(0, channel));
+        Assert.Equal(_behind, pixels[3]);
     }
 
-    // Each band's middle pixel, drawn over black.
+    [AvaloniaFact]
+    public void ANamedMask_IsTheTwiceCopy_OnlyOnAScaledScreen()
+    {
+        var control = new TintedMask { Mark = "mark-shield-ready-lantern", Size = 96, Tint = "Success" };
+        var window = new Window { Width = 160, Height = 160, Content = control };
+        window.Show();
+        Assert.Equal(96, control.Source!.PixelSize.Width);
+
+        window.SetRenderScaling(1.5);
+        Assert.Equal(192, control.Source!.PixelSize.Width);
+
+        window.SetRenderScaling(1);
+        Assert.Equal(96, control.Source!.PixelSize.Width);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ClearingTheMark_ClearsItsPicture()
+    {
+        var control = new TintedMask { Mark = "mark-shield-ready-lantern", Size = 96, Tint = "Success" };
+        Assert.NotNull(control.Source);
+
+        control.Mark = null;
+
+        Assert.Null(control.Source); // A row used again for a mod with its own picture must not keep the last one's mark.
+    }
+
+    // Each band's middle pixel.
     private static Color[] Render(bool flat)
     {
         using var mask = Mask();
         var control = new TintedMask { Source = mask, Brush = new SolidColorBrush(_tint), Flat = flat, Width = 160, Height = 40 };
-        var window = new Window { Width = 160, Height = 40, Background = Brushes.Black, Content = control };
+        var window = new Window { Width = 160, Height = 40, Background = new SolidColorBrush(_behind), Content = control };
         window.Show();
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
         window.Close();

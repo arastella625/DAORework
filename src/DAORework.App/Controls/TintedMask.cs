@@ -20,7 +20,10 @@ public sealed class TintedMask : Control
 
     public static readonly StyledProperty<IBrush?> BrushProperty = AvaloniaProperty.Register<TintedMask, IBrush?>(nameof(Brush));
 
-    /// <summary>Defines whether the mask is drawn flat: its shape in the brush, with no light and shade.</summary>
+    /// <summary>
+    /// Defines whether the mask is drawn flat: its shape in the brush, with no light and shade. A mask named with
+    /// <see cref="Mark"/> sets this itself, from the look.
+    /// </summary>
     public static readonly StyledProperty<bool> FlatProperty = AvaloniaProperty.Register<TintedMask, bool>(nameof(Flat));
 
     /// <summary>Defines the mask by its name in <c>Assets/Ornaments</c>, such as <c>mark-shield-ready-lantern</c>.</summary>
@@ -137,7 +140,11 @@ public sealed class TintedMask : Control
     {
         ArgumentNullException.ThrowIfNull(change);
         base.OnPropertyChanged(change);
-        if (change.Property == MarkProperty || change.Property == SizeProperty)
+        if (change.Property == MarkProperty && string.IsNullOrEmpty(Mark))
+        {
+            Source = null; // Here and not in Pick, which also runs on attach and would clear a Source set by itself.
+        }
+        else if (change.Property == MarkProperty || change.Property == SizeProperty)
         {
             Pick();
         }
@@ -161,7 +168,7 @@ public sealed class TintedMask : Control
     {
         _tint?.Dispose();
         _tint = Tint is { Length: > 0 } token
-            ? this.GetResourceObservable(token + "Brush").Subscribe(new AnonymousObserver<object?>(value => Brush = value as IBrush))
+            ? this.GetResourceObservable(ThemeTokens.BrushKey(token)).Subscribe(new AnonymousObserver<object?>(value => Brush = value as IBrush))
             : null;
     }
 

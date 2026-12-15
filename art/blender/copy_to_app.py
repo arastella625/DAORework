@@ -3,8 +3,8 @@
 Run after export_all.py, with plain Python (no Blender needed):
     python -B copy_to_app.py
 Each line of src/DAORework.App/Assets/Ornaments/manifest.txt names a mask without ".png"; it and its @2x copy are
-copied. A mask the manifest no longer lists is removed from that folder, so the folder is always the manifest. It stops,
-changing nothing, if a listed mask isn't in export/.
+copied. A .png the manifest no longer lists is removed from that folder, so its masks are always the manifest's; other
+files are left alone. It stops, changing nothing, if a listed mask isn't in export/.
 """
 import os
 import shutil
@@ -27,7 +27,7 @@ def main():
     missing = [name for name in files if not os.path.isfile(os.path.join(EXPORT, name))]
     if missing:
         sys.exit("Not in export/ (run export_all.py first):\n  " + "\n  ".join(missing))
-    for name in sorted(set(os.listdir(ORNAMENTS)) - set(files) - {"manifest.txt"}):
+    for name in sorted(name for name in set(os.listdir(ORNAMENTS)) - set(files) if name.endswith(".png")):
         os.remove(os.path.join(ORNAMENTS, name))
         print("removed", name)
     for name in files:

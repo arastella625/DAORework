@@ -101,8 +101,9 @@ public sealed class HomeScreenTests : IDisposable
         Assert.Equal(NextStepKind.ChooseGameDocumentsFolder, step.Kind);
         Assert.Contains(_scenario.DocumentsDirectory, step.Detail, StringComparison.Ordinal);
         Assert.Contains(elsewhere, step.Detail, StringComparison.Ordinal);
-        Assert.False(viewModel.Home.HasProblems); // A warning: the game still starts, it just doesn't see the mods...
-        Assert.Equal(HomeHeadlineKind.OneThingFirst, viewModel.Home.Card.Kind); // ...so nothing says all is well: taking over comes first.
+
+        // A warning, not a problem: the game still starts, it just doesn't see the mods. Nor does it say all is well.
+        Assert.Equal(HomeHeadlineKind.OneThingFirst, viewModel.Home.Card.Kind);
         Assert.True(viewModel.Home.Setup!.GameReadsElsewhere);
         ModsTabScenario.Show<NextStepsPanel>(window);
         Screenshots.Save(window, "47-home-documents-not-the-games");

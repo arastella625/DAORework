@@ -62,16 +62,16 @@
                                Size="{x:Static views:HeadlineMarks.Size}"
                                Mark="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.Mark}}"
                                Tint="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.Tint}}"
-                               IsVisible="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.HasMark}}" />
+                               IsVisible="{Binding $self.Mark, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel Grid.Column="1" Spacing="8">
-            <TextBlock Name="HeadlineTitle" Classes="PageTitle" Text="{Binding Card.Title}" />
+            <TextBlock Name="HeadlineTitle" Classes="PageTitle" TextWrapping="Wrap" Text="{Binding Card.Title}" />
             <TextBlock Name="HeadlineSentence" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Card.Sentence}" />
             <!-- Where a new player is (P2.6-36). It goes once a mod is on, so there is nothing to dismiss. -->
             <ItemsControl Name="FirstSteps" ItemsSource="{Binding NextMove.FirstSteps, FallbackValue={x:Null}}"
                           IsVisible="{Binding NextMove.FirstSteps.Count, Converter={x:Static views:CountConverters.IsPositive}, FallbackValue=False}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <StackPanel Orientation="Horizontal" Spacing="16" />
+                  <WrapPanel ItemSpacing="16" LineSpacing="4" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>

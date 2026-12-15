@@ -896,7 +896,8 @@ anything is built.
   [#367](https://github.com/arastella625/DAORework/pull/367)). *Half done (2026-12-14): the spike showed Avalonia's
   own `BitmapBlendingMode.HardLight` draws it, in a headless render test, so no mask is split in two. `TintedMask`,
   the folder, its manifest (`art/blender/copy_to_app.py` copies it) and its test are in, and Home's five headline
-  marks are drawn with it. The crests on Mods and About this mod come next.*
+  marks are drawn with it, all at 96: *Welcome*'s 128 waits for its full-width card (P2.11-13), and a stopped change
+  keeps the signpost until Home's own task. The crests on Mods and About this mod come next.*
 - P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), is accepted
   (2026-12-09); then [ADR-0067](adr/0067-the-window-kit.md), the window kit (from Art Passes 29 to 31), and ADR-0056,
   ADR-0057, ADR-0058 and ADR-0065 accepted.
