@@ -22,6 +22,9 @@ public sealed class ClipPlayer(Action redraw)
     /// <summary>Gets the strip playing now, or null while the still is shown.</summary>
     public Bitmap? Strip { get; private set; }
 
+    /// <summary>Gets a value indicating whether it is turning frames.</summary>
+    public bool IsPlaying => _timer is { IsEnabled: true };
+
     /// <summary>Gets the part of <see cref="Strip"/> that is the frame to draw.</summary>
     public Rect Frame => new(new Point(_index * _size.Width, 0), _size);
 
@@ -31,6 +34,7 @@ public sealed class ClipPlayer(Action redraw)
     /// <param name="ended">What happens after the last frame, or null to play it again and again.</param>
     public void Play(Bitmap strip, Size frame, Action? ended)
     {
+        Stop();
         (Strip, _size, _index, _ended) = (strip, frame, 0, ended);
         _count = (int)Math.Round(strip.Size.Width / frame.Width);
         _timer ??= new DispatcherTimer(FrameTime, DispatcherPriority.Render, (_, _) => Step());
@@ -66,13 +70,14 @@ public sealed class ClipPlayer(Action redraw)
     /// <summary>Goes back to the still.</summary>
     public void Stop()
     {
-        if (Strip is null)
+        if (Strip is not { } strip)
         {
             return;
         }
 
         _timer?.Stop();
-        Strip = null; // Let go, not disposed: the frame being drawn may still use it, and its finalizer frees it.
+        Strip = null;
         redraw();
+        strip.Dispose(); // Now, not when .NET next collects: a 2x loop is 7 MB. A frame still being drawn holds its own reference.
     }
 }

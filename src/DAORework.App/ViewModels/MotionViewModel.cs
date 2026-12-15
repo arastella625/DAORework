@@ -84,7 +84,10 @@ public sealed partial class MotionViewModel(GetPreferences getPreferences, SetMo
                 if (saved.Error is { } error)
                 {
                     ReportError(error);
+                    return;
                 }
+
+                ReportStatus(string.Empty); // An earlier pick's error is over.
             },
             CancellationToken.None);
 }

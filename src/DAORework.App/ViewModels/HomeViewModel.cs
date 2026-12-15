@@ -15,6 +15,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private (BackupRow Row, HomeTarget Where)? _last;
     private GameCheck? _check;
     private bool _hasProfile;
+    private bool _isLoading;
 
     public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide, MotionViewModel motion)
     {
@@ -29,6 +30,7 @@ public sealed partial class HomeViewModel : ObservableObject
             if (e.PropertyName == nameof(CozyGuideViewModel.IsShown))
             {
                 OnPropertyChanged(nameof(ShowsGuide));
+                OnPropertyChanged(nameof(MarkMoves));
             }
         };
         Show(profileName: null);
@@ -42,6 +44,12 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start or a change is unfinished.</summary>
     public bool ShowsGuide => Guide.IsShown && Card.Kind != HomeHeadlineKind.NotReady && NextMove?.Kind != NextMoveKind.SettleTheLastChange;
+
+    /// <summary>
+    /// Gets a value indicating whether the headline's mark may play its clip (ADR-0057): not behind the guide, nor while
+    /// a profile loads, when its library still looks empty and the headline isn't the real one yet.
+    /// </summary>
+    public bool MarkMoves => !ShowsGuide && !_isLoading;
 
     /// <summary>Gets the steps from the last check of the game (P2.5-07); <see cref="WorthALook"/> shows them first.</summary>
     public NextStepsViewModel NextSteps { get; }
@@ -69,7 +77,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets Home's one card: its headline, sentence and button (P2.10-02).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReady), nameof(HasButton), nameof(ShowsGuide))]
+    [NotifyPropertyChangedFor(nameof(IsReady), nameof(HasButton), nameof(ShowsGuide), nameof(MarkMoves))]
     public partial HomeHeadline Card { get; private set; } = HomeHeadlines.For(NextMoves.For(new NextMoveFacts(false, false, false, 0, 0, 0)), null);
 
     public bool IsReady => Card.Kind is HomeHeadlineKind.Ready or HomeHeadlineKind.ReadyWithoutMods;
@@ -120,6 +128,8 @@ public sealed partial class HomeViewModel : ObservableObject
     public void Show(string? profileName)
     {
         _hasProfile = profileName is not null;
+        _isLoading = _hasProfile;
+        OnPropertyChanged(nameof(MarkMoves)); // Before the card: what it says next may not be true yet.
         _check = null;
         Setup?.GameReadsElsewhere = false;
         NextSteps.Clear();
@@ -144,6 +154,7 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _check = null;
         ShowCard();
+        EndLoading();
     }
 
     /// <summary>Ends a check: one that showed no report couldn't run, and the card says so instead of checking for ever.</summary>
@@ -151,6 +162,14 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _check ??= GameCheck.CouldNotRun;
         ShowCard();
+        EndLoading();
+    }
+
+    // After the card, so the mark never moves for the headline that was only there while the profile loaded.
+    private void EndLoading()
+    {
+        _isLoading = false;
+        OnPropertyChanged(nameof(MarkMoves));
     }
 
     [RelayCommand]
