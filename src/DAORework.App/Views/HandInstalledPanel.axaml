@@ -91,7 +91,7 @@
                  IsVisible="{Binding NotAdoptable.Count, Converter={x:Static views:CountConverters.IsPositive}}" />
       <ItemsControl Name="NotAdoptable" ItemsSource="{Binding NotAdoptable}" ItemTemplate="{StaticResource Row}" />
       <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding OfficialSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <PathIcon Classes="Muted" Data="{StaticResource IconLock}" />
+        <controls:KitDrawing Classes="Muted" Mask="icon-lock@16" />
         <TextBlock Name="OfficialSummary" Classes="Secondary" Text="{Binding OfficialSummary}" TextWrapping="Wrap" />
       </StackPanel>
     </StackPanel>

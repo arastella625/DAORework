@@ -71,6 +71,9 @@ public abstract class KitPiece : Control
     // Asked for at each drawing: when it changes, Avalonia draws the whole window again.
     protected double Scaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
+    /// <summary>Gets a value indicating whether its soft edges are drawn firmer, as a thin wire needs: the same for every piece that draws a mask.</summary>
+    protected virtual bool IsFirm => false;
+
     // How many of the mask's pixels make one of the window's.
     private int Density => Scaling > 1 ? 2 : 1;
 
@@ -156,7 +159,7 @@ public abstract class KitPiece : Control
             _litPixels = 0;
         }
 
-        var whole = LitMask.Draw(name[0], int.Parse(name[1], CultureInfo.InvariantCulture), density > 1, tint);
+        var whole = LitMask.Draw(name[0], int.Parse(name[1], CultureInfo.InvariantCulture), density > 1, tint, isFirm: IsFirm);
         var lit = whole?.ToBitmap(part is { } cut ? new PixelRect(cut.X * density, cut.Y * density, cut.Width * density, cut.Height * density) : whole.All, times, down);
         _lit[(mask, density > 1, part, times, tint)] = lit;
         _litPixels += lit is null ? 0 : (long)lit.PixelSize.Width * lit.PixelSize.Height;

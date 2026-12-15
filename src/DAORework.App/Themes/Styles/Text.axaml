@@ -1,11 +1,16 @@
 <!-- Text roles (ADR-0016). Cinzel is for titles only; body text, names the user typed, paths and codes are not. -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
   <Style Selector="TextBlock.PageTitle">
     <Setter Property="FontFamily" Value="{StaticResource HeadingFontFamily}" />
     <Setter Property="FontSize" Value="22" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LetterSpacing" Value="1.1" />
+    <Setter Property="Foreground" Value="{DynamicResource HeadingBrush}" />
+  </Style>
+  <!-- A page's emblem beside its title (ADR-0067 §9). -->
+  <Style Selector="controls|KitDrawing.PageTitle">
     <Setter Property="Foreground" Value="{DynamicResource HeadingBrush}" />
   </Style>
   <Style Selector="TextBlock.SectionTitle">

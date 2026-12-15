@@ -23,7 +23,10 @@
   </UserControl.Styles>
     <StackPanel Margin="12" Spacing="12">
       <StackPanel Spacing="6">
-        <TextBlock Classes="PageTitle" Text="Settings" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <controls:KitDrawing Classes="PageTitle" Mask="emblem-settings@32" />
+          <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="Settings" />
+        </StackPanel>
         <controls:KnotDivider />
       </StackPanel>
       <controls:Card>

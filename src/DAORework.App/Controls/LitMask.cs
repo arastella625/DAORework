@@ -33,8 +33,14 @@ internal sealed class LitMask
     /// <returns>The backdrop layer's tile, or null when the App doesn't carry its mask.</returns>
     public static LitMask? Draw(HeaderLayer layer, bool twice) => Draw(layer.Mask, HeaderScene.BandHeight, twice, layer.Tint, layer.Fade);
 
+    /// <param name="name">The mask's name, without its size.</param>
+    /// <param name="size">The size in its name.</param>
+    /// <param name="twice">Whether to take its 2x copy.</param>
+    /// <param name="tint">The colour it is drawn in.</param>
+    /// <param name="fade">Where it fades out.</param>
+    /// <param name="isFirm">Whether its soft edges cover twice as much: a wire 1.5 px thick is mostly edge.</param>
     /// <returns>The mask in <paramref name="tint"/>, or null when the App doesn't carry it.</returns>
-    public static LitMask? Draw(string name, int size, bool twice, Color tint, HeaderFade fade = HeaderFade.None)
+    public static LitMask? Draw(string name, int size, bool twice, Color tint, HeaderFade fade = HeaderFade.None, bool isFirm = false)
     {
         using var file = Ornaments.OpenFile(name, size, twice);
         if (file is null)
@@ -58,7 +64,8 @@ internal sealed class LitMask
                     rgba[i] = Over(tint.R, red[grey], alpha);
                     rgba[i + 1] = Over(tint.G, green[grey], alpha);
                     rgba[i + 2] = Over(tint.B, blue[grey], alpha);
-                    rgba[i + 3] = (byte)((alpha * kept) + 0.5);
+                    var covers = isFirm ? alpha * (510 - alpha) / 255 : alpha; // As if it were laid down twice.
+                    rgba[i + 3] = (byte)((covers * kept) + 0.5);
                 }
             }
         }

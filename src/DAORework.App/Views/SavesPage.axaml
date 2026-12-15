@@ -9,7 +9,10 @@
   <DockPanel Margin="12">
     <StackPanel DockPanel.Dock="Top" Spacing="8">
       <StackPanel Spacing="6">
-        <TextBlock Classes="PageTitle" Text="Saves" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <controls:KitDrawing Classes="PageTitle" Mask="emblem-saves@32" />
+          <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="Saves" />
+        </StackPanel>
         <controls:KnotDivider />
       </StackPanel>
       <TextBlock TextWrapping="Wrap" Classes="Secondary"

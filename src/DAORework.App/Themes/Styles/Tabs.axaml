@@ -1,17 +1,25 @@
-<!-- The page tabs (ADR-0067 §6): under the open one's word, a gilt rule with a lozenge at its middle, cut as the divider
+<!-- The page tabs (ADR-0067 §6 and §9): an emblem before each word, in its colour; its Icon is the emblem's name. Under
+     the open one's word, a gilt rule with a lozenge at its middle, cut as the divider
      is. A plain look keeps Fluent's line. -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:DAORework.App.Controls">
 
   <Style Selector="TabItem">
+    <!-- The mock's, which an emblem 20 high was drawn to stand beside; all six still fit one row at the window's smallest. -->
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border Name="PART_LayoutRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
           <Panel>
-            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
-                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <controls:KitDrawing Name="Emblem" Mask="{TemplateBinding Icon}" Margin="0,0,8,0"
+                                   IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" />
+            </StackPanel>
             <Border Name="PART_SelectedPipe" IsVisible="False" Background="{DynamicResource TabItemHeaderSelectedPipeFill}"
                     CornerRadius="{DynamicResource ControlCornerRadius}" />
             <Grid Name="Marker" IsVisible="False" IsHitTestVisible="False" ColumnDefinitions="*,32,*" Height="8" Margin="-8,0" VerticalAlignment="Bottom">

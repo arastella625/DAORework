@@ -13,9 +13,9 @@ internal static class LookSample
         Stack(6, title, new KnotDivider()),
         Columns(Folder("override", "1,204", "19", "1.9 GB"), Folder("AddIns", "2,317", "11", "3.4 GB")),
         InstalledByHand(),
-        Severity("Error", "IconError", "DAO_LAUNCHER_EXECUTABLE_NOT_FOUND", "LaunchTarget is OfficialLauncher, but LauncherExecutablePath is not set."),
-        Severity("Warning", "IconWarning", "DAO_LAA_DISABLED", "The game executable is limited to 2 GB of memory."),
-        Severity("Info", "IconInfo", "DAO_CONFIG_FOUND", "Settings file found (14 sections, 2560x1440)."),
+        Severity("Error", "icon-error@16", "DAO_LAUNCHER_EXECUTABLE_NOT_FOUND", "LaunchTarget is OfficialLauncher, but LauncherExecutablePath is not set."),
+        Severity("Warning", "icon-warning@16", "DAO_LAA_DISABLED", "The game executable is limited to 2 GB of memory."),
+        Severity("Info", "icon-info@16", "DAO_CONFIG_FOUND", "Settings file found (14 sections, 2560x1440)."),
         Columns(AdoptDialog(), RollbackDialog()));
 
     public static TextBlock Text(string text, params string[] classes)
@@ -47,7 +47,7 @@ internal static class LookSample
             Candidate("Qwinn's Ultimate DAO Fixpack", "addin:qwinn_fixpack_3", catalog: true),
             Candidate("Loose override files", "override:(loose)", catalog: false),
             Text("CANNOT BE ADOPTED", "Label"),
-            Line(Icon("IconLock", "Muted"), Text("Dragon Age: Awakening and 5 more official DLC · never adopted or changed.", "Secondary"))),
+            Line(Icon("icon-lock@16", "Muted"), Text("Dragon Age: Awakening and 5 more official DLC · never adopted or changed.", "Secondary"))),
     };
 
     private static Grid Candidate(string name, string id, bool catalog)
@@ -70,15 +70,15 @@ internal static class LookSample
     private static Border AdoptDialog() => Dialog(
         "Adopt Ostagar Night Lighting?",
         string.Empty,
-        Stack(8, Line(Icon("IconLock", "Ok"), Text("Back up everything this plan touches")), Line(Icon("IconMove", "Info"), Text(@"Move 212 files into override\DAORework\"))),
-        Callout("Warning", "IconWarning", "Differs from the catalog copy: 2 files. Imported from disk as they are."),
+        Stack(8, Line(Icon("icon-lock@16", "Ok"), Text("Back up everything this plan touches")), Line(Icon("icon-info@16", "Info"), Text(@"Move 212 files into override\DAORework\"))),
+        Callout("Warning", "icon-warning@16", "Differs from the catalog copy: 2 files. Imported from disk as they are."),
         Line(new Button { Content = "Cancel" }, new Button { Content = "Adopt 212 files", Classes = { "accent" } }));
 
     private static Border RollbackDialog() => Dialog(
         "Roll back to 27 Oct, 21:14?",
         "Danger",
-        Stack(8, Line(Icon("IconMinus", "Error"), Text("Deactivate 3 mods activated after this backup")), Line(Icon("IconMove", "Info"), Text("Restore 14 files from the backup"))),
-        Callout("Danger", "IconError", "This removes Ostagar Night Lighting and 2 more from the game folder."),
+        Stack(8, Line(Icon("icon-warning@16", "Warning"), Text("Deactivate 3 mods activated after this backup")), Line(Icon("icon-info@16", "Info"), Text("Restore 14 files from the backup"))),
+        Callout("Danger", "icon-error@16", "This removes Ostagar Night Lighting and 2 more from the game folder."),
         Line(new Button { Content = "Cancel" }, new Button { Content = "Roll back", Classes = { "danger" } }));
 
     private static Border Dialog(string title, string rule, params Control[] body)
@@ -100,8 +100,8 @@ internal static class LookSample
         return new Border { Classes = { "Callout", kind }, Child = body };
     }
 
-    private static PathIcon Icon(string geometry, string kind) =>
-        new() { Data = (Geometry)Avalonia.Application.Current!.FindResource(geometry)!, Classes = { kind } }; // Shared.axaml.
+    private static KitDrawing Icon(string drawing, string kind) =>
+        new() { Mask = drawing, Classes = { kind } };
 
     private static StackPanel Stack(double spacing, params Control[] children)
     {

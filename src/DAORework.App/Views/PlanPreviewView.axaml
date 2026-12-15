@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:DAORework.App.Controls"
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:planning="using:DAORework.Core.Mods.Planning"
@@ -13,7 +14,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="planning:PlanProblem">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,3">
-            <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+            <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
             <StackPanel Grid.Column="1" Spacing="1">
               <TextBlock Classes="Warning" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
               <TextBlock Text="{Binding WhatToDo}" TextWrapping="Wrap"
