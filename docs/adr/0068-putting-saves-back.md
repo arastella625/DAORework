@@ -71,9 +71,9 @@ saves are already in your game* and has no button.
 2. **A journal**, `save-backups\<profile>\put-back.json`, names both backups by file name, written before the first
    file. While it exists, *Back up now*, `saves backup` and another put-back are refused, as `PlanModChange` refuses
    while a mod change is unfinished.
-3. **Each file** is written to a new `.tmp` beside its place (`CreateNew`, so a planted link isn't followed), its hash is
-   checked against the bytes read from the zip, and only then is it moved over the old file. A bad write leaves the old
-   save where it was.
+3. **Each file** is written to a new `.tmp` beside its place (`CreateNew`, so a planted link isn't followed), its hash
+   is checked against the bytes read from the zip, and only then is it moved over the old file. A bad write leaves the
+   old save where it was.
 4. **The journal is deleted** when every file is in place.
 
 If DAORework stops part-way, the next start finds the journal, and the Saves tab says *Putting saves back didn't finish*
