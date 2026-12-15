@@ -1,8 +1,8 @@
 # Mock passes: the whole window, drawn from our own art
 
-**Status:** for the owner to read. Nothing here is built. The passes end in an ADR, *The window, made*, that amends
-[ADR-0026](adr/0026-workflow-first-layout.md) and [ADR-0050](adr/0050-a-calmer-window.md); no App code changes before
-it and a roadmap task (Phase 2.11 in [ROADMAP.md](ROADMAP.md)).
+**Status:** done (2026-12-09). The passes ended in [ADR-0066](adr/0066-the-window-made.md), *The window, made*,
+accepted that day, which amends [ADR-0026](adr/0026-workflow-first-layout.md) and
+[ADR-0050](adr/0050-a-calmer-window.md). Phase 2.11 in [ROADMAP.md](ROADMAP.md) builds it.
 
 **Why:** every piece of art so far ([`art/blender/ART-PASSES.md`](../art/blender/ART-PASSES.md)) was checked on its own
 page. The clickable mock stopped at the 0.8 marks, and its Fixes, Saves, History and Settings are placeholders. These
@@ -36,7 +36,7 @@ to change, drawn in the mock the same day (M1 and M8 have what they settle).
 - The header: the profile, a place for the crest, *New*, *Create*, *Play*; the backdrop behind it (ADR-0058).
 - The six tabs with their emblems (Art Pass 31), the footer's promise, the change banner, the kit's frames.
 - **Your own header** (the owner, 2026-12-09: people could make the header's animation in Aseprite and upload it, in
-  1.0; the owner will draw one another night). [ADR-0065](adr/0065-your-own-header.md), Proposed.
+  1.0; the owner will draw one another night). [ADR-0065](adr/0065-your-own-header.md), accepted 2026-12-14.
   Drawn in the mock, under Settings › *Header*: *The look's own*, *Your own* or *Nothing*.
   - It takes the `.aseprite` file itself, so nothing needs exporting, or a GIF or PNG; up to 64 pixels tall, drawn
     larger by whole numbers so pixels stay square. *Start from ours* gives a file to paint over
