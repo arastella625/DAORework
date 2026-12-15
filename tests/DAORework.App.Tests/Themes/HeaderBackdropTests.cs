@@ -81,12 +81,16 @@ public sealed class HeaderBackdropTests : IDisposable
     public void ALookChange_DrawsTheNewScene()
     {
         var (window, backdrop) = Show(AppThemes.WitchOfTheWilds, 400);
-        using var before = SKBitmap.Decode(Screenshots.Save(window, "p2.11-03-changed"));
-        backdrop.Scene = HeaderScene.For(AppThemes.BloodAndShadow, Switcher.DictionaryOf(AppThemes.BloodAndShadow));
-        using var after = SKBitmap.Decode(Screenshots.Save(window, "p2.11-03-changed"));
+        window.CaptureRenderedFrame()?.Dispose(); // The old scene has been drawn.
+        var (fresh, other) = Show(AppThemes.BloodAndShadow, 400);
+        ((Border)window.Content!).Background = ((Border)fresh.Content!).Background;
+        backdrop.Scene = other.Scene;
+        using var changed = SKBitmap.Decode(Screenshots.Save(window, "p2.11-03-changed"));
+        using var expected = SKBitmap.Decode(Screenshots.Save(fresh, "p2.11-03-fresh"));
         window.Close();
+        fresh.Close();
 
-        Assert.NotEqual(before.Bytes, after.Bytes);
+        Assert.Equal(expected.Bytes, changed.Bytes); // Not the old scene, nor an empty band.
     }
 
     [AvaloniaFact]
