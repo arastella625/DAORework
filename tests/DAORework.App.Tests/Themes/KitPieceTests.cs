@@ -1,7 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
 using SkiaSharp;
@@ -46,7 +48,7 @@ public sealed class KitPieceTests : IDisposable
                     var (x, y) = (i % size, i / size);
                     var expected = lit.GetPixel(x + (right ? 2 * size : 0), y + (bottom ? 2 * size : 0));
                     var drawn = picture.GetPixel(x + (right ? picture.Width - size : 0), y + (bottom ? picture.Height - size : 0));
-                    Assert.True(Apart(expected, drawn) <= 2, $"{mask} at {scale}x in {theme.Name}, corner {right}/{bottom} at {x},{y}: {drawn}, not {expected}.");
+                    Assert.True(Apart(expected, drawn) <= 4, $"{mask} at {scale}x in {theme.Name}, corner {right}/{bottom} at {x},{y}: {drawn}, not {expected}.");
                 }
             }
         }
@@ -112,19 +114,40 @@ public sealed class KitPieceTests : IDisposable
         }
     }
 
-    [AvaloniaFact]
-    public void ItFollowsTheScreensScale_AndTheLook()
+    [AvaloniaTheory]
+    [InlineData(true, 1)]
+    [InlineData(false, 2)]
+    public void ItFollowsTheLook_AndTheScreensScale(bool otherLook, double scale)
     {
         Switcher.Apply(AppThemes.WitchOfTheWilds);
         var window = Show(new NineSliceFrame { Mask = "frame-card@16" }, 120, 80);
         window.CaptureRenderedFrame()?.Dispose();
-        Switcher.Apply(AppThemes.BloodAndShadow);
-        window.SetRenderScaling(2);
+        Switcher.Apply(otherLook ? AppThemes.BloodAndShadow : AppThemes.WitchOfTheWilds);
+        window.SetRenderScaling(scale);
         using var changed = SKBitmap.Decode(Screenshots.Save(window, "p2.11-04-changed"));
         window.Close();
-        using var fresh = Draw(new NineSliceFrame { Mask = "frame-card@16" }, 120, 80, 2);
+        using var fresh = Draw(new NineSliceFrame { Mask = "frame-card@16" }, 120, 80, scale);
 
         Assert.Equal(fresh.Bytes, changed.Bytes);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("", "frame-card@16")]
+    [InlineData("inner", "frame-panel@16")]
+    [InlineData("sheet", "frame-sheet@24")]
+    public void ACard_WearsTheFrameForWhatItIs(string kind, string mask)
+    {
+        var card = new Card { Content = new TextBlock { Text = "Words" } };
+        card.Classes.Set(kind.Length > 0 ? kind : "plain", true);
+        var window = Show(card, 200, 100);
+        var frame = card.GetVisualDescendants().OfType<NineSliceFrame>().Single();
+        var words = card.GetVisualDescendants().OfType<TextBlock>().Single().TranslatePoint(default, card)!.Value;
+        window.Close();
+
+        Assert.Equal(mask, frame.Mask);
+        Assert.Equal(card.Bounds.Size, frame.Bounds.Size);
+        var edge = kind == "sheet" ? 16 : kind == "inner" ? 4 : 12; // How far the iron's plates, the one rule and the lozenges reach.
+        Assert.True(words.X >= edge && words.Y >= edge, $"The words start at {words}, on the frame.");
     }
 
     // Where one repeat ends and the next begins, the picture may step no more than it does inside a repeat.

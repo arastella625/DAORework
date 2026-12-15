@@ -14,6 +14,7 @@ All notable changes to DAORework are recorded here. The format follows
 ### Changed
 - Home's card shows a picture of its own for what it says (P2.10-08, [ADR-0052](docs/adr/0052-our-own-art.md)): an open door, a signpost, a nail, a lantern or a candle on a shield, in your look's colours. *Korcari* shows it flat, without the shield.
 - A mod with no picture shows a banner with its kind's sign in place of the old shield (P2.10-08, [ADR-0050](docs/adr/0050-a-calmer-window.md) §3): a hammer for an override mod, a key for an add-in, a wheel for one that runs in the game. It's in the list, on cards and on *About this mod*. *Korcari* shows the sign alone, flat.
+- Frames of our own (P2.11-04, [ADR-0067](docs/adr/0067-the-window-kit.md)): every card and each mod's card has a gilt frame, a preview comes up in smith's iron, and the header, the page titles and the bar shown while a change is being made have edges to match, all in your look's colours. *Korcari* keeps plain lines, and no longer draws the curls in its cards' corners. The border borrowed from Kenney's *Fantasy UI Borders* is gone, so no one else's art is left in the app.
 
 ## [0.8.0] - 2026-12-14
 

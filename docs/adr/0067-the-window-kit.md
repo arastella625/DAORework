@@ -142,6 +142,9 @@ states, what the tabs and icons look like, or what happens to the Kenney pack.
     display scale; `Card` and the sheets use it, and the edge and divider pieces get a control or template each;
   - the masks join the asset manifest and its test (P2.10-08): grey with alpha, a 1x/2x pair;
   - headless tests: no seam at 100, 150 and 200%, and *Korcari* draws hairlines, no masks.
+  - As built (2026-12-15): each repeat is cut into a bitmap of its own, lit once in the look's colour and shared by
+    every frame, as Avalonia can't blend a tiled brush and misplaces one cut by `SourceRect` on a scaled screen. The
+    brush's tile stays whole pixels, and a transform eases it. Also measured at 125%.
 - App, when P2.11-05 takes this: each control's template draws its masks (a nine-slice, the divider's knot and rule,
   or a three-slice, which `NineSliceFrame` gains), turns its edge half round when pressed, and glows when pointed at;
   a headless test held to 30c's bar (§8) for being pointed at, pressed from pointed at, the keyboard's ring and

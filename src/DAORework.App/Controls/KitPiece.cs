@@ -25,10 +25,8 @@ public abstract class KitPiece : Control
     public static readonly StyledProperty<double> OrnamentProperty = AvaloniaProperty.Register<KitPiece, double>(nameof(Ornament), 1);
 
     // Each part of a mask in the colour it was last asked for: every card shares them. An old one is let go rather than
-    // disposed, as another window may still show it; the largest is 9 KB. Only the window's thread draws.
+    // disposed, as another window may still show it; the largest is 12 KB. Only the window's thread draws.
     private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part), (Color Tint, Bitmap? Lit)> _lit = [];
-
-    private TopLevel? _topLevel;
 
     static KitPiece()
     {
@@ -60,7 +58,8 @@ public abstract class KitPiece : Control
         set => SetValue(OrnamentProperty, value);
     }
 
-    private double Scaling => _topLevel?.RenderScaling ?? 1;
+    // Asked for at each drawing: when it changes, Avalonia draws the whole window again.
+    private double Scaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
     // How many of the mask's pixels make one of the window's.
     private int Density => Scaling > 1 ? 2 : 1;
@@ -122,27 +121,6 @@ public abstract class KitPiece : Control
         }
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _topLevel = TopLevel.GetTopLevel(this);
-        if (_topLevel is not null)
-        {
-            _topLevel.ScalingChanged += OnScalingChanged;
-        }
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        if (_topLevel is not null)
-        {
-            _topLevel.ScalingChanged -= OnScalingChanged;
-            _topLevel = null;
-        }
-
-        base.OnDetachedFromVisualTree(e);
-    }
-
     private Bitmap? Light(PixelRect? part)
     {
         if (Mask is not { } mask || Tint is not ISolidColorBrush { Color: var tint })
@@ -161,6 +139,4 @@ public abstract class KitPiece : Control
         _lit[(mask, density > 1, part)] = (tint, lit);
         return lit;
     }
-
-    private void OnScalingChanged(object? sender, EventArgs e) => InvalidateVisual();
 }
