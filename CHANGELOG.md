@@ -8,6 +8,7 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Changed
 - Home's card shows a picture of its own for what it says (P2.10-08, [ADR-0052](docs/adr/0052-our-own-art.md)): an open door, a signpost, a nail, a lantern or a candle on a shield, in your look's colours. *Korcari* shows it flat, without the shield.
+- A mod with no picture shows a banner with its kind's sign in place of the old shield (P2.10-08, [ADR-0050](docs/adr/0050-a-calmer-window.md) §3): a hammer for an override mod, a key for an add-in, a wheel for one that runs in the game. It's in the list, on cards and on *About this mod*. *Korcari* shows the sign alone, flat.
 
 ## [0.8.0] - 2026-12-14
 

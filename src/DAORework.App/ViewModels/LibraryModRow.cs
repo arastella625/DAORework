@@ -123,9 +123,6 @@ public sealed partial class LibraryModRow : ObservableObject
 
     public bool HasPicture => Picture is not null;
 
-    /// <summary>Gets a value indicating whether its crest is an override mod's, which is what it is when it is neither of the others.</summary>
-    public bool IsOverride => !IsAddIn && !RunsInGame;
-
     /// <summary>Gets or sets a value indicating whether it is ticked for <i>Activate selected</i> or <i>Deactivate selected</i> (P2.5-14).</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }

@@ -45,13 +45,13 @@ public sealed partial class OrnamentsTests
     }
 
     [Fact]
-    public void EveryHeadlineMark_IsCarried_ShadedAndBare()
+    public void TheManifest_IsExactlyWhatTheViewsDraw_ShadedAndBare()
     {
-        foreach (var (mark, _) in HeadlineMarks.All.Values)
-        {
-            Assert.Contains($"{mark}@{HeadlineMarks.Size}", _listed);
-            Assert.Contains($"{mark}-bare@{HeadlineMarks.Size}", _listed);
-        }
+        var headlines = HeadlineMarks.All.Values.Select(mark => (mark.Mark, HeadlineMarks.Size));
+        var crests = ModCrests.All.Values.SelectMany(mark => new[] { (mark, ModCrests.RowSize), (mark, ModCrests.PageSize) });
+        var drawn = headlines.Concat(crests).SelectMany(mark => new[] { $"{mark.Item1}@{mark.Item2}", $"{mark.Item1}-bare@{mark.Item2}" });
+
+        Assert.Equal(drawn.Order(StringComparer.Ordinal), _listed.Order(StringComparer.Ordinal));
     }
 
     // A PNG's IHDR: width and height, bit depth 8 and colour type 4 (grey with alpha).

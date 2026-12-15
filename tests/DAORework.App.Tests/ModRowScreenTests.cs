@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
+using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using SkiaSharp;
@@ -40,6 +41,27 @@ public sealed class ModRowScreenTests : IDisposable
         Assert.False(Row(viewModel, "Plain Pack").HasPicture);
         Assert.False(Row(viewModel, "Broken Pack").HasPicture);
         Assert.Single(window.GetVisualDescendants().OfType<Border>(), b => b.Name == "RowPicture" && b.IsEffectivelyVisible);
+        Assert.Equal(2, CrestsShown<LibraryPanel>(window)); // A crest is drawn over a picture, so it must be gone there.
+    }
+
+    [AvaloniaFact]
+    public async Task AModsOwnPicture_HidesItsCrest_OnItsCardAndItsPage()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await ImportAsync(viewModel, "Ashen Braids", ("braids.mmh", "model"u8.ToArray()), ("front.png", Picture(800, 600)));
+        await viewModel.Library.RowPictures.FillCommand.ExecutionTask!;
+        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
+        await viewModel.ModsTab.Layout.ShowCardsCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+        Assert.Single(window.GetVisualDescendants().OfType<Image>(), image => image.Name == "CardPicture" && image.IsEffectivelyVisible);
+        Assert.Equal(0, CrestsShown<LibraryPanel>(window));
+
+        var about = viewModel.ModsTab.Library.About;
+        about.OpenCommand.Execute(Row(viewModel, "Ashen Braids"));
+        await about.Pictures.ShowCommand.ExecutionTask!;
+        window.UpdateLayout();
+        Assert.NotNull(about.Pictures.Lead);
+        Assert.Equal(0, CrestsShown<AboutModPanel>(window));
     }
 
     [AvaloniaFact]
@@ -133,6 +155,11 @@ public sealed class ModRowScreenTests : IDisposable
 
         Assert.All(viewModel.Library.Mods, m => Assert.False(m.CouldBreakQuests));
     }
+
+    private static int CrestsShown<TPanel>(Window window)
+        where TPanel : Control =>
+        window.GetVisualDescendants().OfType<TPanel>().Single(panel => panel.IsEffectivelyVisible)
+            .GetVisualDescendants().OfType<TintedMask>().Count(mask => mask.IsEffectivelyVisible);
 
     private static LibraryModRow Row(MainWindowViewModel viewModel, string title) => viewModel.Library.Mods.Single(m => m.Title == title);
 

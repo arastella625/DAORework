@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -80,27 +79,8 @@ public sealed class HomeMarkScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void EveryMark_IsFoundAndTinted_InEveryLook()
-    {
-        var sheet = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Margin = new Thickness(16) };
-        foreach (var (mark, tint) in HeadlineMarks.All.Values)
-        {
-            sheet.Children.Add(new TintedMask { Mark = mark, Tint = tint, Size = HeadlineMarks.Size, Width = HeadlineMarks.Size, Height = HeadlineMarks.Size });
-        }
-
-        var window = new Window { Content = sheet, SizeToContent = SizeToContent.WidthAndHeight };
-        window.Show();
-        foreach (var look in AppThemes.All)
-        {
-            Switcher.Apply(look);
-            window.UpdateLayout();
-
-            Assert.All(sheet.Children.Cast<TintedMask>(), mark => Assert.True(mark is { Source: not null, Brush: not null }, $"{mark.Mark} has no picture or no {mark.Tint}Brush."));
-            Screenshots.Save(window, $"p2.10-08-marks-{look.Id}");
-        }
-
-        window.Close();
-    }
+    public void EveryMark_IsFoundAndTinted_InEveryLook() =>
+        MarkSheet.SaveInEveryLook("p2.10-08-marks", HeadlineMarks.All.Values.Select(mark => (mark.Mark, HeadlineMarks.Size, mark.Tint)));
 
     private static T Find<T>(Window window, string name)
         where T : Control =>

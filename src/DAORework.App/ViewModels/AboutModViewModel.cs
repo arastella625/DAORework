@@ -27,7 +27,7 @@ public sealed partial class AboutModViewModel : ObservableObject
 
     /// <summary>Gets the mod shown, or null when the list is.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOpen), nameof(Kind), nameof(IsOverride), nameof(IsAddIn), nameof(RunsInGame), nameof(Byline))]
+    [NotifyPropertyChangedFor(nameof(IsOpen), nameof(Kind), nameof(Byline))]
     public partial LibraryModRow? Mod { get; private set; }
 
     /// <summary>Gets or sets a value indicating whether <i>Details</i> is open.</summary>
@@ -50,15 +50,6 @@ public sealed partial class AboutModViewModel : ObservableObject
         ModKind.AddIn => "Add-in",
         _ => "Override mod",
     };
-
-    /// <summary>Gets a value indicating whether the crest shows an override mod's mark.</summary>
-    public bool IsOverride => Mod is not null && Mod.ModKind is not (ModKind.AddIn or ModKind.GameProgram);
-
-    /// <summary>Gets a value indicating whether the crest shows an add-in's mark.</summary>
-    public bool IsAddIn => Mod?.ModKind == ModKind.AddIn;
-
-    /// <summary>Gets a value indicating whether the crest shows the mark of a mod that runs in the game.</summary>
-    public bool RunsInGame => Mod?.ModKind == ModKind.GameProgram;
 
     /// <summary>Gets the mod the page showed last, so <i>Back</i> can bring its row into view.</summary>
     public LibraryModRow? LastShown { get; private set; }
