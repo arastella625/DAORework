@@ -65,6 +65,38 @@ public sealed class TintedMaskTests
         window.Close();
     }
 
+    /// <summary>On a scaled screen it was drawn at its 100% size once, in the corner of its place, and only a picture shows that.</summary>
+    [AvaloniaTheory]
+    [InlineData(1.25, false)]
+    [InlineData(1.5, false)]
+    [InlineData(2, false)]
+    [InlineData(1.5, true)]
+    [InlineData(2, true)]
+    public void OnAScaledScreen_ItFillsItsPlace_StillOrMoving(double scale, bool moves)
+    {
+        var (once, scaled) = (Edges(1, moves), Edges(scale, moves));
+
+        Assert.True(once.Right - once.Left > 60, $"The lantern is only {once.Right - once.Left} px wide, so this says nothing.");
+        Assert.InRange(scaled.Left, (once.Left * scale) - 3, (once.Left * scale) + 3);
+        Assert.InRange(scaled.Right, (once.Right * scale) - 3, (once.Right * scale) + 3);
+        Assert.InRange(scaled.Bottom, (once.Bottom * scale) - 3, (once.Bottom * scale) + 3);
+    }
+
+    /// <summary>A clip's shape and its light are cut from its strip apart, so one could stay on the first picture while the other moved on.</summary>
+    [AvaloniaFact]
+    public void AClipsPicture_IsTheOneItIsOn_ShapeAndLight()
+    {
+        using var strip = Strip();
+        using var second = Mask();
+        var control = new TintedMask { Source = second, Brush = new SolidColorBrush(_tint), Width = 160, Height = 40 };
+        var still = Render(control);
+        control.Player.Play(strip, new Size(160, 40), ended: null);
+        control.Player.Step();
+
+        Assert.Equal(160, control.Player.Frame.X);
+        Assert.Equal(still, Render(control));
+    }
+
     [AvaloniaFact]
     public void ClearingTheMark_ClearsItsPicture()
     {
@@ -76,26 +108,52 @@ public sealed class TintedMaskTests
         Assert.Null(control.Source); // A row used again for a mod with its own picture must not keep the last one's mark.
     }
 
+    // Where the lantern is drawn, in the screen's pixels.
+    private static (int Left, int Right, int Bottom) Edges(double scale, bool moves)
+    {
+        var control = new TintedMask { Mark = "mark-shield-ready-lantern", Size = 96, Tint = "Success", Moves = moves };
+        var window = new Window { Width = 96, Height = 96, Background = Brushes.Black, Content = control };
+        Motion.SetIsOn(window, moves);
+        window.Show();
+        window.SetRenderScaling(scale);
+        using var picture = SKBitmap.Decode(Screenshots.Save(window, "p2.11-02-scaled"));
+        Assert.Equal(moves, control.Player.Strip is not null);
+        window.Close();
+        var drawn = Enumerable.Range(0, picture.Width * picture.Height).Select(i => (X: i % picture.Width, Y: i / picture.Width))
+            .Where(at => picture.GetPixel(at.X, at.Y).Green > 40).ToArray();
+        return (drawn.Min(at => at.X), drawn.Max(at => at.X) + 1, drawn.Max(at => at.Y) + 1);
+    }
+
     // Each band's middle pixel.
     private static Color[] Render(bool flat)
     {
         using var mask = Mask();
-        var control = new TintedMask { Source = mask, Brush = new SolidColorBrush(_tint), Flat = flat, Width = 160, Height = 40 };
+        return Render(new TintedMask { Source = mask, Brush = new SolidColorBrush(_tint), Flat = flat, Width = 160, Height = 40 });
+    }
+
+    private static Color[] Render(TintedMask control)
+    {
         var window = new Window { Width = 160, Height = 40, Background = new SolidColorBrush(_behind), Content = control };
         window.Show();
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
+        window.Content = null;
         window.Close();
         return [.. Enumerable.Range(0, 4).Select(band => PixelAt(frame, (band * 40) + 20, 20))];
     }
 
-    private static Bitmap Mask()
+    private static Bitmap Mask() => Picture(160, x => x / 40);
+
+    // A clip of three: the first is solid all over, so its shape would show past the second's, which is the mask above.
+    private static Bitmap Strip() => Picture(480, x => x is >= 160 and < 320 ? (x - 160) / 40 : 1);
+
+    private static Bitmap Picture(int width, Func<int, int> bandAt)
     {
-        using var bitmap = new SKBitmap(new SKImageInfo(160, 40, SKColorType.Rgba8888, SKAlphaType.Unpremul));
-        for (var x = 0; x < 160; x++)
+        using var bitmap = new SKBitmap(new SKImageInfo(width, 40, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+        for (var x = 0; x < width; x++)
         {
             for (var y = 0; y < 40; y++)
             {
-                var band = x / 40;
+                var band = bandAt(x);
                 bitmap.SetPixel(x, y, band < 3 ? new SKColor(_greys[band], _greys[band], _greys[band], 255) : SKColors.Transparent);
             }
         }
