@@ -1,0 +1,108 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using DAORework.App.Controls;
+using SkiaSharp;
+using Xunit;
+
+namespace DAORework.App.Tests.Themes;
+
+/// <summary>
+/// ADR-0052 §3: a mask's grey is laid over the theme's colour with hard light, through Avalonia's own
+/// <c>BitmapBlendingMode.HardLight</c>, rendered for real by the headless Skia host. Grey at 50% keeps the colour,
+/// darker multiplies it and lighter screens it; where the mask is clear, nothing is drawn.
+/// </summary>
+public sealed class TintedMaskTests
+{
+    private static readonly Color _tint = Color.FromRgb(0x40, 0x80, 0xC0);
+
+    // Four bands, left to right: dark grey, middle grey, light grey, and clear.
+    private static readonly byte[] _greys = [64, 128, 230];
+
+    [AvaloniaFact]
+    public void Grey_IsLaidOverTheTint_WithHardLight()
+    {
+        var pixels = Render(flat: false);
+
+        Assert.All(Channels(pixels[0]).Zip(Channels(_tint)), c => Near(HardLight(64, c.Second), c.First));
+        Assert.All(Channels(pixels[1]).Zip(Channels(_tint)), c => Near(c.Second, c.First));
+        Assert.All(Channels(pixels[2]).Zip(Channels(_tint)), c => Near(HardLight(230, c.Second), c.First));
+        Assert.All(Channels(pixels[3]), channel => Near(0, channel));
+    }
+
+    [AvaloniaFact]
+    public void AFlatMask_IsItsShapeInTheTint()
+    {
+        var pixels = Render(flat: true);
+
+        foreach (var band in pixels[..3])
+        {
+            Assert.All(Channels(band).Zip(Channels(_tint)), c => Near(c.Second, c.First));
+        }
+
+        Assert.All(Channels(pixels[3]), channel => Near(0, channel));
+    }
+
+    // Each band's middle pixel, drawn over black.
+    private static Color[] Render(bool flat)
+    {
+        using var mask = Mask();
+        var control = new TintedMask { Source = mask, Brush = new SolidColorBrush(_tint), Flat = flat, Width = 160, Height = 40 };
+        var window = new Window { Width = 160, Height = 40, Background = Brushes.Black, Content = control };
+        window.Show();
+        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered.");
+        window.Close();
+        return [.. Enumerable.Range(0, 4).Select(band => PixelAt(frame, (band * 40) + 20, 20))];
+    }
+
+    private static Bitmap Mask()
+    {
+        using var bitmap = new SKBitmap(new SKImageInfo(160, 40, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+        for (var x = 0; x < 160; x++)
+        {
+            for (var y = 0; y < 40; y++)
+            {
+                var band = x / 40;
+                bitmap.SetPixel(x, y, band < 3 ? new SKColor(_greys[band], _greys[band], _greys[band], 255) : SKColors.Transparent);
+            }
+        }
+
+        using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        using var stream = new MemoryStream(data.ToArray());
+        return new Bitmap(stream);
+    }
+
+    private static Color PixelAt(Bitmap frame, int x, int y)
+    {
+        var bytes = new byte[4];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(bytes, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            frame.CopyPixels(new PixelRect(x, y, 1, 1), handle.AddrOfPinnedObject(), 4, 4);
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        return frame.Format == Avalonia.Platform.PixelFormat.Rgba8888
+            ? Color.FromRgb(bytes[0], bytes[1], bytes[2])
+            : Color.FromRgb(bytes[2], bytes[1], bytes[0]);
+    }
+
+    private static int[] Channels(Color color) => [color.R, color.G, color.B];
+
+    // The W3C hard light, with the mask as the top layer: multiply below 50%, screen above it.
+    private static int HardLight(int top, int under)
+    {
+        double source = top / 255d, below = under / 255d;
+        var mixed = source <= 0.5 ? 2 * source * below : 1 - (2 * (1 - source) * (1 - below));
+        return (int)Math.Round(mixed * 255);
+    }
+
+    private static void Near(int expected, int actual) =>
+        Assert.True(Math.Abs(expected - actual) <= 3, $"Expected about {expected}, got {actual}.");
+}

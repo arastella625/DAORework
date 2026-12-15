@@ -9,6 +9,7 @@
     <!-- Cinzel (SIL OFL 1.1, ADR-0016) for headings. Its license ships beside it and in the release zip. -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
     <AvaloniaResource Include="Assets\Kenney\*.png" />
+    <AvaloniaResource Include="Assets\Ornaments\*.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging" VersionOverride="10.0.14" />

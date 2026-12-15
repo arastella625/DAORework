@@ -1,0 +1,15 @@
+# The masks the App draws (ADR-0052 §2), one per line, by the name export_all.py gives them, without ".png".
+# Each line brings its @2x copy too. art/blender/copy_to_app.py copies exactly these from art/blender/export/,
+# and OrnamentsTests holds this folder to this list.
+
+# Home's headline marks (ADR-0052 §5), at 96: shaded, and bare for a plain look (Korcari).
+mark-shield-welcome-open-door@96
+mark-shield-welcome-open-door-bare@96
+mark-shield-one-thing-first-signpost@96
+mark-shield-one-thing-first-signpost-bare@96
+mark-shield-needs-a-look-nail@96
+mark-shield-needs-a-look-nail-bare@96
+mark-shield-ready-lantern@96
+mark-shield-ready-lantern-bare@96
+mark-shield-without-your-mods-candle@96
+mark-shield-without-your-mods-candle-bare@96
