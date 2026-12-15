@@ -96,6 +96,22 @@ public sealed class KitPieceTests : IDisposable
         }
     }
 
+    /// <summary>At three times its width a bar is its mask as drawn: one end, one period and the other end.</summary>
+    [AvaloniaTheory]
+    [InlineData("progress-gilt@8", false)]
+    [InlineData("progress-iron@8", false)]
+    [InlineData("scroll-thumb-gilt@8", true)]
+    [InlineData("scroll-thumb-iron@8", true)]
+    public void ABar_KeepsItsTwoEnds(string mask, bool down)
+    {
+        Switcher.Apply(AppThemes.WitchOfTheWilds);
+        var (width, height) = down ? (8, 24) : (24, 8);
+        using var bar = Draw(new ThreeSlice { Mask = mask, IsDown = down }, width, height, 2);
+        using var whole = Draw(new KitImage { Mask = mask }, width, height, 2);
+
+        Assert.Equal(whole.Bytes, bar.Bytes);
+    }
+
     /// <summary>A card as tall as a long list of mods takes more than one strip, and they may not show where they meet.</summary>
     [AvaloniaTheory]
     [InlineData(1)]

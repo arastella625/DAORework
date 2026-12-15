@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
+using SkiaSharp;
 using Xunit;
 
 namespace DAORework.App.Tests.Themes;
@@ -120,6 +121,22 @@ public sealed class ControlKitTests : IDisposable
         Assert.True(IsTurned(edge));
         Assert.Equal(ColorOf("BorderStrong"), TintOf(edge));
         window.Close();
+    }
+
+    /// <summary>Its ring is past its edge, where the panel or the list it stands flush in would cut it off.</summary>
+    [AvaloniaFact]
+    public void AControlFlushInItsPanel_KeepsTheKeyboardsRing()
+    {
+        var button = ControlSamples.Create("plain button");
+        var panel = new UserControl { Content = new ItemsControl { Items = { button } }, Margin = new Thickness(20), HorizontalAlignment = HorizontalAlignment.Left };
+        var window = Show(panel);
+        using var before = SKBitmap.Decode(Screenshots.Save(window, "p2.11-05-flush"));
+        button.Focus(NavigationMethod.Tab);
+        using var after = SKBitmap.Decode(Screenshots.Save(window, "p2.11-05-flush"));
+        window.Close();
+
+        var (x, y) = (17, 20 + (int)(button.Bounds.Height / 2));
+        Assert.True(ColorMath.Contrast(before.GetPixel(x, y), after.GetPixel(x, y)) >= 3, "The ring is cut off.");
     }
 
     private static string Worn(ContentControl card, string name) => Worn(card, name, control => card.Content = control);

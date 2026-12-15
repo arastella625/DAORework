@@ -17,13 +17,14 @@
   <Style Selector="Button, ToggleButton, TextBox, NumericUpDown, ComboBox, CheckBox, RadioButton, ItemsControl, :is(UserControl)">
     <Setter Property="ClipToBounds" Value="False" />
   </Style>
-  <!-- Fluent's ring for the keyboard, drawn clear of the kit's edge: over the gilt, it would not show (ADR-0067 §7). -->
+  <!-- The keyboard's ring, drawn clear of the kit's edge: over the gilt, where Fluent draws it, it would not show
+       (ADR-0067 §7). A plain look has Fluent's own, with its dark line inside. -->
   <Style Selector="Button, ToggleButton:not(#ExpanderHeader), CheckBox, RadioButton">
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border BorderThickness="2" BorderBrush="{DynamicResource SystemControlFocusVisualPrimaryBrush}"
+        <Border BorderThickness="2" BorderBrush="{DynamicResource RingBrush}"
                 Margin="{DynamicResource RingMargin}" CornerRadius="{DynamicResource RingRadius}">
-          <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlFocusVisualSecondaryBrush}" />
+          <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlFocusVisualSecondaryBrush}" Opacity="{DynamicResource PlainOpacity}" />
         </Border>
       </FocusAdornerTemplate>
     </Setter>

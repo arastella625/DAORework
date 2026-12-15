@@ -76,6 +76,7 @@ internal static class KitControlResources
         theme[PlainOpacity] = 1d;
         theme["FieldRingBrush"] = Brushes.Transparent; // Fluent thickens a field's own line for the keyboard.
         theme["DangerPressedBrush"] = theme[ThemeTokens.BrushKey("Danger")];
+        theme["RingBrush"] = theme[ThemeTokens.BrushKey("TextPrimary")]; // As Fluent's.
         theme["RingMargin"] = default(Thickness);
         theme["RingRadius"] = default(CornerRadius);
         theme["ProgressHeight"] = 4d;
@@ -85,7 +86,7 @@ internal static class KitControlResources
     private static void MakeRoom(ResourceDictionary theme)
     {
         theme[PlainOpacity] = 0d;
-        theme["FieldRingBrush"] = theme[ThemeTokens.BrushKey("FocusGlow")];
+        theme["FieldRingBrush"] = theme["RingBrush"] = theme[ThemeTokens.BrushKey("FocusGlow")];
         theme["DangerPressedBrush"] = Darker(theme, "Danger");
         theme["RingMargin"] = new Thickness(-4); // 2 px of it, 2 px clear of the edge.
         theme["RingRadius"] = new CornerRadius(6);
