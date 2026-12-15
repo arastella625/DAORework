@@ -92,7 +92,7 @@ No ADR says:
   - headless tests: the still with motion off, no backdrop for *Korcari* or a look with a picture, every layer tiles
     to its own width, and the strength falls until text keeps 4.5:1.
 - When a roadmap task takes this, the App gains 18 PNGs, about 1.6 MB at 1x and 2x together (Pass 26 measured 511,
-  466 and 320 KB a look at 2x).
+  466 and 320 KB a look at 2x). As built: 1.1 MB, and 340, 308 and 211 KB (Witch, Blood and Fade).
 - No App code is written until a roadmap task takes this.
 
 ## Alternatives considered
