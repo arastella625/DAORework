@@ -893,7 +893,11 @@ anything is built.
   pair. A `TintedMask` control draws a mask with hard light over a theme token (a spike first: Avalonia has no
   hard-light blend built in). The headline marks and the crests are drawn with it. The export's bad render it waited for
   is fixed (first in [#264](https://github.com/arastella625/DAORework/pull/264); it reached `main` with
-  [#367](https://github.com/arastella625/DAORework/pull/367)).
+  [#367](https://github.com/arastella625/DAORework/pull/367)). *Half done (2026-12-14): the spike showed Avalonia's
+  own `BitmapBlendingMode.HardLight` draws it, in a headless render test, so no mask is split in two. `TintedMask`,
+  the folder, its manifest (`art/blender/copy_to_app.py` copies it) and its test are in, and Home's five headline
+  marks are drawn with it, all at 96: *Welcome*'s 128 waits for its full-width card (P2.11-13), and a stopped change
+  keeps the signpost until Home's own task. The crests on Mods and About this mod come next.*
 - P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), is accepted
   (2026-12-09); then [ADR-0067](adr/0067-the-window-kit.md), the window kit (from Art Passes 29 to 31), and ADR-0056,
   ADR-0057, ADR-0058 and ADR-0065 accepted. *Done: the owner accepted all five on 2026-12-14, after the art stack

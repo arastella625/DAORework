@@ -6,6 +6,9 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Home's card shows a picture of its own for what it says (P2.10-08, [ADR-0052](docs/adr/0052-our-own-art.md)): an open door, a signpost, a nail, a lantern or a candle on a shield, in your look's colours. *Korcari* shows it flat, without the shield.
+
 ## [0.8.0] - 2026-12-14
 
 A calmer window that says what each mod gave you. Home has one card that says whether you can play and what to do next. Each mod has a page with the pictures and words it came with, and a hair, face or colour mod says what it adds to character creation. Mods can show as a list or as cards, and a guide walks a new player to their first game with mods. A file you changed no longer stops other mods. Nothing else changes in how mods are installed, backed up or undone, and there is still no Linux download.
