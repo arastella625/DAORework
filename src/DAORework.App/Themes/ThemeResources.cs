@@ -46,6 +46,8 @@ internal static class ThemeResources
         {
             theme[fluentKey] = theme[ThemeTokens.BrushKey(token)];
         }
+
+        KitControlResources.Add(theme, isPlain: GlowRadiusOf(theme) <= 0);
     }
 
     /// <summary>A missing token is a bug in a theme file, which the theme tests catch, not a user error.</summary>

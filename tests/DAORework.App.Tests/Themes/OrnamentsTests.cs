@@ -42,7 +42,7 @@ public sealed partial class OrnamentsTests
             var twice = Header(Path.Combine(_folder, Twice(name)));
 
             Assert.True(once.IsGreyWithAlpha && twice.IsGreyWithAlpha, $"{name} isn't 8-bit grey with alpha.");
-            var tall = name.StartsWith("frame-", StringComparison.Ordinal) ? 3 * size : size; // Corner, period, corner (ADR-0067 §3).
+            var tall = CutInThree().IsMatch(name) ? 3 * size : size; // Corner, period, corner (ADR-0067 §3 and §6).
             Assert.True(once.Height == tall, $"{name}.png is {once.Height} px tall, not {tall}.");
             Assert.True(twice.Width == once.Width * 2 && twice.Height == once.Height * 2, $"{Twice(name)} isn't twice {name}.png.");
         }
@@ -179,6 +179,9 @@ public sealed partial class OrnamentsTests
 
     [GeneratedRegex(@"-(arrive|idle)$")]
     private static partial Regex ClipInName();
+
+    [GeneratedRegex(@"^(frame|button|scroll)-")]
+    private static partial Regex CutInThree();
 
     [GeneratedRegex(@"(?:Mask|Value)=""([a-z-]+@\d+)""")]
     private static partial Regex KitPieceInView();

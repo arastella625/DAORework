@@ -1,0 +1,43 @@
+<!-- Each control follows its frame (ADR-0067 §6): on what comes up for a moment, a sheet and the change banner, it is bound
+     in smith's iron too. These come last, so they win over each control's gilt. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
+  <Style Selector="controls|Card.sheet :is(Button) /template/ controls|NineSliceFrame#Edge, Border.iron :is(Button) /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="Mask" Value="button-iron@8" />
+  </Style>
+  <Style Selector="controls|Card.sheet Button.accent /template/ controls|NineSliceFrame#Edge, Border.iron Button.accent /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="Mask" Value="button-main-iron@8" />
+  </Style>
+  <Style Selector="controls|Card.sheet :is(TemplatedControl) /template/ controls|NineSliceFrame.sunk, Border.iron :is(TemplatedControl) /template/ controls|NineSliceFrame.sunk">
+    <Setter Property="Mask" Value="button-iron@8" />
+  </Style>
+  <Style Selector="controls|Card.sheet ComboBox /template/ controls|KitImage#Chevron, Border.iron ComboBox /template/ controls|KitImage#Chevron">
+    <Setter Property="Mask" Value="chevron-iron@10" />
+  </Style>
+  <Style Selector="controls|Card.sheet Button.switch /template/ controls|KitImage#Groove, Border.iron Button.switch /template/ controls|KitImage#Groove">
+    <Setter Property="Mask" Value="switch-groove-iron@26" />
+  </Style>
+  <Style Selector="controls|Card.sheet Button.switch /template/ controls|KitImage#Gem, Border.iron Button.switch /template/ controls|KitImage#Gem">
+    <Setter Property="Mask" Value="switch-knob-iron@18" />
+  </Style>
+  <Style Selector="controls|Card.sheet CheckBox /template/ controls|KitImage#Box, Border.iron CheckBox /template/ controls|KitImage#Box">
+    <Setter Property="Mask" Value="check-box-iron@20" />
+  </Style>
+  <Style Selector="controls|Card.sheet CheckBox /template/ controls|KitImage#Tick, Border.iron CheckBox /template/ controls|KitImage#Tick">
+    <Setter Property="Mask" Value="check-tick-iron@20" />
+  </Style>
+  <Style Selector="controls|Card.sheet RadioButton /template/ controls|KitImage#RadioRing, Border.iron RadioButton /template/ controls|KitImage#RadioRing">
+    <Setter Property="Mask" Value="radio-ring-iron@20" />
+  </Style>
+  <Style Selector="controls|Card.sheet ScrollBar:vertical /template/ Thumb /template/ controls|ThreeSlice#Rod, Border.iron ScrollBar:vertical /template/ Thumb /template/ controls|ThreeSlice#Rod">
+    <Setter Property="Mask" Value="scroll-thumb-iron@8" />
+  </Style>
+  <Style Selector="controls|Card.sheet ProgressBar /template/ controls|ThreeSlice#Groove, Border.iron ProgressBar /template/ controls|ThreeSlice#Groove">
+    <Setter Property="Mask" Value="progress-iron@8" />
+  </Style>
+  <!-- An iron thumb is a strap round the surface the window fills; a solid one would not repeat cleanly. -->
+  <Style Selector="controls|Card.sheet ScrollBar:vertical /template/ Thumb /template/ Rectangle#Strap, Border.iron ScrollBar:vertical /template/ Thumb /template/ Rectangle#Strap">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+</Styles>

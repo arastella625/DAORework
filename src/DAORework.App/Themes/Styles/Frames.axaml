@@ -7,4 +7,25 @@
     <Setter Property="Hairline" Value="{DynamicResource BorderStrongBrush}" />
     <Setter Property="Ornament" Value="{DynamicResource OrnamentOpacity}" />
   </Style>
+  <!-- A control has lines of its own in a plain look, so its pieces draw none (ADR-0067 §7). -->
+  <Style Selector=":is(controls|KitPiece).control">
+    <Setter Property="Hairline" Value="{x:Null}" />
+  </Style>
+  <!-- A glow and the keyboard's ring reach past the control, and every templated control cuts off what is in it at its own
+       edge unless told, so what holds the controls is told too. A card isn't: its padding leaves the room, and it cuts off a
+       mod's picture. -->
+  <Style Selector="Button, ToggleButton, TextBox, NumericUpDown, ComboBox, CheckBox, RadioButton, ItemsControl, :is(UserControl)">
+    <Setter Property="ClipToBounds" Value="False" />
+  </Style>
+  <!-- Fluent's ring for the keyboard, drawn clear of the kit's edge: over the gilt, it would not show (ADR-0067 §7). -->
+  <Style Selector="Button, ToggleButton:not(#ExpanderHeader), CheckBox, RadioButton">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderThickness="2" BorderBrush="{DynamicResource SystemControlFocusVisualPrimaryBrush}"
+                Margin="{DynamicResource RingMargin}" CornerRadius="{DynamicResource RingRadius}">
+          <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlFocusVisualSecondaryBrush}" />
+        </Border>
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
 </Styles>

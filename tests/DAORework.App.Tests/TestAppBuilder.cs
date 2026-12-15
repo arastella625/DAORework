@@ -12,5 +12,6 @@ public static class TestAppBuilder
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<DAORework.App.App>()
             .UseSkia()
+            .WithInterFont() // As Program has it, so a screenshot shows the window's own words.
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }

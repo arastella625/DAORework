@@ -1,0 +1,84 @@
+<!-- Check boxes and radio buttons (ADR-0067 §6): Fluent's own, with the kit's box and wire tick, or ring and smooth stone,
+     over them. In a look with ornaments Fluent's lines are clear (KitControlResources); a plain look shows them alone. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
+
+  <Style Selector="CheckBox">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Name="RootGrid" ColumnDefinitions="20,*" Background="Transparent">
+          <Grid VerticalAlignment="Top" Height="{DynamicResource CheckBoxMinHeight}">
+            <Border Name="NormalRectangle" Width="20" Height="20" UseLayoutRounding="False"
+                    BorderBrush="{DynamicResource CheckBoxCheckBackgroundStrokeUnchecked}" Background="{DynamicResource CheckBoxCheckBackgroundFillUnchecked}"
+                    BorderThickness="{DynamicResource CheckBoxBorderThemeThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+            <Viewbox UseLayoutRounding="False">
+              <Panel>
+                <Panel Height="16" Width="16" />
+                <Path Name="CheckGlyph" Opacity="0" Fill="{DynamicResource CheckBoxCheckGlyphForegroundUnchecked}" Stretch="Uniform"
+                      VerticalAlignment="Center" FlowDirection="LeftToRight" />
+              </Panel>
+            </Viewbox>
+            <controls:KitImage Name="Box" Classes="control box" Mask="check-box-gilt@20" Width="20" Height="20" VerticalAlignment="Center" />
+            <controls:KitImage Name="Tick" Classes="control jewel" Mask="check-tick-gilt@20" Width="20" Height="20" VerticalAlignment="Center" />
+          </Grid>
+          <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Margin="{TemplateBinding Padding}" TextWrapping="Wrap"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="RadioButton">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="RadioButton">
+        <Grid ColumnDefinitions="20,*" Background="Transparent">
+          <Grid Height="{DynamicResource RadioButtonMinHeight}" VerticalAlignment="Top">
+            <Border Name="Glow" Width="20" Height="20" CornerRadius="10" />
+            <Ellipse Name="OuterEllipse" Width="20" Height="20" UseLayoutRounding="False" Fill="{DynamicResource RadioButtonOuterEllipseFill}"
+                     Stroke="{DynamicResource RadioButtonOuterEllipseStroke}" StrokeThickness="{DynamicResource RadioButtonBorderThemeThickness}" />
+            <Ellipse Name="CheckOuterEllipse" Width="20" Height="20" UseLayoutRounding="False" Opacity="0"
+                     Fill="{DynamicResource RadioButtonOuterEllipseCheckedFill}" Stroke="{DynamicResource RadioButtonOuterEllipseCheckedStroke}"
+                     StrokeThickness="{DynamicResource RadioButtonBorderThemeThickness}" />
+            <Ellipse Name="CheckGlyph" Width="8" Height="8" UseLayoutRounding="False" Opacity="0"
+                     Fill="{DynamicResource RadioButtonCheckGlyphFill}" Stroke="{DynamicResource RadioButtonCheckGlyphStroke}" />
+            <controls:KitImage Name="RadioRing" Classes="control box" Mask="radio-ring-gilt@20" Width="20" Height="20" VerticalAlignment="Center" />
+            <controls:KitImage Name="Stone" Classes="control jewel" Mask="radio-dot@8" Width="8" Height="8" Margin="6,0" VerticalAlignment="Center" />
+          </Grid>
+          <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Margin="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="CheckBox:pointerover:not(:pressed) /template/ Border#NormalRectangle, RadioButton:pointerover:not(:pressed) /template/ Border#Glow">
+    <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
+  </Style>
+  <Style Selector=":is(ToggleButton) /template/ controls|KitImage.box">
+    <Setter Property="Tint" Value="{DynamicResource BorderStrongBrush}" />
+  </Style>
+  <Style Selector=":is(ToggleButton):checked /template/ controls|KitImage.box">
+    <Setter Property="Tint" Value="{DynamicResource HeadingBrush}" />
+  </Style>
+  <Style Selector=":is(ToggleButton):pointerover:not(:pressed) /template/ controls|KitImage.box">
+    <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
+  </Style>
+  <Style Selector=":is(ToggleButton):pressed /template/ controls|KitImage.box">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector=":is(ToggleButton) /template/ controls|KitImage.jewel">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(ToggleButton):checked /template/ controls|KitImage.jewel">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="RadioButton /template/ controls|KitImage#Stone">
+    <Setter Property="Tint" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector=":is(ToggleButton):disabled /template/ controls|KitImage.control">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+</Styles>

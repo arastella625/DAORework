@@ -1,0 +1,161 @@
+<!-- Text fields and dropdowns, sunk in (ADR-0067 §6): Fluent's own, with the plain button's edge over them turned half
+     round, in the quieter BorderStrong. The keyboard's ring is the window's own line, never art (§7). -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
+
+  <Style Selector="TextBox">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors ClipToBounds="False">
+          <Panel>
+            <Border Name="PART_BorderElement"
+                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                    MinWidth="{TemplateBinding MinWidth}" MinHeight="{TemplateBinding MinHeight}" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="{TemplateBinding BorderThickness}">
+              <ContentPresenter Content="{TemplateBinding InnerLeftContent}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <ScrollViewer Name="PART_ScrollViewer" Grid.Column="1" Margin="{TemplateBinding Padding}"
+                            HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                            VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                            IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                            AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                            BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+                <Panel Cursor="IBeam">
+                  <TextBlock Name="PART_Placeholder" Foreground="{TemplateBinding PlaceholderForeground}"
+                             Opacity="{DynamicResource TextControlPlaceholderOpacity}" Text="{TemplateBinding PlaceholderText}"
+                             TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
+                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                    <TextBlock.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                      </MultiBinding>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
+                  <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}"
+                                 CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}" CaretIndex="{TemplateBinding CaretIndex}"
+                                 SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}"
+                                 TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
+                                 LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}"
+                                 PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}"
+                                 SelectionBrush="{TemplateBinding SelectionBrush}"
+                                 SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}"
+                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Panel>
+              </ScrollViewer>
+              <ContentPresenter Grid.Column="2" Content="{TemplateBinding InnerRightContent}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Grid>
+            <controls:NineSliceFrame Name="Edge" Classes="control sunk" Mask="button-gilt@8" />
+            <Border Name="Ring" Classes="ring" />
+          </Panel>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- A number's field is a text field in a spinner, so the edge goes round both. -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors ClipToBounds="False">
+          <Panel>
+            <Border Name="Glow" CornerRadius="{TemplateBinding CornerRadius}" />
+            <ButtonSpinner Name="PART_Spinner" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                           BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                           IsTabStop="False" Padding="0" MinWidth="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                           AllowSpin="{TemplateBinding AllowSpin}" ShowButtonSpinner="{TemplateBinding ShowButtonSpinner}"
+                           ButtonSpinnerLocation="{TemplateBinding ButtonSpinnerLocation}">
+              <TextBox Name="PART_TextBox" Classes="bare" Background="Transparent" BorderBrush="Transparent" Margin="-1"
+                       Padding="{TemplateBinding Padding}" MinWidth="0" Foreground="{TemplateBinding Foreground}"
+                       PlaceholderText="{TemplateBinding PlaceholderText}" PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                       IsReadOnly="{TemplateBinding IsReadOnly}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                       HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" Text="{TemplateBinding Text}"
+                       TextAlignment="{TemplateBinding TextAlignment}" AcceptsReturn="False" TextWrapping="NoWrap" />
+            </ButtonSpinner>
+            <controls:NineSliceFrame Name="Edge" Classes="control sunk" Mask="button-gilt@8" />
+            <Border Name="Ring" Classes="ring" />
+          </Panel>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TextBox.bare /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- None of the window's dropdowns can be typed in, so Fluent's field for that is left out. -->
+  <Style Selector="ComboBox">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors ClipToBounds="False">
+          <Grid ColumnDefinitions="*,32">
+            <Border Name="Background" Grid.ColumnSpan="2"
+                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                    MinWidth="{DynamicResource ComboBoxThemeMinWidth}" />
+            <Border Name="HighlightBackground" Grid.ColumnSpan="2" IsVisible="False" Background="{DynamicResource ComboBoxBackgroundUnfocused}"
+                    BorderBrush="{DynamicResource ComboBoxBackgroundBorderBrushUnfocused}" BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}" />
+            <TextBlock Name="PlaceholderTextBlock" Margin="{TemplateBinding Padding}" Text="{TemplateBinding PlaceholderText}"
+                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                       Opacity="{DynamicResource TextControlPlaceholderOpacity}" Foreground="{TemplateBinding PlaceholderForeground}"
+                       IsVisible="{TemplateBinding SelectionBoxItem, Converter={x:Static ObjectConverters.IsNull}}" />
+            <ContentControl Name="ContentPresenter" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}"
+                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <PathIcon Name="DropDownGlyph" Grid.Column="1" UseLayoutRounding="False" IsHitTestVisible="False" Height="12" Width="12"
+                      Margin="0,0,10,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      Foreground="{DynamicResource ComboBoxDropDownGlyphForeground}"
+                      Data="M1939 486L2029 576L1024 1581L19 576L109 486L1024 1401L1939 486Z" />
+            <controls:KitImage Name="Chevron" Classes="control" Mask="chevron-gilt@10" Grid.Column="1" Width="10" Height="10"
+                               Margin="0,0,11,0" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            <controls:NineSliceFrame Name="Edge" Classes="control sunk" Grid.ColumnSpan="2" Mask="button-gilt@8" />
+            <Border Name="Ring" Classes="ring" Grid.ColumnSpan="2" />
+            <Popup Name="PART_Popup" WindowManagerAddShadowHint="False" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                   MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                   PlacementTarget="Background" IsLightDismissEnabled="True" InheritsTransform="True">
+              <Border Name="PopupBorder" Background="{DynamicResource ComboBoxDropDownBackground}" BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}"
+                      BorderThickness="{DynamicResource ComboBoxDropdownBorderThickness}" Padding="{DynamicResource ComboBoxDropdownBorderPadding}"
+                      HorizontalAlignment="Stretch" CornerRadius="{DynamicResource OverlayCornerRadius}">
+                <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" IsScrollChainingEnabled="False"
+                              IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}">
+                  <ItemsPresenter Name="PART_ItemsPresenter" Margin="{DynamicResource ComboBoxDropdownContentMargin}" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector=":is(TemplatedControl) /template/ controls|NineSliceFrame.sunk">
+    <Setter Property="Tint" Value="{DynamicResource BorderStrongBrush}" />
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector=":is(TemplatedControl):pointerover:not(:pressed) /template/ controls|NineSliceFrame.sunk">
+    <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl):disabled /template/ controls|NineSliceFrame.sunk, ComboBox:disabled /template/ controls|KitImage#Chevron">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="TextBox:not(.bare):pointerover /template/ Border#PART_BorderElement, NumericUpDown:pointerover /template/ Border#Glow, ComboBox:pointerover:not(:pressed) /template/ Border#Background">
+    <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl) /template/ Border.ring">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Margin" Value="{DynamicResource RingMargin}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RingRadius}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FieldRingBrush}" />
+  </Style>
+  <Style Selector="TextBox:not(.bare):focus /template/ Border#Ring, NumericUpDown:focus-within /template/ Border#Ring, ComboBox:focus-visible /template/ Border#Ring">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+</Styles>

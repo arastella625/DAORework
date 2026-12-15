@@ -18,15 +18,19 @@ public abstract class KitPiece : Control
 
     public static readonly StyledProperty<IBrush?> TintProperty = AvaloniaProperty.Register<KitPiece, IBrush?>(nameof(Tint));
 
-    /// <summary>Defines the brush of the hairline a plain look draws.</summary>
+    /// <summary>Defines the brush of the hairline a plain look draws, or null where it has a line of its own, as a control does.</summary>
     public static readonly StyledProperty<IBrush?> HairlineProperty = AvaloniaProperty.Register<KitPiece, IBrush?>(nameof(Hairline));
 
     /// <summary>Defines whether the look draws ornaments: its <c>OrnamentOpacity</c>, 1 or 0.</summary>
     public static readonly StyledProperty<double> OrnamentProperty = AvaloniaProperty.Register<KitPiece, double>(nameof(Ornament), 1);
 
-    // Each part of a mask in the colour it was last asked for: every card shares them. An old one is let go rather than
-    // disposed, as another window may still show it; the largest is 12 KB. Only the window's thread draws.
-    private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part), (Color Tint, Bitmap? Lit)> _lit = [];
+    // More than one look needs at one scale. Past it they are let go and lit again as they are asked for, so trying on
+    // look after look can't fill the memory.
+    private const int MostKept = 600;
+
+    // Each part of a mask in each colour it is drawn in: every card and button shares them. They are let go rather than
+    // disposed, as another window may still show one; the largest is 12 KB. Only the window's thread draws.
+    private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part, Color Tint), Bitmap?> _lit = [];
 
     static KitPiece()
     {
@@ -86,13 +90,13 @@ public abstract class KitPiece : Control
 
     protected abstract void DrawHairline(DrawingContext context, IBrush brush, double thickness);
 
-    /// <summary>Draws <paramref name="part"/> of the mask, in the window's pixels, as it is.</summary>
-    protected void Place(DrawingContext context, PixelRect part, Point at)
+    /// <summary>Draws <paramref name="part"/> of the mask, in the window's pixels, or all of it when null, as it is.</summary>
+    protected void Place(DrawingContext context, PixelRect? part, Point at)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (Light(part) is { } lit)
         {
-            context.DrawImage(lit, new Rect(at, part.Size.ToSize(1)));
+            context.DrawImage(lit, new Rect(at, lit.PixelSize.ToSize(Density)));
         }
     }
 
@@ -129,14 +133,19 @@ public abstract class KitPiece : Control
         }
 
         var (density, name) = (Density, mask.Split('@'));
-        if (_lit.TryGetValue((mask, density > 1, part), out var kept) && kept.Tint == tint)
+        if (_lit.TryGetValue((mask, density > 1, part, tint), out var kept))
         {
-            return kept.Lit;
+            return kept;
+        }
+
+        if (_lit.Count >= MostKept)
+        {
+            _lit.Clear();
         }
 
         var whole = LitMask.Draw(name[0], int.Parse(name[1], CultureInfo.InvariantCulture), density > 1, tint);
         var lit = part is { } cut ? whole?.ToBitmap(new PixelRect(cut.X * density, cut.Y * density, cut.Width * density, cut.Height * density)) : whole?.ToBitmap();
-        _lit[(mask, density > 1, part)] = (tint, lit);
+        _lit[(mask, density > 1, part, tint)] = lit;
         return lit;
     }
 }
