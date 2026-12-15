@@ -36,7 +36,7 @@ The phases below still run in order, but in this order from here, each a release
 |---|---|---|
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
-| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks and [ADR-0066](https://github.com/arastella625/DAORework/pull/321) reach `main` with the art passes ([#276](https://github.com/arastella625/DAORework/pull/276) and the pull requests stacked on it) |
+| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
 | 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
@@ -58,6 +58,9 @@ check runs on the window players will use.
 **Changed on 2026-12-11 (P2.9-06):** the owner chose to keep moving without waiting for a playtest by players from outside
 the project. Their runs are checked once, at 1.0 (Phase 2.9's exit gate), instead of before and after 0.8.0. Testers
 are still asked for, and what they find is fixed in whichever release is being built.
+
+**Proposed, for the owner (2026-12-02):** after 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest
+and saved sets.
 
 **No dates.** A release ships when it's done and checked on a real install. Testers from outside the project are
 asked for from 0.7.0 on (P2.9-06), so they don't hold up 1.0.
@@ -872,6 +875,57 @@ textures or models; conflicts from the inside (0.10.0).
 
 ---
 
+## Phase 2.11: The window, made
+
+**Status: in progress, for 0.9.0** (the owner, 2026-12-09). 0.8.0 shipped on 2026-12-14.
+
+**Why:** every piece of art exists only as exported masks, the window's frames are still a third-party pack, and the
+owner wants 1.0 to feel like part of the game. The art passes ([ART-PASSES.md](../art/blender/ART-PASSES.md), Passes
+29 to 36) make the window's own kit, emblems and sound studies; the mock passes
+([MOCK-PASSES.md](MOCK-PASSES.md), M0 to M10) draw the whole window from them, and the owner decides each part before
+anything is built.
+
+**Task IDs:** `P2.11-`.
+
+- P2.10-08 The art in the App *(proposed for 0.8.0 on 2026-12-02; 0.8.0 shipped without it, so it opens this phase and
+  keeps its ID)*: [ADR-0052](adr/0052-our-own-art.md) is accepted. The masks from `art/blender/export/` go to
+  `src/DAORework.App/Assets/Ornaments/` with a manifest, and a test holds every mask grey with alpha, with its 1x and 2x
+  pair. A `TintedMask` control draws a mask with hard light over a theme token (a spike first: Avalonia has no
+  hard-light blend built in). The headline marks and the crests are drawn with it. The export's bad render it waited for
+  is fixed (first in [#264](https://github.com/arastella625/DAORework/pull/264); it reached `main` with
+  [#367](https://github.com/arastella625/DAORework/pull/367)).
+- P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), is accepted
+  (2026-12-09); then [ADR-0067](adr/0067-the-window-kit.md), the window kit (from Art Passes 29 to 31), and ADR-0056,
+  ADR-0057, ADR-0058 and ADR-0065 accepted.
+- P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
+  that reads Windows' animation setting, and the still while the window is in the background.
+- P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim
+  while a status line shows an error.
+- P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.
+- P2.11-05 The kit's controls, in every state.
+- P2.11-06 The page emblems and small icons.
+- P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
+  Mods (the empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
+- P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
+- P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
+  in the real window.
+- P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
+- P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
+  every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14.
+- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR, as the saves folder is only ever
+  read today: a preview, a backup of today's saves first, and an entry in History; before P2.11-14.
+
+**Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
+the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
+anything past 1.0 the mock only makes room for (M9).
+
+**Exit gate:**
+- [ ] P2.10-08 and P2.11-01 to P2.11-17 are done, and every screen matches the mock the owner settled.
+- [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
+- [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
+
+---
+
 ## Phase 2.9: Ready for 1.0
 
 **Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03, which shipped in
@@ -958,7 +1012,8 @@ back up saves and press Play, from a `linux-x64` download. Windows players see n
   checksum and a build attestation, on GitHub only.
 - P2.7-09 A real run: `docs/testing/phase-2.7-matrix.md`, on a Linux machine with real Steam and Proton. It settles
   what ADR-0031 takes from community reports: the prefix's folder names and letter case, the Flatpak and Snap paths,
-  and what Proton uses for Direct3D 9 in this game.
+  and what Proton uses for Direct3D 9 in this game. *Proposed (2026-12-02): with the art and fonts checked at
+  Linux's display scaling.*
 - P2.7-10 Say so: the README, the website and the requirements (`libice6`, `libsm6`). The Nexus page is a separate
   decision after P2.7-09.
 
@@ -987,6 +1042,8 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
   `DAOREWORK_GAME_DIR` turns the test on.*
 - P3-02 A data-browser CLI: list archive contents and dump GFF as JSON (for local inspection only; never redistributed).
 - P3-03 Toolkit views in the GUI: archive browser and GFF viewer over the P3-01/P3-02 use cases. *(The GUI shell itself moved to P1-00; ADR-0010 decided D-4.)*
+  *Proposed (2026-12-02): read-only, as* Look inside *under* About this mod › Details *and under Troubleshooting; the
+  window keeps its place (MOCK-PASSES M9).*
 - *P3-04 moved to Phase 2.5.*
 - P3-05 A music player for the user's own files *(the owner's wish, 2026-10-29; not format work, scheduled here so it
   comes after 0.3.0)*: a folder the user chooses, played in random order, with an on/off switch and a volume, off by
@@ -997,6 +1054,9 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
   clean-room reader and an ADR that settles the EULA question, and is not part of this task: that ADR is
   [ADR-0019](adr/0019-the-games-own-music.md), proposed and waiting on the owner's decision and a format check. The audio library
   needs an ADR and the ADR-0009 license check first.
+  *Proposed (2026-12-02), in order: the audio library's ADR, shared with sound (Art Pass 34, ADR-0057 §8); shuffle,
+  volume and pausing while the game runs; a Settings section and a small control in the header (ADR-0026 §2; the mock
+  keeps its place, MOCK-PASSES M9); then the Steam soundtrack, once its path is checked on a real install.*
 
 - P3-06 Knowing about new releases *(the owner's wish, 2026-10-31;
   [#19](https://github.com/arastella625/DAORework/issues/19); [ADR-0035](adr/0035-opt-in-update-check.md), proposed)*: an opt-in *Check for updates*, off by default and
@@ -1033,8 +1093,59 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 - P3-12 Asking Nexus about `nxm://` links: the owner asks Nexus how a registered app should handle *Mod Manager
   Download*, for free and premium accounts. A go-ahead needs its own ADR before any code (SDD §12): the opt-in, what is
   sent, registering the app, and sharing the link type with Vortex.
+  *Proposed (2026-12-02), after the go-ahead and its ADR: register the link for the user only (the registry on
+  Windows, a `.desktop` file on Linux), a switch in Settings, and a download that shows with the kit's progress band
+  and ends in the existing import, on the New downloads card (MOCK-PASSES M9).*
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
+
+---
+
+## Phase 2.12: Yours to keep (proposed)
+
+**Status: proposed for after 1.0, for the owner (2026-12-02; the companions and *Try it on*,
+2026-12-09).** Wishes that make a setup feel like the player's own. Each needs its ADR before any code; the mock makes
+room for them (MOCK-PASSES M9).
+
+**Task IDs:** `P2.12-`.
+
+**Your crest** (Art Pass 28 is its parts kit; *Your crest* in ART-PASSES.md):
+- P2.12-01 Its ADR: extends [ADR-0017](adr/0017-custom-looks.md)'s look per profile, ADR-0050 §3's crest and
+  [ADR-0052](adr/0052-our-own-art.md) §5's headline marks.
+- P2.12-02 The parts model in Core: a crest made from the profile's name the moment the profile exists.
+- P2.12-03 Kept in the profile, with a schema version every later version reads (P2.9-05).
+- P2.12-04 A control that draws the crest from its parts, tinted by the theme.
+- P2.12-05 *Make it mine*, a sheet to change any part, and *Try another*.
+- P2.12-06 The headline marks hang on the player's crest instead of the shield.
+
+**Saved sets** (a set is which mods are on, and their order, inside one profile; a profile stays the whole
+playthrough, with its folders, look and crest):
+- P2.12-07 Its ADR: what a set holds, and how it differs from a profile (on 2026-11-05 the owner chose to wait, since
+  profiles exist; on 2026-12-02 she chose sets inside a profile).
+- P2.12-08 Switching sets is one preview, one History entry and one *Undo*.
+- P2.12-09 `mods sets` on the command line.
+- P2.12-10 *Share this set*: a versioned file of names, versions and hashes, never paths. Opening one lists what's
+  missing with *Open the mod's page*, and downloads nothing.
+- P2.12-11 *Set ▾* at the top of Mods.
+
+**Companions** (Art Pass 33, begun with a ferret in #305; on 2026-12-09 the owner moved them here, wanting more charm
+and a cuter look than there's time for before 1.0):
+- P2.12-12 The art again, charm and cuteness first, shaped by the owner.
+- P2.12-13 Their ADR, amending ADR-0051 §1 and §4, accepted once she's happy with them.
+- P2.12-14 On the guide's card and the first run, in place of the guide's own drawings.
+
+**Try it on** (the owner, 2026-12-09: mods like *Additional Hairs* add many choices, and people would like to see them
+first; "almost like a build your own Dragon Age character with mods, to see if you like the style"):
+- P2.12-15 Its ADR, after a spike: which of a mod's hair, faces, beards, tattoos and skins can be drawn from the files
+  on the player's own computer. It needs readers for the game's models, textures and face shapes beyond P3-01's,
+  clean-room as `LEGAL_BOUNDARIES.md` says, and a way to show a model in the window. It shares the remaster track's
+  first step, a model and texture viewer. Nothing from the game or a mod is shipped or sent anywhere.
+- P2.12-16 *See what it adds*, the small step first, with no models; in 1.0, as P2.11-16 (the owner,
+  2026-12-09). In *About this mod*, every hairstyle, face and colour a mod adds, by name (*What you got* counts them
+  already, P2.10-03), beside the download's own pictures (ADR-0049). The same list wherever a mod's options are chosen
+  (#266).
+- P2.12-17 *Try it on*: a character to build, race, body, hair, face, beard, skin and tattoos, from the game and every
+  mod in the library, on or off. Each choice names its mod, and *Turn it on* is right there, behind its preview.
 
 ---
 
