@@ -23,6 +23,7 @@ internal static class HeaderReadability
         [
             new(LookAppearance.ToLook(colors, "TextPrimary"), Contrast.Text),
             new(LookAppearance.ToLook(colors, "TextSecondary"), Contrast.Text),
+            new(LookAppearance.ToLook(colors, "AccentSecondaryText"), Contrast.Text), // The status lines, when nothing is wrong.
             new(LookAppearance.ToLook(colors, "Heading"), Contrast.LargeOrUi),
         ];
         var kept = Highest(100, percent => Readable(Brightest(drawn, surface, percent / 100d), words));

@@ -86,6 +86,9 @@ public sealed class HeaderBackdropScreenTests : IDisposable
         viewModel.Profiles.NewProfileName = "Second";
         await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
         Assert.False(backdrop.IsUnderError);
+
+        viewModel.Launch.IsError = true; // Play's own line.
+        Assert.True(backdrop.IsUnderError);
     }
 
     private static HeaderBackdrop Backdrop(Window window) => window.GetVisualDescendants().OfType<HeaderBackdrop>().Single();

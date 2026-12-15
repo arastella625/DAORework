@@ -150,10 +150,10 @@ public sealed class HeaderBackdrop : Control
 
     private void OnScalingChanged(object? sender, EventArgs e) => Load();
 
-    // Only the shown look's tiles are kept, and only while the header is on screen. The old ones are let go rather than
-    // disposed: the frame being drawn may still use them, and their finalizers free them.
+    // Only the shown look's tiles are kept, and only while the header is on screen.
     private void Load()
     {
+        var old = _tiles.ConvertAll(layer => layer.Tile);
         _tiles.Clear();
         if (_topLevel is not null && Scene is { } scene)
         {
@@ -167,6 +167,7 @@ public sealed class HeaderBackdrop : Control
         }
 
         InvalidateVisual();
+        old.ForEach(tile => tile.Dispose()); // As ClipPlayer does with a strip: a frame still being drawn holds its own reference.
     }
 
     private void Move()

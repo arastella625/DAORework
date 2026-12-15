@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using DAORework.App.Controls;
@@ -38,33 +39,77 @@ public sealed class HeaderBackdropTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("witch-of-the-wilds")]
-    [InlineData("blood-and-shadow")]
-    [InlineData("the-fade")]
-    public void ABuiltInLook_IsDrawnWhole_AndItsHeaderReads_WithAnErrorToo(string id)
+    [InlineData("witch-of-the-wilds", 0.71)]
+    [InlineData("blood-and-shadow", 0.98)]
+    [InlineData("the-fade", 0.87)]
+    public void ABuiltInLook_IsDrawnWhole_AndItsHeaderReads_WithAnErrorToo(string id, double underError)
     {
         var theme = AppThemes.Find(id)!;
         var (window, backdrop) = Show(theme, HeaderScene.TileWidth);
         Assert.Equal(1, backdrop.Scene!.Strength);
-        Assert.InRange(backdrop.Scene.StrengthUnderError, 0.6, 1);
+        Assert.Equal(underError, backdrop.Scene.StrengthUnderError); // ADR-0058 §5.
 
         // Measured on what is on screen, not on the numbers that decided it.
         var words = BrightestDrawn(window, theme);
-        Assert.True(Ratio(theme, "TextPrimary", words) >= 4.4 && Ratio(theme, "TextSecondary", words) >= 4.4, $"{theme.Name}: {Ratio(theme, "TextSecondary", words):0.00}.");
-        Assert.True(Ratio(theme, "Success", words) >= 4.4, $"{theme.Name}'s status line: {Ratio(theme, "Success", words):0.00}.");
+        Assert.True(Ratio(theme, "TextPrimary", words) >= 4.5 && Ratio(theme, "TextSecondary", words) >= 4.5, $"{theme.Name}: {Ratio(theme, "TextSecondary", words):0.00}.");
+        Assert.True(Ratio(theme, "AccentSecondaryText", words) >= 4.5, $"{theme.Name}'s status line: {Ratio(theme, "AccentSecondaryText", words):0.00}.");
         Assert.True(Ratio(theme, "Heading", words) >= 3);
 
         backdrop.IsUnderError = true;
         var error = BrightestDrawn(window, theme);
         window.Close();
-        Assert.True(Ratio(theme, "DangerText", error) >= 4.4, $"{theme.Name}'s error: {Ratio(theme, "DangerText", error):0.00}.");
+        Assert.True(Ratio(theme, "DangerText", error) >= 4.5, $"{theme.Name}'s error: {Ratio(theme, "DangerText", error):0.00}.");
+    }
+
+    [AvaloniaTheory]
+    [InlineData("witch-of-the-wilds", "AccentSecondary 0.18 -2,0 | TextSecondary 0.22 -6,0 | Background 0.7 -4,0")]
+    [InlineData("blood-and-shadow", "AccentText 0.6 -2,0 | AccentText 0.9 1.5,-6 | Background 0.8 -4,0")]
+    [InlineData("the-fade", "Border 0.6 -2,0 | AccentText 0.6 -6,0 | Background 0.8 -4,0")]
+    public void ItsLayers_AreTheAdrsTable(string id, string table)
+    {
+        var theme = AppThemes.Find(id)!;
+        var colors = Switcher.DictionaryOf(theme);
+
+        // ADR-0058 §2 and §3: far, the air, near, each with its colour, strength and drift in pixels a second.
+        var expected = table.Split(" | ").Select(row => row.Split(' '))
+            .Select(row => ((Color)colors[ThemeTokens.ColorKey(row[0])]!, row[1], row[2]));
+        Assert.Equal(expected, HeaderScene.For(theme, colors)!.Layers.Select(layer =>
+            (layer.Tint, FormattableString.Invariant($"{layer.Strength}"), FormattableString.Invariant($"{layer.Drift.X},{layer.Drift.Y}"))));
     }
 
     [AvaloniaFact]
-    public void ALookWhoseWordsWouldFade_GetsAQuieterBand()
+    public void ALookChange_DrawsTheNewScene()
+    {
+        var (window, backdrop) = Show(AppThemes.WitchOfTheWilds, 400);
+        using var before = SKBitmap.Decode(Screenshots.Save(window, "p2.11-03-changed"));
+        backdrop.Scene = HeaderScene.For(AppThemes.BloodAndShadow, Switcher.DictionaryOf(AppThemes.BloodAndShadow));
+        using var after = SKBitmap.Decode(Screenshots.Save(window, "p2.11-03-changed"));
+        window.Close();
+
+        Assert.NotEqual(before.Bytes, after.Bytes);
+    }
+
+    [AvaloniaFact]
+    public void OnAScaledScreen_TheSharperTilesAreDrawn()
+    {
+        var (window, _) = Show(AppThemes.WitchOfTheWilds, 400, HeaderScene.BandHeight);
+        window.SetRenderScaling(2);
+        using var picture = SKBitmap.Decode(Screenshots.Save(window, "p2.11-03-twice"));
+        window.Close();
+
+        Assert.Equal(800, picture.Width);
+        var detail = Enumerable.Range(0, 799).Average(x =>
+            Enumerable.Range(0, 128).Average(y => Math.Abs(picture.GetPixel(x, y).Green - picture.GetPixel(x + 1, y).Green)));
+        Assert.True(detail > 1.2, $"{detail:0.00}: about 1.4 with the 2x tiles, and 1.0 with the 1x ones drawn larger.");
+    }
+
+    [AvaloniaTheory]
+    [InlineData("TextSecondary")]
+    [InlineData("AccentSecondaryText")]
+    public void ALookWhoseWordsWouldFade_GetsAQuieterBand(string token)
     {
         var dim = LookAppearance.Build(Switcher.DictionaryOf(AppThemes.BloodAndShadow), Pink()).Dictionary;
-        dim[ThemeTokens.ColorKey("TextSecondary")] = Color.FromRgb(0x8A, 0x80, 0x7C); // Just readable on the plain header.
+        dim[ThemeTokens.ColorKey(token)] = Color.FromRgb(0x8A, 0x80, 0x7C); // Just readable on the plain header.
 
         Assert.InRange(HeaderScene.For(AppThemes.BloodAndShadow, dim)!.Strength, 0.01, 0.9);
     }

@@ -68,8 +68,7 @@ internal sealed class HeaderTile
 
     public WriteableBitmap ToBitmap()
     {
-        var dpi = 96d * Height / HeaderScene.BandHeight;
-        var bitmap = new WriteableBitmap(new PixelSize(Width, Height), new Vector(dpi, dpi), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
+        var bitmap = new WriteableBitmap(new PixelSize(Width, Height), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
         using var buffer = bitmap.Lock();
         for (var y = 0; y < Height; y++)
         {

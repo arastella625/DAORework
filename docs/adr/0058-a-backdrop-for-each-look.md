@@ -68,12 +68,14 @@ No ADR says:
 5. **The header stays readable** (ADR-0017's rule for text over a picture).
    - When the look changes, the app measures the brightest part of the backdrop as drawn (the 98th percentile of its
      luminance, all three layers together).
-   - If `TextPrimary` or `TextSecondary` would fall below 4.5:1 over it, or the emblem's `Heading` below 3:1, the app
-     lowers every layer's strength together until they don't.
+   - If `TextPrimary`, `TextSecondary` or the status line's `AccentSecondaryText` would fall below 4.5:1 over it, or the
+     emblem's `Heading` below 3:1, the app lowers every layer's strength together until they don't.
    - While a status line shows an error, `DangerText` must keep 4.5:1 too, so the band eases down further for as long
      as the error shows (for the built-in looks to 70%, 88% and 64% of their strengths, Witch, Blood and Fade) and
      comes back when it clears. A quieter band behind an error also helps the error stand out.
-     As built (2026-12-15), measured on what the App draws: 71%, 98% and 87%.
+     As built (2026-12-15): measured on what the App draws, 71%, 98% and 87%. The band changes at once rather than
+     easing, so the error can be read straight away. The far layer, and the air where it doesn't rise, also fade out
+     toward the band's top, so nothing ends in a line under the clear sky.
    - The controls keep their own backgrounds, so the profile box, *Create* and *Play* read as they do now.
 6. **A budget.** A look's three layers at 2x come to at most 600 KB. Only the shown look's layers are decoded (about
    3 MB at 2x) and they're freed when the look changes.
