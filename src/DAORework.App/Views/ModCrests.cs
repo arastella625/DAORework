@@ -6,7 +6,7 @@ namespace DAORework.App.Views;
 /// <summary>
 /// The crest of a mod with no picture of its own (ADR-0050 §3, ADR-0052): a banner sewn with its kind's sign, so it is
 /// never taken for one of Home's shields, which say how the game is. Each size is its own drawing, for the place it is
-/// shown in. The kind in words is under the mod's <i>Details</i>.
+/// shown in. The kind in words is on the mod's page.
 /// </summary>
 public static class ModCrests
 {
