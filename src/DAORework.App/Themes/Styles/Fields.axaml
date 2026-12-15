@@ -21,7 +21,7 @@
                             IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
                             AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
                             BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
-                <Panel Cursor="IBeam">
+                <Panel Cursor="IBeam" Background="Transparent">
                   <TextBlock Name="PART_Placeholder" Foreground="{TemplateBinding PlaceholderForeground}"
                              Opacity="{DynamicResource TextControlPlaceholderOpacity}" Text="{TemplateBinding PlaceholderText}"
                              TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"

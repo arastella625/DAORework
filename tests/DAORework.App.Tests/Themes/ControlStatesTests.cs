@@ -15,18 +15,19 @@ public sealed class ControlStatesTests : IDisposable
     private const int Reach = 14; // How far past the control its glow and its ring are looked for.
 
     // The window's lines before the kit (P2.11-05), which a plain look keeps: each control's edge and fill, at rest, pointed
-    // at, pressed, with the keyboard on it and when it can't be used. Measured from the window as it was, at 2x.
+    // at, pressed, with the keyboard on it and when it can't be used. Measured from the window as it was, at 2x, but for
+    // the fills of the main button, the danger button and the switches pressed, which showed it only by shrinking.
     private static readonly Dictionary<string, string> _plain = new()
     {
-        ["main button"] = "c9a96e 845dae | b9a3ff 6d45c4 | b9a3ff 6d45c4 | e8dfcf 6d45c4 | 866f52 3b2c38",
+        ["main button"] = "c9a96e 845dae | b9a3ff 6d45c4 | b9a3ff 553598 | e8dfcf 6d45c4 | 866f52 3b2c38",
         ["plain button"] = "8c7650 524045 | b9a3ff 322939 | b9a3ff a99bb8 | e8dfcf 2a1e38 | 352831 3b2c38",
-        ["danger button"] = "9e2b2b a94a3b | e57373 9e2b2b | e57373 9e2b2b | e8dfcf 9e2b2b | 802b2b 723232",
+        ["danger button"] = "9e2b2b a94a3b | e57373 9e2b2b | e57373 7b2121 | e8dfcf 9e2b2b | 802b2b 723232",
         ["toggle button"] = "2a1e38 2a1e38 | b9a3ff 322939 | b9a3ff a99bb8 | e8dfcf 2a1e38 | 241930 241930",
         ["text field"] = "a99bb8 120d18 | e8dfcf 120d18 | 6d45c4 120d18 | 6d45c4 120d18 | 2a1e38 2a1e38",
         ["number field"] = "a99bb8 120d18 | e8dfcf 120d18 | 6d45c4 120d18 | 6d45c4 120d18 | 2a1e38 2a1e38",
         ["dropdown"] = "a99bb8 120d18 | e8dfcf 120d18 | a99bb8 2a1e38 | 8467be 482e7f | 2a1e38 2a1e38",
-        ["switch, off"] = "8c7650 120d18 | b9a3ff 120d18 | b9a3ff 120d18 | e8dfcf 120d18 | 57473a 16101f",
-        ["switch, on"] = "c9a96e 120d18 | b9a3ff 120d18 | b9a3ff 120d18 | e8dfcf 120d18 | 78644a 16101f",
+        ["switch, off"] = "8c7650 120d18 | b9a3ff 120d18 | b9a3ff 2a1e38 | e8dfcf 120d18 | 57473a 16101f",
+        ["switch, on"] = "c9a96e 120d18 | b9a3ff 120d18 | b9a3ff 2a1e38 | e8dfcf 120d18 | 78644a 16101f",
         ["check box, off"] = "a99bb8 1e1528 | e8dfcf 1e1528 | e8dfcf a99bb8 | e8dfcf 1e1528 | a99bb8 1e1528",
         ["check box, on"] = "6d45c4 6d45c4 | 54329e 9b80d7 | 9b80d7 54329e | e8dfcf 6d45c4 | a99bb8 a99bb8",
         ["radio button, off"] = "a99bb8 1e1528 | e8dfcf 1e1528 | e8dfcf a99bb8 | e8dfcf 1e1528 | a99bb8 1e1528",
@@ -79,6 +80,18 @@ public sealed class ControlStatesTests : IDisposable
         });
 
         Assert.Equal(_plain[control], string.Join(" | ", drawn));
+    }
+
+    /// <summary>It kept Fluent's lines but not its shrink, which was all that showed some of them pressed.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Names))]
+    public void APlainLook_ShowsAPressAtAGlance(string control)
+    {
+        Switcher.Apply(AppThemes.Korcari);
+        var (pointedAt, place, _) = ControlSamples.Draw(control, ControlState.PointedAt, iron: false);
+        var pressed = ControlSamples.Draw(control, ControlState.Pressed, iron: false).Picture;
+
+        Assert.True(Seen(pointedAt, pressed, place, 1) >= 1, $"It changes over {Seen(pointedAt, pressed, place, 1):0.00} rings of it.");
     }
 
     /// <summary>The jewels a plain look keeps, where the kit's would be.</summary>

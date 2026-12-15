@@ -28,7 +28,7 @@
   <Style Selector="Button.danger /template/ controls|NineSliceFrame#Edge">
     <Setter Property="Tint" Value="{DynamicResource DangerTextBrush}" />
   </Style>
-  <Style Selector=":is(Button):pointerover:not(:pressed) /template/ controls|NineSliceFrame#Edge, :is(Button):focus-visible /template/ controls|NineSliceFrame#Edge">
+  <Style Selector=":is(Button):pointerover:not(:pressed) /template/ controls|NineSliceFrame#Edge, :is(Button):focus-visible:not(:pressed) /template/ controls|NineSliceFrame#Edge">
     <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
   </Style>
   <!-- Pressed, the glow goes out and the edge is lit from below, so the button reads as pushed in, and nothing moves (§7). -->
@@ -57,11 +57,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource PlainHeadingBrush}" />
   </Style>
   <!-- The border changes too: some themes have no glow, and hover has to show in all of them (P2.6-45). -->
-  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource PlainFocusGlowBrush}" />
-  </Style>
-  <Style Selector="ToggleButton:not(#ExpanderHeader):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:not(#ExpanderHeader):pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PlainFocusGlowBrush}" />
   </Style>
@@ -147,7 +143,7 @@
   <Style Selector="Button.switch.on /template/ controls|KitImage#Groove">
     <Setter Property="Tint" Value="{DynamicResource HeadingBrush}" />
   </Style>
-  <Style Selector="Button.switch:pointerover:not(:pressed) /template/ controls|KitImage#Groove, Button.switch:focus-visible /template/ controls|KitImage#Groove">
+  <Style Selector="Button.switch:pointerover:not(:pressed) /template/ controls|KitImage#Groove, Button.switch:focus-visible:not(:pressed) /template/ controls|KitImage#Groove">
     <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
   </Style>
   <Style Selector="Button.switch:pressed /template/ controls|KitImage#Groove">
@@ -171,6 +167,7 @@
     <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
   </Style>
   <Style Selector="Button.switch:pressed /template/ Border#Track">
+    <Setter Property="Background" Value="{DynamicResource SwitchPressedBrush}" />
     <Setter Property="BoxShadow" Value="none" />
   </Style>
 

@@ -75,7 +75,9 @@ internal static class KitControlResources
     {
         theme[PlainOpacity] = 1d;
         theme["FieldRingBrush"] = Brushes.Transparent; // Fluent thickens a field's own line for the keyboard.
-        theme["DangerPressedBrush"] = theme[ThemeTokens.BrushKey("Danger")];
+        theme["AccentButtonBackgroundPressed"] = Darker(theme, "Accent"); // Fluent shows these three pressed only by shrinking them.
+        theme["DangerPressedBrush"] = Darker(theme, "Danger");
+        theme["SwitchPressedBrush"] = theme[ThemeTokens.BrushKey("SurfaceRaised")];
         theme["RingBrush"] = theme[ThemeTokens.BrushKey("TextPrimary")]; // As Fluent's.
         theme["RingMargin"] = default(Thickness);
         theme["RingRadius"] = default(CornerRadius);
@@ -88,6 +90,7 @@ internal static class KitControlResources
         theme[PlainOpacity] = 0d;
         theme["FieldRingBrush"] = theme["RingBrush"] = theme[ThemeTokens.BrushKey("FocusGlow")];
         theme["DangerPressedBrush"] = Darker(theme, "Danger");
+        theme["SwitchPressedBrush"] = theme[ThemeTokens.BrushKey("Background")]; // Its groove turns instead.
         theme["RingMargin"] = new Thickness(-4); // 2 px of it, 2 px clear of the edge.
         theme["RingRadius"] = new CornerRadius(6);
         theme["ProgressHeight"] = 8d;

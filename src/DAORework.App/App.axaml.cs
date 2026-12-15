@@ -1,6 +1,7 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DAORework.App.Composition;
+using DAORework.App.Controls;
 using DAORework.App.Services;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
@@ -14,6 +15,8 @@ namespace DAORework.App;
 public sealed partial class App : Avalonia.Application
 {
     private ThemeSwitcher? _themes;
+
+    static App() => RingRoom.Keep();
 
     /// <summary>Gets the theme switcher, which <see cref="Initialize"/> creates before any window opens.</summary>
     public ThemeSwitcher Themes => _themes ?? throw new InvalidOperationException("The themes are registered in Initialize.");
