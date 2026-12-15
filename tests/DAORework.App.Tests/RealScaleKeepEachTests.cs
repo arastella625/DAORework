@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using DAORework.App.Controls;
 using DAORework.App.Views;
 using Xunit;
 
@@ -47,7 +48,7 @@ public sealed class RealScaleKeepEachTests : IDisposable
         Assert.Equal(48, viewModel.Library.CopiesToClear);
         Assert.True(keep.CanRemove);
 
-        var sheet = Find<Border>(window, "KeepEachSheet");
+        var sheet = Find<Card>(window, "KeepEachSheet");
         var top = sheet.TranslatePoint(default, window)!.Value.Y;
         Assert.InRange(top, 0, height);
         Assert.InRange(top + sheet.Bounds.Height, 0, height);

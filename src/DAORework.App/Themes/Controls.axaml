@@ -2,49 +2,34 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="using:DAORework.App.Controls">
-  <!-- The gilded tome (ADR-0026 §4): light falling from the top, a gold frame with a fainter rule inside it, and filigree in
-       each corner. A card marked framed takes Kenney's border instead of the filigree; a plain theme draws no ornaments. -->
+  <!-- Light falling from the top, in the window kit's gilt frame (ADR-0067 §1). A panel inside a card has one rule, and a
+       sheet, which comes up only for a moment, smith's iron, whose plates its words keep clear of. -->
   <ControlTheme x:Key="{x:Type controls:Card}" TargetType="controls:Card">
     <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="18,16" />
     <Setter Property="Template">
       <ControlTemplate>
         <Panel>
-          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
-                  Padding="{TemplateBinding Padding}">
-            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
-                              ContentTemplate="{TemplateBinding ContentTemplate}" />
-          </Border>
-          <Border Name="InnerRule" Margin="5" BorderBrush="{DynamicResource InnerRuleBrush}" BorderThickness="1" CornerRadius="2"
-                  IsHitTestVisible="False" Opacity="{DynamicResource OrnamentOpacity}" />
-          <Panel Name="Filigree" IsHitTestVisible="False">
-            <Path Data="{StaticResource FiligreeCorner}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1.2"
-                  Width="26" Height="26" Margin="3" HorizontalAlignment="Left" VerticalAlignment="Top" />
-            <Path Data="{StaticResource FiligreeCorner}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1.2"
-                  Width="26" Height="26" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="scaleX(-1)" />
-            <Path Data="{StaticResource FiligreeCorner}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1.2"
-                  Width="26" Height="26" Margin="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" RenderTransform="scaleY(-1)" />
-            <Path Data="{StaticResource FiligreeCorner}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1.2"
-                  Width="26" Height="26" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" RenderTransform="rotate(180deg)" />
-          </Panel>
-          <controls:NineSliceFrame Name="Frame" IsVisible="False" Opacity="{DynamicResource OrnamentOpacity}"
-                                   Source="avares://DAORework.App/Assets/Kenney/panel-border-001.png" Brush="{DynamicResource HeadingBrush}" />
+          <ContentPresenter Name="PART_ContentPresenter" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          <controls:NineSliceFrame Name="Frame" Mask="frame-card@16" />
         </Panel>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^.framed /template/ controls|NineSliceFrame#Frame">
-      <Setter Property="IsVisible" Value="True" />
+    <Style Selector="^.inner">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="12" />
     </Style>
-    <Style Selector="^.framed /template/ Panel#Filigree">
-      <Setter Property="IsVisible" Value="False" />
+    <Style Selector="^.inner /template/ controls|NineSliceFrame#Frame">
+      <Setter Property="Mask" Value="frame-panel@16" />
     </Style>
-    <Style Selector="^.framed /template/ Border#InnerRule">
-      <Setter Property="IsVisible" Value="False" />
+    <Style Selector="^.sheet">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="Padding" Value="22,18" />
+    </Style>
+    <Style Selector="^.sheet /template/ controls|NineSliceFrame#Frame">
+      <Setter Property="Mask" Value="frame-sheet@24" />
     </Style>
   </ControlTheme>
 
@@ -67,16 +52,15 @@
     </Style>
   </ControlTheme>
 
-  <ControlTheme x:Key="{x:Type controls:RuneDivider}" TargetType="controls:RuneDivider">
+  <ControlTheme x:Key="{x:Type controls:KnotDivider}" TargetType="controls:KnotDivider">
     <Setter Property="Width" Value="360" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid ColumnDefinitions="*,Auto,*" Height="10">
-          <Rectangle Height="1" Fill="{DynamicResource BorderFadeInBrush}" />
-          <Path Grid.Column="1" Margin="8,0" Width="56" Height="10" Data="{StaticResource RuneGlyph}"
-                Stroke="{DynamicResource BorderBrush}" StrokeThickness="1" />
-          <Rectangle Grid.Column="2" Height="1" Fill="{DynamicResource BorderFadeOutBrush}" />
+        <Grid ColumnDefinitions="*,64,*" Height="12">
+          <controls:RepeatedEdge Mask="divider-rule@12" Height="12" VerticalAlignment="Center" />
+          <controls:RepeatedEdge Grid.Column="1" Mask="divider-knot@12" Height="12" VerticalAlignment="Center" />
+          <controls:RepeatedEdge Grid.Column="2" Mask="divider-rule@12" Height="12" VerticalAlignment="Center" />
         </Grid>
       </ControlTemplate>
     </Setter>

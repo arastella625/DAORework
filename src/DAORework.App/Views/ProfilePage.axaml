@@ -24,7 +24,7 @@
       <StackPanel DataContext="{Binding Paths}" x:DataType="vm:ProfilePathsViewModel" Spacing="12">
         <StackPanel Spacing="6">
           <TextBlock Classes="PageTitle" Text="{Binding ProfileName, TargetNullValue='No profile selected'}" />
-          <controls:RuneDivider />
+          <controls:KnotDivider />
         </StackPanel>
         <TextBlock Text="Create a profile in the header, then point it at your install." IsVisible="{Binding !HasProfile}" />
         <Grid IsEnabled="{Binding HasProfile}" ColumnDefinitions="Auto,*,8,Auto" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">

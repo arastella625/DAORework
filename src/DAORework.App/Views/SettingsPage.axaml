@@ -24,7 +24,7 @@
     <StackPanel Margin="12" Spacing="12">
       <StackPanel Spacing="6">
         <TextBlock Classes="PageTitle" Text="Settings" />
-        <controls:RuneDivider />
+        <controls:KnotDivider />
       </StackPanel>
       <controls:Card>
         <StackPanel Spacing="10">

@@ -10,7 +10,7 @@ internal static class LookSample
 {
     public static Control Build(TextBlock title) => Stack(
         16,
-        Stack(6, title, new RuneDivider()),
+        Stack(6, title, new KnotDivider()),
         Columns(Folder("override", "1,204", "19", "1.9 GB"), Folder("AddIns", "2,317", "11", "3.4 GB")),
         InstalledByHand(),
         Severity("Error", "IconError", "DAO_LAUNCHER_EXECUTABLE_NOT_FOUND", "LaunchTarget is OfficialLauncher, but LauncherExecutablePath is not set."),

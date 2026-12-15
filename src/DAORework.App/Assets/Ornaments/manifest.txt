@@ -46,3 +46,12 @@ backdrop-blood-near@64
 backdrop-fade-far@64
 backdrop-fade-air@64
 backdrop-fade-near@64
+
+# The window kit's frames and edges (ADR-0067 §1): gilt, and smith's iron for sheets and the change banner. Korcari has none.
+frame-card@16
+frame-panel@16
+frame-sheet@24
+edge-header@6
+edge-change-banner@6
+divider-knot@12
+divider-rule@12

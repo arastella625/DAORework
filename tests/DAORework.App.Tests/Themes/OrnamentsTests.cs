@@ -42,7 +42,8 @@ public sealed partial class OrnamentsTests
             var twice = Header(Path.Combine(_folder, Twice(name)));
 
             Assert.True(once.IsGreyWithAlpha && twice.IsGreyWithAlpha, $"{name} isn't 8-bit grey with alpha.");
-            Assert.True(once.Height == size, $"{name}.png is {once.Height} px tall, not {size}.");
+            var tall = name.StartsWith("frame-", StringComparison.Ordinal) ? 3 * size : size; // Corner, period, corner (ADR-0067 §3).
+            Assert.True(once.Height == tall, $"{name}.png is {once.Height} px tall, not {tall}.");
             Assert.True(twice.Width == once.Width * 2 && twice.Height == once.Height * 2, $"{Twice(name)} isn't twice {name}.png.");
         }
     }
@@ -57,7 +58,12 @@ public sealed partial class OrnamentsTests
         var backdrops = AppThemes.All.Select(theme => HeaderScene.For(theme, GreyColors())).OfType<HeaderScene>()
             .SelectMany(scene => scene.Layers).Select(layer => $"{layer.Mask}@{HeaderScene.BandHeight}");
 
-        Assert.Equal(drawn.Concat(backdrops).Order(StringComparer.Ordinal), _listed.Where(name => !IsClip(name)).Order(StringComparer.Ordinal));
+        // The kit's pieces are named in the views (ADR-0067): Mask="frame-card@16", or a setter's Value.
+        var kit = Directory.EnumerateFiles(Path.GetFullPath(Path.Combine(_folder, "..", "..")), "*.axaml", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .SelectMany(file => KitPieceInView().Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value).Distinct();
+
+        Assert.Equal(drawn.Concat(backdrops).Concat(kit).Order(StringComparer.Ordinal), _listed.Where(name => !IsClip(name)).Order(StringComparer.Ordinal));
         Assert.All(_listed.Where(IsClip), clip => Assert.Contains(StillOf(clip), _listed)); // TintedMask looks for a clip by its still's name.
     }
 
@@ -173,4 +179,7 @@ public sealed partial class OrnamentsTests
 
     [GeneratedRegex(@"-(arrive|idle)$")]
     private static partial Regex ClipInName();
+
+    [GeneratedRegex(@"(?:Mask|Value)=""([a-z-]+@\d+)""")]
+    private static partial Regex KitPieceInView();
 }

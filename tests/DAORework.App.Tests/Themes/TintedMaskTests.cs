@@ -65,6 +65,23 @@ public sealed class TintedMaskTests
         window.Close();
     }
 
+    /// <summary>On a scaled screen it was drawn at its 100% size once, in the corner of its place, and only a picture shows that.</summary>
+    [AvaloniaTheory]
+    [InlineData(1.25, false)]
+    [InlineData(1.5, false)]
+    [InlineData(2, false)]
+    [InlineData(1.5, true)]
+    [InlineData(2, true)]
+    public void OnAScaledScreen_ItFillsItsPlace_StillOrMoving(double scale, bool moves)
+    {
+        var (once, scaled) = (Edges(1, moves), Edges(scale, moves));
+
+        Assert.True(once.Right - once.Left > 60, $"The lantern is only {once.Right - once.Left} px wide, so this says nothing.");
+        Assert.InRange(scaled.Left, (once.Left * scale) - 3, (once.Left * scale) + 3);
+        Assert.InRange(scaled.Right, (once.Right * scale) - 3, (once.Right * scale) + 3);
+        Assert.InRange(scaled.Bottom, (once.Bottom * scale) - 3, (once.Bottom * scale) + 3);
+    }
+
     [AvaloniaFact]
     public void ClearingTheMark_ClearsItsPicture()
     {
@@ -74,6 +91,22 @@ public sealed class TintedMaskTests
         control.Mark = null;
 
         Assert.Null(control.Source); // A row used again for a mod with its own picture must not keep the last one's mark.
+    }
+
+    // Where the lantern is drawn, in the screen's pixels.
+    private static (int Left, int Right, int Bottom) Edges(double scale, bool moves)
+    {
+        var control = new TintedMask { Mark = "mark-shield-ready-lantern", Size = 96, Tint = "Success", Moves = moves };
+        var window = new Window { Width = 96, Height = 96, Background = Brushes.Black, Content = control };
+        Motion.SetIsOn(window, moves);
+        window.Show();
+        window.SetRenderScaling(scale);
+        using var picture = SKBitmap.Decode(Screenshots.Save(window, "p2.11-02-scaled"));
+        Assert.Equal(moves, control.Player.Strip is not null);
+        window.Close();
+        var drawn = Enumerable.Range(0, picture.Width * picture.Height).Select(i => (X: i % picture.Width, Y: i / picture.Width))
+            .Where(at => picture.GetPixel(at.X, at.Y).Green > 40).ToArray();
+        return (drawn.Min(at => at.X), drawn.Max(at => at.X) + 1, drawn.Max(at => at.Y) + 1);
     }
 
     // Each band's middle pixel.

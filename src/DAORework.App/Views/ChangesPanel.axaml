@@ -10,8 +10,7 @@
       <TextBlock Classes="SectionTitle" Text="Mods" />
       <TextBlock Name="ChangesSummary" Text="{Binding Summary}" TextWrapping="Wrap"
                  IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <Border Name="Unfinished" Padding="12" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}"
-              IsVisible="{Binding ChangeUnfinished}">
+      <controls:Card Name="Unfinished" Classes="inner" IsVisible="{Binding ChangeUnfinished}">
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
             <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
@@ -23,9 +22,8 @@
             <Button Name="RollBackInterruptedButton" Content="Roll it back" Command="{Binding RollBackInterruptedCommand}" />
           </StackPanel>
         </StackPanel>
-      </Border>
-      <Border Name="RollbackConfirm" Padding="12" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}"
-              IsVisible="{Binding PendingRollback, Converter={x:Static ObjectConverters.IsNotNull}}">
+      </controls:Card>
+      <controls:Card Name="RollbackConfirm" Classes="inner" IsVisible="{Binding PendingRollback, Converter={x:Static ObjectConverters.IsNotNull}}">
         <StackPanel Spacing="8">
           <TextBlock Text="{Binding PendingRollback}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="12">
@@ -33,7 +31,7 @@
             <Button Name="CancelRollbackButton" Content="Cancel" Command="{Binding CancelRollbackCommand}" />
           </StackPanel>
         </StackPanel>
-      </Border>
+      </controls:Card>
       <TextBlock Name="ChangesStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Classes="Label" Text="Changes, newest first"

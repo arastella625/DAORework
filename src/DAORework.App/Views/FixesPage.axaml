@@ -8,7 +8,7 @@
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
       <TextBlock Classes="PageTitle" Text="Fixes" />
-      <controls:RuneDivider />
+      <controls:KnotDivider />
     </StackPanel>
     <TextBlock Classes="Secondary" TextWrapping="Wrap"
                Text="Fixes change files in your game folder. Each one shows a preview first, and turning it off puts the original files back." />
@@ -17,8 +17,7 @@
         <TextBlock Classes="SectionTitle" Text="On now" />
         <TextBlock Name="FixSummary" Text="{Binding Status.Summary}" TextWrapping="Wrap"
                    IsVisible="{Binding Status.Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <Border Name="FixUnfinished" Padding="12" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}"
-                IsVisible="{Binding Status.ChangeUnfinished}">
+        <controls:Card Name="FixUnfinished" Classes="inner" IsVisible="{Binding Status.ChangeUnfinished}">
           <StackPanel Spacing="8">
             <TextBlock Classes="Warning" TextWrapping="Wrap"
                        Text="A fix change didn't finish, so nothing else can change here yet. Finish it, or undo it to put your game folder back as it was." />
@@ -27,7 +26,7 @@
               <Button Name="RollBackFixButton" Content="Undo it" Command="{Binding Status.RollBackInterruptedCommand}" />
             </StackPanel>
           </StackPanel>
-        </Border>
+        </controls:Card>
         <TextBlock Classes="Status" Classes.Error="{Binding Status.IsError}" Text="{Binding Status.StatusMessage}" TextWrapping="Wrap"
                    IsVisible="{Binding Status.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <ItemsControl Name="AppliedFixes" ItemsSource="{Binding Status.Applied}">
@@ -68,8 +67,7 @@
         </StackPanel>
       </controls:Card>
     </Grid>
-    <Border Name="FixPlan" Padding="12" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}"
-            IsVisible="{Binding Change.PlanTitle, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <controls:Card Name="FixPlan" IsVisible="{Binding Change.PlanTitle, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <TextBlock FontWeight="SemiBold" Text="{Binding Change.PlanTitle}" />
         <TextBlock Classes="Secondary" Text="Nothing changes in your game folder until you apply it." TextWrapping="Wrap" />
@@ -85,7 +83,7 @@
           <Button Name="CancelFixPlanButton" Content="Cancel" Command="{Binding Change.CancelPlanCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
     <TextBlock Name="FixStatus" Classes="Status" Classes.Error="{Binding Change.IsError}" Text="{Binding Change.StatusMessage}" TextWrapping="Wrap"
                IsVisible="{Binding Change.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
   </StackPanel>

@@ -6,7 +6,7 @@ namespace DAORework.App.Themes;
 
 /// <summary>
 /// The gilded-tome style's brushes (ADR-0026 §4), derived from a theme's tokens so every theme and custom look recolors
-/// them: the card's fall of light, the inner gold rule, the button's inset rules, the switch's gem and pewter knobs, and
+/// them: the card's fall of light, the button's inset rules, the switch's gem and pewter knobs, and
 /// <c>OrnamentOpacity</c>, which a plain theme (no glow, such as Korcari) sets to 0 to drop the ornaments.
 /// </summary>
 internal static class GildedResources
@@ -31,7 +31,6 @@ internal static class GildedResources
                 new GradientStop(ThemeResources.ColorOf(theme, "Surface"), 0.45),
             },
         };
-        theme["InnerRuleBrush"] = new SolidColorBrush(Color.FromArgb(0x38, gold.R, gold.G, gold.B));
         theme["ButtonRuleShadow"] = new BoxShadows(
             new BoxShadow { IsInset = true, Spread = 2, Color = Color.FromArgb(0x8C, background.R, background.G, background.B) },
             [new BoxShadow { IsInset = true, Spread = 3, Color = Color.FromArgb(0x40, gold.R, gold.G, gold.B) }]);
