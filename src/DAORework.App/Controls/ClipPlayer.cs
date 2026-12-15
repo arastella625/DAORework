@@ -9,7 +9,8 @@ namespace DAORework.App.Controls;
 /// clip that ends, or is stopped, leaves the still to be drawn again.
 /// </summary>
 /// <param name="redraw">Draws the picture again, after each frame and once the still is back.</param>
-public sealed class ClipPlayer(Action redraw)
+/// <param name="playing">Told true as it starts to play from the still, and false once the still is back.</param>
+public sealed class ClipPlayer(Action redraw, Action<bool> playing)
 {
     public static readonly TimeSpan FrameTime = TimeSpan.FromSeconds(1 / 12d);
 
@@ -31,10 +32,16 @@ public sealed class ClipPlayer(Action redraw)
     /// <param name="ended">What happens after the last frame, or null to play it again and again.</param>
     public void Play(Bitmap strip, Size frame, Action? ended)
     {
+        var wasStill = Strip is null;
         (Strip, _size, _index, _ended) = (strip, frame, 0, ended);
         _count = (int)Math.Round(strip.Size.Width / frame.Width);
         _timer ??= new DispatcherTimer(FrameTime, DispatcherPriority.Render, (_, _) => Step());
         _timer.Start();
+        if (wasStill)
+        {
+            playing(true);
+        }
+
         redraw();
     }
 
@@ -73,6 +80,7 @@ public sealed class ClipPlayer(Action redraw)
 
         _timer?.Stop();
         Strip = null; // Let go, not disposed: the frame being drawn may still use it, and its finalizer frees it.
+        playing(false);
         redraw();
     }
 }

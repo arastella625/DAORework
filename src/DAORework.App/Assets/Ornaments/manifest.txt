@@ -35,3 +35,14 @@ mark-banner-runs-in-the-game-wheel@40
 mark-banner-runs-in-the-game-wheel-bare@40
 mark-banner-runs-in-the-game-wheel@96
 mark-banner-runs-in-the-game-wheel-bare@96
+
+# The backdrops behind the header (ADR-0058 §2), one tile a layer. Korcari has none.
+backdrop-witch-far@64
+backdrop-witch-air@64
+backdrop-witch-near@64
+backdrop-blood-far@64
+backdrop-blood-air@64
+backdrop-blood-near@64
+backdrop-fade-far@64
+backdrop-fade-air@64
+backdrop-fade-near@64

@@ -11,6 +11,25 @@ public static class Motion
     public static readonly AttachedProperty<bool> IsOnProperty =
         AvaloniaProperty.RegisterAttached<Visual, bool>("IsOn", typeof(Motion), inherits: true);
 
+    /// <summary>
+    /// Defines how many pictures are playing a clip in this window. They count themselves on the window, and everything
+    /// in it inherits the number, so the backdrop can hold still meanwhile: only one thing moves at a time (ADR-0057 §2).
+    /// </summary>
+    public static readonly AttachedProperty<int> ClipsPlayingProperty =
+        AvaloniaProperty.RegisterAttached<Visual, int>("ClipsPlaying", typeof(Motion), inherits: true);
+
+    public static int GetClipsPlaying(Visual visual)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        return visual.GetValue(ClipsPlayingProperty);
+    }
+
+    public static void SetClipsPlaying(Visual visual, int value)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        visual.SetValue(ClipsPlayingProperty, value);
+    }
+
     public static bool GetIsOn(Visual visual)
     {
         ArgumentNullException.ThrowIfNull(visual);

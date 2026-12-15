@@ -73,6 +73,7 @@ No ADR says:
    - While a status line shows an error, `DangerText` must keep 4.5:1 too, so the band eases down further for as long
      as the error shows (for the built-in looks to 70%, 88% and 64% of their strengths, Witch, Blood and Fade) and
      comes back when it clears. A quieter band behind an error also helps the error stand out.
+     As built (2026-12-15), measured on what the App draws: 71%, 98% and 87%.
    - The controls keep their own backgrounds, so the profile box, *Create* and *Play* read as they do now.
 6. **A budget.** A look's three layers at 2x come to at most 600 KB. Only the shown look's layers are decoded (about
    3 MB at 2x) and they're freed when the look changes.

@@ -23,18 +23,21 @@ internal static class Ornaments
     /// <returns>The strip of the mark's clip <paramref name="clip"/>, such as <c>arrive</c>, or null when the App doesn't carry one.</returns>
     public static Bitmap? LoadClip(string mark, int size, string clip, bool twice) => Open(FileName(mark, size, bare: false, twice, "-" + clip));
 
+    /// <returns>The mask's file, for what works on its pixels, or null when the App doesn't carry it. The caller closes it.</returns>
+    public static Stream? OpenFile(string mark, int size, bool twice) => OpenFile(FileName(mark, size, bare: false, twice));
+
     private static string FileName(string mark, int size, bool bare, bool twice, string clip = "") =>
         $"{mark}{(bare ? "-bare" : string.Empty)}@{size}{(twice ? "@2x" : string.Empty)}{clip}.png";
 
     private static Bitmap? Open(string name)
     {
-        var uri = new Uri(Folder + name);
-        if (!AssetLoader.Exists(uri))
-        {
-            return null;
-        }
+        using var stream = OpenFile(name);
+        return stream is null ? null : new Bitmap(stream);
+    }
 
-        using var stream = AssetLoader.Open(uri);
-        return new Bitmap(stream);
+    private static Stream? OpenFile(string name)
+    {
+        var uri = new Uri(Folder + name);
+        return AssetLoader.Exists(uri) ? AssetLoader.Open(uri) : null;
     }
 }

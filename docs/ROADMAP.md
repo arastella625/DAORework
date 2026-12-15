@@ -910,7 +910,8 @@ anything is built.
   last two then burning. *Welcome*'s doors wait for their full-width card, the only size their clip is drawn for
   (P2.11-13); the tiles' and crests' clips wait for Mods' own task.*
 - P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim
-  while a status line shows an error.
+  while a status line shows an error. *Done (2026-12-15): `HeaderBackdrop` draws it behind today's header, which cuts
+  the band's top until the header is 104 tall (P2.11-07).*
 - P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.
 - P2.11-05 The kit's controls, in every state.
 - P2.11-06 The page emblems and small icons.
