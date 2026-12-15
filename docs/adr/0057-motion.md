@@ -1,6 +1,6 @@
 # ADR-0057: Motion: what moves, when, and how it's drawn
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-14)
 - **Date:** 2026-11-22
 - **Amends:** [ADR-0052](0052-our-own-art.md) §2 (the export also writes motion) and §4 (a moving piece's rest frame
   is its still); builds on [ADR-0050](0050-a-calmer-window.md) §1 (the headline card) and §3 (the crest)

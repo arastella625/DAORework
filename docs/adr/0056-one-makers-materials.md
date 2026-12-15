@@ -1,6 +1,6 @@
 # ADR-0056: One maker's materials: shared surface recipes for the art
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-14)
 - **Date:** 2026-11-22
 - **Amends:** [ADR-0052](0052-our-own-art.md) §2 (one light, one export) and §7 (the art rules)
 

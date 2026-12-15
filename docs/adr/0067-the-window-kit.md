@@ -1,6 +1,6 @@
 # ADR-0067: The window kit: frames, controls, emblems and icons
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-14)
 - **Date:** 2026-12-08
 - **Amends:** [ADR-0026](0026-workflow-first-layout.md) §4 (the frames, the controls' edges, the page emblems and
   the small icons are our own, drawn in Blender, and *Korcari* gets hairlines and lines; its marks stay as

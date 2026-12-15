@@ -1,6 +1,6 @@
 # ADR-0058: A backdrop for each look, behind the header
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-14)
 - **Date:** 2026-12-01
 - **Amends:** [ADR-0017](0017-custom-looks.md) (the header is no longer plain `Surface`, and DAORework now draws art
   of its own there), [ADR-0052](0052-our-own-art.md) (the tooled-leather band no longer goes behind the header) and
