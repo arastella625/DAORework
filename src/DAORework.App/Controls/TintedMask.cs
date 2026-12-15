@@ -115,7 +115,10 @@ public sealed class TintedMask : Control
 
         var (mask, frame) = _clip.Strip is { } strip ? (strip, _clip.Frame) : (still, new Rect(still.Size));
         var target = Fit(frame.Size, Bounds.Size);
-        using (context.PushOpacityMask(new ImageBrush(mask) { Stretch = Stretch.Fill, SourceRect = new RelativeRect(frame, RelativeUnit.Absolute) }, target))
+
+        // As a part of the whole, not in pixels: on a scaled screen Avalonia draws a brush cut in pixels too small (its #22894).
+        var part = new Rect(frame.X / mask.Size.Width, frame.Y / mask.Size.Height, frame.Width / mask.Size.Width, frame.Height / mask.Size.Height);
+        using (context.PushOpacityMask(new ImageBrush(mask) { Stretch = Stretch.Fill, SourceRect = new RelativeRect(part, RelativeUnit.Relative) }, target))
         {
             context.FillRectangle(brush, target);
             if (!Flat)
