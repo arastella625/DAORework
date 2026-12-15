@@ -1,3 +1,4 @@
+using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -17,6 +18,7 @@ namespace DAORework.App.Tests;
 public sealed class ModCrestScreenTests : IDisposable
 {
     private const string Hammer = "mark-banner-override-hammer";
+    private const string Key = "mark-banner-add-in-key";
 
     private readonly AppTestHost _host = new();
     private readonly ModsTabScenario _scenario;
@@ -38,7 +40,9 @@ public sealed class ModCrestScreenTests : IDisposable
     public void EveryKindOfMod_HasItsOwnCrest()
     {
         Assert.Equal(Enum.GetValues<ModKind>().Order(), ModCrests.All.Keys.Order());
-        Assert.Equal(ModCrests.All.Count, ModCrests.All.Values.Distinct().Count());
+        Assert.Equal(Hammer, ModCrests.All[ModKind.Override]);
+        Assert.Equal(Key, ModCrests.All[ModKind.AddIn]);
+        Assert.Equal("mark-banner-runs-in-the-game-wheel", ModCrests.All[ModKind.GameProgram]);
     }
 
     [AvaloniaFact]
@@ -50,27 +54,47 @@ public sealed class ModCrestScreenTests : IDisposable
     {
         var (window, viewModel) = await _scenario.OpenAsync();
         await _scenario.ImportHairPackAsync(viewModel);
-        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
-        ModsTabScenario.Show<LibraryPanel>(window);
-        window.UpdateLayout();
-        AssertShown(window, ModCrests.RowSize);
 
-        await viewModel.ModsTab.Layout.ShowCardsCommand.ExecuteAsync(null);
-        window.UpdateLayout();
-        AssertShown(window, ModCrests.PageSize);
-
-        viewModel.ModsTab.Library.About.OpenCommand.Execute(viewModel.Library.Mods.Single());
-        window.UpdateLayout();
-        AssertShown(window, ModCrests.PageSize);
+        await AssertShownEverywhereAsync(window, viewModel, Hammer);
         Screenshots.Save(window, "p2.10-08-crest-page");
     }
 
-    // The one crest on screen: the hammer, found at the size it was drawn for, and shown at that size.
-    private static void AssertShown(Window window, int size)
+    [AvaloniaFact]
+    public async Task AnAddInWithNoPicture_ShowsTheKey_InTheSamePlaces()
     {
-        var crest = window.GetVisualDescendants().OfType<TintedMask>().Single(mask => mask.IsEffectivelyVisible);
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await _scenario.ImportAsync(
+            viewModel,
+            MockUnixSupport.Path(@"C:\Users\Me\Downloads\Blue.dazip"),
+            ("Manifest.xml", """<?xml version="1.0"?><AddInItem UID="blue_uid" Name="Blue" /> """),
+            ("Contents/addins/blue_uid/module/data.erf", "blue"));
 
-        Assert.Equal(Hammer, crest.Mark);
+        await AssertShownEverywhereAsync(window, viewModel, Key);
+    }
+
+    private static async Task AssertShownEverywhereAsync(Window window, MainWindowViewModel viewModel, string mark)
+    {
+        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
+        window.UpdateLayout();
+        AssertShown<LibraryPanel>(window, mark, ModCrests.RowSize);
+
+        await viewModel.ModsTab.Layout.ShowCardsCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+        AssertShown<LibraryPanel>(window, mark, ModCrests.PageSize);
+
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(viewModel.Library.Mods.Single());
+        window.UpdateLayout();
+        AssertShown<AboutModPanel>(window, mark, ModCrests.PageSize);
+    }
+
+    // The one crest on that panel, found at the size it was drawn for and shown at that size.
+    private static void AssertShown<TPanel>(Window window, string mark, int size)
+        where TPanel : Control
+    {
+        var panel = window.GetVisualDescendants().OfType<TPanel>().Single(found => found.IsEffectivelyVisible);
+        var crest = panel.GetVisualDescendants().OfType<TintedMask>().Single(mask => mask.IsEffectivelyVisible);
+
+        Assert.Equal(mark, crest.Mark);
         Assert.Equal((size, (double)size, (double)size), (crest.Size, crest.Bounds.Width, crest.Bounds.Height));
         Assert.Equal(size, crest.Source!.PixelSize.Width);
         Assert.NotNull(crest.Brush);

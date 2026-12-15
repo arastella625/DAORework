@@ -77,7 +77,7 @@
                   <Border Name="RowPicture" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding HasPicture}">
                     <Image Source="{Binding Picture}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
                   </Border>
-                  <controls:TintedMask Width="40" Height="40" Size="{x:Static views:ModCrests.RowSize}" Tint="{x:Static views:ModCrests.Tint}"
+                  <controls:TintedMask Size="{x:Static views:ModCrests.RowSize}" Tint="{x:Static views:ModCrests.Tint}"
                                        Mark="{Binding ModKind, Converter={x:Static views:ModCrests.Mark}}" IsVisible="{Binding !HasPicture}" />
                 </Panel>
                 <!-- The name opens the mod's page (ADR-0050 §3). A warning stays on the row: it is never behind a click. -->
