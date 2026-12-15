@@ -6,11 +6,15 @@ namespace DAORework.Infrastructure.Tests.KnownFolders;
 public sealed class WindowsAnimationsTests
 {
     [Fact]
-    public void AreOn_ReadsWindowsWithoutFailing_AndIsOnWhereThereIsNoWindows()
+    public void AreOn_IsWindowsAnswer_OrOnWhereThereIsNoWindows()
     {
-        // What Windows answers is the machine's own setting; that the call is declared right is what this can hold.
-        var on = new WindowsAnimations().AreOn;
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.True(new WindowsAnimations().AreOn);
+            return;
+        }
 
-        Assert.True(on || OperatingSystem.IsWindows());
+        Assert.True(WindowsAnimations.TryRead(out var on), "Windows refused the question, so the code or the call is wrong.");
+        Assert.Equal(on, new WindowsAnimations().AreOn);
     }
 }

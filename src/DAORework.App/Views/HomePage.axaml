@@ -58,7 +58,7 @@
           </Canvas>
           <Grid ColumnDefinitions="Auto,*">
           <!-- The headline's mark (ADR-0052 §5): our own art, tinted by the theme; the title says the same in words. -->
-          <controls:TintedMask Name="HeadlineMark" Moves="{Binding !ShowsGuide}" Width="96" Height="96" Margin="0,0,18,0" VerticalAlignment="Top"
+          <controls:TintedMask Name="HeadlineMark" Moves="{Binding MarkMoves}" Width="96" Height="96" Margin="0,0,18,0" VerticalAlignment="Top"
                                Size="{x:Static views:HeadlineMarks.Size}"
                                Mark="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.Mark}}"
                                Tint="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.Tint}}"

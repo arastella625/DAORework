@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using DAORework.App.Controls;
@@ -35,8 +37,49 @@ public sealed class MarkMotionTests : IDisposable
         Assert.Equal((48, 0d), (Frames(mark), mark.Player.Frame.X)); // Its arrival is over, and the flame's loop begins.
         Step(mark, 48);
         Assert.Equal((48, 0d), (Frames(mark), mark.Player.Frame.X)); // Round again.
+        Assert.True(mark.Player.IsPlaying);
         window.Close();
         Assert.Null(mark.Player.Strip); // Nothing is held, or ticking, once it is off screen.
+        Assert.False(mark.Player.IsPlaying);
+    }
+
+    [AvaloniaFact]
+    public async Task TheTimer_TurnsTheFrames_TwelveASecond()
+    {
+        var (window, mark) = Show(Lantern);
+        Assert.Equal(TimeSpan.FromSeconds(1 / 12d), ClipPlayer.FrameTime);
+
+        var waited = Stopwatch.StartNew();
+        while (mark.Player.Frame.X < 2 * 96 && waited.Elapsed < TimeSpan.FromSeconds(20))
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        Assert.InRange(mark.Player.Frame.X, 2 * 96, 18 * 96);
+        Assert.True(waited.Elapsed > ClipPlayer.FrameTime, $"Two frames in {waited.ElapsedMilliseconds} ms.");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void OnAScaledScreen_TheClipIsTheTwoTimesCopy()
+    {
+        var (window, mark) = Show(Lantern);
+        window.SetRenderScaling(1.5);
+
+        Assert.Equal(new PixelSize(48 * 192, 192), mark.Player.Strip!.PixelSize);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void AStripIsFreed_AsSoonAsItStops()
+    {
+        var (window, mark) = Show(Lantern);
+        var strip = mark.Player.Strip!;
+        Motion.SetIsOn(window, false);
+
+        Assert.ThrowsAny<Exception>(() => strip.PixelSize); // Not when .NET next collects.
+        window.CaptureRenderedFrame()?.Dispose(); // The still is drawn after it.
+        window.Close();
     }
 
     [AvaloniaFact]
@@ -111,7 +154,7 @@ public sealed class MarkMotionTests : IDisposable
         window.Show();
         for (var i = 0; i < film.Children.Count; i++)
         {
-            Step((TintedMask)film.Children[i], Math.Max(0, (i % 8) - 1) * 3);
+            StepTo((TintedMask)film.Children[i], Math.Max(0, (i % 8) - 1) * 3);
         }
 
         using var drawn = SKBitmap.Decode(Screenshots.Save(window, "p2.11-02-arrivals"));
@@ -152,6 +195,15 @@ public sealed class MarkMotionTests : IDisposable
     }
 
     private static int Frames(TintedMask mark) => (int)(mark.Player.Strip!.Size.Width / 96);
+
+    // Not a number of steps: on a busy PC the real timer may have turned some frames by now.
+    private static void StepTo(TintedMask mark, int frame)
+    {
+        while (mark.Player.Strip is { PixelSize.Width: 19 * 96 } && mark.Player.Frame.X < frame * 96)
+        {
+            mark.Player.Step();
+        }
+    }
 
     private static void Step(TintedMask mark, int times)
     {

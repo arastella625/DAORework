@@ -37,7 +37,9 @@ public sealed class HomeMotionScreenTests : IDisposable
         Assert.NotNull(Mark(window).Player.Strip);
 
         _host.Animations.AreOn = false; // Turned off in Windows, and back to DAORework.
-        viewModel.Home.Motion.Refresh();
+        FromWindows(window, "Deactivated");
+        FromWindows(window, "Activated");
+        Assert.False(viewModel.Home.Motion.IsWanted);
         Assert.Null(Mark(window).Player.Strip);
 
         viewModel.SelectedPage = MainWindowViewModel.SettingsPage;
@@ -63,6 +65,27 @@ public sealed class HomeMotionScreenTests : IDisposable
         await again.LoadAsync(TestContext.Current.CancellationToken);
         Assert.Equal((int)MotionChoice.Off, again.Picked);
         Assert.False(again.IsWanted);
+    }
+
+    /// <summary>Found by the review of #378: while a profile loads its library looks empty, and the signpost swung for that.</summary>
+    [AvaloniaFact]
+    public async Task AtTheStart_OnlyTheHeadlineItEndsOnArrives()
+    {
+        _host.Animations.AreOn = true;
+        var (first, before) = await new RealScaleScenario(_host).OpenAsync(); // With no mods of its own, the library looks no different while it loads.
+        await before.Home.Guide.SkipCommand.ExecuteAsync(null);
+        await before.CheckingGame;
+        first.Close();
+
+        var viewModel = _host.Resolve<MainWindowViewModel>();
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await viewModel.CheckingGame;
+
+        Assert.Equal("4 mods are in your game.", viewModel.Home.Card.Sentence);
+        Assert.NotNull(Mark(window).Player.Strip); // It hasn't swung already, for a headline that was never true.
+        window.Close();
     }
 
     [AvaloniaFact]

@@ -17,7 +17,10 @@ public sealed class WindowsAnimations : ISystemAnimations
 {
     private const uint GetClientAreaAnimation = 0x1042; // SPI_GETCLIENTAREAANIMATION
 
-    public bool AreOn => !OperatingSystem.IsWindows() || !SystemParametersInfoW(GetClientAreaAnimation, 0, out var on, 0) || on;
+    public bool AreOn => !OperatingSystem.IsWindows() || !TryRead(out var on) || on;
+
+    /// <returns>Whether Windows gave an answer. Only Windows can be asked.</returns>
+    public static bool TryRead(out bool on) => SystemParametersInfoW(GetClientAreaAnimation, 0, out on, 0);
 
     [DllImport("user32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
