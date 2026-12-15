@@ -49,7 +49,7 @@
       </Panel>
     </Border>
     <!-- A big change takes minutes: without this the window looks idle, and a second change only finds the first one's journal. -->
-    <Border DockPanel.Dock="Top" Name="ChangeBanner" Background="{DynamicResource SurfaceBrush}" IsVisible="{Binding Change.IsRunning}">
+    <Border DockPanel.Dock="Top" Name="ChangeBanner" Classes="iron" Background="{DynamicResource SurfaceBrush}" IsVisible="{Binding Change.IsRunning}">
       <Panel>
         <StackPanel Margin="16,10,16,16" Spacing="6">
           <TextBlock FontWeight="SemiBold" Text="{Binding Change.Title}" />

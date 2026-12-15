@@ -1,0 +1,65 @@
+<!-- The scrollbar's thumb and the progress band (ADR-0067 §6): a gilt rod, and a groove round the fill. A plain look keeps
+     Fluent's thin thumb and bare band. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
+
+  <!-- Fluent's thumb with the kit's rod over it, 2 px right of its middle, clear of the cards. Across, where no page scrolls, it stays Fluent's. -->
+  <Style Selector="ScrollBar:vertical /template/ Thumb">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Thumb">
+        <Panel Background="Transparent">
+          <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+          <Border Name="Glow" Width="8" CornerRadius="4" Margin="4,0,0,0" />
+          <Panel Name="Drawn" Width="8" Margin="4,0,0,0">
+            <Rectangle Name="Strap" RadiusX="4" RadiusY="4" IsVisible="False"
+                       Fill="{DynamicResource SurfaceRaisedBrush}" Opacity="{DynamicResource OrnamentOpacity}" />
+            <controls:ThreeSlice Name="Rod" Classes="control" Mask="scroll-thumb-gilt@8" IsDown="True" />
+          </Panel>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:pointerover:not(:pressed) /template/ controls|ThreeSlice#Rod">
+    <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:pointerover:not(:pressed) /template/ Border#Glow">
+    <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:pressed /template/ controls|ThreeSlice#Rod">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:disabled /template/ Panel#Drawn">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
+  <!-- Fluent's band without the words it can show over itself, which nothing here uses. -->
+  <Style Selector="ProgressBar">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ProgressBar">
+        <Panel>
+          <Border Name="ProgressBarRoot" ClipToBounds="True" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Panel>
+              <Panel Name="DeterminateRoot">
+                <Border Name="PART_Indicator" Margin="{TemplateBinding Padding}" Background="{TemplateBinding Foreground}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+              </Panel>
+              <Panel Name="IndeterminateRoot" Opacity="0">
+                <Border Name="IndeterminateProgressBarIndicator" Margin="{TemplateBinding Padding}" Background="{TemplateBinding Foreground}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+                <Border Name="IndeterminateProgressBarIndicator2" Margin="{TemplateBinding Padding}" Background="{TemplateBinding Foreground}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+              </Panel>
+            </Panel>
+          </Border>
+          <controls:ThreeSlice Name="Groove" Classes="control" Mask="progress-gilt@8" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ProgressBar:horizontal">
+    <Setter Property="MinHeight" Value="{DynamicResource ProgressHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource ProgressInset}" />
+  </Style>
+</Styles>

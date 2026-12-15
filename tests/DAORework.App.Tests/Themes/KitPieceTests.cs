@@ -34,6 +34,10 @@ public sealed class KitPieceTests : IDisposable
     [InlineData("frame-panel@16", 2)]
     [InlineData("frame-sheet@24", 1)]
     [InlineData("frame-sheet@24", 2)]
+    [InlineData("button-gilt@8", 1)]
+    [InlineData("button-iron@8", 2)]
+    [InlineData("button-main-gilt@8", 2)]
+    [InlineData("button-main-iron@8", 1)]
     public void AFrame_IsAsDrawn_AllTheWayRound_InEachLooksHeading(string mask, int scale)
     {
         foreach (var theme in AppThemes.All.Where(theme => theme != AppThemes.Korcari))
@@ -76,7 +80,13 @@ public sealed class KitPieceTests : IDisposable
                 AssertNoSeam(picture, Period(mask), 0, 340, SizeOf(mask), scale, down: false, $"{mask} at {scale} in {theme.Name}");
             }
 
-            foreach (var mask in new[] { "frame-card@16", "frame-panel@16", "frame-sheet@24" })
+            foreach (var (mask, down) in new[] { ("progress-gilt@8", false), ("progress-iron@8", false), ("scroll-thumb-gilt@8", true), ("scroll-thumb-iron@8", true) })
+            {
+                using var picture = Draw(new ThreeSlice { Mask = mask, IsDown = down }, down ? 8 : 340, down ? 340 : 8, scale);
+                AssertNoSeam(picture, 8, 8, 324, 8, scale, down, $"{mask} at {scale} in {theme.Name}");
+            }
+
+            foreach (var mask in new[] { "frame-card@16", "frame-panel@16", "frame-sheet@24", "button-gilt@8", "button-iron@8", "button-main-gilt@8", "button-main-iron@8" })
             {
                 var corner = SizeOf(mask);
                 using var picture = Draw(new NineSliceFrame { Mask = mask }, 340, 220, scale);
@@ -84,6 +94,22 @@ public sealed class KitPieceTests : IDisposable
                 AssertNoSeam(picture, corner, corner, 220 - (2 * corner), corner, scale, down: true, $"{mask}'s side at {scale} in {theme.Name}");
             }
         }
+    }
+
+    /// <summary>At three times its width a bar is its mask as drawn: one end, one period and the other end.</summary>
+    [AvaloniaTheory]
+    [InlineData("progress-gilt@8", false)]
+    [InlineData("progress-iron@8", false)]
+    [InlineData("scroll-thumb-gilt@8", true)]
+    [InlineData("scroll-thumb-iron@8", true)]
+    public void ABar_KeepsItsTwoEnds(string mask, bool down)
+    {
+        Switcher.Apply(AppThemes.WitchOfTheWilds);
+        var (width, height) = down ? (8, 24) : (24, 8);
+        using var bar = Draw(new ThreeSlice { Mask = mask, IsDown = down }, width, height, 2);
+        using var whole = Draw(new KitImage { Mask = mask }, width, height, 2);
+
+        Assert.Equal(whole.Bytes, bar.Bytes);
     }
 
     /// <summary>A card as tall as a long list of mods takes more than one strip, and they may not show where they meet.</summary>

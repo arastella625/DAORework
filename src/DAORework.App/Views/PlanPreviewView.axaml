@@ -33,7 +33,7 @@
     </ItemsControl>
     <ToggleButton Name="ShowDetailsButton" Content="Show details" IsChecked="{Binding ShowDetails}" />
     <!-- Scrolls inside the preview, so a long list never pushes the buttons off the screen. -->
-    <ScrollViewer MaxHeight="280" IsVisible="{Binding ShowDetails}">
+    <ScrollViewer MaxHeight="280" Padding="0,0,12,0" IsVisible="{Binding ShowDetails}">
       <ItemsControl Name="PlanLines" ItemsSource="{Binding Lines}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="x:String">

@@ -7,4 +7,34 @@
     <Setter Property="Hairline" Value="{DynamicResource BorderStrongBrush}" />
     <Setter Property="Ornament" Value="{DynamicResource OrnamentOpacity}" />
   </Style>
+  <!-- A control has lines of its own in a plain look, so its pieces draw none (ADR-0067 §7). -->
+  <Style Selector=":is(controls|KitPiece).control">
+    <Setter Property="Hairline" Value="{x:Null}" />
+  </Style>
+  <!-- A glow and the keyboard's ring reach past the control, and every templated control cuts off what is in it at its own
+       edge unless told, so what holds the controls is told too. A card isn't: its padding leaves the room, and it cuts off a
+       mod's picture. -->
+  <Style Selector="Button, ToggleButton, TextBox, NumericUpDown, ComboBox, CheckBox, RadioButton, TabItem, TabControl, ItemsControl, :is(UserControl)">
+    <Setter Property="ClipToBounds" Value="False" />
+  </Style>
+  <!-- What scrolls in a preview does cut it off, so the room is inside it, and its words and buttons stop short of the rod. -->
+  <Style Selector="controls|Card.sheet > StackPanel > ScrollViewer">
+    <Setter Property="Margin" Value="-4" />
+    <Setter Property="Padding" Value="4,4,16,4" />
+  </Style>
+  <!-- The keyboard's ring, drawn clear of the kit's edge: over the gilt, where Fluent draws it, it would not show
+       (ADR-0067 §7). A plain look has Fluent's own, with its dark line inside. -->
+  <Style Selector="Button, ToggleButton:not(#ExpanderHeader), CheckBox, RadioButton, TabItem">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <!-- The margin is inside: Avalonia cuts the ring off as far up and left of its place as its outermost part's margin. -->
+        <Panel>
+          <Border BorderThickness="2" BorderBrush="{DynamicResource RingBrush}"
+                  Margin="{DynamicResource RingMargin}" CornerRadius="{DynamicResource RingRadius}">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlFocusVisualSecondaryBrush}" Opacity="{DynamicResource PlainOpacity}" />
+          </Border>
+        </Panel>
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
 </Styles>
