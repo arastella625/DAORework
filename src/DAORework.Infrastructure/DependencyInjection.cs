@@ -88,6 +88,7 @@ public static class DependencyInjection
         services.AddSingleton<SteamLibraries>();
         services.AddSingleton<IProtonPrefixLocator, ProtonPrefixLocator>();
         services.AddSingleton<IHostPlatform, EnvironmentHostPlatform>();
+        services.AddSingleton<ISystemAnimations, WindowsAnimations>();
         services.AddSingleton<IInstallLocator, SteamLibraryLocator>();
         services.AddSingleton<IInstallLocator, GogRegistryLocator>();
         services.AddSingleton<IInstallLocator, BioWareRegistryLocator>();

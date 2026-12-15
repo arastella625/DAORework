@@ -905,7 +905,10 @@ anything is built.
   ADR-0057, ADR-0058 and ADR-0065 accepted. *Done: the owner accepted all five on 2026-12-14, after the art stack
   reached `main` with [#367](https://github.com/arastella625/DAORework/pull/367).*
 - P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
-  that reads Windows' animation setting, and the still while the window is in the background.
+  that reads Windows' animation setting, and the still while the window is in the background. *Done (2026-12-15):
+  `TintedMask` plays a mark's clips where the window lets it, and Home's signpost, nail, lantern and candle arrive, the
+  last two then burning. *Welcome*'s doors wait for their full-width card, the only size their clip is drawn for
+  (P2.11-13); the tiles' and crests' clips wait for Mods' own task.*
 - P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim
   while a status line shows an error.
 - P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.

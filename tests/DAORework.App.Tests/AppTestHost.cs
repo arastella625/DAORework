@@ -38,6 +38,7 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IPathPicker>(Picker));
         services.Replace(ServiceDescriptor.Singleton<IRegistry>(new EmptyRegistry()));
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
+        services.Replace(ServiceDescriptor.Singleton<ISystemAnimations>(Animations));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
         services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
@@ -65,6 +66,9 @@ internal sealed class AppTestHost : IDisposable
     public FakePathPicker Picker { get; } = new();
 
     public FakeMalwareScanner Scanner { get; } = new();
+
+    /// <summary>Gets the system's animations, off unless a test turns them on, so a screenshot is always the still.</summary>
+    public FakeSystemAnimations Animations { get; } = new();
 
     public string ProfilesDirectory => Path.Combine(_appData, "profiles");
 

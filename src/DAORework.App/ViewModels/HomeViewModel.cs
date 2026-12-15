@@ -16,11 +16,12 @@ public sealed partial class HomeViewModel : ObservableObject
     private GameCheck? _check;
     private bool _hasProfile;
 
-    public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide)
+    public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide, MotionViewModel motion)
     {
         NextSteps = nextSteps;
         WorthALook = new WorthALookViewModel(nextSteps);
         Guide = guide;
+        Motion = motion;
         Guide.OpenAsync = (target, token) => NavigateAsync is { } open ? open(target, null, token) : Task.CompletedTask;
         Guide.PlayAsync = token => PlayAsync?.Invoke(token) ?? Task.FromResult(false);
         Guide.PropertyChanged += (_, e) =>
@@ -35,6 +36,9 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets the cozy guide, Home's card while it runs (ADR-0051).</summary>
     public CozyGuideViewModel Guide { get; }
+
+    /// <summary>Gets whether the window's pictures move, such as the headline's mark (ADR-0057). Settings shows the choice.</summary>
+    public MotionViewModel Motion { get; }
 
     /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start or a change is unfinished.</summary>
     public bool ShowsGuide => Guide.IsShown && Card.Kind != HomeHeadlineKind.NotReady && NextMove?.Kind != NextMoveKind.SettleTheLastChange;
