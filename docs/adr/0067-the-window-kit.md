@@ -154,7 +154,9 @@ states, what the tabs and icons look like, or what happens to the Kenney pack.
     the states. Pressed puts the glow out and gives the edge its resting colour back, as 30c's page drew it, or it
     fails the bar. The keyboard's ring stands 2 px clear of the control: over the gilt, where Fluent draws it, it
     falls under 3:1. The three-slice is a class of its own, `ThreeSlice`. A thumb at rest is no longer squeezed to a
-    line. Fluent's shrink of a pressed button is gone in every look, *Korcari* too, as no state moves.
+    line. Fluent's shrink of a pressed button is gone in every look, *Korcari* too, as no state moves. It was all that
+    showed its main button, its danger button and its switches pressed, so there their fill changes instead. What
+    scrolls keeps 4 px round a focused control for its ring, and a preview's words stop short of the scrollbar's rod.
 - App, when P2.11-06 takes this: each tab draws its emblem left of its word, a page's title its emblem at 32, and
   the `PathIcon`s drawn from `Shared.axaml`'s eight `Icon*` geometries draw the masks instead, picking 1x or 2x by
   the display scale. *Korcari* draws the same drawings as lines: the export gains writing them as path data from

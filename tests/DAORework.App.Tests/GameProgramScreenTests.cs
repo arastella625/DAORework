@@ -2,6 +2,7 @@ using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
+using DAORework.App.Tests.Themes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Abstractions;
@@ -46,6 +47,7 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.False(programs.ApplyCommand.CanExecute(null));
         ModsTabScenario.Show<LibraryPanel>(window);
         Screenshots.Save(window, "37-game-program-preview");
+        Assert.Empty(KeyboardRing.CutOff(window, "ProgramDetailsButton"));
 
         programs.IsTrusted = true;
         Assert.True(programs.ApplyCommand.CanExecute(null));

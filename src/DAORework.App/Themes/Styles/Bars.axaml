@@ -11,9 +11,11 @@
         <Panel Background="Transparent">
           <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
           <Border Name="Glow" Width="8" CornerRadius="4" Margin="4,0,0,0" />
-          <Rectangle Name="Strap" Width="8" RadiusX="4" RadiusY="4" Margin="4,0,0,0" IsVisible="False"
-                     Fill="{DynamicResource SurfaceRaisedBrush}" Opacity="{DynamicResource OrnamentOpacity}" />
-          <controls:ThreeSlice Name="Rod" Classes="control" Mask="scroll-thumb-gilt@8" IsDown="True" Width="8" Margin="4,0,0,0" />
+          <Panel Name="Drawn" Width="8" Margin="4,0,0,0">
+            <Rectangle Name="Strap" RadiusX="4" RadiusY="4" IsVisible="False"
+                       Fill="{DynamicResource SurfaceRaisedBrush}" Opacity="{DynamicResource OrnamentOpacity}" />
+            <controls:ThreeSlice Name="Rod" Classes="control" Mask="scroll-thumb-gilt@8" IsDown="True" />
+          </Panel>
         </Panel>
       </ControlTemplate>
     </Setter>
@@ -26,6 +28,9 @@
   </Style>
   <Style Selector="ScrollBar:vertical /template/ Thumb:pressed /template/ controls|ThreeSlice#Rod">
     <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:disabled /template/ Panel#Drawn">
+    <Setter Property="Opacity" Value="0.55" />
   </Style>
 
   <!-- Fluent's band without the words it can show over itself, which nothing here uses. -->

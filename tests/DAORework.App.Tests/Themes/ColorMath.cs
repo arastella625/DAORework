@@ -14,11 +14,8 @@ internal static class ColorMath
     }
 
     /// <returns>The WCAG contrast ratio, 1 to 21.</returns>
-    public static double Contrast(SKColor a, SKColor b)
-    {
-        var (light, dark) = (Luminance(a), Luminance(b));
-        return (Math.Max(light, dark) + 0.05) / (Math.Min(light, dark) + 0.05);
-    }
+    public static double Contrast(SKColor a, SKColor b) =>
+        Core.Looks.Contrast.Ratio(new(a.Red, a.Green, a.Blue), new(b.Red, b.Green, b.Blue));
 
     /// <returns>Whether anyone would call it red: a strong, bright enough colour with red's hue.</returns>
     public static bool IsRed(SKColor color)
