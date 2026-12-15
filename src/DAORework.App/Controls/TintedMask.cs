@@ -13,6 +13,8 @@ namespace DAORework.App.Controls;
 /// lightens it and darker darkens it. Name a mask with <see cref="Mark"/>, <see cref="Size"/> and <see cref="Tint"/>,
 /// and it follows the theme: the 2x copy on a scaled screen, and in a plain look (<c>OrnamentOpacity</c> 0, such as
 /// <i>Korcari</i>) the bare mark, flat (ADR-0052 §6). <see cref="Source"/> and <see cref="Brush"/> draw any mask.
+/// One that <see cref="Moves"/> plays its clips where <see cref="Motion"/> is on (ADR-0057): its arrival once for each new
+/// mark, then its loop if it has one. A plain look, and anywhere motion is off, shows the still.
 /// </summary>
 public sealed class TintedMask : Control
 {
@@ -35,6 +37,11 @@ public sealed class TintedMask : Control
     /// <summary>Defines the theme token that tints a named mask, such as <c>Success</c> for <c>SuccessBrush</c>.</summary>
     public static readonly StyledProperty<string?> TintProperty = AvaloniaProperty.Register<TintedMask, string?>(nameof(Tint));
 
+    /// <summary>Defines whether a named mask plays its clips, where motion is on.</summary>
+    public static readonly StyledProperty<bool> MovesProperty = AvaloniaProperty.Register<TintedMask, bool>(nameof(Moves));
+
+    private readonly ClipPlayer _clip;
+    private string? _arrived;
     private IDisposable? _tint;
     private IDisposable? _plain;
     private bool _isPlainLook;
@@ -44,6 +51,11 @@ public sealed class TintedMask : Control
     {
         AffectsRender<TintedMask>(SourceProperty, BrushProperty, FlatProperty);
         IsHitTestVisibleProperty.OverrideDefaultValue<TintedMask>(false);
+    }
+
+    public TintedMask()
+    {
+        _clip = new ClipPlayer(InvalidateVisual);
     }
 
     public Bitmap? Source
@@ -82,23 +94,35 @@ public sealed class TintedMask : Control
         set => SetValue(TintProperty, value);
     }
 
+    public bool Moves
+    {
+        get => GetValue(MovesProperty);
+        set => SetValue(MovesProperty, value);
+    }
+
+    /// <summary>Gets what plays its clips, for the tests to step through.</summary>
+    public ClipPlayer Player => _clip;
+
+    private bool MayMove => Moves && !_isPlainLook && _topLevel is not null && Motion.GetIsOn(this);
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (Source is not { } mask || Brush is not { } brush || mask.Size.Width <= 0 || mask.Size.Height <= 0)
+        if (Source is not { } still || Brush is not { } brush || still.Size.Width <= 0 || still.Size.Height <= 0)
         {
             return;
         }
 
-        var target = Fit(mask.Size, Bounds.Size);
-        using (context.PushOpacityMask(new ImageBrush(mask) { Stretch = Stretch.Fill }, target))
+        var (mask, frame) = _clip.Strip is { } strip ? (strip, _clip.Frame) : (still, new Rect(still.Size));
+        var target = Fit(frame.Size, Bounds.Size);
+        using (context.PushOpacityMask(new ImageBrush(mask) { Stretch = Stretch.Fill, SourceRect = new RelativeRect(frame, RelativeUnit.Absolute) }, target))
         {
             context.FillRectangle(brush, target);
             if (!Flat)
             {
                 using (context.PushRenderOptions(new RenderOptions { BitmapBlendingMode = BitmapBlendingMode.HardLight }))
                 {
-                    context.DrawImage(mask, target);
+                    context.DrawImage(mask, frame, target);
                 }
             }
         }
@@ -133,6 +157,7 @@ public sealed class TintedMask : Control
         _plain = null;
         _tint?.Dispose();
         _tint = null;
+        _clip.Stop();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -151,6 +176,14 @@ public sealed class TintedMask : Control
         else if (change.Property == TintProperty && _plain is not null)
         {
             WatchTint();
+        }
+        else if (change.Property == SourceProperty)
+        {
+            _clip.Stop(); // Another mark, size or look.
+        }
+        else if (change.Property == MovesProperty || change.Property == Motion.IsOnProperty)
+        {
+            Move();
         }
     }
 
@@ -179,6 +212,39 @@ public sealed class TintedMask : Control
             var scaling = _topLevel?.RenderScaling ?? 1;
             Source = Ornaments.Load(mark, Size, bare: _isPlainLook, twice: scaling > 1);
             Flat = _isPlainLook;
+            Move();
         }
     }
+
+    private void Move()
+    {
+        if (!MayMove || Mark is not { Length: > 0 } mark || Source is not { } still)
+        {
+            _clip.Stop();
+        }
+        else if (_clip.Strip is null && !Arrive(mark, still.Size) && LoadClip(mark, "idle") is { } loop)
+        {
+            _clip.Play(loop, still.Size, ended: null);
+        }
+    }
+
+    // It waits for the mark to be somewhere it may move, then plays once: Home shown again is not a new headline.
+    private bool Arrive(string mark, Size frame)
+    {
+        if (_arrived == mark)
+        {
+            return false;
+        }
+
+        _arrived = mark;
+        if (LoadClip(mark, "arrive") is not { } arrival)
+        {
+            return false;
+        }
+
+        _clip.Play(arrival, frame, ended: Move);
+        return true;
+    }
+
+    private Bitmap? LoadClip(string mark, string clip) => Ornaments.LoadClip(mark, Size, clip, twice: _topLevel?.RenderScaling > 1);
 }

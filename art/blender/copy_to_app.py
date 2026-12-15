@@ -3,10 +3,11 @@
 Run after export_all.py, with plain Python (no Blender needed):
     python -B copy_to_app.py
 Each line of src/DAORework.App/Assets/Ornaments/manifest.txt names a mask without ".png"; it and its @2x copy are
-copied. A .png the manifest no longer lists is removed from that folder, so its masks are always the manifest's; other
+copied. A clip's name ends in what happens ("@96-arrive"), and its @2x comes before that ("@96@2x-arrive"). A .png the manifest no longer lists is removed from that folder, so its masks are always the manifest's; other
 files are left alone. It stops, changing nothing, if a listed mask isn't in export/.
 """
 import os
+import re
 import shutil
 import sys
 
@@ -19,7 +20,7 @@ MANIFEST = os.path.join(ORNAMENTS, "manifest.txt")
 def listed():
     with open(MANIFEST, encoding="utf-8") as manifest:
         names = [line.strip() for line in manifest if line.strip() and not line.startswith("#")]
-    return [f"{name}{twice}.png" for name in names for twice in ("", "@2x")]
+    return [re.sub(r"(@\d+)", rf"\1{twice}", name) + ".png" for name in names for twice in ("", "@2x")]
 
 
 def main():

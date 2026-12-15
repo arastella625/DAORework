@@ -23,6 +23,9 @@ public sealed record AppPreferences
     /// <summary>Gets a value indicating whether Mods shows picture cards rather than rows (ADR-0050 §5). Missing, it reads as rows.</summary>
     public bool ModsAsCards { get; init; }
 
+    /// <summary>Gets whether the window's pictures move (ADR-0057 §4). Missing, it follows Windows.</summary>
+    public MotionChoice Motion { get; init; }
+
     /// <summary>Gets the look of each launch profile that has its own, by profile name (ADR-0017).</summary>
     public IReadOnlyDictionary<string, string> ProfileLooks { get; init; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

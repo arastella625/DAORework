@@ -9,6 +9,13 @@
         Width="960" Height="640"
         MinWidth="720" MinHeight="480"
         Background="{DynamicResource BackgroundBrush}">
+  <!-- Pictures move only as the player wants, and never while the window is in the background (ADR-0057 §3). -->
+  <controls:Motion.IsOn>
+    <MultiBinding Converter="{x:Static BoolConverters.And}">
+      <Binding Path="Home.Motion.IsWanted" />
+      <Binding Path="$self.IsActive" />
+    </MultiBinding>
+  </controls:Motion.IsOn>
   <DockPanel>
     <Border DockPanel.Dock="Top" Padding="16,12" Background="{DynamicResource SurfaceBrush}"
             BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1">
@@ -94,6 +101,7 @@
           <ScrollViewer>
             <StackPanel Spacing="12">
               <views:SettingsPage DataContext="{Binding Settings}" />
+              <views:MotionSettingsPanel DataContext="{Binding Home.Motion}" />
               <views:NewDownloadsSettingsPanel DataContext="{Binding ModsTab.NewDownloads.Settings}" />
               <controls:Card Margin="12,0" DataContext="{Binding Home.Guide}" x:DataType="vm:CozyGuideViewModel">
                 <StackPanel Spacing="8">

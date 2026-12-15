@@ -6,6 +6,10 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- The picture on Home's card moves when what it says changes (P2.11-02, [ADR-0057](docs/adr/0057-motion.md)): the signpost swings, the nail is struck in, and the lantern or the candle is lit and burns. It rests while DAORework is in the background, and *Korcari* stays still.
+- *Motion* in Settings: *Follow Windows* (the default, as *Animation effects* says), *On* or *Off*.
+
 ### Changed
 - Home's card shows a picture of its own for what it says (P2.10-08, [ADR-0052](docs/adr/0052-our-own-art.md)): an open door, a signpost, a nail, a lantern or a candle on a shield, in your look's colours. *Korcari* shows it flat, without the shield.
 - A mod with no picture shows a banner with its kind's sign in place of the old shield (P2.10-08, [ADR-0050](docs/adr/0050-a-calmer-window.md) §3): a hammer for an override mod, a key for an add-in, a wheel for one that runs in the game. It's in the list, on cards and on *About this mod*. *Korcari* shows the sign alone, flat.
