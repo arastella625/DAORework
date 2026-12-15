@@ -10,7 +10,7 @@
     <StackPanel DockPanel.Dock="Top" Spacing="8">
       <StackPanel Spacing="6">
         <TextBlock Classes="PageTitle" Text="Diagnostics" />
-        <controls:RuneDivider />
+        <controls:KnotDivider />
       </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="12">
         <Button Name="RunButton" Content="Check again" Command="{Binding RunDiagnosticsCommand}" />

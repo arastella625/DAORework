@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
              xmlns:safety="using:DAORework.Core.Mods.Safety"
              xmlns:library="using:DAORework.Core.Mods.Library"
              x:Class="DAORework.App.Views.PreviewSheet"
@@ -10,7 +11,7 @@
        show and the list stays reachable. Only the plan scrolls. -->
   <StackPanel>
     <!-- Asked before anything is added (ADR-0039), so taking over comes before a second copy. -->
-    <Border Name="LookFirstSheet" Classes="sheet" IsVisible="{Binding LookFirst.IsShown}">
+    <controls:Card Name="LookFirstSheet" Classes="sheet" IsVisible="{Binding LookFirst.IsShown}">
       <StackPanel Spacing="8">
         <TextBlock Classes="SectionTitle" Text="{Binding LookFirst.Title}" />
         <ScrollViewer MaxHeight="230">
@@ -29,9 +30,9 @@
           <Button Name="CancelHeldButton" Content="Cancel" Command="{Binding LookFirst.CancelCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
-    <Border Name="KeepCopySheet" Classes="sheet"
+    <controls:Card Name="KeepCopySheet" Classes="sheet"
             IsVisible="{Binding KeepCopy.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
@@ -42,10 +43,10 @@
           <Button Name="CancelKeepButton" Content="Cancel" Command="{Binding KeepCopy.CancelCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
     <!-- Any mod, not only a copy (ADR-0039, P2.6-81). A mod that is on is turned off in the same preview. -->
-    <Border Name="RemoveModSheet" Classes="sheet"
+    <controls:Card Name="RemoveModSheet" Classes="sheet"
             IsVisible="{Binding RemoveMod.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
@@ -56,10 +57,10 @@
           <Button Name="CancelRemoveModButton" Content="Cancel" Command="{Binding RemoveMod.CancelCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
     <!-- Every set at once (ADR-0039). The plan and the list scroll apart, so what comes back and the first sets stay in view. -->
-    <Border Name="KeepEachSheet" Classes="sheet"
+    <controls:Card Name="KeepEachSheet" Classes="sheet"
             IsVisible="{Binding KeepEach.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.PlanFor}}">
@@ -93,9 +94,9 @@
           <Button Name="CancelKeepEachButton" Content="Cancel" Command="{Binding KeepEach.CancelCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
-    <Border Name="PlanPreview" Classes="sheet"
+    <controls:Card Name="PlanPreview" Classes="sheet"
             IsVisible="{Binding Activation.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
@@ -130,10 +131,10 @@
           <Button Name="CancelPlanButton" Content="Cancel" Command="{Binding Activation.CancelPlanCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
     <!-- A mod that runs inside the game (ADR-0033 §3): its own preview, and Apply stays off until the player ticks the box. -->
-    <Border Name="ProgramPlan" Classes="sheet"
+    <controls:Card Name="ProgramPlan" Classes="sheet"
             IsVisible="{Binding Programs.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="300">
@@ -180,9 +181,9 @@
           <Button Name="CancelProgramButton" Content="Cancel" Command="{Binding Programs.CancelPlanCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
-    <Border Name="LastGamePlan" Classes="sheet"
+    <controls:Card Name="LastGamePlan" Classes="sheet"
             IsVisible="{Binding LastGame.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
@@ -193,9 +194,9 @@
           <Button Name="CancelGoBackButton" Content="Cancel" Command="{Binding LastGame.CancelPlanCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
-    <Border Name="ProblemSearchPlan" Classes="sheet"
+    <controls:Card Name="ProblemSearchPlan" Classes="sheet"
             IsVisible="{Binding ProblemSearch.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
@@ -206,9 +207,9 @@
           <Button Name="CancelRoundButton" Content="Cancel" Command="{Binding ProblemSearch.CancelPlanCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
-    <Border Name="AdoptionPlan" Classes="sheet"
+    <controls:Card Name="AdoptionPlan" Classes="sheet"
             IsVisible="{Binding HandInstalled.Adoption.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
@@ -248,9 +249,9 @@
           <Button Name="CancelAdoptionButton" Content="Cancel" Command="{Binding HandInstalled.Adoption.CancelPlanCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
 
-    <Border Name="OrderPlan" Classes="sheet" IsVisible="{Binding LoadOrder.IsReordered}">
+    <controls:Card Name="OrderPlan" Classes="sheet" IsVisible="{Binding LoadOrder.IsReordered}">
       <StackPanel Spacing="8">
         <ScrollViewer MaxHeight="230">
           <views:PlanPreviewView DataContext="{Binding LoadOrder.Preview}" />
@@ -260,6 +261,6 @@
           <Button Name="ResetOrderButton" Content="Back to the saved order" Command="{Binding LoadOrder.ResetCommand}" />
         </StackPanel>
       </StackPanel>
-    </Border>
+    </controls:Card>
   </StackPanel>
 </UserControl>

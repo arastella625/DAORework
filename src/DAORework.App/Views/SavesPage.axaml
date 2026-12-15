@@ -10,7 +10,7 @@
     <StackPanel DockPanel.Dock="Top" Spacing="8">
       <StackPanel Spacing="6">
         <TextBlock Classes="PageTitle" Text="Saves" />
-        <controls:RuneDivider />
+        <controls:KnotDivider />
       </StackPanel>
       <TextBlock TextWrapping="Wrap" Classes="Secondary"
                  Text="Backups copy your saves into DAORework's own folder. Your saves folder is only ever read, never changed." />

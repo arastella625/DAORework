@@ -1,24 +1,25 @@
 using System.Runtime.InteropServices;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using DAORework.App.Controls;
+using DAORework.App.Themes;
 using DAORework.Core.Looks;
 using SkiaSharp;
 
-namespace DAORework.App.Themes;
+namespace DAORework.App.Controls;
 
 /// <summary>
-/// One layer's tile in its colour, drawn once when the look changes rather than on every frame. It is the same hard
-/// light <see cref="TintedMask"/> draws (ADR-0052 §3).
+/// A mask in its colour, lit once when the look changes rather than on every frame: what repeats is drawn as a tiled
+/// brush, which Avalonia can't blend. It is the same hard light <see cref="TintedMask"/> draws (ADR-0052 §3).
 /// </summary>
-internal sealed class HeaderTile
+internal sealed class LitMask
 {
     private const double FadeEnds = 0.45; // How far down the band a layer that fades at its top is whole.
 
     private readonly byte[] _rgba;
 
-    private HeaderTile(byte[] rgba, int width, int height)
+    private LitMask(byte[] rgba, int width, int height)
     {
         (_rgba, Width, Height) = (rgba, width, height);
     }
@@ -27,37 +28,40 @@ internal sealed class HeaderTile
 
     public int Height { get; }
 
-    /// <returns>The layer's tile, or null when the App doesn't carry its mask.</returns>
-    public static HeaderTile? Draw(HeaderLayer layer, bool twice)
+    /// <returns>The backdrop layer's tile, or null when the App doesn't carry its mask.</returns>
+    public static LitMask? Draw(HeaderLayer layer, bool twice) => Draw(layer.Mask, HeaderScene.BandHeight, twice, layer.Tint, layer.Fade);
+
+    /// <returns>The mask in <paramref name="tint"/>, or null when the App doesn't carry it.</returns>
+    public static LitMask? Draw(string name, int size, bool twice, Color tint, HeaderFade fade = HeaderFade.None)
     {
-        using var file = Ornaments.OpenFile(layer.Mask, HeaderScene.BandHeight, twice);
+        using var file = Ornaments.OpenFile(name, size, twice);
         if (file is null)
         {
             return null;
         }
 
-        using var codec = SKCodec.Create(file) ?? throw new InvalidDataException($"{layer.Mask} is not a picture.");
+        using var codec = SKCodec.Create(file) ?? throw new InvalidDataException($"{name} is not a picture.");
         using var mask = SKBitmap.Decode(codec, codec.Info.WithColorType(SKColorType.Rgba8888).WithAlphaType(SKAlphaType.Unpremul));
         var rgba = mask.Bytes;
         var (width, height, row) = (mask.Width, mask.Height, mask.RowBytes); // Each read of these asks Skia, so not once a pixel.
-        var (red, green, blue) = (Lit(layer.Tint.R), Lit(layer.Tint.G), Lit(layer.Tint.B));
+        var (red, green, blue) = (Lit(tint.R), Lit(tint.G), Lit(tint.B));
         for (var y = 0; y < height; y++)
         {
-            var kept = layer.Fade == HeaderFade.Top ? Math.Min(1, (y + 0.5) / height / FadeEnds) : 1;
+            var kept = fade == HeaderFade.Top ? Math.Min(1, (y + 0.5) / height / FadeEnds) : 1;
             for (var i = y * row; i < (y * row) + (width * 4); i += 4)
             {
                 var (grey, alpha) = (rgba[i], rgba[i + 3]);
                 if (alpha > 0)
                 {
-                    rgba[i] = Over(layer.Tint.R, red[grey], alpha);
-                    rgba[i + 1] = Over(layer.Tint.G, green[grey], alpha);
-                    rgba[i + 2] = Over(layer.Tint.B, blue[grey], alpha);
+                    rgba[i] = Over(tint.R, red[grey], alpha);
+                    rgba[i + 1] = Over(tint.G, green[grey], alpha);
+                    rgba[i + 2] = Over(tint.B, blue[grey], alpha);
                     rgba[i + 3] = (byte)((alpha * kept) + 0.5);
                 }
             }
         }
 
-        return new HeaderTile(rgba, width, height);
+        return new LitMask(rgba, width, height);
     }
 
     public (LookColor Color, double Alpha) At(int x, int y)
@@ -66,13 +70,16 @@ internal sealed class HeaderTile
         return (new LookColor(_rgba[i], _rgba[i + 1], _rgba[i + 2]), _rgba[i + 3] / 255d);
     }
 
-    public WriteableBitmap ToBitmap()
+    public WriteableBitmap ToBitmap() => ToBitmap(new PixelRect(0, 0, Width, Height));
+
+    /// <returns>One part of the mask, such as the period an edge repeats.</returns>
+    public WriteableBitmap ToBitmap(PixelRect part)
     {
-        var bitmap = new WriteableBitmap(new PixelSize(Width, Height), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
+        var bitmap = new WriteableBitmap(part.Size, new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
         using var buffer = bitmap.Lock();
-        for (var y = 0; y < Height; y++)
+        for (var y = 0; y < part.Height; y++)
         {
-            Marshal.Copy(_rgba, y * Width * 4, buffer.Address + (y * buffer.RowBytes), Width * 4);
+            Marshal.Copy(_rgba, (((part.Y + y) * Width) + part.X) * 4, buffer.Address + (y * buffer.RowBytes), part.Width * 4);
         }
 
         return bitmap;

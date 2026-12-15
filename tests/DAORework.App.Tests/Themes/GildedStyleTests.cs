@@ -14,7 +14,7 @@ public sealed class GildedStyleTests
         var theme = ThemeDictionaries.ById(id);
         var dictionary = ThemeDictionaries.Of(theme);
 
-        foreach (var key in new[] { "CardBackgroundBrush", "InnerRuleBrush", "ButtonRuleShadow", "GemOnBrush", "GemOffBrush" })
+        foreach (var key in new[] { "CardBackgroundBrush", "ButtonRuleShadow", "GemOnBrush", "GemOffBrush" })
         {
             Assert.True(dictionary.ContainsKey(key), $"{id} has no {key}.");
         }
