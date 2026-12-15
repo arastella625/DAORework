@@ -61,21 +61,36 @@ internal static class KitControlResources
             theme[$"Plain{token}Brush"] = isPlain ? theme[ThemeTokens.BrushKey(token)] : Brushes.Transparent;
         }
 
-        theme[PlainOpacity] = isPlain ? 1d : 0d;
-        theme["FieldRingBrush"] = isPlain ? Brushes.Transparent : theme[ThemeTokens.BrushKey("FocusGlow")];
-        theme["DangerPressedBrush"] = isPlain ? theme[ThemeTokens.BrushKey("Danger")] : Darker(theme, "Danger");
-        theme["RingMargin"] = new Thickness(isPlain ? 0 : -4); // 2 px of it, 2 px clear of the edge.
-        theme["RingRadius"] = new CornerRadius(isPlain ? 0 : 6);
-        theme["ProgressHeight"] = isPlain ? 4d : 8d;
-        theme["ProgressInset"] = new Thickness(isPlain ? 0 : 2);
-        if (!isPlain)
+        if (isPlain)
+        {
+            KeepLines(theme);
+        }
+        else
         {
             MakeRoom(theme);
         }
     }
 
+    private static void KeepLines(ResourceDictionary theme)
+    {
+        theme[PlainOpacity] = 1d;
+        theme["FieldRingBrush"] = Brushes.Transparent; // Fluent thickens a field's own line for the keyboard.
+        theme["DangerPressedBrush"] = theme[ThemeTokens.BrushKey("Danger")];
+        theme["RingMargin"] = default(Thickness);
+        theme["RingRadius"] = default(CornerRadius);
+        theme["ProgressHeight"] = 4d;
+        theme["ProgressInset"] = default(Thickness);
+    }
+
     private static void MakeRoom(ResourceDictionary theme)
     {
+        theme[PlainOpacity] = 0d;
+        theme["FieldRingBrush"] = theme[ThemeTokens.BrushKey("FocusGlow")];
+        theme["DangerPressedBrush"] = Darker(theme, "Danger");
+        theme["RingMargin"] = new Thickness(-4); // 2 px of it, 2 px clear of the edge.
+        theme["RingRadius"] = new CornerRadius(6);
+        theme["ProgressHeight"] = 8d;
+        theme["ProgressInset"] = new Thickness(2);
         foreach (var key in _cleared.SelectMany(key => _states.Select(state => key + state)).Concat(_clearedOnce))
         {
             theme[key] = Brushes.Transparent;

@@ -16,7 +16,7 @@ public sealed class RepeatedEdge : KitPiece
     protected override void DrawHairline(DrawingContext context, IBrush brush, double thickness)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var top = VerticalAlignment == VerticalAlignment.Center ? Math.Floor((Bounds.Height - thickness) / 2) : Bounds.Height - thickness;
+        var top = VerticalAlignment == VerticalAlignment.Center ? OnAPixel((Bounds.Height - thickness) / 2) : Bounds.Height - thickness;
         context.FillRectangle(brush, new Rect(0, top, Bounds.Width, thickness));
     }
 }

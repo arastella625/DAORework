@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -24,13 +25,18 @@ public abstract class KitPiece : Control
     /// <summary>Defines whether the look draws ornaments: its <c>OrnamentOpacity</c>, 1 or 0.</summary>
     public static readonly StyledProperty<double> OrnamentProperty = AvaloniaProperty.Register<KitPiece, double>(nameof(Ornament), 1);
 
-    // More than one look needs at one scale. Past it they are let go and lit again as they are asked for, so trying on
-    // look after look can't fill the memory.
-    private const int MostKept = 600;
+    // The most repeats in one strip. A card as tall as a long list takes a few, so no bitmap outgrows a graphics card.
+    private const int LongestStrip = 128;
 
-    // Each part of a mask in each colour it is drawn in: every card and button shares them. They are let go rather than
-    // disposed, as another window may still show one; the largest is 12 KB. Only the window's thread draws.
-    private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part, Color Tint), Bitmap?> _lit = [];
+    // 32 MB of pictures, several times what a look needs. Past it they are let go and lit again as they are asked for, so
+    // trying on look after look can't fill the memory.
+    private const long MostPixels = 8 * 1024 * 1024;
+
+    // Each part of a mask, repeated so many times, in each colour it is drawn in: every card and button shares them. They
+    // are let go rather than disposed, as another window may still show one. Only the window's thread draws.
+    private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part, int Times, Color Tint), Bitmap?> _lit = [];
+
+    private static long _litPixels;
 
     static KitPiece()
     {
@@ -63,7 +69,7 @@ public abstract class KitPiece : Control
     }
 
     // Asked for at each drawing: when it changes, Avalonia draws the whole window again.
-    private double Scaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+    protected double Scaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
     // How many of the mask's pixels make one of the window's.
     private int Density => Scaling > 1 ? 2 : 1;
@@ -94,7 +100,7 @@ public abstract class KitPiece : Control
     protected void Place(DrawingContext context, PixelRect? part, Point at)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (Light(part) is { } lit)
+        if (Light(part, 1, down: false) is { } lit)
         {
             context.DrawImage(lit, new Rect(at, lit.PixelSize.ToSize(Density)));
         }
@@ -102,30 +108,36 @@ public abstract class KitPiece : Control
 
     /// <summary>
     /// Lays <paramref name="period"/> of the mask, in the window's pixels, or all of it when null, along
-    /// <paramref name="target"/> in whole repeats, eased to fit. One brush tiles them all: an image a repeat shows a seam at every join (ADR-0067 §3). The brush's tile
-    /// stays whole pixels, and the transform eases it. The period is a bitmap of its own, as Avalonia misplaces a brush's
-    /// SourceRect once it scales the picture too.
+    /// <paramref name="target"/> in whole repeats, eased to fit. They are drawn as one picture: an image a repeat shows a
+    /// seam at every join (ADR-0067 §3), and Avalonia makes a tiled brush anew at each drawing, with a gap in every tile
+    /// that isn't a whole number of the screen's pixels.
     /// </summary>
     protected void Repeat(DrawingContext context, PixelRect? period, Rect target, bool down)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (target.Width <= 0 || target.Height <= 0 || Light(period) is not { } lit)
+        if (target.Width <= 0 || target.Height <= 0 || Light(period, 1, down) is not { PixelSize: var one })
         {
             return;
         }
 
-        var tile = new Rect(lit.PixelSize.ToSize(Density));
-        var (step, length) = down ? (tile.Height, target.Height) : (tile.Width, target.Width);
-        var times = Math.Max(1, Math.Round(length / step));
-        var eased = length / (times * step);
-        var brush = new ImageBrush(lit) { DestinationRect = new RelativeRect(tile, RelativeUnit.Absolute), Stretch = Stretch.Fill, TileMode = TileMode.Tile };
-        using (context.PushTransform(Matrix.CreateScale(down ? 1 : eased, down ? eased : 1) * Matrix.CreateTranslation(target.Position)))
+        var length = down ? target.Height : target.Width;
+        var times = (int)Math.Max(1, Math.Round(length * Density / (down ? one.Height : one.Width)));
+        for (var done = 0; done < times; done += LongestStrip)
         {
-            context.FillRectangle(brush, down ? tile.WithHeight(times * step) : tile.WithWidth(times * step));
+            var count = Math.Min(LongestStrip, times - done);
+            var strip = Light(period, (int)BitOperations.RoundUpToPowerOf2((uint)count), down)!;
+            var (from, to) = (OnAPixel(length * done / times), done + count == times ? length : OnAPixel(length * (done + count) / times));
+            context.DrawImage(
+                strip,
+                down ? new Rect(0, 0, one.Width, one.Height * count) : new Rect(0, 0, one.Width * count, one.Height),
+                down ? new Rect(target.X, target.Y + from, target.Width, to - from) : new Rect(target.X + from, target.Y, to - from, target.Height));
         }
     }
 
-    private Bitmap? Light(PixelRect? part)
+    /// <returns>The nearest place at or before <paramref name="at"/> where one of the screen's pixels begins, so what is put there stays sharp.</returns>
+    protected double OnAPixel(double at) => Math.Floor((at * Scaling) + 0.001) / Scaling;
+
+    private Bitmap? Light(PixelRect? part, int times, bool down)
     {
         if (Mask is not { } mask || Tint is not ISolidColorBrush { Color: var tint })
         {
@@ -133,19 +145,21 @@ public abstract class KitPiece : Control
         }
 
         var (density, name) = (Density, mask.Split('@'));
-        if (_lit.TryGetValue((mask, density > 1, part, tint), out var kept))
+        if (_lit.TryGetValue((mask, density > 1, part, times, tint), out var kept))
         {
             return kept;
         }
 
-        if (_lit.Count >= MostKept)
+        if (_litPixels > MostPixels)
         {
             _lit.Clear();
+            _litPixels = 0;
         }
 
         var whole = LitMask.Draw(name[0], int.Parse(name[1], CultureInfo.InvariantCulture), density > 1, tint);
-        var lit = part is { } cut ? whole?.ToBitmap(new PixelRect(cut.X * density, cut.Y * density, cut.Width * density, cut.Height * density)) : whole?.ToBitmap();
-        _lit[(mask, density > 1, part, tint)] = lit;
+        var lit = whole?.ToBitmap(part is { } cut ? new PixelRect(cut.X * density, cut.Y * density, cut.Width * density, cut.Height * density) : whole.All, times, down);
+        _lit[(mask, density > 1, part, times, tint)] = lit;
+        _litPixels += lit is null ? 0 : (long)lit.PixelSize.Width * lit.PixelSize.Height;
         return lit;
     }
 }
