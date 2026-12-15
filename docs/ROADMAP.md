@@ -896,7 +896,8 @@ anything is built.
   [#367](https://github.com/arastella625/DAORework/pull/367)).
 - P2.11-01 Decide it: [ADR-0066](adr/0066-the-window-made.md), *The window, made* (from M10), is accepted
   (2026-12-09); then [ADR-0067](adr/0067-the-window-kit.md), the window kit (from Art Passes 29 to 31), and ADR-0056,
-  ADR-0057, ADR-0058 and ADR-0065 accepted.
+  ADR-0057, ADR-0058 and ADR-0065 accepted. *Done: the owner accepted all five on 2026-12-14, after the art stack
+  reached `main` with [#367](https://github.com/arastella625/DAORework/pull/367).*
 - P2.11-02 Motion (ADR-0057): a control that plays a strip and falls back to its still, the *Motion* preference, a port
   that reads Windows' animation setting, and the still while the window is in the background.
 - P2.11-03 The backdrop (ADR-0058): its layers drift behind the header, hold still while another loop plays, and dim

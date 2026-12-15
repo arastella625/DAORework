@@ -1,6 +1,6 @@
 # ADR-0065: Your own header
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-14)
 - **Date:** 2026-12-09
 - **Amends:** [ADR-0058](0058-a-backdrop-for-each-look.md) §1 (the player can choose what's behind the header) and §5
   (a picture of their own fades behind the words, not over the whole band)
