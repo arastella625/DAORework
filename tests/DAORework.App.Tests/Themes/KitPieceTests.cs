@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
@@ -19,6 +20,9 @@ public sealed class KitPieceTests : IDisposable
 {
     private static readonly Color _ground = Color.FromRgb(40, 36, 44);
 
+    // The colour of a plain look's lines.
+    private static SKColor Plain => ColorOf(AppThemes.Korcari, "BorderStrong");
+
     private static ThemeSwitcher Switcher => ((App)Avalonia.Application.Current!).Themes;
 
     public void Dispose() => Switcher.Apply(AppThemes.Default);
@@ -30,33 +34,35 @@ public sealed class KitPieceTests : IDisposable
     [InlineData("frame-panel@16", 2)]
     [InlineData("frame-sheet@24", 1)]
     [InlineData("frame-sheet@24", 2)]
-    public void ItsCorners_AreAsDrawn_InEachLooksHeading(string mask, int scale)
+    public void AFrame_IsAsDrawn_AllTheWayRound_InEachLooksHeading(string mask, int scale)
     {
         foreach (var theme in AppThemes.All.Where(theme => theme != AppThemes.Korcari))
         {
             Switcher.Apply(theme);
-            using var picture = Draw(new NineSliceFrame { Mask = mask }, 333, 217, scale);
-            var size = SizeOf(mask) * scale;
+            var corner = SizeOf(mask) * scale;
+            using var picture = Draw(new NineSliceFrame { Mask = mask }, 9 * SizeOf(mask), 7 * SizeOf(mask), scale);
 
             // The whole mask, lit by the window instead: the same hard light, done another way (ADR-0052 §3).
             using var lit = Draw(new TintedMask { Mark = mask.Split('@')[0], Size = SizeOf(mask), Tint = "Heading" }, 3 * SizeOf(mask), 3 * SizeOf(mask), scale);
 
-            foreach (var (right, bottom) in new[] { (false, false), (true, false), (false, true), (true, true) })
+            for (var i = 0; i < picture.Width * picture.Height; i++)
             {
-                for (var i = 0; i < size * size; i++)
-                {
-                    var (x, y) = (i % size, i / size);
-                    var expected = lit.GetPixel(x + (right ? 2 * size : 0), y + (bottom ? 2 * size : 0));
-                    var drawn = picture.GetPixel(x + (right ? picture.Width - size : 0), y + (bottom ? picture.Height - size : 0));
-                    Assert.True(Apart(expected, drawn) <= 4, $"{mask} at {scale}x in {theme.Name}, corner {right}/{bottom} at {x},{y}: {drawn}, not {expected}.");
-                }
+                var (x, y) = (i % picture.Width, i / picture.Width);
+                var expected = lit.GetPixel(InMask(x, picture.Width), InMask(y, picture.Height));
+                var drawn = picture.GetPixel(x, y);
+                Assert.True(Apart(expected, drawn) <= 4, $"{mask} at {scale}x in {theme.Name}, at {x},{y}: {drawn}, not {expected}.");
             }
+
+            // A corner, the period over and over, and the other corner.
+            int InMask(int at, int length) => at < corner ? at : at >= length - corner ? at - length + (3 * corner) : corner + (at % corner);
         }
     }
 
     [AvaloniaTheory]
     [InlineData(1)]
+    [InlineData(1.1)] // Windows takes any scale typed in.
     [InlineData(1.25)]
+    [InlineData(1.35)]
     [InlineData(1.5)]
     [InlineData(2)]
     public void AnEdge_HasNoSeam_WhereItRepeats(double scale)
@@ -80,6 +86,18 @@ public sealed class KitPieceTests : IDisposable
         }
     }
 
+    /// <summary>A card as tall as a long list of mods takes more than one strip, and they may not show where they meet.</summary>
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    public void ALongEdge_HasNoSeam_WhereItsStripsMeet(double scale)
+    {
+        Switcher.Apply(AppThemes.WitchOfTheWilds);
+        using var picture = Draw(new RepeatedEdge { Mask = "divider-rule@12" }, 4603, 12, scale);
+        AssertNoSeam(picture, 16, 0, 4603, 12, scale, down: false, $"A long rule at {scale}");
+    }
+
     /// <summary>184 px holds 7.7 of the iron's 24 px periods, so it is eight of 23: never cut short, nor one long stretch.</summary>
     [AvaloniaFact]
     public void AnEdge_RepeatsWhole_EasedToFit()
@@ -93,12 +111,32 @@ public sealed class KitPieceTests : IDisposable
         Assert.True(moves > 2, "The iron has no grain, so this says nothing.");
     }
 
+    [AvaloniaTheory]
+    [InlineData(1, 1)]
+    [InlineData(1.25, 1)]
+    [InlineData(1.5, 1)]
+    [InlineData(1.75, 1)]
+    [InlineData(2, 2)]
+    public void APlainLooksHairline_IsWholePixels_AtEveryScale(double scale, int thick)
+    {
+        Switcher.Apply(AppThemes.Korcari);
+        var ground = new SKColor(_ground.R, _ground.G, _ground.B);
+        foreach (var (place, middle) in new[] { (VerticalAlignment.Stretch, 12 * scale), (VerticalAlignment.Center, 6 * scale) })
+        {
+            using var picture = Draw(new RepeatedEdge { Mask = "divider-rule@12", Height = 12, VerticalAlignment = place }, 60, 12, scale);
+            var lines = Enumerable.Range(0, picture.Height).Where(y => picture.GetPixel(30, y) != ground).ToArray();
+
+            Assert.Equal(thick, lines.Length);
+            Assert.All(lines, y => Assert.Equal(Plain, picture.GetPixel(30, y)));
+            Assert.InRange(lines[0], middle - 2.5, middle + 0.5);
+        }
+    }
+
     [AvaloniaFact]
     public void APlainLook_DrawsAHairline_AndNoMask()
     {
         Switcher.Apply(AppThemes.Korcari);
-        var line = (Color)Switcher.DictionaryOf(AppThemes.Korcari)[ThemeTokens.ColorKey("BorderStrong")]!;
-        var strong = new SKColor(line.R, line.G, line.B);
+        var strong = Plain;
         var ground = new SKColor(_ground.R, _ground.G, _ground.B);
 
         using var frame = Draw(new NineSliceFrame { Mask = "frame-sheet@24" }, 100, 60, 1);
@@ -146,8 +184,34 @@ public sealed class KitPieceTests : IDisposable
 
         Assert.Equal(mask, frame.Mask);
         Assert.Equal(card.Bounds.Size, frame.Bounds.Size);
-        var edge = kind == "sheet" ? 16 : kind == "inner" ? 4 : 12; // How far the iron's plates, the one rule and the lozenges reach.
-        Assert.True(words.X >= edge && words.Y >= edge, $"The words start at {words}, on the frame.");
+        Assert.Equal(kind == "sheet" ? new Point(22, 18) : kind == "inner" ? new Point(12, 12) : new Point(18, 16), words); // Clear of each frame's corners.
+    }
+
+    /// <summary>A card lights what is on it, a sheet covers the page, and a panel inside a card is the card's own ground.</summary>
+    [AvaloniaTheory]
+    [InlineData("plain", "SurfaceRaised")]
+    [InlineData("sheet", "Surface")]
+    [InlineData("inner", null)]
+    public void ACard_HasItsOwnGround(string kind, string? token)
+    {
+        var card = new Card();
+        card.Classes.Add(kind);
+        using var picture = Draw(card, 200, 400, 1);
+        var expected = token is null ? new SKColor(_ground.R, _ground.G, _ground.B) : ColorOf(AppThemes.Default, token);
+
+        Assert.True(Apart(expected, picture.GetPixel(100, 30)) <= 3, $"Near its top it is {picture.GetPixel(100, 30)}, not {expected}.");
+    }
+
+    [AvaloniaFact]
+    public void ATitlesDivider_HasItsKnotInTheMiddle_OfARule()
+    {
+        using var picture = Draw(new KnotDivider(), 360, 12, 1);
+        var ground = new SKColor(_ground.R, _ground.G, _ground.B);
+        int Tall(int from, int to) => Enumerable.Range(0, 12).Count(y => Enumerable.Range(from, to - from).Any(x => Apart(picture.GetPixel(x, y), ground) > 40));
+
+        Assert.True(Tall(160, 200) >= 8, $"The middle is {Tall(160, 200)} px tall.");
+        Assert.InRange(Tall(0, 145), 1, 4);
+        Assert.InRange(Tall(215, 360), 1, 4);
     }
 
     // Where one repeat ends and the next begins, the picture may step no more than it does inside a repeat.
@@ -179,6 +243,12 @@ public sealed class KitPieceTests : IDisposable
         var window = new Window { Width = width, Height = height, Background = new SolidColorBrush(_ground), Content = piece };
         window.Show();
         return window;
+    }
+
+    private static SKColor ColorOf(AppTheme theme, string token)
+    {
+        var color = ThemeDictionaries.ColorOf(theme, token);
+        return new SKColor(color.R, color.G, color.B);
     }
 
     private static int SizeOf(string mask) => int.Parse(mask.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture);

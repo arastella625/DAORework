@@ -10,8 +10,8 @@ using SkiaSharp;
 namespace DAORework.App.Controls;
 
 /// <summary>
-/// A mask in its colour, lit once when the look changes rather than on every frame: what repeats is drawn as a tiled
-/// brush, which Avalonia can't blend. It is the same hard light <see cref="TintedMask"/> draws (ADR-0052 §3).
+/// A mask in its colour, lit once when the look changes rather than on every frame: what repeats is drawn as a strip or
+/// a tiled brush, which Avalonia can't blend. It is the same hard light <see cref="TintedMask"/> draws (ADR-0052 §3).
 /// </summary>
 internal sealed class LitMask
 {
@@ -27,6 +27,8 @@ internal sealed class LitMask
     public int Width { get; }
 
     public int Height { get; }
+
+    public PixelRect All => new(0, 0, Width, Height);
 
     /// <returns>The backdrop layer's tile, or null when the App doesn't carry its mask.</returns>
     public static LitMask? Draw(HeaderLayer layer, bool twice) => Draw(layer.Mask, HeaderScene.BandHeight, twice, layer.Tint, layer.Fade);
@@ -70,16 +72,21 @@ internal sealed class LitMask
         return (new LookColor(_rgba[i], _rgba[i + 1], _rgba[i + 2]), _rgba[i + 3] / 255d);
     }
 
-    public WriteableBitmap ToBitmap() => ToBitmap(new PixelRect(0, 0, Width, Height));
+    public WriteableBitmap ToBitmap() => ToBitmap(All);
 
-    /// <returns>One part of the mask, such as the period an edge repeats.</returns>
-    public WriteableBitmap ToBitmap(PixelRect part)
+    /// <returns>One part of the mask, such as the period an edge repeats, end to end <paramref name="times"/> times.</returns>
+    public WriteableBitmap ToBitmap(PixelRect part, int times = 1, bool down = false)
     {
-        var bitmap = new WriteableBitmap(part.Size, new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
+        var (across, along) = down ? (1, times) : (times, 1);
+        var bitmap = new WriteableBitmap(new PixelSize(part.Width * across, part.Height * along), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
         using var buffer = bitmap.Lock();
-        for (var y = 0; y < part.Height; y++)
+        for (var y = 0; y < part.Height * along; y++)
         {
-            Marshal.Copy(_rgba, (((part.Y + y) * Width) + part.X) * 4, buffer.Address + (y * buffer.RowBytes), part.Width * 4);
+            var from = (((part.Y + (y % part.Height)) * Width) + part.X) * 4;
+            for (var time = 0; time < across; time++)
+            {
+                Marshal.Copy(_rgba, from, buffer.Address + (y * buffer.RowBytes) + (time * part.Width * 4), part.Width * 4);
+            }
         }
 
         return bitmap;
