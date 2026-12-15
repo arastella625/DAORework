@@ -13,3 +13,17 @@ mark-shield-ready-lantern@96
 mark-shield-ready-lantern-bare@96
 mark-shield-without-your-mods-candle@96
 mark-shield-without-your-mods-candle-bare@96
+
+# The crest of a mod with no picture (ADR-0050 §3), by kind: 40 in a row, 96 on a card and the mod's page.
+mark-banner-override-hammer@40
+mark-banner-override-hammer-bare@40
+mark-banner-override-hammer@96
+mark-banner-override-hammer-bare@96
+mark-banner-add-in-key@40
+mark-banner-add-in-key-bare@40
+mark-banner-add-in-key@96
+mark-banner-add-in-key-bare@96
+mark-banner-runs-in-the-game-wheel@40
+mark-banner-runs-in-the-game-wheel-bare@40
+mark-banner-runs-in-the-game-wheel@96
+mark-banner-runs-in-the-game-wheel-bare@96

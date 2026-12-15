@@ -69,8 +69,6 @@ public sealed class AboutModScreenTests : IDisposable
         about.OpenCommand.Execute(mods[0]);
 
         Assert.Equal("Override mod", about.Kind); // An add-in UID alone doesn't make it an add-in.
-        Assert.True(about.IsOverride);
-        Assert.False(about.IsAddIn);
     }
 
     [Fact]

@@ -17,12 +17,9 @@
                   IsVisible="{Binding Library.About.Pictures.HasPicture}" AutomationProperties.AccessibilityView="Raw">
             <Image Source="{Binding Library.About.Pictures.Lead}" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
           </Border>
-          <Panel Width="96" Height="96" HorizontalAlignment="Left" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !Library.About.Pictures.HasPicture}">
-            <PathIcon Width="96" Height="96" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource IconShield}" />
-            <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestOverride}" IsVisible="{Binding Library.About.IsOverride}" />
-            <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestAddIn}" IsVisible="{Binding Library.About.IsAddIn}" />
-            <PathIcon Width="44" Height="44" Margin="0,0,0,8" Foreground="{DynamicResource BackgroundBrush}" Data="{StaticResource CrestProgram}" IsVisible="{Binding Library.About.RunsInGame}" />
-          </Panel>
+          <controls:TintedMask Width="96" Height="96" Size="{x:Static views:ModCrests.PageSize}" Tint="{x:Static views:ModCrests.Tint}"
+                               Mark="{Binding Library.About.Mod.ModKind, Converter={x:Static views:ModCrests.Mark}}"
+                               HorizontalAlignment="Left" IsVisible="{Binding !Library.About.Pictures.HasPicture}" />
           <ItemsControl Name="AboutMorePictures" ItemsSource="{Binding Library.About.Pictures.More}" IsVisible="{Binding Library.About.Pictures.HasMore}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
