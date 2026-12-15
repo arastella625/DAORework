@@ -8,6 +8,7 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Added
 - The picture on Home's card moves when what it says changes (P2.11-02, [ADR-0057](docs/adr/0057-motion.md)): the signpost swings, the nail is struck in, and the lantern or the candle is lit and burns. It rests while DAORework is in the background, and *Korcari* stays still.
+- Each look has its own world behind the header (P2.11-03, [ADR-0058](docs/adr/0058-a-backdrop-for-each-look.md)): firs in mist, a burning keep, or islands adrift. It drifts slowly, holds still while Home's picture moves, and dims behind an error. *Korcari* has none, and a look with a picture of its own keeps that.
 - *Motion* in Settings: *Follow Windows* (the default, as *Animation effects* says), *On* or *Off*.
 
 ### Changed

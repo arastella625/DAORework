@@ -46,6 +46,7 @@ public sealed class TintedMask : Control
     private IDisposable? _plain;
     private bool _isPlainLook;
     private TopLevel? _topLevel;
+    private TopLevel? _countedOn;
 
     static TintedMask()
     {
@@ -55,7 +56,7 @@ public sealed class TintedMask : Control
 
     public TintedMask()
     {
-        _clip = new ClipPlayer(InvalidateVisual);
+        _clip = new ClipPlayer(InvalidateVisual, Count);
     }
 
     public Bitmap? Source
@@ -213,6 +214,16 @@ public sealed class TintedMask : Control
             Source = Ornaments.Load(mark, Size, bare: _isPlainLook, twice: scaling > 1);
             Flat = _isPlainLook;
             Move();
+        }
+    }
+
+    // The window it counted itself on, as the clip may stop after the mark has left it.
+    private void Count(bool playing)
+    {
+        _countedOn = playing ? _topLevel : _countedOn;
+        if (_countedOn is { } window)
+        {
+            Motion.SetClipsPlaying(window, Motion.GetClipsPlaying(window) + (playing ? 1 : -1));
         }
     }
 

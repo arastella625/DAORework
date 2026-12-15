@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
 using System.Text.RegularExpressions;
+using Avalonia.Controls;
+using DAORework.App.Themes;
 using DAORework.App.Views;
 using SkiaSharp;
 using Xunit;
@@ -52,7 +54,10 @@ public sealed partial class OrnamentsTests
         var crests = ModCrests.All.Values.SelectMany(mark => new[] { (mark, ModCrests.RowSize), (mark, ModCrests.PageSize) });
         var drawn = headlines.Concat(crests).SelectMany(mark => new[] { $"{mark.Item1}@{mark.Item2}", $"{mark.Item1}-bare@{mark.Item2}" });
 
-        Assert.Equal(drawn.Order(StringComparer.Ordinal), _listed.Where(name => !IsClip(name)).Order(StringComparer.Ordinal));
+        var backdrops = AppThemes.All.Select(theme => HeaderScene.For(theme, GreyColors())).OfType<HeaderScene>()
+            .SelectMany(scene => scene.Layers).Select(layer => $"{layer.Mask}@{HeaderScene.BandHeight}");
+
+        Assert.Equal(drawn.Concat(backdrops).Order(StringComparer.Ordinal), _listed.Where(name => !IsClip(name)).Order(StringComparer.Ordinal));
         Assert.All(_listed.Where(IsClip), clip => Assert.Contains(StillOf(clip), _listed)); // TintedMask looks for a clip by its still's name.
     }
 
@@ -85,6 +90,39 @@ public sealed partial class OrnamentsTests
             }
         }
     }
+
+    [Fact]
+    public void EveryBackdropTile_MeetsItselfSideways_AndALooksThreeAreWithinTheBudget()
+    {
+        var tiles = _listed.Where(name => name.StartsWith("backdrop-", StringComparison.Ordinal)).ToList();
+        foreach (var name in tiles)
+        {
+            using var tile = SKBitmap.Decode(Path.Combine(_folder, $"{name}.png"));
+            Assert.Equal((HeaderScene.TileWidth, HeaderScene.BandHeight), (tile.Width, tile.Height));
+
+            var seam = Between(tile, tile.Width - 1, 0);
+            var inside = Enumerable.Range(0, tile.Width - 1).Max(x => Between(tile, x, x + 1));
+            Assert.True(seam <= inside, $"{name} has a seam: its edges are {seam:0.0} apart, and no two columns inside more than {inside:0.0}.");
+        }
+
+        Assert.All(tiles.GroupBy(name => name.Split('-')[1]), look =>
+            Assert.True(look.Sum(name => new FileInfo(Path.Combine(_folder, Twice(name))).Length) <= 600_000, $"{look.Key}'s backdrop is over 600 KB at 2x."));
+    }
+
+    private static ResourceDictionary GreyColors()
+    {
+        var colors = new ResourceDictionary();
+        foreach (var token in ThemeTokens.Colors)
+        {
+            colors[ThemeTokens.ColorKey(token)] = Avalonia.Media.Colors.Gray; // Only the layers' names are wanted here.
+        }
+
+        return colors;
+    }
+
+    // How far apart two columns are, on average, in what they show.
+    private static double Between(SKBitmap tile, int left, int right) =>
+        Enumerable.Range(0, tile.Height).Average(y => Math.Abs(tile.GetPixel(left, y).Alpha - tile.GetPixel(right, y).Alpha));
 
     private static bool IsClip(string name) => ClipInName().IsMatch(name);
 
