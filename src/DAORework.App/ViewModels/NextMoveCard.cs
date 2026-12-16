@@ -27,6 +27,7 @@ public sealed partial class NextMoveCard : ObservableObject
         mods.Changes.PropertyChanged += stateChanged;
         mods.Handover.PropertyChanged += stateChanged;
         mods.Activation.ActiveModsChanged += (_, _) => Update();
+        mods.Programs.ActiveModsChanged += (_, _) => Update();
         Update();
     }
 
@@ -119,7 +120,7 @@ public sealed partial class NextMoveCard : ObservableObject
             _mods.Handover.IsShown,
             _mods.HandInstalled.Candidates.Count(c => c.CanManage && c.Candidate!.Files.Count > c.Candidate.Programs.Count),
             _mods.Library.Mods.Count,
-            _mods.Activation.ActiveModIds.Count,
+            _mods.Activation.ActiveModIds.Count + _mods.Programs.ActiveModIds.Count,
             _mods.Library.CopiesToClear);
         var move = NextMoves.For(facts);
         Facts = facts;

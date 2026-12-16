@@ -83,7 +83,7 @@ public sealed class HomeMotionScreenTests : IDisposable
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
         await viewModel.CheckingGame;
 
-        Assert.Equal("4 mods are in your game.", viewModel.Home.Card.Sentence);
+        Assert.StartsWith("4 mods are in your game.", viewModel.Home.Card.Sentence, StringComparison.Ordinal);
         Assert.NotNull(Mark(window).Player.Strip); // It hasn't swung already, for a headline that was never true.
         window.Close();
     }

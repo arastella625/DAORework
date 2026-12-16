@@ -929,8 +929,12 @@ anything is built.
   asks for a name on a sheet in the window's middle, and the change banner is under the tabs. `AskSheet` holds that
   sheet, and the pages' own move into it with their tasks. *Welcome* still says to create a profile in the header, where
   there is a button for it until there is one (P2.11-13).*
-- P2.11-08 to P2.11-12 Screen by screen, as the mock settles them: Home (*Play*'s moment, the barred door); Mods (the
-  empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
+- P2.11-08 Home, as M2 settled it. *Done (2026-12-16): the last change stands beside the headline, with its mod's picture
+  or crest, and its *Undo* asks right there. A change that stopped has a headline of its own, *Finish it* and *Put it
+  back*, each asked first. The card says while a change is being made and once it's in, and *Play* opens its doors over
+  the window. The 128 *Welcome* and the first run stay with P2.11-13. Undoing a change is asked on a sheet everywhere.*
+- P2.11-09 to P2.11-12 Screen by screen, as the mock settles them: Mods (the empty places, a mod's sheet,
+  crossed banners); Fixes and Saves; History; Settings (*Motion*).
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.

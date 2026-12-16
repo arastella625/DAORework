@@ -14,12 +14,16 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:NextStep">
             <Border Padding="0,10" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel Spacing="3">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <controls:KitDrawing Classes.Muted="{Binding Kind, Converter={x:Static views:NextStepIcons.Has}, ConverterParameter=Muted}"
+                                     Classes.Info="{Binding Kind, Converter={x:Static views:NextStepIcons.Has}, ConverterParameter=Info}"
+                                     Classes.Warning="{Binding Kind, Converter={x:Static views:NextStepIcons.Has}, ConverterParameter=Warning}"
+                                     Mask="{Binding Kind, Converter={x:Static views:NextStepIcons.Mask}}" />
+                <StackPanel Grid.Column="1" Spacing="3">
                   <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                   <TextBlock Classes="Secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
                 </StackPanel>
-                <Button Name="StepButton" Grid.Column="1" VerticalAlignment="Top" Content="{Binding Action}" CommandParameter="{Binding}"
+                <Button Name="StepButton" Grid.Column="2" VerticalAlignment="Center" Content="{Binding Action}" CommandParameter="{Binding}"
                         AutomationProperties.HelpText="{Binding Title}"
                         Command="{Binding $parent[views:NextStepsPanel].((vm:WorthALookViewModel)DataContext).TakeCommand}" />
               </Grid>
@@ -27,8 +31,6 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Steps.Count, Converter={x:Static views:CountConverters.IsPositive}}"
-                 Text="Nothing changes until you say so." />
     </StackPanel>
   </controls:Card>
 </UserControl>

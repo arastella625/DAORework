@@ -8,6 +8,9 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed record BackupRow(string Id, DateTimeOffset At, string Before, string? Change = null)
 {
+    /// <summary>Gets the one mod or fix the change turned on or off, or null when there were more, or none.</summary>
+    public string? OnlyMod { get; private init; }
+
     /// <param name="backup">The backup.</param>
     /// <param name="after">What was active after its change, or null when that is not known.</param>
     /// <param name="words">How the change is worded, for mods or for fixes.</param>
@@ -26,6 +29,12 @@ public sealed record BackupRow(string Id, DateTimeOffset At, string Before, stri
         var before = previous.ActiveModIds.Count == 0 ? none : string.Join(", ", previous.ActiveModIds.Select(name));
         var moved = backup.Entries.Any(e => e.MovedFrom is not null);
         var change = after is null ? null : DeploymentChangeText.Describe(previous.ActiveModIds, after, moved, words, name);
-        return new BackupRow(backup.Id, backup.CreatedAtUtc, $"Before it: {before}", change);
+        return new BackupRow(backup.Id, backup.CreatedAtUtc, $"Before it: {before}", change) { OnlyMod = OnlyDifference(previous.ActiveModIds, after) };
+    }
+
+    private static string? OnlyDifference(IReadOnlyList<string> before, IReadOnlyList<string>? after)
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        return after is not null && before.Except(after, comparer).Concat(after.Except(before, comparer)).ToList() is [var only] ? only : null;
     }
 }

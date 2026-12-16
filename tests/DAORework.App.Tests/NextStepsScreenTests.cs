@@ -1,5 +1,8 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Common;
@@ -52,6 +55,30 @@ public sealed class NextStepsScreenTests : IDisposable
         Assert.Single(viewModel.NextSteps.Steps);
         Assert.Equal(NextStepKind.InstallDxvk, viewModel.NextSteps.Steps[0].Kind);
         Assert.True(viewModel.NextSteps.HasContent);
+    }
+
+    [AvaloniaFact]
+    public async Task EachStep_HasItsIcon_AndAWarningIsAmber()
+    {
+        var (window, viewModel) = await CreateFirstProfileAsync();
+        var steps = viewModel.NextSteps.Steps;
+        steps.Clear();
+        foreach (var kind in Enum.GetValues<NextStepKind>())
+        {
+            steps.Add(new NextStep(kind, "A step", "Why it's worth a look.", "Do it"));
+        }
+
+        window.UpdateLayout();
+        var icons = window.GetVisualDescendants().OfType<NextStepsPanel>().Single().GetVisualDescendants().OfType<KitDrawing>().ToList();
+
+        Assert.Equal(
+            [
+                ("icon-info@20", Brush("AccentText")), ("icon-info@20", Brush("AccentText")), ("icon-warning@20", Brush("Warning")),
+                ("icon-warning@20", Brush("Warning")), ("icon-folder@20", Brush("TextSecondary")), ("icon-search@20", Brush("TextSecondary")),
+            ],
+            icons.Select(icon => (icon.Mask!, (object?)icon.Tint)));
+
+        object? Brush(string token) => window.FindResource(window.ActualThemeVariant, $"{token}Brush");
     }
 
     /// <summary>A Steam install whose executable lacks the 4 GB flag, no DXVK, and the realistic install's mods placed by hand.</summary>

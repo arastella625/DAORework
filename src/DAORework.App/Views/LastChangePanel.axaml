@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.LastChangePanel"
+             x:DataType="vm:LastChangeViewModel">
+  <!-- The last change (ADR-0066 §2): the mod's own picture or crest, or the barred door, whose bar lifts off once it's undone. -->
+  <controls:Card IsVisible="{Binding HasOne}">
+    <StackPanel Spacing="10">
+      <TextBlock Classes="Label" Text="Last change" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <Panel Width="46" Height="46" VerticalAlignment="Top">
+          <Panel Width="40" Height="40" IsVisible="{Binding Mod, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border Name="LastChangePicture" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding Mod.HasPicture, FallbackValue=False}">
+              <Image Source="{Binding Mod.Picture, FallbackValue={x:Null}}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+            </Border>
+            <controls:TintedMask Name="LastChangeCrest" Size="{x:Static views:ModCrests.RowSize}" Tint="{x:Static views:ModCrests.Tint}"
+                                 Mark="{Binding Mod.ModKind, Converter={x:Static views:ModCrests.Mark}, FallbackValue={x:Null}}"
+                                 IsVisible="{Binding !Mod.HasPicture, FallbackValue=False}" />
+          </Panel>
+          <controls:TintedMask Name="LastChangeDoor" Moves="True" Arrival="undo" Size="{x:Static views:HeadlineMarks.SmallDoorSize}" Tint="TextSecondary"
+                               RenderOptions.BitmapInterpolationMode="HighQuality"
+                               Mark="{Binding IsUndone, Converter={x:Static views:HeadlineMarks.SmallDoor}}"
+                               IsVisible="{Binding Mod, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Panel>
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+          <TextBlock Name="LastChange" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}"
+                     IsVisible="{Binding !IsUndone}" />
+        </StackPanel>
+      </Grid>
+      <Button Name="UndoLastButton" Command="{Binding UndoCommand}" HorizontalAlignment="Left" IsVisible="{Binding !IsUndone}"
+              AutomationProperties.Name="Undo" AutomationProperties.HelpText="{Binding Text}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <controls:KitDrawing Mask="icon-undo@16" />
+          <TextBlock Text="Undo" />
+        </StackPanel>
+      </Button>
+      <Button Name="SeeHistoryButton" Content="See History" HorizontalAlignment="Left" IsVisible="{Binding IsUndone}"
+              Command="{Binding $parent[views:HomePage].((vm:HomeViewModel)DataContext).OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsHistory}" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

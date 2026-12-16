@@ -6,7 +6,7 @@
              x:Class="DAORework.App.Views.NewDownloadsHomePanel"
              x:DataType="vm:NewDownloadsViewModel">
   <!-- Home's part of ADR-0034: the question, asked once. How many mods are waiting is a step in Worth a look. -->
-  <controls:Card Name="NewDownloadsQuestion" Margin="12,0" IsVisible="{Binding Settings.ShowsQuestion}">
+  <controls:Card Name="NewDownloadsQuestion" IsVisible="{Binding Settings.ShowsQuestion}">
     <StackPanel Spacing="8">
       <TextBlock FontWeight="SemiBold" Text="Add mods straight from your downloads?" />
       <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="DAORework would notice mods you download from now on and offer them on the Mods tab. It only reads that folder, and adds nothing until you say so." />

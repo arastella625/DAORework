@@ -13,14 +13,33 @@ mark-shield-ready-lantern@96
 mark-shield-ready-lantern-bare@96
 mark-shield-without-your-mods-candle@96
 mark-shield-without-your-mods-candle-bare@96
+mark-shield-applying-doors-shut@96
+mark-shield-applying-doors-shut-bare@96
+mark-shield-applied-barred-door@96
+mark-shield-applied-barred-door-bare@96
+mark-shield-play-doors-flung-open@96
+mark-shield-play-doors-flung-open-bare@96
 
-# The clips of those that have them at 96 (ADR-0057 §5): the arrival, and the loop of the two that burn.
+# Play's moment over the window, at 128, and the small doors on Last change, at 64 (ADR-0066 §2).
+mark-shield-play-doors-flung-open@128
+mark-shield-play-doors-flung-open-bare@128
+mark-shield-applied-barred-door@64
+mark-shield-applied-barred-door-bare@64
+mark-shield-applying-doors-shut@64
+mark-shield-applying-doors-shut-bare@64
+
+# The clips of those that have them (ADR-0057 §5): the arrival, the loop of the two that burn, and the bar that lifts off.
 mark-shield-one-thing-first-signpost@96-arrive
 mark-shield-needs-a-look-nail@96-arrive
 mark-shield-ready-lantern@96-arrive
 mark-shield-ready-lantern@96-idle
 mark-shield-without-your-mods-candle@96-arrive
 mark-shield-without-your-mods-candle@96-idle
+mark-shield-applying-doors-shut@96-arrive
+mark-shield-applied-barred-door@96-arrive
+mark-shield-play-doors-flung-open@96-arrive
+mark-shield-play-doors-flung-open@128-arrive
+mark-shield-applying-doors-shut@64-undo
 
 # The crest of a mod with no picture (ADR-0050 §3), by kind: 40 in a row, 96 on a card and the mod's page.
 mark-banner-override-hammer@40
@@ -96,6 +115,11 @@ emblem-settings@32
 
 # The small icons (ADR-0067 §9). The rest come in with the pages that show them.
 icon-error@16
+icon-folder@20
+icon-info@20
+icon-search@20
+icon-undo@16
+icon-warning@20
 icon-info@16
 icon-lock@16
 icon-ok@16

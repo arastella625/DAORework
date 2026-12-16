@@ -22,13 +22,16 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     private const int MaxBackups = 10;
 
     private readonly ChangeInProgress _change;
-    private (string Folder, string BackupId)? _pending;
+    private (string Folder, BackupRow Backup)? _pending;
 
     protected RecoverableChangesViewModel(ChangeInProgress change, ILogger logger)
         : base(logger)
     {
         _change = change;
     }
+
+    /// <summary>Raised once a change has been undone, or one that stopped has been put back.</summary>
+    public event EventHandler<ChangeUndoneEventArgs>? Undone;
 
     /// <summary>Gets or sets what runs after a rollback or a recovery, such as reading another panel again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
@@ -42,8 +45,9 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     [ObservableProperty]
     public partial bool ChangeUnfinished { get; set; }
 
+    /// <summary>Gets what is being asked, on a sheet over the window, or null.</summary>
     [ObservableProperty]
-    public partial string? PendingRollback { get; set; }
+    public partial ChangeQuestion? Question { get; private set; }
 
     /// <summary>Gets what a rollback brings back, said before it is confirmed.</summary>
     protected abstract string RollbackConsequence { get; }
@@ -105,9 +109,14 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                     return;
                 }
 
-                _pending = (folder, backup.Id);
+                _pending = (folder, backup);
                 var what = backup.Change is null ? $"the change backed up as {backup.Id}" : $"\u201c{backup.Change}\u201d";
-                PendingRollback = $"Undo back to before {what}? The files it changed are put back as they were, and {RollbackConsequence}";
+                Question = new ChangeQuestion(
+                    "Undo",
+                    $"Undo back to before {what}? The files it changed are put back as they were, and {RollbackConsequence}",
+                    "Undo",
+                    "Keep it",
+                    ConfirmRollbackCommand);
                 ReportSuccess(string.Empty);
             },
             cancellationToken);
@@ -123,7 +132,12 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                 }
 
                 ClearPending();
-                var result = await _change.UndoAsync(new RollBackModChangeRequest(pending.Folder, pending.BackupId), token);
+                var result = await _change.UndoAsync(new RollBackModChangeRequest(pending.Folder, pending.Backup.Id), token);
+                if (result.IsSuccess)
+                {
+                    Undone?.Invoke(this, new ChangeUndoneEventArgs(pending.Backup.Change ?? "a change"));
+                }
+
                 await AfterAsync(token);
                 if (!result.TryGetValue(out var report, out var error))
                 {
@@ -144,6 +158,14 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private void AskToFinish() =>
+        Question = new ChangeQuestion("Finish it", "The files it hadn't got to are put in place. Then everything can change again.", "Finish it", "Cancel", FinishInterruptedCommand);
+
+    [RelayCommand]
+    private void AskToPutBack() =>
+        Question = new ChangeQuestion("Put it back", "Every file is put back as it was before the change. Then everything can change again.", "Put it back", "Cancel", RollBackInterruptedCommand);
+
+    [RelayCommand]
     private Task FinishInterruptedAsync(CancellationToken cancellationToken) => RecoverAsync(RecoveryChoice.Finish, cancellationToken);
 
     [RelayCommand]
@@ -161,6 +183,11 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                 }
 
                 var result = await _change.RecoverAsync(new RecoverModPlanRequest(folder, choice), token);
+                if (result.IsSuccess && choice == RecoveryChoice.RollBack)
+                {
+                    Undone?.Invoke(this, new ChangeUndoneEventArgs(null));
+                }
+
                 await AfterAsync(token);
                 if (!result.TryGetValue(out var report, out error))
                 {
@@ -186,6 +213,6 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     private void ClearPending()
     {
         _pending = null;
-        PendingRollback = null;
+        Question = null;
     }
 }

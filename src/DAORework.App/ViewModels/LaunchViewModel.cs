@@ -22,6 +22,9 @@ public sealed partial class LaunchViewModel : PageViewModel
         _recordPlay = recordPlay;
     }
 
+    /// <summary>Raised as soon as the game has started, or Steam was asked to start it.</summary>
+    public event EventHandler? GameStarted;
+
     /// <summary>Gets or sets what runs once a game has started, such as saying what changed since the last one.</summary>
     public Func<CancellationToken, Task>? AfterPlayAsync { get; set; }
 
@@ -47,6 +50,7 @@ public sealed partial class LaunchViewModel : PageViewModel
                     return;
                 }
 
+                GameStarted?.Invoke(this, EventArgs.Empty);
                 await NotePlayAsync(token);
                 ReportSuccess(launched.StartedBySteam
                     ? "Steam was asked to start the game. If Steam is closed, it opens first."
