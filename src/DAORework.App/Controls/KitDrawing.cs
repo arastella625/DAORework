@@ -15,8 +15,6 @@ public sealed class KitDrawing : KitPiece
 {
     public static readonly StyledProperty<IBrush?> ForegroundProperty = TextElement.ForegroundProperty.AddOwner<KitDrawing>();
 
-    private DrawnLines? _lines;
-
     static KitDrawing()
     {
         AffectsMeasure<KitDrawing>(MaskProperty);
@@ -48,23 +46,12 @@ public sealed class KitDrawing : KitPiece
     protected override void DrawHairline(DrawingContext context, IBrush brush, double thickness)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _lines ??= DrawnLines.Find(Mask?.Split('@')[0] ?? string.Empty);
-        if (_lines is not null)
+        if (DrawnLines.Find(Mask?.Split('@')[0] ?? string.Empty) is { } lines)
         {
-            using (context.PushTransform(Matrix.CreateScale((double)Size / _lines.Grid, (double)Size / _lines.Grid)))
+            using (context.PushTransform(Matrix.CreateScale((double)Size / lines.Grid, (double)Size / lines.Grid)))
             {
-                _lines.Draw(context, brush);
+                lines.Draw(context, brush);
             }
-        }
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        ArgumentNullException.ThrowIfNull(change);
-        base.OnPropertyChanged(change);
-        if (change.Property == MaskProperty)
-        {
-            _lines = null;
         }
     }
 }

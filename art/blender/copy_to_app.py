@@ -30,7 +30,10 @@ def listed():
 def lines():
     """export/lines.txt, for the emblems and icons the manifest lists."""
     drawn = {name.split("@")[0] for name in names() if name.startswith(("emblem-", "icon-"))}
-    with open(os.path.join(EXPORT, "lines.txt"), encoding="utf-8") as exported:
+    path = os.path.join(EXPORT, "lines.txt")
+    if not os.path.isfile(path):
+        sys.exit("Not in export/ (run export_lines.py first):\n  lines.txt")
+    with open(path, encoding="utf-8") as exported:
         kept = {line.split(" ")[0]: line for line in exported if line.split(" ")[0] in drawn}
     if drawn - set(kept):
         sys.exit("Not in export/lines.txt (run export_lines.py first):\n  " + "\n  ".join(sorted(drawn - set(kept))))

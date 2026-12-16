@@ -54,12 +54,15 @@ public sealed class KitDrawingTests : IDisposable
                 var needed = Math.Min(3, ColorMath.Contrast(color, surface) * 0.98);
                 var reach = Math.Max(1, (int)Math.Round(scale));
 
+                var ink = Pixels(drawn).Where(at => ColorMath.Contrast(drawn.GetPixel(at.X, at.Y), surface) >= needed).ToList();
+                var lined = ink.Count(at => Near(lines, at, reach).Any(pixel => ColorMath.Apart(pixel, surface) >= 10)) / (double)Math.Max(1, ink.Count);
                 var reads = stencil.Count(at => Near(drawn, at, reach).Any(pixel => ColorMath.Contrast(pixel, surface) >= needed)) / (double)stencil.Count;
                 var red = Pixels(drawn).Count(at => ColorMath.IsRed(drawn.GetPixel(at.X, at.Y))) / (double)stencil.Count;
 
                 var where = $"{mask} in {tint}, {theme.Name} at {scale:0.0}";
                 Assert.True(stencil.Count > 20 * scale * scale, $"{where} has hardly any lines: {stencil.Count} pixels.");
                 Assert.True(reads >= 0.9, $"{where} shows along {reads:P0} of its lines.");
+                Assert.True(lined >= 0.9, $"{where} has lines along {lined:P0} of its mask, so a plain look shows less of it.");
                 Assert.True(mask.StartsWith("icon-error", StringComparison.Ordinal) ? red > 0.2 : red <= 0.05, $"{where} is red over {red:P0} of it.");
             }
         }
@@ -140,6 +143,10 @@ public sealed class KitDrawingTests : IDisposable
 
         window.MouseMove(new(Left(words[0], window) + 5, 25));
         Assert.Equal(Solid(words[0].Foreground), Solid(emblems[0].Tint));
+        var atRest = Solid(words[1].Foreground);
+        tabs.IsEnabled = false; // As they are while a change runs.
+        Assert.NotEqual(atRest, Solid(words[1].Foreground));
+        Assert.All(emblems.Zip(words), pair => Assert.Equal(Solid(pair.Second.Foreground), Solid(pair.First.Tint)));
         window.Close();
     }
 

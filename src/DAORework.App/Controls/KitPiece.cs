@@ -34,7 +34,7 @@ public abstract class KitPiece : Control
 
     // Each part of a mask, repeated so many times, in each colour it is drawn in: every card and button shares them. They
     // are let go rather than disposed, as another window may still show one. Only the window's thread draws.
-    private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part, int Times, Color Tint), Bitmap?> _lit = [];
+    private static readonly Dictionary<(string Mask, bool Twice, PixelRect? Part, int Times, Color Tint, bool Firm), Bitmap?> _lit = [];
 
     private static long _litPixels;
 
@@ -71,7 +71,7 @@ public abstract class KitPiece : Control
     // Asked for at each drawing: when it changes, Avalonia draws the whole window again.
     protected double Scaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
-    /// <summary>Gets a value indicating whether its soft edges are drawn firmer, as a thin wire needs: the same for every piece that draws a mask.</summary>
+    /// <summary>Gets a value indicating whether its soft edges are drawn firmer, as a thin wire needs.</summary>
     protected virtual bool IsFirm => false;
 
     // How many of the mask's pixels make one of the window's.
@@ -148,7 +148,7 @@ public abstract class KitPiece : Control
         }
 
         var (density, name) = (Density, mask.Split('@'));
-        if (_lit.TryGetValue((mask, density > 1, part, times, tint), out var kept))
+        if (_lit.TryGetValue((mask, density > 1, part, times, tint, IsFirm), out var kept))
         {
             return kept;
         }
@@ -161,7 +161,7 @@ public abstract class KitPiece : Control
 
         var whole = LitMask.Draw(name[0], int.Parse(name[1], CultureInfo.InvariantCulture), density > 1, tint, isFirm: IsFirm);
         var lit = whole?.ToBitmap(part is { } cut ? new PixelRect(cut.X * density, cut.Y * density, cut.Width * density, cut.Height * density) : whole.All, times, down);
-        _lit[(mask, density > 1, part, times, tint)] = lit;
+        _lit[(mask, density > 1, part, times, tint, IsFirm)] = lit;
         _litPixels += lit is null ? 0 : (long)lit.PixelSize.Width * lit.PixelSize.Height;
         return lit;
     }

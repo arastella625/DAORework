@@ -10,9 +10,9 @@ namespace DAORework.App.Controls;
 /// </summary>
 internal sealed class DrawnLines
 {
-    private static readonly Lazy<Dictionary<string, string[]>> _all = new(() => Ornaments.ReadLines()
+    private static readonly Lazy<Dictionary<string, DrawnLines>> _all = new(() => Ornaments.ReadLines()
         .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
-        .ToDictionary(parts => parts[0].Split(' ')[0], StringComparer.Ordinal));
+        .ToDictionary(parts => parts[0].Split(' ')[0], parts => new DrawnLines(parts), StringComparer.Ordinal));
 
     private readonly StreamGeometry _strokes;
     private readonly StreamGeometry _fills;
@@ -27,7 +27,7 @@ internal sealed class DrawnLines
     public int Grid { get; }
 
     /// <returns>The drawing called <paramref name="name"/>, such as <c>icon-ok</c>, or null when the App doesn't carry it.</returns>
-    public static DrawnLines? Find(string name) => _all.Value.TryGetValue(name, out var parts) ? new DrawnLines(parts) : null;
+    public static DrawnLines? Find(string name) => _all.Value.GetValueOrDefault(name);
 
     /// <summary>Draws it on its grid, in lines as thick as Pass 31 tested them.</summary>
     public void Draw(DrawingContext context, IBrush brush)
