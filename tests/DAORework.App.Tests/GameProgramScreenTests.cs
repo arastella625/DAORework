@@ -56,6 +56,7 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.False(programs.IsError, programs.StatusMessage);
         Assert.True(_host.FileSystem.File.Exists(PlacedDll));
         Assert.True(viewModel.Library.Mods.Single().IsActive);
+        Assert.Equal(1, viewModel.Home.NextMove!.Facts!.On); // Home counts it as on.
     }
 
     /// <summary>Windows won't replace a file the check is reading (P2.10-02).</summary>

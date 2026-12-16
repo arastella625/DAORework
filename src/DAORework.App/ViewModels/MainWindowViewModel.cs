@@ -137,10 +137,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
-            _loadingProfiles--;
+            if (--_loadingProfiles == 0)
+            {
+                Home.ShowLoaded(); // Not before the last one chosen: an earlier one's load can still be running.
+            }
         }
 
-        if (profileName is not null)
+        if (_loadingProfiles == 0 && Launch.ProfileName is not null)
         {
             _recheck.Request(); // In the background: Home says Checking your game until it's done (ADR-0050 §1).
         }
@@ -197,7 +200,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 SelectedPage = SettingsPage;
                 GameFoldersOpen = true;
                 break;
-            case HomeTarget.ModsHistory or HomeTarget.FixesHistory:
+            case HomeTarget.History:
                 SelectedPage = HistoryPage;
                 break;
             default:

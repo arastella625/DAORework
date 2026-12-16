@@ -38,7 +38,7 @@
         </StackPanel>
       </Button>
       <Button Name="SeeHistoryButton" Content="See History" HorizontalAlignment="Left" IsVisible="{Binding IsUndone}"
-              Command="{Binding $parent[views:HomePage].((vm:HomeViewModel)DataContext).OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsHistory}" />
+              Command="{Binding $parent[views:HomePage].((vm:HomeViewModel)DataContext).OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.History}" />
     </StackPanel>
   </controls:Card>
 </UserControl>

@@ -14,6 +14,8 @@ public sealed partial class LastChangeViewModel : ObservableObject
     private FixStatusViewModel? _fixes;
     private (BackupRow Row, RecoverableChangesViewModel Where)? _last;
     private DateTimeOffset _undoneAt;
+    private DateTimeOffset _askedAt;
+    private bool _isLoading;
 
     /// <summary>Gets what it did, such as <i>Turned on Blue Hair</i>, or null when nothing has been changed yet.</summary>
     [ObservableProperty]
@@ -61,29 +63,42 @@ public sealed partial class LastChangeViewModel : ObservableObject
         Show();
     }
 
-    /// <summary>Goes back to the newest change there is, as another profile is chosen.</summary>
+    /// <summary>Shows nothing while another profile loads: until then the tabs still have the last one's changes, which it would undo.</summary>
     public void Forget()
     {
-        (IsUndone, Asked) = (false, null);
+        _isLoading = true;
+        (_last, IsUndone, Asked, Text, At, Mod) = (null, false, null, null, null, null);
+    }
+
+    /// <summary>Shows the newest change there is, once the profile chosen has loaded.</summary>
+    public void ShowLoaded()
+    {
+        _isLoading = false;
         Show();
     }
 
     /// <summary>Asks to finish the change that stopped, whether it was to mods or to fixes.</summary>
-    public void AskToFinish() => Ask(Stopped())?.AskToFinishCommand.Execute(null);
+    public void AskToFinish() => Asking(Stopped())?.AskToFinishCommand.Execute(null);
 
     /// <summary>Asks to put back the change that stopped.</summary>
-    public void AskToPutBack() => Ask(Stopped())?.AskToPutBackCommand.Execute(null);
+    public void AskToPutBack() => Asking(Stopped())?.AskToPutBackCommand.Execute(null);
 
-    [RelayCommand]
-    private Task UndoAsync() => _last is { } last ? Ask(last.Where)!.RollBackToCommand.ExecuteAsync(last.Row) : Task.CompletedTask;
+    // The button stays usable while it asks, or it would lose the keyboard's focus and the sheet would have none to give back.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task UndoAsync() =>
+        _last is { } last && Asking(last.Where) is { } changes ? changes.RollBackToCommand.ExecuteAsync(last.Row) : Task.CompletedTask;
 
     private static (BackupRow Row, RecoverableChangesViewModel Where)? Newest(params RecoverableChangesViewModel[] changes) =>
         changes.SelectMany(where => where.Backups.Select(row => ((BackupRow Row, RecoverableChangesViewModel Where)?)(row, where)))
-            .MaxBy(entry => entry!.Value.Row.At);
+            .MaxBy(entry => entry?.Row.At);
 
     private RecoverableChangesViewModel? Stopped() => _mods is { Changes.ChangeUnfinished: true } mods ? mods.Changes : _fixes;
 
-    private RecoverableChangesViewModel? Ask(RecoverableChangesViewModel? changes) => Asked = changes;
+    private RecoverableChangesViewModel? Asking(RecoverableChangesViewModel? changes)
+    {
+        _askedAt = _last?.Row.At ?? DateTimeOffset.MinValue;
+        return Asked = changes;
+    }
 
     // Told before the lists are read again, so the newest change is still the one before the undo.
     private void ShowUndone(string? change)
@@ -94,7 +109,7 @@ public sealed partial class LastChangeViewModel : ObservableObject
 
     private void Show()
     {
-        if (_mods is not { } mods || _fixes is not { } fixes)
+        if (_isLoading || _mods is not { } mods || _fixes is not { } fixes)
         {
             return;
         }
@@ -108,9 +123,9 @@ public sealed partial class LastChangeViewModel : ObservableObject
 
     private void ShowRow(BackupRow? row, IEnumerable<LibraryModRow> mods)
     {
-        if (row?.At > At || IsUndone)
+        if (row?.At > _askedAt)
         {
-            Asked = null; // What was said of an older change isn't about this one.
+            Asked = null; // What was said of an older change isn't about this one. A list read again is empty first, so At won't do.
         }
 
         IsUndone = false;

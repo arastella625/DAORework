@@ -117,7 +117,7 @@
         <Panel>
           <StackPanel Name="UndoPromise" Orientation="Horizontal" IsVisible="{Binding !ModsTab.Working.IsWorking}" IsEnabled="{Binding !Change.IsRunning}">
             <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Every change to your game can be undone in" />
-            <Button Name="OpenHistoryButton" Classes="link" AutomationProperties.Name="History" Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsHistory}">
+            <Button Name="OpenHistoryButton" Classes="link" AutomationProperties.Name="History" Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.History}">
               <TextBlock Text="History" TextDecorations="Underline" />
             </Button>
           </StackPanel>

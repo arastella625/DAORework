@@ -11,6 +11,7 @@ using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Mods;
 using Xunit;
+using static DAORework.App.Tests.HomeScenario;
 
 namespace DAORework.App.Tests;
 
@@ -126,10 +127,13 @@ public sealed class HomeMomentScreenTests : IDisposable
             window.UpdateLayout();
             Assert.NotNull(Doors(window).Player.Strip);
 
-            window.MouseDown(new Point(60, 200), MouseButton.Left);
-            window.MouseUp(new Point(60, 200), MouseButton.Left);
+            var mods = window.GetVisualDescendants().OfType<TabItem>().ElementAt(1);
+            var under = mods.TranslatePoint(new Point(20, 20), window)!.Value;
+            window.MouseDown(under, MouseButton.Left);
+            window.MouseUp(under, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             Assert.Null(viewModel.Home.Moment.Filling);
+            Assert.Equal(MainWindowViewModel.HomePage, viewModel.SelectedPage); // Not the tab under the doors.
         }
     }
 
@@ -146,6 +150,49 @@ public sealed class HomeMomentScreenTests : IDisposable
         Assert.Equal("Starting your game", viewModel.Home.Card.Title);
         await UntilAsync(() => moment.Card is null);
         Assert.Equal("One thing first", viewModel.Home.Card.Title);
+    }
+
+    [AvaloniaFact]
+    public async Task AnotherWindowInFront_SkipsIt_AndItDoesntComeBack()
+    {
+        _host.Animations.AreOn = true;
+        var (window, viewModel) = await OpenHomeAsync();
+        var moment = viewModel.Home.Moment;
+        (moment.WindowStays, moment.CardStays) = (TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(20));
+        await viewModel.Launch.LaunchCommand.ExecuteAsync(null);
+        Assert.NotNull(moment.Filling);
+
+        FromWindows(window, "Deactivated");
+        Assert.Null(moment.Filling);
+        await UntilAsync(() => moment.Card is null);
+
+        var said = 0;
+        moment.PropertyChanged += (_, _) => said++;
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        Assert.Equal(0, said);
+    }
+
+    /// <summary>Found by the review of #394: the game can start while a change is made, and the doors then stayed until a click.</summary>
+    [AvaloniaFact]
+    public async Task AChangeThatEnds_ClosesTheDoors_AndOneStillRunningIsSaidAfterThem()
+    {
+        _host.Animations.AreOn = true;
+        var (_, viewModel) = await OpenHomeAsync();
+        var moment = viewModel.Home.Moment;
+        (moment.WindowStays, moment.CardStays) = (TimeSpan.FromMilliseconds(20), TimeSpan.Zero);
+        var made = new TaskCompletionSource<bool>();
+        var change = viewModel.Change.RunAsync("A change", _ => made.Task);
+
+        await viewModel.Launch.LaunchCommand.ExecuteAsync(null);
+        await UntilAsync(() => moment.Card?.Kind == HomeHeadlineKind.MakingChanges);
+
+        moment.WindowStays = TimeSpan.FromMinutes(1);
+        _ = moment.StartAsync();
+        Assert.NotNull(moment.Filling);
+        made.SetResult(true);
+        await change;
+        Assert.Null(moment.Filling);
+        Assert.Null(moment.Card);
     }
 
     [AvaloniaTheory]
@@ -191,16 +238,6 @@ public sealed class HomeMomentScreenTests : IDisposable
 
     private static TintedMask Doors(Window window) =>
         window.GetVisualDescendants().OfType<TintedMask>().Single(mask => mask.Name == "Doors");
-
-    private static async Task UntilAsync(Func<bool> so)
-    {
-        for (var tries = 0; !so() && tries < 200; tries++)
-        {
-            await Task.Delay(20, TestContext.Current.CancellationToken);
-        }
-
-        Assert.True(so());
-    }
 
     private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenHomeAsync()
     {

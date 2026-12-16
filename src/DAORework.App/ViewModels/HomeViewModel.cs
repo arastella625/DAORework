@@ -53,12 +53,12 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>Gets <i>Last change</i>, with <i>Undo</i>.</summary>
     public LastChangeViewModel Last { get; } = new();
 
-    /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start or a change is unfinished.</summary>
-    public bool ShowsGuide => Guide.IsShown && Card.Kind != HomeHeadlineKind.NotReady && NextMove?.Kind != NextMoveKind.SettleTheLastChange;
+    /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start, a change is unfinished, or Home says something for a moment.</summary>
+    public bool ShowsGuide => Guide.IsShown && Moment.Card is null && Card.Kind is not (HomeHeadlineKind.NotReady or HomeHeadlineKind.ChangeStopped);
 
     /// <summary>
     /// Gets a value indicating whether the headline's mark may play its clip (ADR-0057): not behind the guide, nor while
-    /// a profile loads, when its library still looks empty and the headline isn't the real one yet.
+    /// a profile loads.
     /// </summary>
     public bool MarkMoves => !ShowsGuide && !_isLoading;
 
@@ -94,7 +94,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public bool HasButton => Card.Button is not null;
 
     /// <summary>Gets a value indicating whether the way to a first game may show: not for a moment, nor while a change is stopped.</summary>
-    public bool ShowsFirstSteps => Moment.Card is null && Card.Kind != HomeHeadlineKind.ChangeStopped;
+    public bool ShowsFirstSteps => !_isLoading && Moment.Card is null && Card.Kind != HomeHeadlineKind.ChangeStopped;
 
     public bool IsChecking => Card.Kind == HomeHeadlineKind.Checking;
 
@@ -129,12 +129,16 @@ public sealed partial class HomeViewModel : ObservableObject
         }
     }
 
-    /// <summary>Starts over for <paramref name="profileName"/>: the game is being checked, or there is nothing to check without a profile.</summary>
+    /// <summary>
+    /// Starts over for <paramref name="profileName"/>: the game is being checked, or there is nothing to check without a profile.
+    /// Until <see cref="ShowLoaded"/>, the tabs still have the last profile's mods, so nothing here speaks of them.
+    /// </summary>
     public void Show(string? profileName)
     {
         _hasProfile = profileName is not null;
         _isLoading = _hasProfile;
-        OnPropertyChanged(nameof(MarkMoves)); // Before the card: what it says next may not be true yet.
+        OnPropertyChanged(nameof(MarkMoves));
+        OnPropertyChanged(nameof(ShowsFirstSteps));
         _check = null;
         Setup?.GameReadsElsewhere = false;
         NextSteps.Clear();
@@ -160,7 +164,6 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _check = null;
         ShowCard();
-        EndLoading();
     }
 
     /// <summary>Ends a check: one that showed no report couldn't run, and the card says so instead of checking for ever.</summary>
@@ -168,14 +171,17 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _check ??= GameCheck.CouldNotRun;
         ShowCard();
-        EndLoading();
     }
 
-    // After the card, so the mark never moves for the headline that was only there while the profile loaded.
-    private void EndLoading()
+    /// <summary>The profile chosen has loaded, so the card and the last change are its own from here on.</summary>
+    public void ShowLoaded()
     {
         _isLoading = false;
+        _check = null; // One that ended meanwhile may be the last profile's.
         OnPropertyChanged(nameof(MarkMoves));
+        OnPropertyChanged(nameof(ShowsFirstSteps));
+        Last.ShowLoaded();
+        ShowCard();
     }
 
     [RelayCommand]
@@ -209,5 +215,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
     // Before the Mods tab is watched, only whether there is a profile is known.
     private void ShowCard() =>
-        Card = Moment.Card ?? HomeHeadlines.For(NextMove?.Move ?? NextMoves.For(new NextMoveFacts(_hasProfile, false, false, 0, 0, 0)), _check, NextMove?.Facts?.On ?? 0);
+        Card = Moment.Card ?? (_isLoading
+            ? HomeHeadlines.Checking
+            : HomeHeadlines.For(NextMove?.Move ?? NextMoves.For(new NextMoveFacts(_hasProfile, false, false, 0, 0, 0)), _check, NextMove?.Facts?.On ?? 0));
 }

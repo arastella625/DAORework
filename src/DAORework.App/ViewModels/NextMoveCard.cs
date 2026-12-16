@@ -80,7 +80,7 @@ public sealed partial class NextMoveCard : ObservableObject
                 await OpenTargetAsync(HomeTarget.GameFolders, cancellationToken);
                 break;
             case NextMoveKind.SettleTheLastChange:
-                await OpenTargetAsync(_mods.Changes.ChangeUnfinished ? HomeTarget.ModsHistory : HomeTarget.FixesHistory, cancellationToken);
+                await OpenTargetAsync(HomeTarget.History, cancellationToken);
                 break;
             case NextMoveKind.TakeOverWhatIsInTheGame:
                 await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);

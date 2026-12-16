@@ -1,16 +1,17 @@
+using System.IO.Abstractions.TestingHelpers;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Threading;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.ViewModels;
-using DAORework.App.Views;
-using DAORework.Core.Common;
 using DAORework.Core.Mods;
 using Xunit;
+using static DAORework.App.Tests.HomeScenario;
 
 namespace DAORework.App.Tests;
 
@@ -21,11 +22,11 @@ namespace DAORework.App.Tests;
 public sealed class LastChangeScreenTests : IDisposable
 {
     private readonly AppTestHost _host = new();
-    private readonly ModsTabScenario _scenario;
+    private readonly HomeScenario _home;
 
     public LastChangeScreenTests()
     {
-        _scenario = new ModsTabScenario(_host);
+        _home = new HomeScenario(_host);
     }
 
     public void Dispose() => _host.Dispose();
@@ -34,7 +35,7 @@ public sealed class LastChangeScreenTests : IDisposable
     public async Task TheLastChange_ShowsItsMod_AndUndoAsksOnHome_ThenSaysSo()
     {
         _host.Animations.AreOn = true;
-        var (window, viewModel) = await OpenHomeAsync();
+        var (window, viewModel) = await _home.OpenAsync();
         var last = viewModel.Home.Last;
 
         Assert.Equal("Turned on Hair Pack", last.Text);
@@ -44,19 +45,19 @@ public sealed class LastChangeScreenTests : IDisposable
         Assert.True(Find<TintedMask>(window, "LastChangeCrest").IsEffectivelyVisible); // It came with no picture.
         Assert.False(Find<TintedMask>(window, "LastChangeDoor").IsEffectivelyVisible);
 
-        Press(window, "UndoLastButton");
+        await PressAsync(window, "UndoLastButton", () => viewModel.ModsTab.Changes.Question is not null);
 
         Assert.Equal(MainWindowViewModel.HomePage, viewModel.SelectedPage); // Asked here, not in History.
         Assert.StartsWith("Undo back to before “Turned on Hair Pack”?", Shown<TextBlock>(window, "QuestionText").Text, StringComparison.Ordinal);
         Assert.Same(Shown<Button>(window, "ConfirmQuestionButton"), window.FocusManager!.GetFocusedElement());
-        Assert.Single(_scenario.DeployedHair()); // Nothing is undone until it's confirmed.
+        Assert.Single(_home.Mods.DeployedHair()); // Nothing is undone until it's confirmed.
         Screenshots.Save(window, "p2.11-08-undo-asked");
 
         await viewModel.ModsTab.Changes.Question!.Confirm.ExecuteAsync(null);
         await viewModel.CheckingGame;
         window.UpdateLayout();
 
-        Assert.Empty(_scenario.DeployedHair());
+        Assert.Empty(_home.Mods.DeployedHair());
         Assert.Null(viewModel.ModsTab.Changes.Question);
         Assert.Equal("Undone: Turned on Hair Pack", last.Text);
         Assert.True(last.IsUndone);
@@ -70,21 +71,21 @@ public sealed class LastChangeScreenTests : IDisposable
         Assert.Contains("put back", Find<TextBlock>(window, "AskedStatus").Text, StringComparison.Ordinal);
         Screenshots.Save(window, "p2.11-08-undone");
 
-        Press(window, "SeeHistoryButton");
+        await PressAsync(window, "SeeHistoryButton");
         Assert.Equal(MainWindowViewModel.HistoryPage, viewModel.SelectedPage);
     }
 
     [AvaloniaFact]
     public async Task Undone_StaysSaid_UntilANewerChange_OrAnotherProfile()
     {
-        var (_, viewModel) = await OpenHomeAsync();
+        var (_, viewModel) = await _home.OpenAsync();
         var last = viewModel.Home.Last;
         await UndoAsync(viewModel);
         Assert.True(last.IsUndone);
         await viewModel.ModsTab.Changes.RefreshAsync(TestContext.Current.CancellationToken); // As any other panel's change has it read again.
         Assert.True(last.IsUndone);
 
-        await _scenario.ActivateHairPackAsync(viewModel);
+        await _home.Mods.ActivateHairPackAsync(viewModel);
 
         Assert.Equal("Turned on Hair Pack", last.Text);
         Assert.False(last.IsUndone);
@@ -100,18 +101,20 @@ public sealed class LastChangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task KeepIt_AndEscape_UndoNothing()
     {
-        var (window, viewModel) = await OpenHomeAsync();
+        var (window, viewModel) = await _home.OpenAsync();
 
-        Press(window, "UndoLastButton");
-        Press(window, "CancelQuestionButton");
+        await PressAsync(window, "UndoLastButton", () => viewModel.ModsTab.Changes.Question is not null);
+        await PressAsync(window, "CancelQuestionButton");
+        Assert.Same(Find<Button>(window, "UndoLastButton"), window.FocusManager!.GetFocusedElement()); // Back where it was.
         Assert.Null(viewModel.ModsTab.Changes.Question);
         Assert.Equal("Nothing was changed.", Find<TextBlock>(window, "AskedStatus").Text);
 
-        Press(window, "UndoLastButton");
+        await PressAsync(window, "UndoLastButton", () => viewModel.ModsTab.Changes.Question is not null);
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Null(viewModel.ModsTab.Changes.Question);
+        Assert.Same(Find<Button>(window, "UndoLastButton"), window.FocusManager!.GetFocusedElement());
         Assert.False(viewModel.Home.Last.IsUndone);
-        Assert.Single(_scenario.DeployedHair());
+        Assert.Single(_home.Mods.DeployedHair());
     }
 
     [AvaloniaTheory]
@@ -119,8 +122,8 @@ public sealed class LastChangeScreenTests : IDisposable
     [InlineData("HeadlineOtherButton", "Put it back")]
     public async Task AChangeThatStopped_HasTwoWaysOut_EachAskedFirst(string button, string words)
     {
-        var (window, viewModel) = await OpenHomeAsync(turnedOn: false);
-        await _scenario.InterruptActivationAsync(viewModel);
+        var (window, viewModel) = await _home.OpenAsync(turnedOn: false);
+        await _home.Mods.InterruptActivationAsync(viewModel);
         window.UpdateLayout();
         var home = viewModel.Home;
 
@@ -132,34 +135,43 @@ public sealed class LastChangeScreenTests : IDisposable
         Assert.False(Find<ItemsControl>(window, "FirstSteps").IsEffectivelyVisible);
         Screenshots.Save(window, "p2.11-08-stopped");
 
-        Press(window, button);
+        await PressAsync(window, button);
 
         Assert.Equal(words, viewModel.ModsTab.Changes.Question?.Button);
         Assert.True(viewModel.ModsTab.Changes.ChangeUnfinished); // Only asked so far.
 
+        home.Moment.CardStays = TimeSpan.FromMinutes(1);
         await viewModel.ModsTab.Changes.Question!.Confirm.ExecuteAsync(null);
         await viewModel.CheckingGame;
 
+        Assert.Equal(button == "HeadlineButton" ? HomeHeadlineKind.Done : null, home.Moment.Card?.Kind);
         Assert.False(viewModel.ModsTab.Changes.ChangeUnfinished);
         Assert.True(home.Last.HasOne);
         Assert.NotEqual(HomeHeadlineKind.ChangeStopped, home.Card.Kind);
-        window.UpdateLayout();
-        Assert.Equal(home.NextMove!.FirstSteps.Count > 0, Find<ItemsControl>(window, "FirstSteps").IsEffectivelyVisible);
-        Assert.Equal(button == "HeadlineButton" ? 1 : 0, _scenario.DeployedHair().Count);
+        Assert.Equal(button == "HeadlineButton" ? 1 : 0, _home.Mods.DeployedHair().Count);
         Assert.Equal(button == "HeadlineOtherButton", home.Last.IsUndone);
     }
 
+    /// <summary>Found by the review of #394: with an older change in the other list, reading the lists again wiped the error away.</summary>
     [AvaloniaFact]
     public async Task AnUndoThatFails_SaysSoOnHome()
     {
-        var (window, viewModel) = await OpenHomeAsync();
-        Press(window, "UndoLastButton");
-        foreach (var backup in _host.FileSystem.AllFiles.Where(file => Path.GetFileName(file) == "manifest.json").ToList())
+        var (window, viewModel) = await _home.OpenAsync();
+        await viewModel.Fixes.Change.ApplyLargeAddressAwareCommand.ExecuteAsync(null);
+        await viewModel.Fixes.Change.ApplyCommand.ExecuteAsync(null);
+        await viewModel.ModsTab.Activation.DeactivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        await viewModel.ModsTab.Activation.ApplyCommand.ExecuteAsync(null);
+        await viewModel.CheckingGame;
+        viewModel.SelectedPage = MainWindowViewModel.HomePage;
+        Assert.Equal("Turned off Hair Pack", viewModel.Home.Last.Text);
+        await PressAsync(window, "UndoLastButton", () => viewModel.ModsTab.Changes.Question is not null);
+        foreach (var backup in _host.FileSystem.AllFiles.Where(file => file.EndsWith("hair_pack.dds", StringComparison.Ordinal)).ToList())
         {
-            _host.FileSystem.File.Delete(backup);
+            _host.FileSystem.File.Delete(backup); // As when it was taken out of the Library meanwhile.
         }
 
         await viewModel.ModsTab.Changes.Question!.Confirm.ExecuteAsync(null);
+        await viewModel.CheckingGame;
         window.UpdateLayout();
 
         Assert.StartsWith("Couldn't undo it", Shown<TextBlock>(window, "AskedStatus").Text, StringComparison.Ordinal);
@@ -168,9 +180,37 @@ public sealed class LastChangeScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task ItsModsOwnPicture_StandsInForTheCrest()
+    {
+        var (window, viewModel) = await _home.OpenAsync();
+        using var picture = new WriteableBitmap(new PixelSize(8, 8), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
+
+        viewModel.Home.Last.Mod!.Picture = picture;
+        window.UpdateLayout();
+
+        Assert.True(Find<Border>(window, "LastChangePicture").IsEffectivelyVisible);
+        Assert.False(Find<TintedMask>(window, "LastChangeCrest").IsEffectivelyVisible);
+        viewModel.Home.Last.Mod.Picture = null;
+    }
+
+    [AvaloniaFact]
+    public async Task Undone_StaysSaid_WithAnOlderChangeLeft()
+    {
+        var (_, viewModel) = await _home.OpenAsync();
+        await _home.Mods.ImportAsync(viewModel, MockUnixSupport.Path(@"C:\Users\Me\Downloads\Red Boots.zip"), ("red_boots.dds", "DDS boots"));
+        await _home.Mods.ActivateAsync(viewModel, "Red Boots");
+
+        await UndoAsync(viewModel);
+        await viewModel.ModsTab.Changes.RefreshAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("Undone: Turned on Red Boots", viewModel.Home.Last.Text);
+        Assert.Single(viewModel.ModsTab.Changes.Backups); // Hair Pack's still stands.
+    }
+
+    [AvaloniaFact]
     public async Task WhileTheGameIsChecked_TheHourglassAndTheBandShow_InTheMarksPlace()
     {
-        var (window, viewModel) = await OpenHomeAsync();
+        var (window, viewModel) = await _home.OpenAsync();
         var (emblem, band) = (Find<KitDrawing>(window, "CheckingEmblem"), Find<ProgressBar>(window, "CheckingProgress"));
         Assert.False(emblem.IsEffectivelyVisible || band.IsEffectivelyVisible);
 
@@ -193,42 +233,5 @@ public sealed class LastChangeScreenTests : IDisposable
         await viewModel.Home.Last.UndoCommand.ExecuteAsync(null);
         await viewModel.ModsTab.Changes.Question!.Confirm.ExecuteAsync(null);
         await viewModel.CheckingGame;
-    }
-
-    private static T Find<T>(Window window, string name)
-        where T : Control =>
-        window.GetVisualDescendants().OfType<T>().Single(control => control.Name == name);
-
-    // The window has a sheet each for mods and fixes, and only the one that asks shows.
-    private static T Shown<T>(Window window, string name)
-        where T : Control =>
-        window.GetVisualDescendants().OfType<T>().Single(control => control.Name == name && control.IsEffectivelyVisible);
-
-    private static void Press(Window window, string name)
-    {
-        window.UpdateLayout();
-        Shown<Button>(window, name).Focus();
-        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
-
-    private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenHomeAsync(bool turnedOn = true)
-    {
-        _host.SeedRealisticInstall();
-        _host.FileSystem.Directory.Delete(GamePaths.OverrideDirectory(_scenario.DocumentsDirectory), recursive: true); // Nothing to take over first.
-        var (window, viewModel) = await _scenario.OpenAsync(seedInstall: false);
-        await _scenario.ImportHairPackAsync(viewModel);
-        if (turnedOn)
-        {
-            await _scenario.ActivateHairPackAsync(viewModel);
-        }
-
-        await viewModel.CheckingGame;
-        await viewModel.Home.Guide.SkipCommand.ExecuteAsync(null);
-        viewModel.SelectedPage = MainWindowViewModel.HomePage;
-        window.UpdateLayout();
-        return (window, viewModel);
     }
 }

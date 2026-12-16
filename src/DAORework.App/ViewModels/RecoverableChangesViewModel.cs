@@ -97,7 +97,8 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
         }
     }
 
-    [RelayCommand]
+    // Concurrent, so the button that asked keeps the keyboard's focus and the sheet can give it back.
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private Task RollBackToAsync(BackupRow backup, CancellationToken cancellationToken) =>
         GuardAsync(
             async token =>

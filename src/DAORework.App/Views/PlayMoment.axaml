@@ -16,7 +16,7 @@
         </Animation>
       </Style.Animations>
     </Style>
-    <Style Selector="controls|Daylight">
+    <Style Selector="Border#Daylight">
       <Style.Animations>
         <Animation Duration="0:0:1.9" Easing="CubicEaseOut" FillMode="Both">
           <KeyFrame Cue="0%">
@@ -41,7 +41,8 @@
   <Panel Name="Moment" Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
     <!-- A canvas, so the light may be larger than the window. Its middle is the doors' middle. -->
     <Canvas HorizontalAlignment="Center" VerticalAlignment="Top" Width="0" Height="0">
-      <controls:Daylight Width="1100" Height="1100" Canvas.Left="-550" Canvas.Top="-366" Brush="{DynamicResource HeadingBrush}" />
+      <Border Name="Daylight" Width="1100" Height="1100" Canvas.Left="-550" Canvas.Top="-366" Background="{DynamicResource HeadingBrush}"
+              OpacityMask="{StaticResource DaylightFade}" />
     </Canvas>
     <StackPanel Margin="20,96,20,0" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Top">
       <controls:TintedMask Name="Doors" Moves="True" Width="176" Height="176" Size="{x:Static views:HeadlineMarks.DoorsSize}"

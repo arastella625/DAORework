@@ -10,6 +10,7 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed partial class HomeMomentViewModel : ObservableObject
 {
+    private ChangeInProgress? _change;
     private int _shown;
 
     /// <summary>Gets or sets how long the card says that a change is in, or that the game is starting.</summary>
@@ -33,6 +34,7 @@ public sealed partial class HomeMomentViewModel : ObservableObject
     public void Watch(ChangeInProgress change)
     {
         ArgumentNullException.ThrowIfNull(change);
+        _change = change;
         change.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(ChangeInProgress.IsRunning))
@@ -58,30 +60,23 @@ public sealed partial class HomeMomentViewModel : ObservableObject
     /// <summary>The game has started: the doors swing open over the whole window, or the card says so at once.</summary>
     public async Task StartAsync()
     {
-        Show(HomeMoments.Starting);
+        var shown = Show(HomeMoments.Starting);
         if (MayFillTheWindow?.Invoke() == true)
         {
-            var shown = _shown;
             Filling = HomeMoments.Starting;
             await Task.Delay(WindowStays);
             if (shown != _shown)
             {
-                return; // Skipped, or the game was started again.
+                return; // Skipped, started again, or a change has more to say.
             }
         }
 
-        await EndFillingAsync();
+        await ShowForAWhileAsync(HomeMoments.Starting);
     }
 
     /// <summary>A click or any key: on to the card.</summary>
     [RelayCommand]
-    private Task SkipAsync() => Filling is null ? Task.CompletedTask : EndFillingAsync();
-
-    private Task EndFillingAsync()
-    {
-        Filling = null;
-        return ShowForAWhileAsync(HomeMoments.Starting);
-    }
+    private Task SkipAsync() => Filling is null ? Task.CompletedTask : ShowForAWhileAsync(HomeMoments.Starting);
 
     private async Task ShowForAWhileAsync(HomeHeadline card)
     {
@@ -89,13 +84,14 @@ public sealed partial class HomeMomentViewModel : ObservableObject
         await Task.Delay(CardStays);
         if (shown == _shown)
         {
-            Card = null;
+            Card = _change is { IsRunning: true } ? HomeMoments.MakingChanges : null; // The game can start in the middle of one.
         }
     }
 
     private int Show(HomeHeadline? card)
     {
         Card = card;
+        Filling = null;
         return ++_shown;
     }
 }
