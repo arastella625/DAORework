@@ -10,7 +10,6 @@ using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
-using DAORework.App.Views;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -56,116 +55,6 @@ public sealed class ShellScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task NewProfile_PickedFromTheMenu_AsksForANameInTheMiddle_AndMakesIt()
-    {
-        var (window, viewModel) = await _scenario.OpenAsync();
-        var menu = PickNew(window, byMouse: true);
-
-        Assert.True(viewModel.Profiles.IsNaming);
-        Assert.Equal("Default", viewModel.Profiles.SelectedProfile);
-        Assert.Equal(("Default", "Default"), (menu.SelectedItem?.ToString(), menu.SelectionBoxItem?.ToString())); // Chosen, and shown.
-        var card = Sheet(window).GetVisualDescendants().OfType<Card>().Single();
-        Assert.Equal(window.Bounds.Width / 2, Right(card, window) - (card.Bounds.Width / 2), 1.0);
-        Assert.Equal("NewProfileName", (window.FocusManager?.GetFocusedElement() as TextBox)?.Name);
-        Screenshots.Save(window, "p2.11-07-new-profile");
-
-        window.KeyTextInput("Second run");
-        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        await (viewModel.Profiles.CreateProfileCommand.ExecutionTask ?? Task.CompletedTask);
-        Settle(window);
-
-        Assert.False(viewModel.Profiles.IsNaming);
-        Assert.Equal("Second run", menu.SelectedItem?.ToString());
-        Assert.Equal(["Default", "Second run", "New profile…"], menu.Items.Select(entry => entry?.ToString()));
-        Assert.Same(menu, window.FocusManager?.GetFocusedElement());
-    }
-
-    [AvaloniaFact]
-    public async Task TheSheet_KeepsTheKeyboardInside_UntilEscape()
-    {
-        var (window, viewModel) = await _scenario.OpenAsync();
-        var menu = PickNew(window);
-        var sheet = Sheet(window);
-        Assert.Equal(("Default", "Default"), (menu.SelectedItem?.ToString(), menu.SelectionBoxItem?.ToString())); // Chosen, and shown.
-        var visited = new List<string?>();
-        for (var press = 0; press < 5; press++)
-        {
-            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
-            var focused = Assert.IsAssignableFrom<Control>(window.FocusManager?.GetFocusedElement());
-            Assert.True(sheet.IsVisualAncestorOf(focused), $"Tab left the sheet for {focused}.");
-            visited.Add(focused.Name);
-        }
-
-        Assert.Equal(["CreateProfileButton", "CancelNewProfileButton", "NewProfileName", "CreateProfileButton", "CancelNewProfileButton"], visited);
-        window.MouseDown(new(40, 300), MouseButton.Left); // On the veil: nothing under it is pressed, and Escape still works.
-        window.MouseUp(new(40, 300), MouseButton.Left);
-
-        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-        Settle(window);
-
-        Assert.False(viewModel.Profiles.IsNaming);
-        Assert.Equal(["Default"], viewModel.Profiles.Profiles);
-        Assert.Same(menu, window.FocusManager?.GetFocusedElement());
-    }
-
-    [AvaloniaFact]
-    public async Task ReachedWithTheMenuClosed_NewProfileDoesNothing()
-    {
-        var (window, viewModel) = await _scenario.OpenAsync();
-        var menu = Named<ComboBox>(window, "ProfileSelector");
-        menu.Focus();
-
-        window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
-        Settle(window);
-
-        Assert.False(viewModel.Profiles.IsNaming);
-        Assert.Equal(("Default", "Default"), (menu.SelectedItem?.ToString(), menu.SelectionBoxItem?.ToString())); // Chosen, and shown.
-        Assert.Equal("Default", viewModel.Profiles.SelectedProfile);
-    }
-
-    [AvaloniaFact]
-    public async Task WithNoProfile_TheHeaderHasAButtonForOne()
-    {
-        var viewModel = _host.Resolve<MainWindowViewModel>();
-        var window = new MainWindow { DataContext = viewModel };
-        window.Show();
-        Assert.False(Named<Button>(window, "FirstProfileButton").IsVisible); // Not before the list has been read.
-        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
-        Settle(window);
-
-        var first = Named<Button>(window, "FirstProfileButton");
-        Assert.True(first.IsVisible);
-        Assert.False(Named<ComboBox>(window, "ProfileSelector").IsVisible);
-        Screenshots.Save(window, "p2.11-07-no-profile");
-        first.Command!.Execute(null);
-        viewModel.Profiles.NewProfileName = "Mine";
-        await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
-        Settle(window);
-
-        Assert.False(first.IsVisible);
-        Assert.Equal("Mine", Named<ComboBox>(window, "ProfileSelector").SelectedItem?.ToString());
-    }
-
-    [AvaloniaFact]
-    public async Task ABadName_IsSaidOnTheSheet_AndNotBehindIt()
-    {
-        var (window, viewModel) = await _scenario.OpenAsync();
-        PickNew(window);
-
-        viewModel.Profiles.NewProfileName = "default "; // Taken: the same file on disk.
-        await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
-        Settle(window);
-
-        Assert.True(viewModel.Profiles.IsNaming);
-        Assert.Equal("You already have a profile called Default. Give this one another name.", Named<TextBlock>(window, "NewProfileStatus").Text);
-        Assert.False(Named<TextBlock>(window, "ProfilesStatus").IsVisible);
-        Screenshots.Save(window, "p2.11-07-name-taken");
-
-        viewModel.Profiles.CancelNewProfileCommand.Execute(null);
-        Assert.False(viewModel.Profiles.IsError);
-    }
-
-    [AvaloniaFact]
     public async Task TheChangeBanner_IsUnderTheTabs_TheOpenOneStillTold()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
@@ -181,6 +70,9 @@ public sealed class ShellScreenTests : IDisposable
         Assert.Equal((0d, window.Bounds.Width), (top.X, banner.Bounds.Width));
         Assert.Equal("Turn on 77 mods", ControlAutomationPeer.CreatePeerForElement(Named<ProgressBar>(window, "ChangeProgress")).GetName());
         Assert.NotEqual(ColorOf(tabs[0]), ColorOf(tabs.Single(tab => tab.IsSelected)));
+        Assert.Contains(banner.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == viewModel.Change.Detail);
+        Assert.All(["LaunchButton", "OpenHistoryButton"], name => Assert.False(Named<Button>(window, name).IsEffectivelyEnabled, name));
+        Assert.False(Named<ComboBox>(window, "ProfileSelector").IsEffectivelyEnabled);
         Screenshots.Save(window, "p2.11-07-change");
 
         finish.SetResult(1);
@@ -194,6 +86,7 @@ public sealed class ShellScreenTests : IDisposable
         await viewModel.CheckingGame; // The footer says that instead, meanwhile.
         Settle(window);
         var link = Named<Button>(window, "OpenHistoryButton");
+        Assert.NotEmpty(Assert.IsType<TextBlock>(link.Content).TextDecorations!); // Told apart by more than its colour.
         var at = link.TranslatePoint(new Point(link.Bounds.Width / 2, link.Bounds.Height / 2), window)!.Value;
         Assert.True(link.Bounds is { Width: >= 24, Height: >= 24 });
 
@@ -201,6 +94,34 @@ public sealed class ShellScreenTests : IDisposable
         window.MouseUp(at, MouseButton.Left);
 
         Assert.Equal(MainWindowViewModel.HistoryPage, viewModel.SelectedPage);
+    }
+
+    [AvaloniaFact]
+    public async Task Tab_GoesDownTheWindow_TheFooterLast()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await viewModel.CheckingGame;
+        Settle(window);
+        Named<Button>(window, "OpenHistoryButton").Focus();
+        var visited = new List<object?>();
+        for (var press = 0; press < 3; press++)
+        {
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            var focused = window.FocusManager?.GetFocusedElement();
+            visited.Add(focused is TabItem tab ? tab.Header : (focused as Control)?.Name);
+        }
+
+        Assert.Equal(["ProfileSelector", "LaunchButton", "Mods"], visited);
+    }
+
+    [AvaloniaFact]
+    public async Task Play_SaysHowItWent_UnderTheRow()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        viewModel.Launch.StatusMessage = "Steam was asked to start the game.";
+        Settle(window);
+
+        Assert.True(Named<TextBlock>(window, "LaunchStatus").IsEffectivelyVisible);
     }
 
     [AvaloniaFact]
@@ -213,7 +134,7 @@ public sealed class ShellScreenTests : IDisposable
     }
 
     // Opens the menu and chooses its last line.
-    private static ComboBox PickNew(Window window, bool byMouse = false)
+    internal static ComboBox PickNew(Window window, bool byMouse = false)
     {
         var menu = Named<ComboBox>(window, "ProfileSelector");
         menu.Focus();
@@ -238,19 +159,19 @@ public sealed class ShellScreenTests : IDisposable
         return menu;
     }
 
-    private static void Settle(Window window)
+    internal static void Settle(Window window)
     {
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
     }
 
-    private static AskSheet Sheet(Window window) => window.GetVisualDescendants().OfType<AskSheet>().Single();
+    internal static AskSheet Sheet(Window window) => window.GetVisualDescendants().OfType<AskSheet>().Single();
 
     private static Color ColorOf(TabItem tab) => ((ISolidColorBrush)tab.GetVisualDescendants().OfType<TextBlock>().Single().Foreground!).Color;
 
-    private static double Right(Control control, Window window) => control.TranslatePoint(new Point(control.Bounds.Width, 0), window)!.Value.X;
+    internal static double Right(Control control, Window window) => control.TranslatePoint(new Point(control.Bounds.Width, 0), window)!.Value.X;
 
-    private static T Named<T>(Window window, string name)
+    internal static T Named<T>(Window window, string name)
         where T : Control => window.GetVisualDescendants().OfType<T>().Single(control => control.Name == name);
 }

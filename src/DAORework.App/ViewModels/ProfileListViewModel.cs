@@ -24,9 +24,6 @@ public sealed partial class ProfileListViewModel : PageViewModel
 
     public event EventHandler<string?>? SelectionChanged;
 
-    /// <summary>Gets or sets what runs once the first profile has been created and selected: the first-run flow (P2.5-07).</summary>
-    public Func<CancellationToken, Task>? AfterFirstProfileAsync { get; set; }
-
     public ObservableCollection<string> Profiles { get; } = [];
 
     /// <summary>Gets the header's menu: each profile, then <i>New profile…</i>.</summary>
@@ -108,15 +105,7 @@ public sealed partial class ProfileListViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                // Creating it again would start that one over, and lose the folders chosen for it.
-                if (Profiles.FirstOrDefault(name => string.Equals(name, NewProfileName.Trim(), StringComparison.OrdinalIgnoreCase)) is { } taken)
-                {
-                    ReportFailure($"You already have a profile called {taken}. Give this one another name.");
-                    return;
-                }
-
-                var first = Profiles.Count == 0;
-                var request = new CreateProfileRequest(NewProfileName); // Read here, on the window's thread.
+                var request = new CreateProfileRequest(NewProfileName, KeepsExisting: true); // Read here, on the window's thread.
                 var result = await Task.Run(() => _createProfile.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var profile, out var error))
                 {
@@ -129,10 +118,6 @@ public sealed partial class ProfileListViewModel : PageViewModel
                 SelectedProfile = profile.Name;
                 IsNaming = false;
                 ReportSuccess($"Created profile '{profile.Name}'.");
-                if (first && AfterFirstProfileAsync is not null)
-                {
-                    await AfterFirstProfileAsync(token);
-                }
             },
             cancellationToken);
 
@@ -143,15 +128,13 @@ public sealed partial class ProfileListViewModel : PageViewModel
         {
             NewProfile();
         }
-
-        _asksForNew = false;
     }
 
     // Once the pick is over: put back during it, the menu goes on showing New profile… though the old profile is chosen.
     private async Task ChooseAgainAsync()
     {
         await Task.Yield();
-        _isOnNew = false;
+        (_isOnNew, _asksForNew) = (false, false);
         OnPropertyChanged(nameof(SelectedEntry));
     }
 
@@ -170,6 +153,5 @@ public sealed partial class ProfileListViewModel : PageViewModel
         HasNone = Profiles.Count == 0;
         OnPropertyChanged(nameof(Menu));
         SelectedProfile = Profiles.Contains(selected ?? string.Empty) ? selected : null;
-        OnPropertyChanged(nameof(SelectedEntry)); // The menu let go of it when it was filled again.
     }
 }

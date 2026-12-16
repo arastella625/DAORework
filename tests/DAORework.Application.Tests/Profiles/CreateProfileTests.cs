@@ -90,4 +90,20 @@ public sealed class CreateProfileTests
         Assert.Equal(GamePaths.GameExecutable(install), profile.GameExecutablePath);
         Assert.Equal(GamePaths.LauncherExecutable(install), profile.LauncherExecutablePath);
     }
+
+    [Fact]
+    public async Task ExecuteAsync_NameTaken_KeepsTheOneThereIsWhenAsked_AndReplacesItOtherwise()
+    {
+        await CreateUseCase().ExecuteAsync(new CreateProfileRequest("Default"));
+        var there = _repository.Profiles["Default"];
+
+        var kept = await CreateUseCase().ExecuteAsync(new CreateProfileRequest(" default", KeepsExisting: true));
+        Assert.Equal(DiagnosticCodes.ProfileNameTaken, kept.Error!.Code);
+        Assert.Equal("You already have a profile called Default.", kept.Error.Message);
+        Assert.Same(there, _repository.Profiles["Default"]);
+
+        Assert.True((await CreateUseCase().ExecuteAsync(new CreateProfileRequest("Default"))).IsSuccess); // As init does.
+        Assert.NotSame(there, _repository.Profiles["Default"]);
+        Assert.True((await CreateUseCase().ExecuteAsync(new CreateProfileRequest("Second", KeepsExisting: true))).IsSuccess);
+    }
 }

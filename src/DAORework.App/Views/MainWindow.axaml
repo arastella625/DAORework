@@ -17,26 +17,9 @@
     </MultiBinding>
   </controls:Motion.IsOn>
   <Panel>
-    <DockPanel>
-      <views:HeaderBar DockPanel.Dock="Top" />
-      <!-- Said once here instead of on every panel (docs/VOICE.md rule 3). -->
-      <Border DockPanel.Dock="Bottom" Padding="16,8" Background="{DynamicResource SurfaceBrush}"
-              BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-        <Panel>
-          <StackPanel Name="UndoPromise" Orientation="Horizontal" IsVisible="{Binding !ModsTab.Working.IsWorking}" IsEnabled="{Binding !Change.IsRunning}">
-            <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Every change to your game can be undone in" />
-            <Button Name="OpenHistoryButton" Classes="link" AutomationProperties.Name="History" Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsHistory}">
-              <TextBlock Text="History" TextDecorations="Underline" />
-            </Button>
-          </StackPanel>
-          <!-- A wait looks like nothing happening unless something says otherwise (P2.6-45). -->
-          <StackPanel Name="WorkingNow" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ModsTab.Working.IsWorking}">
-            <ProgressBar IsIndeterminate="True" Width="90" MinWidth="90" VerticalAlignment="Center" />
-            <TextBlock Name="WorkingText" Text="{Binding ModsTab.Working.Text}" />
-          </StackPanel>
-        </Panel>
-      </Border>
-      <controls:Backdrop>
+    <Grid RowDefinitions="Auto,*,Auto">
+      <views:HeaderBar />
+      <controls:Backdrop Grid.Row="1">
         <TabControl Name="Pages" Margin="8" SelectedIndex="{Binding SelectedPage}" IsEnabled="{Binding !Change.IsRunning}">
           <!-- Fluent's own, with the change banner between the tabs and the page (ADR-0066, MOCK-PASSES M1). -->
           <TabControl.Template>
@@ -57,8 +40,7 @@
                 </Border>
                 <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}"
                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                  Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
               </DockPanel>
             </ControlTemplate>
           </TabControl.Template>
@@ -128,7 +110,24 @@
           </TabItem>
         </TabControl>
       </controls:Backdrop>
-    </DockPanel>
+      <!-- Said once here instead of on every panel (docs/VOICE.md rule 3). -->
+      <Border Grid.Row="2" Padding="16,8" Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
+        <Panel>
+          <StackPanel Name="UndoPromise" Orientation="Horizontal" IsVisible="{Binding !ModsTab.Working.IsWorking}" IsEnabled="{Binding !Change.IsRunning}">
+            <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Every change to your game can be undone in" />
+            <Button Name="OpenHistoryButton" Classes="link" AutomationProperties.Name="History" Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsHistory}">
+              <TextBlock Text="History" TextDecorations="Underline" />
+            </Button>
+          </StackPanel>
+          <!-- A wait looks like nothing happening unless something says otherwise (P2.6-45). -->
+          <StackPanel Name="WorkingNow" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ModsTab.Working.IsWorking}">
+            <ProgressBar IsIndeterminate="True" Width="90" MinWidth="90" VerticalAlignment="Center" />
+            <TextBlock Name="WorkingText" Text="{Binding ModsTab.Working.Text}" />
+          </StackPanel>
+        </Panel>
+      </Border>
+    </Grid>
     <!-- Over the whole window, as nothing under it can be used until it's answered (ADR-0066 §4). -->
     <views:NewProfileSheet DataContext="{Binding Profiles}" />
   </Panel>

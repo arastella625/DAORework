@@ -19,9 +19,7 @@
       <!-- The status lines live outside the row: inside it, a long message widens it and pushes Play off-screen. There is room
            for one under the row, so nothing moves as it comes and goes. -->
       <StackPanel Margin="20,26,20,10" Spacing="4" VerticalAlignment="Top">
-        <DockPanel IsEnabled="{Binding !Change.IsRunning}">
-          <Button DockPanel.Dock="Right" Name="LaunchButton" Content="Play" Classes="accent" FontSize="16" Padding="22,9" VerticalAlignment="Center"
-                  Command="{Binding Launch.LaunchCommand}" />
+        <DockPanel LastChildFill="False" IsEnabled="{Binding !Change.IsRunning}">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <PathIcon Data="{StaticResource EmblemFeather}" Width="30" Height="30" Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
             <TextBlock Name="ProfileLabel" Text="Profile" VerticalAlignment="Center" />
@@ -31,6 +29,8 @@
             <!-- With no profile there is nothing to choose from, so the menu's one entry is here by itself. -->
             <Button Name="FirstProfileButton" Content="New profile…" VerticalAlignment="Center" Command="{Binding Profiles.NewProfileCommand}" IsVisible="{Binding Profiles.HasNone}" />
           </StackPanel>
+          <Button DockPanel.Dock="Right" Name="LaunchButton" Content="Play" Classes="accent" FontSize="16" Padding="22,9" VerticalAlignment="Center"
+                  Command="{Binding Launch.LaunchCommand}" />
         </DockPanel>
         <TextBlock Name="ProfilesStatus" Classes="Status" Classes.Error="{Binding Profiles.IsError}" Text="{Binding Profiles.StatusMessage}">
           <TextBlock.IsVisible>

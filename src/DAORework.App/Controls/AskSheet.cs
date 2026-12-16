@@ -44,8 +44,11 @@ public sealed class AskSheet : ContentControl
             Dispatcher.UIThread.Post(
                 () =>
                 {
-                    _opener = window.FocusManager?.GetFocusedElement();
-                    FocusFirst();
+                    if (IsVisible)
+                    {
+                        _opener ??= window.FocusManager?.GetFocusedElement();
+                        FocusFirst();
+                    }
                 },
                 DispatcherPriority.Loaded);
         }
@@ -53,6 +56,18 @@ public sealed class AskSheet : ContentControl
         {
             _opener?.Focus();
             _opener = null;
+        }
+    }
+
+    // Create, pressed, can't be pressed again while it works, and what's disabled loses the focus to nothing: the next Tab
+    // would go under the sheet, and Escape nowhere.
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnLostFocus(e);
+        if (IsVisible && e.Source is InputElement { IsEffectivelyEnabled: false })
+        {
+            Dispatcher.UIThread.Post(FocusFirst, DispatcherPriority.Loaded);
         }
     }
 
