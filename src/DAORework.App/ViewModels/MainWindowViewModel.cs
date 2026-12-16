@@ -41,12 +41,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Profiles.SelectionChanged += (_, name) => _selecting = SelectProfileAsync(name);
         Settings.Looks.ListChanged += (_, _) => _ = Pages.Profile.Look.RefreshAsync(); // The Profile page offers the looks made in Settings.
 
-        // The first-run flow (P2.5-07): selecting the first profile checks it, and the check ends in next steps.
-        Profiles.AfterFirstProfileAsync = async _ =>
-        {
-            await _selecting;
-            await CheckingGame;
-        };
         Diagnostics.AfterReportAsync = Home.ShowReportAsync;
         NextSteps.TakeStepAsync = TakeStepAsync;
         Home.Watch(ModsTab, Fixes);

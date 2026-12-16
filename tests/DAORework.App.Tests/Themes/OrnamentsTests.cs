@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using DAORework.App.Themes;
 using DAORework.App.Views;
 using SkiaSharp;
@@ -48,7 +49,8 @@ public sealed partial class OrnamentsTests
         }
     }
 
-    [Fact]
+    // On the window's thread, as a scene's colors are Avalonia's: made on another, they take the thread from the next test (#336).
+    [AvaloniaFact]
     public void TheManifest_IsExactlyWhatTheViewsDraw_ShadedAndBare()
     {
         var headlines = HeadlineMarks.All.Values.Select(mark => (mark.Mark, HeadlineMarks.Size));

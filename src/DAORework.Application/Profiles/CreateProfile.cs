@@ -1,11 +1,12 @@
 using DAORework.Application.Documents;
 using DAORework.Application.Installations;
 using DAORework.Core.Common;
+using DAORework.Core.Diagnostics;
 using DAORework.Core.Profiles;
 
 namespace DAORework.Application.Profiles;
 
-/// <summary>Creates (or replaces) a profile, pre-filled from the best detected install and the recommended documents folder.</summary>
+/// <summary>Creates a profile, or replaces it unless asked to keep the one there is, pre-filled from the best detected install and the recommended documents folder.</summary>
 public sealed class CreateProfile
 {
     private readonly IProfileRepository _profiles;
@@ -26,6 +27,13 @@ public sealed class CreateProfile
         if (!ProfileName.Create(request.Name).TryGetValue(out var name, out var nameError))
         {
             return Result.Failure<RuntimeProfile>(nameError);
+        }
+
+        // Asked of the disk and not of a list read earlier, as the command line may have made one since. Windows' file names ignore case.
+        if (request.KeepsExisting
+            && (await _profiles.ListNamesAsync(cancellationToken)).FirstOrDefault(existing => string.Equals(existing, name.Value, StringComparison.OrdinalIgnoreCase)) is { } taken)
+        {
+            return Result.Failure<RuntimeProfile>(new Error(DiagnosticCodes.ProfileNameTaken, $"You already have a profile called {taken}.", "Give this one another name."));
         }
 
         var installations = (await _detectInstallations.ExecuteAsync(new DetectInstallationsRequest(), cancellationToken)).Value;

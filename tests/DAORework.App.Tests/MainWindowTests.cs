@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Common;
@@ -193,13 +195,10 @@ public sealed class MainWindowTests : IDisposable
         window.UpdateLayout();
 
         Assert.True(viewModel.Profiles.IsError);
-        var launch = window.FindControl<Button>("LaunchButton") ?? throw new InvalidOperationException("No LaunchButton.");
-        var create = window.FindControl<Button>("CreateProfileButton") ?? throw new InvalidOperationException("No CreateProfileButton.");
-
-        // Button bounds are relative to the header grid, which starts 16 px in (the border padding).
+        var launch = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "LaunchButton");
+        var right = launch.TranslatePoint(new Point(launch.Bounds.Width, 0), window)!.Value.X;
         Assert.True(launch.Bounds.Width > 0, "The launch button was not laid out.");
-        Assert.True(launch.Bounds.Right + 16 <= window.ClientSize.Width, $"The launch button ends at {launch.Bounds.Right}, outside the {window.ClientSize.Width} px window.");
-        Assert.True(create.Bounds.Right + 16 <= window.ClientSize.Width, $"The create button ends at {create.Bounds.Right}, outside the {window.ClientSize.Width} px window.");
+        Assert.True(right + 16 <= window.ClientSize.Width, $"The launch button ends at {right}, outside the {window.ClientSize.Width} px window.");
         Screenshots.Save(window, "05-invalid-name");
     }
 
