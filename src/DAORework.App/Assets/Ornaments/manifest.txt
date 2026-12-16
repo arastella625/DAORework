@@ -80,3 +80,23 @@ switch-knob-gilt@18
 switch-knob-iron@18
 tab-gilt-knot@8
 tab-gilt-rule@8
+
+# The emblems (ADR-0067 §9): 20 in a tab, 32 beside its page's title. lines.txt has each of these and of the icons as lines,
+# which Korcari draws instead.
+emblem-home@20
+emblem-mods@20
+emblem-fixes@20
+emblem-fixes@32
+emblem-saves@20
+emblem-saves@32
+emblem-history@20
+emblem-history@32
+emblem-settings@20
+emblem-settings@32
+
+# The small icons (ADR-0067 §9). The rest come in with the pages that show them.
+icon-error@16
+icon-info@16
+icon-lock@16
+icon-ok@16
+icon-warning@16

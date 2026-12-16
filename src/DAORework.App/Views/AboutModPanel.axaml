@@ -58,11 +58,11 @@
           <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Library.About.Mod.IsInGame, FallbackValue=False}"
                      Text="Already in your game. Turning it on takes that copy over, so there's no second one." />
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Library.About.Mod.Warning, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-            <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+            <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Library.About.Mod.Warning, FallbackValue={x:Null}}" TextWrapping="Wrap" />
           </Grid>
           <Grid Name="AboutQuests" ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Library.About.Mod.CouldBreakQuests, FallbackValue=False}">
-            <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+            <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Classes="Warning" TextWrapping="Wrap"
                        Text="Could break quests: it shares a script, table or conversation with another mod. Where mods overlap says which, and what to do." />
           </Grid>

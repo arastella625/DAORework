@@ -23,7 +23,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="mods:FirstStep">
               <StackPanel Orientation="Horizontal" Spacing="5">
-                <PathIcon Classes="Ok" Width="12" Height="12" Data="{StaticResource IconOk}" IsVisible="{Binding IsDone}" />
+                <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" IsVisible="{Binding IsDone}" />
                 <TextBlock Classes="Secondary" Text="{Binding Name}" />
               </StackPanel>
             </DataTemplate>

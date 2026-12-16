@@ -162,6 +162,11 @@ states, what the tabs and icons look like, or what happens to the Kenney pack.
   the display scale. *Korcari* draws the same drawings as lines: the export gains writing them as path data from
   the lists in `rig_emblems.py`, so the lines and the masks can't drift apart. A headless test held to 31c's bar
   (§10).
+  - As built (2026-12-15): one control, `KitDrawing`, in the colour of the words it stands with. The drawing's soft
+    edges cover twice, as if laid down twice over: 31c's page drew them so, by the way a browser blends inside a group,
+    and drawn once the warning kept only 79% of its lines at 100%, under the bar of 90%. `export_lines.py` writes the
+    lines as `lines.txt`, and `copy_to_app.py` copies the App's share. Shield, move and minus are let go until something
+    in the window shows them.
 - Art: `materials.blend`'s *Smith's iron* gains *Dents follow the Coordinates*, which moves its dents and its fine
   grain (0 keeps every piece as before; the kit's repeating iron sets 1). `frames.blend` (its frames, controls,
   emblems and icons, built by `rig_frames.py`, `rig_controls.py` and `rig_emblems.py`), `export_frames.py` and

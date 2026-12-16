@@ -32,6 +32,20 @@ public sealed class SixTabsScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task EachTab_HasItsOwnEmblem_AndAllSixFitOneRow_AtTheWindowsSmallest()
+    {
+        var (window, _) = await _scenario.OpenAsync();
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        window.UpdateLayout();
+
+        var tabs = window.FindControl<TabControl>("Pages")!.Items.OfType<TabItem>().ToList();
+        Assert.All(tabs, tab => Assert.Equal($"emblem-{((string)tab.Header!).ToLowerInvariant()}@20", tab.Icon));
+        Assert.Single(tabs.Select(tab => tab.Bounds.Y).Distinct());
+        Assert.True(tabs[^1].Bounds.Right <= window.MinWidth - 16, $"The tabs end at {tabs[^1].Bounds.Right:0}.");
+        Screenshots.Save(window, "p2.11-06-smallest");
+    }
+
+    [AvaloniaFact]
     public async Task History_ShowsTheModsChanges_WithUndo()
     {
         var (window, viewModel) = await _scenario.OpenAsync();

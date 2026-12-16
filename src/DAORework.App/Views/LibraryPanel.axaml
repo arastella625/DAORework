@@ -101,7 +101,7 @@
                     </StackPanel>
                   </Button>
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+                    <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
                     <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding Warning}" TextWrapping="Wrap" />
                   </Grid>
                 </StackPanel>

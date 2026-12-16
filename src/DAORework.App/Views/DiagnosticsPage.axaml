@@ -33,9 +33,9 @@
                     Classes.Error="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}">
               <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="2">
                 <StackPanel Grid.RowSpan="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                  <PathIcon Classes="Info" Data="{StaticResource IconInfo}" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}" />
-                  <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}" />
-                  <PathIcon Classes="Error" Data="{StaticResource IconError}" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}" />
+                  <controls:KitDrawing Classes="Info" Mask="icon-info@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}" />
+                  <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}" />
+                  <controls:KitDrawing Classes="Error" Mask="icon-error@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}" />
                   <TextBlock FontWeight="SemiBold" Text="{Binding Severity}"
                              Classes.Info="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}"
                              Classes.Warning="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}"

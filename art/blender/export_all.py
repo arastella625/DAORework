@@ -28,7 +28,8 @@ Pass 25's moments: the Shield's door marks (applying, applied, play) are marks l
 applying also has an -undo clip (<piece>@<size>-undo.png), checked like an -arrive clip. The Hall (the setup hall's
 lanterns) is drawn twice as wide as it is tall, so its masks are too; its size is its height.
 Pass 27's pictures for empty places (Places) are written as place-<name>@120.png and @2x, shaded against the plain
-shield, no -small or -bare. Backdrops, the crest kit, frames and other pictures: the export_*.py files beside this.
+shield, no -small or -bare. Backdrops, the crest kit, frames, other pictures and the emblems'
+lines: the export_*.py files beside this.
 A still with a part rendered black stops the export (more than 0.1% of its solid pixels: a crevice is black, a whole
 nail isn't). A clip's frames may be dark; the one that rests on the still is checked through the still.
 """
@@ -284,7 +285,7 @@ def export_everything():
 
 
 def beside(name, *helpers):
-    """Runs export() in a module beside this file (the backdrops, crest kit, frames, pictures) with these helpers."""
+    """Runs export() in a module beside this file (backdrops, crest kit, frames, pictures, lines) with these helpers."""
     module, path = {"__name__": name}, os.path.join(HERE, f"{name}.py")
     exec(compile(open(path, encoding="utf-8").read(), path, "exec"), module)  # noqa: S102 (our own file)
     return module["export"](*helpers)
@@ -298,4 +299,5 @@ if "--no-render" not in sys.argv:
     print("RENDERING ON", use_gpu())
     render_everything()
 done = export_everything()
-print(f"EXPORTED {len(done)} masks to {EXPORT}")
+drawings = beside("export_lines", HERE)
+print(f"EXPORTED {len(done)} masks and {drawings} drawings as lines to {EXPORT}")

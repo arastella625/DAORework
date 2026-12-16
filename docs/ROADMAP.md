@@ -920,7 +920,10 @@ anything is built.
   radio buttons, tabs, the scrollbar's thumb and the progress band, gilt on a card and iron on a sheet and the change
   banner. Each state is told apart by 30c's bar in every look with art, and *Korcari* keeps the lines it had. Sliders,
   lists and *Details* keep theirs, as ADR-0067 §6 doesn't draw them.*
-- P2.11-06 The page emblems and small icons.
+- P2.11-06 The page emblems and small icons. *Done (2026-12-15): an emblem before each tab's word and beside the four
+  pages' titles, and the five small icons the window shows today. *Korcari* draws them as crisp lines, written out from
+  the same drawings. Search, filter, sort, undo, opens outside, folder and close come in with the pages that show them
+  (P2.11-07 to P2.11-12).*
 - P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
   Mods (the empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).

@@ -7,7 +7,10 @@
              x:DataType="vm:FixesTabViewModel">
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
-      <TextBlock Classes="PageTitle" Text="Fixes" />
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <controls:KitDrawing Classes="PageTitle" Mask="emblem-fixes@32" />
+        <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="Fixes" />
+      </StackPanel>
       <controls:KnotDivider />
     </StackPanel>
     <TextBlock Classes="Secondary" TextWrapping="Wrap"
