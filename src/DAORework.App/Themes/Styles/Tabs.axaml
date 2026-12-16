@@ -35,4 +35,11 @@
   <Style Selector="TabItem:selected /template/ Grid#Marker">
     <Setter Property="IsVisible" Value="True" />
   </Style>
+  <!-- While a change runs no tab can be pressed and they fade, but which one is open still shows in its word, as in the mock. -->
+  <Style Selector="TabItem:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="TabItem:selected:disabled /template/ Border#PART_LayoutRoot">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TabItemHeaderForegroundSelected}" />
+  </Style>
 </Styles>

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DAORework.Core.Mods.Apply;
 using Xunit;
 
@@ -33,7 +34,7 @@ public sealed class ChangeInProgressScreenTests : IDisposable
         });
         window.UpdateLayout();
 
-        var banner = window.FindControl<Border>("ChangeBanner")!;
+        var banner = window.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "ChangeBanner");
         var pages = window.FindControl<TabControl>("Pages")!;
         Assert.True(banner.IsVisible);
         Assert.False(pages.IsEnabled);

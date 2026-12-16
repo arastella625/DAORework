@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.HeaderBar"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- The header (ADR-0066 §1): the profile on the left and Play on the right, 104 tall so that the look's whole backdrop shows. -->
+  <Border Background="{DynamicResource SurfaceBrush}">
+    <Panel MinHeight="104">
+      <controls:HeaderBackdrop Name="HeaderBackdrop" Scene="{DynamicResource HeaderScene}">
+        <controls:HeaderBackdrop.IsUnderError>
+          <MultiBinding Converter="{x:Static BoolConverters.Or}">
+            <Binding Path="Profiles.IsError" />
+            <Binding Path="Launch.IsError" />
+          </MultiBinding>
+        </controls:HeaderBackdrop.IsUnderError>
+      </controls:HeaderBackdrop>
+      <controls:RepeatedEdge Name="HeaderEdge" Mask="edge-header@6" Height="6" VerticalAlignment="Bottom" />
+      <!-- The status lines live outside the row: inside it, a long message widens it and pushes Play off-screen. There is room
+           for one under the row, so nothing moves as it comes and goes. -->
+      <StackPanel Margin="20,26,20,10" Spacing="4" VerticalAlignment="Top">
+        <DockPanel IsEnabled="{Binding !Change.IsRunning}">
+          <Button DockPanel.Dock="Right" Name="LaunchButton" Content="Play" Classes="accent" FontSize="16" Padding="22,9" VerticalAlignment="Center"
+                  Command="{Binding Launch.LaunchCommand}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource EmblemFeather}" Width="30" Height="30" Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
+            <TextBlock Name="ProfileLabel" Text="Profile" VerticalAlignment="Center" />
+            <ComboBox Name="ProfileSelector" Width="220" VerticalAlignment="Center" AutomationProperties.LabeledBy="{Binding #ProfileLabel}"
+                      ItemsSource="{Binding Profiles.Menu}" SelectedItem="{Binding Profiles.SelectedEntry}"
+                      IsDropDownOpen="{Binding Profiles.IsMenuOpen, Mode=TwoWay}" IsVisible="{Binding !Profiles.HasNone}" />
+            <!-- With no profile there is nothing to choose from, so the menu's one entry is here by itself. -->
+            <Button Name="FirstProfileButton" Content="New profile…" VerticalAlignment="Center" Command="{Binding Profiles.NewProfileCommand}" IsVisible="{Binding Profiles.HasNone}" />
+          </StackPanel>
+        </DockPanel>
+        <TextBlock Name="ProfilesStatus" Classes="Status" Classes.Error="{Binding Profiles.IsError}" Text="{Binding Profiles.StatusMessage}">
+          <TextBlock.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="Profiles.StatusMessage" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+              <Binding Path="!Profiles.IsNaming" />
+            </MultiBinding>
+          </TextBlock.IsVisible>
+        </TextBlock>
+        <TextBlock Name="LaunchStatus" Classes="Status" Classes.Error="{Binding Launch.IsError}" Text="{Binding Launch.StatusMessage}"
+                   IsVisible="{Binding Launch.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Panel>
+  </Border>
+</UserControl>

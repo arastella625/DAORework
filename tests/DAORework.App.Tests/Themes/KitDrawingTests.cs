@@ -143,9 +143,9 @@ public sealed class KitDrawingTests : IDisposable
 
         window.MouseMove(new(Left(words[0], window) + 5, 25));
         Assert.Equal(Solid(words[0].Foreground), Solid(emblems[0].Tint));
-        var atRest = Solid(words[1].Foreground);
-        tabs.IsEnabled = false; // As they are while a change runs.
-        Assert.NotEqual(atRest, Solid(words[1].Foreground));
+        var open = Solid(words[1].Foreground);
+        tabs.IsEnabled = false; // As they are while a change runs: they fade, and the open one keeps its colour.
+        Assert.Equal((open, 0.55), (Solid(words[1].Foreground), tabs.GetRealizedContainers().First().Opacity));
         Assert.All(emblems.Zip(words), pair => Assert.Equal(Solid(pair.Second.Foreground), Solid(pair.First.Tint)));
         window.Close();
     }
