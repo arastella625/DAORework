@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:mods="using:DAORework.Core.Mods"
+             x:Class="DAORework.App.Views.PlayMoment"
+             x:DataType="mods:HomeHeadline">
+  <!-- Play's moment, over the whole window (ADR-0066 §2): the doors swing open and the light comes in. The window skips it at a
+       click or any key. It is made anew each time, so the doors always start shut. -->
+  <UserControl.Styles>
+    <Style Selector="Panel#Moment">
+      <Style.Animations>
+        <Animation Duration="0:0:0.25" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Border#Daylight">
+      <Style.Animations>
+        <Animation Duration="0:0:1.9" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="ScaleTransform.ScaleX" Value="0.25" />
+            <Setter Property="ScaleTransform.ScaleY" Value="0.25" />
+          </KeyFrame>
+          <KeyFrame Cue="35%">
+            <Setter Property="Opacity" Value="0.15" />
+            <Setter Property="ScaleTransform.ScaleX" Value="0.4" />
+            <Setter Property="ScaleTransform.ScaleY" Value="0.4" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="ScaleTransform.ScaleX" Value="1" />
+            <Setter Property="ScaleTransform.ScaleY" Value="1" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
+  <Panel Name="Moment" Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
+    <!-- A canvas, so the light may be larger than the window. Its middle is the doors' middle. -->
+    <Canvas HorizontalAlignment="Center" VerticalAlignment="Top" Width="0" Height="0">
+      <Border Name="Daylight" Width="1100" Height="1100" Canvas.Left="-550" Canvas.Top="-366" Background="{DynamicResource HeadingBrush}"
+              OpacityMask="{StaticResource DaylightFade}" />
+    </Canvas>
+    <StackPanel Margin="20,96,20,0" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Top">
+      <controls:TintedMask Name="Doors" Moves="True" Width="176" Height="176" Size="{x:Static views:HeadlineMarks.DoorsSize}"
+                           Mark="{x:Static views:HeadlineMarks.Doors}" Tint="Heading" />
+      <TextBlock Classes="PageTitle" FontSize="28" Margin="0,12,0,0" HorizontalAlignment="Center" Text="{Binding Title}"
+                 AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Classes="Secondary" HorizontalAlignment="Center" Text="Click or press any key to skip" />
+    </StackPanel>
+  </Panel>
+</UserControl>

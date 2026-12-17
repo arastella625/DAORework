@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
+using DAORework.App.Views;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -166,7 +167,8 @@ public sealed class ShellScreenTests : IDisposable
         window.UpdateLayout();
     }
 
-    internal static AskSheet Sheet(Window window) => window.GetVisualDescendants().OfType<AskSheet>().Single();
+    internal static AskSheet Sheet(Window window) =>
+        window.GetVisualDescendants().OfType<NewProfileSheet>().Single().GetVisualDescendants().OfType<AskSheet>().Single();
 
     private static Color ColorOf(TabItem tab) => ((ISolidColorBrush)tab.GetVisualDescendants().OfType<TextBlock>().Single().Foreground!).Color;
 

@@ -68,7 +68,7 @@ public sealed class HomeMarkScreenTests : IDisposable
         (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
         var ready = NextMoves.For(new NextMoveFacts(true, false, false, 0, 1, 1));
         var title = Find<TextBlock>(window, "HeadlineTitle");
-        title.SetCurrentValue(TextBlock.TextProperty, HomeHeadlines.For(ready, new GameCheck(0, ModsElsewhere: true)).Title);
+        title.SetCurrentValue(TextBlock.TextProperty, HomeHeadlines.For(ready, new GameCheck(0, ModsElsewhere: true), 1).Title);
         Dispatcher.UIThread.RunJobs(); // The new size reaches the layout through the dispatcher.
         window.UpdateLayout();
 

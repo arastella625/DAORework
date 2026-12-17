@@ -37,6 +37,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Pages = pages;
         Settings = settings;
         Home = home;
+        Launch.GameStarted += (_, _) =>
+        {
+            SelectedPage = HomePage; // Its card says so, once the doors have opened over the window (ADR-0066 §2).
+            _ = Home.Moment.StartAsync();
+        };
         _recheck = new GameRecheck(CheckTheGameAsync);
         Profiles.SelectionChanged += (_, name) => _selecting = SelectProfileAsync(name);
         Settings.Looks.ListChanged += (_, _) => _ = Pages.Profile.Look.RefreshAsync(); // The Profile page offers the looks made in Settings.
@@ -55,7 +60,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return Launch.ProfileName is not null && !Launch.IsError;
         };
         Home.NavigateAsync = OpenFromHomeAsync;
-        ModsTab.NextMove.OpenAsync = (target, token) => OpenFromHomeAsync(target, null, token);
+        ModsTab.NextMove.OpenAsync = OpenFromHomeAsync;
         ShareTheGameFolderRecord();
     }
 
@@ -132,10 +137,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
-            _loadingProfiles--;
+            if (--_loadingProfiles == 0)
+            {
+                Home.ShowLoaded(); // Not before the last one chosen: an earlier one's load can still be running.
+            }
         }
 
-        if (profileName is not null)
+        if (_loadingProfiles == 0 && Launch.ProfileName is not null)
         {
             _recheck.Request(); // In the background: Home says Checking your game until it's done (ADR-0050 §1).
         }
@@ -164,13 +172,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 await Fixes.Change.InstallDxvkCommand.ExecuteAsync(null);
                 break;
             case NextStepKind.ChooseGameDocumentsFolder:
-                await OpenFromHomeAsync(HomeTarget.GameFolders, null, cancellationToken);
+                await OpenFromHomeAsync(HomeTarget.GameFolders, cancellationToken);
                 break;
             case NextStepKind.SeeNewDownloads:
-                await OpenFromHomeAsync(HomeTarget.ModsLibrary, null, cancellationToken);
+                await OpenFromHomeAsync(HomeTarget.ModsLibrary, cancellationToken);
                 break;
             case NextStepKind.FindProblemMod:
-                await OpenFromHomeAsync(HomeTarget.ModsCombined, null, cancellationToken);
+                await OpenFromHomeAsync(HomeTarget.ModsCombined, cancellationToken);
                 break;
             default:
                 SelectedPage = ModsPage;
@@ -179,8 +187,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    // A Home button: the tab and section it names, and for the last change, its Undo asked in History, confirmed first.
-    private async Task OpenFromHomeAsync(HomeTarget target, BackupRow? change, CancellationToken cancellationToken)
+    // A Home button: the tab and section it names.
+    private Task OpenFromHomeAsync(HomeTarget target, CancellationToken cancellationToken)
     {
         switch (target)
         {
@@ -192,20 +200,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 SelectedPage = SettingsPage;
                 GameFoldersOpen = true;
                 break;
-            case HomeTarget.ModsHistory or HomeTarget.FixesHistory:
+            case HomeTarget.History:
                 SelectedPage = HistoryPage;
-                if (change is not null)
-                {
-                    var changes = target == HomeTarget.ModsHistory ? (RecoverableChangesViewModel)ModsTab.Changes : Fixes.Status;
-                    await changes.RollBackToCommand.ExecuteAsync(change);
-                }
-
                 break;
             default:
                 SelectedPage = ModsPage;
                 ShowOnModsPage(target);
                 break;
         }
+
+        return Task.CompletedTask;
     }
 
     // Every change to mods or fixes records a backup, so a new one means the game is checked again, as does a new game

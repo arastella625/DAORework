@@ -23,10 +23,10 @@
         <controls:Card Name="FixUnfinished" Classes="inner" IsVisible="{Binding Status.ChangeUnfinished}">
           <StackPanel Spacing="8">
             <TextBlock Classes="Warning" TextWrapping="Wrap"
-                       Text="A fix change didn't finish, so nothing else can change here yet. Finish it, or undo it to put your game folder back as it was." />
+                       Text="A fix change didn't finish, so nothing else can change here yet. Finish it, or put your game folder back as it was before it." />
             <StackPanel Orientation="Horizontal" Spacing="12">
-              <Button Name="FinishFixButton" Content="Finish it" Command="{Binding Status.FinishInterruptedCommand}" />
-              <Button Name="RollBackFixButton" Content="Undo it" Command="{Binding Status.RollBackInterruptedCommand}" />
+              <Button Name="FinishFixButton" Content="Finish it" Command="{Binding Status.AskToFinishCommand}" />
+              <Button Name="RollBackFixButton" Content="Put it back" Command="{Binding Status.AskToPutBackCommand}" />
             </StackPanel>
           </StackPanel>
         </controls:Card>

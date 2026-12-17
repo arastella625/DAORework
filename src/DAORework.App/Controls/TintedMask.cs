@@ -14,7 +14,7 @@ namespace DAORework.App.Controls;
 /// and it follows the theme: the 2x copy on a scaled screen, and in a plain look (<c>OrnamentOpacity</c> 0, such as
 /// <i>Korcari</i>) the bare mark, flat (ADR-0052 §6). <see cref="Source"/> and <see cref="Brush"/> draw any mask.
 /// One that <see cref="Moves"/> plays its clips where <see cref="Motion"/> is on (ADR-0057): its arrival once for each new
-/// mark, then its loop if it has one. A plain look, and anywhere motion is off, shows the still.
+/// mark, then its loop if it has one; <see cref="Arrival"/> names another clip to arrive with. A plain look, and anywhere motion is off, shows the still.
 /// </summary>
 public sealed class TintedMask : Control
 {
@@ -39,6 +39,9 @@ public sealed class TintedMask : Control
 
     /// <summary>Defines whether a named mask plays its clips, where motion is on.</summary>
     public static readonly StyledProperty<bool> MovesProperty = AvaloniaProperty.Register<TintedMask, bool>(nameof(Moves));
+
+    /// <summary>Defines the clip a new mark arrives with: <c>arrive</c>, or <c>undo</c> for the bar that lifts off the doors.</summary>
+    public static readonly StyledProperty<string> ArrivalProperty = AvaloniaProperty.Register<TintedMask, string>(nameof(Arrival), "arrive");
 
     private readonly ClipPlayer _clip;
     private string? _arrived;
@@ -101,8 +104,17 @@ public sealed class TintedMask : Control
         set => SetValue(MovesProperty, value);
     }
 
+    public string Arrival
+    {
+        get => GetValue(ArrivalProperty);
+        set => SetValue(ArrivalProperty, value);
+    }
+
     /// <summary>Gets what plays its clips, for the tests to step through.</summary>
     public ClipPlayer Player => _clip;
+
+    // A scaled screen's copy, which a mark shown larger than it was drawn takes too.
+    private bool Twice => _topLevel?.RenderScaling > 1 || Width > Size;
 
     private bool MayMove => Moves && !_isPlainLook && _topLevel is not null && Motion.GetIsOn(this);
 
@@ -213,8 +225,7 @@ public sealed class TintedMask : Control
     {
         if (Mark is { Length: > 0 } mark && Size > 0)
         {
-            var scaling = _topLevel?.RenderScaling ?? 1;
-            Source = Ornaments.Load(mark, Size, bare: _isPlainLook, twice: scaling > 1);
+            Source = Ornaments.Load(mark, Size, bare: _isPlainLook, Twice);
             Flat = _isPlainLook;
             Move();
         }
@@ -251,7 +262,7 @@ public sealed class TintedMask : Control
         }
 
         _arrived = mark;
-        if (LoadClip(mark, "arrive") is not { } arrival)
+        if (LoadClip(mark, Arrival) is not { } arrival)
         {
             return false;
         }
@@ -260,5 +271,5 @@ public sealed class TintedMask : Control
         return true;
     }
 
-    private Bitmap? LoadClip(string mark, string clip) => Ornaments.LoadClip(mark, Size, clip, twice: _topLevel?.RenderScaling > 1);
+    private Bitmap? LoadClip(string mark, string clip) => Ornaments.LoadClip(mark, Size, clip, Twice);
 }

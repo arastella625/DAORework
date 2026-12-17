@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
+using DAORework.App.Views;
 using SkiaSharp;
 using Xunit;
 
@@ -30,6 +31,8 @@ public sealed class KitDrawingTests : IDisposable
         ("icon-error@16", ["DangerText"]),
         ("icon-ok@16", ["Success"]),
         ("icon-lock@16", ["TextSecondary"]),
+        ("icon-undo@16", ["TextPrimary"]),
+        .. NextStepIcons.All.Values.Distinct().Select(icon => (icon.Mask, new[] { icon.Class switch { "Info" => "AccentText", "Muted" => "TextSecondary", var name => name } })),
     ];
 
     private static ThemeSwitcher Switcher => ((App)Avalonia.Application.Current!).Themes;
@@ -82,6 +85,17 @@ public sealed class KitDrawingTests : IDisposable
                 Assert.True(shared < 0.5 || mayBeRound, $"{one} and {other} share {shared:P0} of their ink.");
             }
         }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData(0d)]
+    public void GivenALargerSize_ItFillsIt(double? ornament)
+    {
+        using var drawn = Draw("emblem-history@32", "Heading", 1, ornament, shown: 52);
+        var rows = Pixels(drawn).Where(at => ColorMath.Contrast(drawn.GetPixel(at.X, at.Y), ColorOf("Surface")) >= 3).Select(at => at.Y).ToList();
+
+        Assert.True(rows.Max() - rows.Min() > 40, $"The hourglass is {rows.Max() - rows.Min()} tall in 52."); // About 30 in 32.
     }
 
     [AvaloniaTheory]
@@ -164,10 +178,15 @@ public sealed class KitDrawingTests : IDisposable
     }
 
     // The drawing alone on a card's surface, with a little room round it.
-    private static SKBitmap Draw(string mask, string tint, double scale, double? ornament = null)
+    private static SKBitmap Draw(string mask, string tint, double scale, double? ornament = null, int? shown = null)
     {
-        var size = int.Parse(mask.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture);
+        var size = shown ?? int.Parse(mask.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture);
         var drawing = new KitDrawing { Mask = mask };
+        if (shown is not null)
+        {
+            (drawing.Width, drawing.Height) = (size, size);
+        }
+
         drawing.Bind(KitDrawing.ForegroundProperty, drawing.GetResourceObservable($"{tint}Brush"));
         if (ornament is { } shows)
         {

@@ -1,8 +1,6 @@
-using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Avalonia.Platform;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.ViewModels;
@@ -37,8 +35,8 @@ public sealed class HomeMotionScreenTests : IDisposable
         Assert.NotNull(Mark(window).Player.Strip);
 
         _host.Animations.AreOn = false; // Turned off in Windows, and back to DAORework.
-        FromWindows(window, "Deactivated");
-        FromWindows(window, "Activated");
+        HomeScenario.FromWindows(window, "Deactivated");
+        HomeScenario.FromWindows(window, "Activated");
         Assert.False(viewModel.Home.Motion.IsWanted);
         Assert.Null(Mark(window).Player.Strip);
 
@@ -83,7 +81,7 @@ public sealed class HomeMotionScreenTests : IDisposable
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
         await viewModel.CheckingGame;
 
-        Assert.Equal("4 mods are in your game.", viewModel.Home.Card.Sentence);
+        Assert.StartsWith("4 mods are in your game.", viewModel.Home.Card.Sentence, StringComparison.Ordinal);
         Assert.NotNull(Mark(window).Player.Strip); // It hasn't swung already, for a headline that was never true.
         window.Close();
     }
@@ -96,18 +94,14 @@ public sealed class HomeMotionScreenTests : IDisposable
         Assert.True(window.IsActive);
         Assert.NotNull(Mark(window).Player.Strip);
 
-        FromWindows(window, "Deactivated"); // As another window comes forward.
+        HomeScenario.FromWindows(window, "Deactivated"); // As another window comes forward.
         Assert.False(window.IsActive);
         Assert.Null(Mark(window).Player.Strip);
 
-        FromWindows(window, "Activated");
+        HomeScenario.FromWindows(window, "Activated");
         Assert.True(window.IsActive);
         Assert.Null(Mark(window).Player.Strip); // The signpost has swung already, and has no loop.
     }
-
-    // The headless host never takes a window's focus away, so this sends what Windows would. Avalonia keeps the callbacks to itself.
-    private static void FromWindows(Window window, string callback) =>
-        ((Action)typeof(IWindowBaseImpl).GetProperty(callback, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(window.PlatformImpl)!)();
 
     private static TintedMask Mark(Window window) =>
         window.GetVisualDescendants().OfType<TintedMask>().Single(mask => mask.Name == "HeadlineMark");

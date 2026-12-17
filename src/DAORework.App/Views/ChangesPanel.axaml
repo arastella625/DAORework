@@ -15,20 +15,11 @@
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
             <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Classes="Warning" TextWrapping="Wrap"
-                       Text="A change did not finish, so no other change can be made here. Finish it, or roll it back to how the folder was before it." />
+                       Text="A change did not finish, so no other change can be made here. Finish it, or put it back as it was before it." />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button Name="FinishButton" Content="Finish it" Command="{Binding FinishInterruptedCommand}" />
-            <Button Name="RollBackInterruptedButton" Content="Roll it back" Command="{Binding RollBackInterruptedCommand}" />
-          </StackPanel>
-        </StackPanel>
-      </controls:Card>
-      <controls:Card Name="RollbackConfirm" Classes="inner" IsVisible="{Binding PendingRollback, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding PendingRollback}" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button Name="ConfirmRollbackButton" Classes="accent" Content="Undo" Command="{Binding ConfirmRollbackCommand}" />
-            <Button Name="CancelRollbackButton" Content="Cancel" Command="{Binding CancelRollbackCommand}" />
+            <Button Name="FinishButton" Content="Finish it" Command="{Binding AskToFinishCommand}" />
+            <Button Name="RollBackInterruptedButton" Content="Put it back" Command="{Binding AskToPutBackCommand}" />
           </StackPanel>
         </StackPanel>
       </controls:Card>
