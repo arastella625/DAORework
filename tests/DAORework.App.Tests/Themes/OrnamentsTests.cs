@@ -66,6 +66,11 @@ public sealed partial class OrnamentsTests
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .SelectMany(file => KitPieceInView().Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value).Concat(NextStepIcons.All.Values.Select(icon => icon.Mask)).Distinct();
 
+        // The pictures (Art Passes 27 and 32) are named with their size, Mark="place-…" Size="120", and have no bare drawing.
+        var pictures = Directory.EnumerateFiles(Path.GetFullPath(Path.Combine(_folder, "..", "..", "Views")), "*.axaml")
+            .SelectMany(file => PictureInView().Matches(File.ReadAllText(file))).Select(match => $"{match.Groups[1].Value}@{match.Groups[2].Value}").Distinct();
+        kit = kit.Concat(pictures);
+
         Assert.Equal(drawn.Concat(backdrops).Concat(kit).Order(StringComparer.Ordinal), _listed.Where(name => !IsClip(name)).Order(StringComparer.Ordinal));
         Assert.All(_listed.Where(IsClip), clip => Assert.Contains(StillOf(clip), _listed)); // TintedMask looks for a clip by its still's name.
     }
@@ -189,4 +194,7 @@ public sealed partial class OrnamentsTests
 
     [GeneratedRegex(@"(?:Mask|Value|Icon)=""([a-z-]+@\d+)""")]
     private static partial Regex KitPieceInView();
+
+    [GeneratedRegex(@"Mark=""((?:picture|place)-[a-z-]+)""\s+Size=""(\d+)""")]
+    private static partial Regex PictureInView();
 }

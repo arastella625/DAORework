@@ -7,7 +7,7 @@ using DAORework.Core.Mods.Planning;
 namespace DAORework.App.ViewModels;
 
 /// <summary>The Mods tab's panels, grouped so the pages stay within five dependencies (ENGINEERING_STANDARDS §3).</summary>
-public sealed class ModsTabViewModel
+public sealed partial class ModsTabViewModel
 {
     private readonly PanelRefreshes _refreshes;
 

@@ -23,9 +23,12 @@ All notable changes to DAORework are recorded here. The format follows
 - A mod opens beside your list instead of in place of it (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §3): a sheet down the window's right, with *Previous* and *Next* to go through the list as you searched and sorted it. *Close*, Escape or a click on the list puts it away, and you're back at the mod you looked at last.
 - Every preview on Mods comes up in the middle of the window, over the rest (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §4), and its buttons always show, however long it is or small the window. The preview of turning mods on or off shows their pictures, and says what character creation will have more of. *Arrange* keeps its bar under the list.
 - The list on Mods has one toolbar (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §3). *Show* is one list in place of the row of circles, and can leave only the mods that need a look. *Turn on* and *Turn off selected* say how many, and show only once something is ticked. A fourth tile counts the mods that run in the game, and a tile says when one of its mods needs a look.
+- *Arrange* lists only the mods whose order matters, those that change a file another mod does, each with its picture (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §3). The rest are a click away. *Up* and *Down* go past the next mod listed, and each says which mod it moves to a screen reader.
+- Pictures for Mods, quiet behind the words (P2.11-09, Art Passes 27 and 32): pennants on a rail beside *Arrange*, two crossed banners beside each mod whose copy of a file wins, an empty bookcase when there are no mods yet, and two keys in two locks when no two mods change the same file. *Korcari* has the words alone.
 
 ### Fixed
 - Picking one of a mod's options from the keyboard no longer takes you out of that option's box (P2.11-09).
+- A new order in *Arrange* that gives the game the same files no longer says that none of the mods share one (P2.11-09). After a move, the keyboard stays on the button you pressed.
 - Tab goes through every mod on Mods, in *List* and in *Cards* (P2.11-09). It skipped the ones out of sight, and scrolling away from the mod you were on lost your place.
 - In a narrow window, the sentences in *Found in your game* no longer run off their card (P2.11-09).
 - A screen reader can tell the search field, *Show*, the sort list and each mod's tick box apart (P2.11-09).

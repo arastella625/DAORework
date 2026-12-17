@@ -4,31 +4,42 @@
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.LoadOrderPanel"
-             x:DataType="vm:LoadOrderViewModel">
+             x:DataType="vm:ArrangeList">
+  <!-- Arrange (ADR-0066 §3): only the mods whose order changes a file, each with its picture, the rest a click away. -->
   <controls:Card Margin="12,0,12,12">
     <StackPanel Spacing="10">
-      <TextBlock Classes="SectionTitle" Text="Arrange" />
-      <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                 Text="The mods that are on, in order. When two mods change the same file, the lower one wins. Drag a mod by its grip, or use the buttons. Moving a mod shows a preview first." />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <!-- The pennants on their rail (Art Pass 32), quiet behind the words. A plain look has none. -->
+        <controls:TintedMask Name="ArrangePicture" Mark="picture-arrange-pennants-on-a-rail" Size="48" Tint="TextSecondary"
+                             VerticalAlignment="Top" />
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Classes="SectionTitle" Text="Arrange" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                     Text="The mods whose order matters. When two mods change the same file, the lower one wins. Drag a mod by its grip, or use its buttons. Moving a mod shows a preview first." />
+        </StackPanel>
+      </Grid>
       <TextBlock Name="LoadOrderEmpty" Classes="Secondary" Text="No mods are on yet."
-                 IsVisible="{Binding !Order.Count}" />
-      <Panel>
-      <ItemsControl Name="Order" ItemsSource="{Binding Order}">
+                 IsVisible="{Binding !LoadOrder.Order.Count}" />
+      <Panel IsVisible="{Binding Shown.Count}">
+      <ItemsControl Name="Order" ItemsSource="{Binding Shown}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:LoadOrderRow">
+          <DataTemplate x:DataType="vm:ArrangeRow">
             <Border Padding="0,6" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
                 <TextBlock Classes="dragGrip Secondary" VerticalAlignment="Center" Padding="4,2" Text="&#x2630;" Background="Transparent"
                            Cursor="SizeNorthSouth" ToolTip.Tip="Drag to move this mod" />
-                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                <Button Grid.Column="2" Content="To top" CommandParameter="{Binding}"
-                        Command="{Binding $parent[views:LoadOrderPanel].((vm:LoadOrderViewModel)DataContext).MoveToTopCommand}" />
-                <Button Grid.Column="3" Content="Up" CommandParameter="{Binding}"
-                        Command="{Binding $parent[views:LoadOrderPanel].((vm:LoadOrderViewModel)DataContext).MoveUpCommand}" />
-                <Button Grid.Column="4" Content="Down" CommandParameter="{Binding}"
-                        Command="{Binding $parent[views:LoadOrderPanel].((vm:LoadOrderViewModel)DataContext).MoveDownCommand}" />
-                <Button Grid.Column="5" Content="To bottom" CommandParameter="{Binding}"
-                        Command="{Binding $parent[views:LoadOrderPanel].((vm:LoadOrderViewModel)DataContext).MoveToBottomCommand}" />
+                <Panel Grid.Column="1" IsVisible="{Binding Mod, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <views:ModThumb DataContext="{Binding Mod}" />
+                </Panel>
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <Button Name="MoveToTopButton" Grid.Column="3" Content="To top" CommandParameter="{Binding}" AutomationProperties.Name="{Binding ToTopName}"
+                        Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveToTopCommand}" />
+                <Button Name="MoveUpButton" Grid.Column="4" Content="Up" CommandParameter="{Binding}" AutomationProperties.Name="{Binding UpName}"
+                        Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveUpCommand}" />
+                <Button Name="MoveDownButton" Grid.Column="5" Content="Down" CommandParameter="{Binding}" AutomationProperties.Name="{Binding DownName}"
+                        Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveDownCommand}" />
+                <Button Name="MoveToBottomButton" Grid.Column="6" Content="To bottom" CommandParameter="{Binding}" AutomationProperties.Name="{Binding ToBottomName}"
+                        Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveToBottomCommand}" />
               </Grid>
             </Border>
           </DataTemplate>
@@ -36,19 +47,27 @@
       </ItemsControl>
       <Border Name="DropLine" Height="2" VerticalAlignment="Top" Background="{DynamicResource HeadingBrush}" IsVisible="False" IsHitTestVisible="False" />
       </Panel>
-      <TextBlock Name="LoadOrderStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
-                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <TextBlock Classes="Label" Text="Files more than one mod changes"
-                 IsVisible="{Binding Conflicts.Count, Converter={x:Static views:CountConverters.IsPositive}}" />
-      <ItemsControl Name="Conflicts" ItemsSource="{Binding Conflicts}">
+      <StackPanel Name="Others" Spacing="8" IsVisible="{Binding HasOthers}">
+        <!-- Two keys in two locks (Art Pass 27): each mod in a place of its own. -->
+        <controls:TintedMask Name="NoneSharePicture" Mark="place-nothing-overlaps-two-keys-in-two-locks" Size="120" Tint="TextSecondary"
+                             HorizontalAlignment="Left" IsVisible="{Binding NoneShare}" />
+        <TextBlock Name="OthersLine" Classes="Secondary" TextWrapping="Wrap" Text="{Binding OthersLine}" />
+        <Button Name="ShowOthersButton" Content="{Binding OthersLabel}" Command="{Binding ToggleShowAllCommand}"
+                AutomationProperties.HelpText="{Binding OthersLine}" />
+      </StackPanel>
+      <TextBlock Name="LoadOrderStatus" Classes="Status" Classes.Error="{Binding LoadOrder.IsError}" Text="{Binding LoadOrder.StatusMessage}" TextWrapping="Wrap"
+                 IsVisible="{Binding LoadOrder.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Classes="Label" Text="Who wins each file"
+                 IsVisible="{Binding LoadOrder.Conflicts.Count, Converter={x:Static views:CountConverters.IsPositive}}" />
+      <ItemsControl Name="Conflicts" ItemsSource="{Binding LoadOrder.Conflicts}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FileConflictRow">
             <Border Padding="0,6" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
               <StackPanel Spacing="2">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Classes="Mono" Text="{Binding FileName}" />
-                  <TextBlock FontWeight="SemiBold" Text="{Binding Winner}" />
-                </StackPanel>
+                <WrapPanel ItemSpacing="10">
+                  <TextBlock Classes="Mono" VerticalAlignment="Center" Text="{Binding FileName}" />
+                  <views:WhoWins />
+                </WrapPanel>
                 <TextBlock Classes="Secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
               </StackPanel>
             </Border>

@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.WhoWins"
+             x:DataType="vm:FileConflictRow"
+             IsVisible="{Binding Winner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+  <!-- Whose copy of a file the game gets: where one mod's does, two banners crossed on their poles, the one that wins
+       in front (Art Pass 32), quiet behind the words. A plain look has none. -->
+  <StackPanel Orientation="Horizontal" Spacing="6">
+    <controls:TintedMask Name="CrossedBanners" Mark="picture-one-wins-crossed-banners" Size="24" Tint="TextSecondary"
+                         VerticalAlignment="Center" IsVisible="{Binding OneModWins}" />
+    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Winner}" />
+  </StackPanel>
+</UserControl>

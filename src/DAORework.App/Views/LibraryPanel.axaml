@@ -63,15 +63,19 @@
                  IsVisible="{Binding ChargenAdds.LastGain, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Name="ProgramStatus" Classes="Status" Classes.Error="{Binding Programs.IsError}" Text="{Binding Programs.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Programs.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <TextBlock Name="LibraryEmpty" Classes="Secondary" TextWrapping="Wrap"
-                 Text="No mods yet. A mod you add, or drop here, is kept here and scanned by your antivirus; it reaches your game only when you turn it on.">
-        <TextBlock.IsVisible>
+      <StackPanel Name="LibraryEmpty" Spacing="8">
+        <StackPanel.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="!Library.Mods.Count" />
             <Binding Path="!Filter.NothingMatches" />
           </MultiBinding>
-        </TextBlock.IsVisible>
-      </TextBlock>
+        </StackPanel.IsVisible>
+        <!-- An empty bookcase (Art Pass 27), quiet behind the words. A plain look has the words alone. -->
+        <controls:TintedMask Name="NoModsYetPicture" Mark="place-no-mods-yet-empty-bookcase" Size="120" Tint="TextSecondary"
+                             HorizontalAlignment="Left" />
+        <TextBlock Name="LibraryEmptyLine" Classes="Secondary" TextWrapping="Wrap"
+                   Text="No mods yet. A mod you add, or drop here, is kept here and scanned by your antivirus; it reaches your game only when you turn it on." />
+      </StackPanel>
       <StackPanel Spacing="10" IsVisible="{Binding Filter.ShowsMods}">
       <!-- Ticking several mods is in List only (ADR-0050 §5). What comes and goes with the ticks is last, so ticking moves no row. -->
       <WrapPanel Name="LibrarySelectionBar" MinHeight="32" ItemSpacing="8" LineSpacing="8">

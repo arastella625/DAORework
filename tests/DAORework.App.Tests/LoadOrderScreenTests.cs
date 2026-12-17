@@ -90,13 +90,14 @@ public sealed class LoadOrderScreenTests : IDisposable
         var (window, viewModel) = await _scenario.OpenAsync();
         foreach (var name in new[] { "Eyes", "Lips", "Nails", "Teeth" })
         {
-            await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, $"{name}.zip"), ($"{name}.dds", name));
+            await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, $"{name}.zip"), ($"{name}.dds", name), ("face.dds", name)); // Arrange lists only mods that share a file.
             await _scenario.ActivateAsync(viewModel, name);
         }
 
         var order = viewModel.ModsTab.LoadOrder;
         ModsTabScenario.Show<LoadOrderPanel>(window);
-        window.UpdateLayout();
+        window.Height = 900; // Each row has its picture: all four in sight.
+        window.CaptureRenderedFrame(); // The pictures come in after the first layout and move the rows down; a press finds what was drawn.
         var grips = window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("dragGrip")).ToList();
         var start = grips[0].TranslatePoint(new Point(4, 4), window)!.Value;
         var end = grips[2].TranslatePoint(new Point(4, grips[2].Bounds.Height), window)!.Value + new Point(0, 6);
@@ -189,7 +190,7 @@ public sealed class LoadOrderScreenTests : IDisposable
         await order.MoveUpCommand.ExecuteAsync(order.Order[1]);
 
         Assert.True(order.IsReordered);
-        Assert.Equal("No file changes: none of these mods ships a file another one does, so their order makes no difference.", order.Preview.Summary);
+        Assert.Equal("No file changes: the game would get the same copy of every file as it does now.", order.Preview.Summary);
         Assert.False(order.ApplyCommand.CanExecute(null));
     }
 

@@ -54,6 +54,7 @@ public sealed class TintedMask : Control
     static TintedMask()
     {
         AffectsRender<TintedMask>(SourceProperty, BrushProperty, FlatProperty);
+        AffectsMeasure<TintedMask>(SourceProperty, SizeProperty);
         IsHitTestVisibleProperty.OverrideDefaultValue<TintedMask>(false);
     }
 
@@ -143,6 +144,12 @@ public sealed class TintedMask : Control
             }
         }
     }
+
+    /// <summary>
+    /// Without a width and height of its own, a mask is as big as it was drawn, and one the look doesn't carry, such as
+    /// a picture in a plain look (ADR-0052 §6), takes no room, so the words close up.
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize) => Source is null ? default : new Size(Size, Size);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

@@ -206,7 +206,8 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         var details = await Task.Run(() => _details.ExecuteAsync(plan.TargetModIds, cancellationToken), cancellationToken);
         ConflictMarks = order is null ? Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods, details.Packed) : ConflictMarks;
         var names = details.Names.ToDictionary(n => n.Key, n => ModDisplayName.For(n.Value), StringComparer.OrdinalIgnoreCase);
-        Show(plan.TargetModIds.Select((id, i) => new LoadOrderRow(id, names.TryGetValue(id, out var name) ? name : id, i + 1)).ToList(), plan, names);
+        var sharing = ArrangeList.Sharing(plan);
+        Show(plan.TargetModIds.Select((id, i) => new LoadOrderRow(id, names.TryGetValue(id, out var name) ? name : id, i + 1) { SharesFiles = sharing.Contains(id) }).ToList(), plan, names);
         ShowPacked(details, names);
         Overlaps.Show([.. CombinedFiles, .. PackedConflicts, .. SharedRows]);
         SharedSummary = SharedFileRank.Summary([.. plan.Conflicts.BetweenMods.Where(c => !c.SameContent).Select(c => c.FileName), .. details.Packed.Select(p => p.FileName)]);
@@ -229,7 +230,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         Preview.Show(
             "The plan for the new order",
             plan,
-            plan.IsEmpty && !plan.IsBlocked ? "No file changes: none of these mods ships a file another one does, so their order makes no difference." : null);
+            plan.IsEmpty && !plan.IsBlocked ? "No file changes: the game would get the same copy of every file as it does now." : null);
     }
 
     private void Show(IReadOnlyList<LoadOrderRow> rows, ModActivationPlan? plan, Dictionary<string, string>? names = null)
