@@ -22,9 +22,13 @@ All notable changes to DAORework are recorded here. The format follows
 - A change that stopped part way says so on Home, with *Finish it* and *Put it back* (P2.11-08). Both ask first, there and in *History* and *Fixes*.
 - A mod opens beside your list instead of in place of it (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §3): a sheet down the window's right, with *Previous* and *Next* to go through the list as you searched and sorted it. *Close*, Escape or a click on the list puts it away, and you're back at the mod you looked at last.
 - Every preview on Mods comes up in the middle of the window, over the rest (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §4), and its buttons always show, however long it is or small the window. The preview of turning mods on or off shows their pictures, and says what character creation will have more of. *Arrange* keeps its bar under the list.
+- The list on Mods has one toolbar (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §3). *Show* is one list in place of the row of circles, and can leave only the mods that need a look. *Turn on* and *Turn off selected* say how many, and show only once something is ticked. A fourth tile counts the mods that run in the game, and a tile says when one of its mods needs a look.
 
 ### Fixed
 - Picking one of a mod's options from the keyboard no longer takes you out of that option's box (P2.11-09).
+- Tab goes through every mod on Mods, in *List* and in *Cards* (P2.11-09). It skipped the ones out of sight, and scrolling away from the mod you were on lost your place.
+- In a narrow window, the sentences in *Found in your game* no longer run off their card (P2.11-09).
+- A screen reader can tell the search field, *Show*, the sort list and each mod's tick box apart (P2.11-09).
 - Giving a new profile a name you already use no longer starts that profile over and loses the folders you chose for it (P2.11-07). DAORework says the name is taken.
 
 ## [0.8.0] - 2026-12-14

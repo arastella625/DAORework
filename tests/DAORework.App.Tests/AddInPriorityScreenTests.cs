@@ -50,7 +50,7 @@ public sealed class AddInPriorityScreenTests : IDisposable
         Assert.Equal("Priority 100", Row(viewModel, "Dye Kit").PriorityMark?.Text);
         Assert.StartsWith("party_base.ncs is in both Extra Dog Slot v1.41 and Camp Tweaks. The game uses Extra Dog Slot v1.41's copy", dog.PriorityMark!.Sentences[0], StringComparison.Ordinal);
         Assert.True(filter.HasSharingAddIns);
-        Assert.Equal("Add-ins sharing files (2)", filter.SharingAddInsLabel);
+        Assert.Equal("Add-ins sharing files (2)", filter.ShowChoices[ModShowFilter.SharingAddIns].Label);
 
         filter.ShowOnlyCommand.Execute(ModShowFilter.SharingAddIns);
         Assert.Equal([camp, dog], filter.VisibleFound);

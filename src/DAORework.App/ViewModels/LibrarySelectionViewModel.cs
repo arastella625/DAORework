@@ -32,10 +32,17 @@ public sealed partial class LibrarySelectionViewModel : ObservableObject
     }
 
     /// <summary>Gets a value indicating whether a ticked mod is not active yet.</summary>
-    public bool CanActivateSelected => _mods.Any(m => m.IsSelected && !m.IsActive);
+    public bool CanActivateSelected => Ticked(on: false) > 0;
 
     /// <summary>Gets a value indicating whether a ticked mod is active.</summary>
-    public bool CanDeactivateSelected => _mods.Any(m => m.IsSelected && m.IsActive);
+    public bool CanDeactivateSelected => Ticked(on: true) > 0;
+
+    public bool HasSelection => _mods.Any(m => m.IsSelected);
+
+    /// <summary>Gets what the button says: how many of the ticked mods are off, as a search may be hiding some of them.</summary>
+    public string ActivateLabel => $"Turn on {Ticked(on: false)} selected";
+
+    public string DeactivateLabel => $"Turn off {Ticked(on: true)} selected";
 
     [RelayCommand(CanExecute = nameof(CanActivateSelected))]
     private Task ActivateSelectedAsync(CancellationToken cancellationToken) =>
@@ -45,7 +52,7 @@ public sealed partial class LibrarySelectionViewModel : ObservableObject
     private Task DeactivateSelectedAsync(CancellationToken cancellationToken) =>
         _activation.PlanChangeAsync(ModChangeKind.Deactivate, [.. _mods.Where(m => m.IsSelected && m.IsActive)], cancellationToken);
 
-    /// <summary>Ticks every mod shown, so a search or a chip narrows it (P2.6-30), but only one copy of a mod held twice (P2.6-18): those that are on, or else the newest.</summary>
+    /// <summary>Ticks every mod shown, so a search or <i>Show</i> narrows it (P2.6-30), but only one copy of a mod held twice (P2.6-18): those that are on, or else the newest.</summary>
     [RelayCommand]
     private void SelectAll()
     {
@@ -66,6 +73,8 @@ public sealed partial class LibrarySelectionViewModel : ObservableObject
 
     [RelayCommand]
     private void ClearSelection() => SetSelected(false);
+
+    private int Ticked(bool on) => _mods.Count(m => m.IsSelected && m.IsActive == on);
 
     private void SetSelected(bool selected)
     {
@@ -104,6 +113,9 @@ public sealed partial class LibrarySelectionViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanActivateSelected));
         OnPropertyChanged(nameof(CanDeactivateSelected));
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(ActivateLabel));
+        OnPropertyChanged(nameof(DeactivateLabel));
         ActivateSelectedCommand.NotifyCanExecuteChanged();
         DeactivateSelectedCommand.NotifyCanExecuteChanged();
     }

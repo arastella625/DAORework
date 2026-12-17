@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using DAORework.App.ViewModels;
 
@@ -16,6 +17,9 @@ public sealed partial class LibraryPanel : UserControl
     }
 
     private void FitTheCards(object? sender, SizeChangedEventArgs e) => (DataContext as ModsTabViewModel)?.Cards.FitTo(e.NewSize.Width);
+
+    // Clear goes away with the ticks, and what goes away takes the focus with it.
+    private void KeepTheKeyboard(object? sender, RoutedEventArgs e) => SelectAllModsButton.Focus(NavigationMethod.Tab);
 
     /// <summary>The local paths of the files and folders in a drop; items with none, such as a browser link, are left out.</summary>
     private static List<string> LocalPaths(IDataTransfer data) =>

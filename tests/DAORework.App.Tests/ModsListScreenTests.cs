@@ -7,7 +7,7 @@ using Xunit;
 
 namespace DAORework.App.Tests;
 
-/// <summary>The Mods tab as one page (ADR-0026, P2.5-26): the kind cards, the chips, Arrange and Where mods overlap.</summary>
+/// <summary>The Mods tab as one page (ADR-0026, P2.5-26): the tiles, Show, Arrange and Where mods overlap.</summary>
 public sealed class ModsListScreenTests : IDisposable
 {
     private readonly AppTestHost _host = new();
@@ -21,14 +21,14 @@ public sealed class ModsListScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public async Task Chips_ShowAllOnOffOrFound()
+    public async Task Show_LeavesAllOnOffOrFound()
     {
         var (window, viewModel) = await OpenWithModsAsync();
         var filter = viewModel.ModsTab.Filter;
 
         Assert.Equal(["Eyes", "Hair Pack"], filter.VisibleMods.Select(m => m.Title).Order());
         Assert.True(filter.ShowsMods && filter.ShowsFound);
-        Assert.Equal("On (1)", filter.OnLabel);
+        Assert.Equal("On (1)", filter.ShowChoices[ModShowFilter.On].Label);
         ModsTabScenario.Show<ModsListPanel>(window);
         Screenshots.Save(window, "32-mods-one-page");
 
@@ -46,7 +46,7 @@ public sealed class ModsListScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task KindCards_NarrowThePage_AndTheSameCardShowsEveryKindAgain()
+    public async Task ATile_NarrowsThePage_AndTheSameTileShowsEveryKindAgain()
     {
         var (_, viewModel) = await OpenWithModsAsync();
         var filter = viewModel.ModsTab.Filter;
@@ -67,7 +67,7 @@ public sealed class ModsListScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task CombinedFilesCard_AndArrange_TakeThePlaceOfTheList()
+    public async Task WhereModsOverlap_AndArrange_TakeThePlaceOfTheList()
     {
         var (_, viewModel) = await OpenWithModsAsync();
         var filter = viewModel.ModsTab.Filter;
@@ -79,11 +79,10 @@ public sealed class ModsListScreenTests : IDisposable
         filter.ToggleArrangeCommand.Execute(null);
         Assert.True(filter.Arranging);
         Assert.False(filter.ShowsCombined);
-        Assert.Equal("Done arranging", filter.ArrangeLabel);
 
         filter.ShowOnlyCommand.Execute(ModShowFilter.All);
         Assert.False(filter.Arranging);
-        Assert.True(filter.ShowsList); // A chip brings the list back from the Where mods overlap card too.
+        Assert.True(filter.ShowsList); // It brings the list back from Where mods overlap too.
     }
 
     // Two library mods, one of them on, and an add-in found in the game beside the realistic install's override folders.

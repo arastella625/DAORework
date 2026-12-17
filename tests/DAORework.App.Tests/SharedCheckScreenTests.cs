@@ -60,7 +60,7 @@ public sealed class SharedCheckScreenTests : IDisposable
         Assert.Equal("Checking your mods", tab.Setup.Title);
         Assert.Equal("Checking", Part(tab, "Override mods").Status);
         Assert.Equal("Not known yet", Part(tab, "Where mods overlap").Count);
-        Assert.All(tab.Setup.Parts.Skip(1), p => Assert.False(p.IsReady || p.NeedsALook));
+        Assert.All(tab.Setup.Parts.Where(p => p.Kind is ModKindFilter.OverrideMods or ModKindFilter.CombinedFiles), p => Assert.False(p.IsReady || p.NeedsALook));
         Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
 
@@ -130,7 +130,7 @@ public sealed class SharedCheckScreenTests : IDisposable
 
         Assert.True(viewModel.ModsTab.Filter.ShowsCombined);
         Assert.True(Named<ProblemSearchPanel>(window, null).IsVisible);
-        Assert.False(button.IsVisible);
+        Assert.False(button.IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

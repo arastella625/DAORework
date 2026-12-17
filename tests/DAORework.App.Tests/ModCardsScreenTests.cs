@@ -39,7 +39,7 @@ public sealed class ModCardsScreenTests : IDisposable
         Assert.True(cards.IsEffectivelyVisible);
         Assert.False(Named<ItemsControl>(window, "LibraryMods").IsEffectivelyVisible);
         Assert.Equal(viewModel.ModsTab.Filter.VisibleMods, viewModel.ModsTab.Cards.Rows.SelectMany(r => r.Mods)); // The search narrows the cards too.
-        Assert.False(Named<StackPanel>(window, "LibrarySelectionBar").IsVisible);
+        Assert.False(Named<WrapPanel>(window, "LibrarySelectionBar").IsVisible);
         Assert.True((await _host.Resolve<IPreferencesStore>().LoadAsync(TestContext.Current.CancellationToken)).Value.ModsAsCards);
 
         await layout.LoadAsync(TestContext.Current.CancellationToken);
@@ -47,7 +47,7 @@ public sealed class ModCardsScreenTests : IDisposable
 
         await layout.ShowListCommand.ExecuteAsync(null);
         window.UpdateLayout();
-        Assert.True(Named<StackPanel>(window, "LibrarySelectionBar").IsVisible);
+        Assert.True(Named<WrapPanel>(window, "LibrarySelectionBar").IsVisible);
         Assert.False((await _host.Resolve<IPreferencesStore>().LoadAsync(TestContext.Current.CancellationToken)).Value.ModsAsCards);
     }
 

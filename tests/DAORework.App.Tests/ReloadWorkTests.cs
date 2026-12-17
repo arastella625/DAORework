@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
 
@@ -95,7 +96,7 @@ public sealed class ReloadWorkTests : IDisposable
         var filter = viewModel.ModsTab.Filter;
         var row = viewModel.Library.Mods.First(m => !m.IsActive);
         var labelChanges = 0;
-        filter.PropertyChanged += (_, e) => labelChanges += e.PropertyName == nameof(filter.OnLabel) ? 1 : 0;
+        filter.ShowChoices[ModShowFilter.On].PropertyChanged += (_, e) => labelChanges += e.PropertyName == nameof(ModShowChoice.Label) ? 1 : 0;
 
         row.IsActive = true;
 

@@ -40,6 +40,12 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets a value indicating whether it runs inside the game, so it is turned on by itself (ADR-0033 §3).</summary>
     public bool RunsInGame { get; private init; }
 
+    /// <summary>Gets which of the tiles on Mods counts it.</summary>
+    public ModKindFilter Tile => RunsInGame ? ModKindFilter.RunsInGame : IsAddIn ? ModKindFilter.AddIns : ModKindFilter.OverrideMods;
+
+    /// <summary>Gets a value indicating whether its row has a warning or a mark the player should see to.</summary>
+    public bool NeedsALook => Warning is not null || HasMark;
+
     /// <summary>Gets what kind of mod it is, as its <i>Details</i> says it (P2.10-05).</summary>
     public ModKind ModKind { get; private init; }
 
@@ -90,7 +96,7 @@ public sealed partial class LibraryModRow : ObservableObject
 
     /// <summary>Gets or sets a value indicating whether a file it shares is of the kind a quest can depend on (P2.6-54), which its row says.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMark))]
+    [NotifyPropertyChangedFor(nameof(HasMark), nameof(NeedsALook))]
     public partial bool CouldBreakQuests { get; set; }
 
     /// <summary>
@@ -98,7 +104,7 @@ public sealed partial class LibraryModRow : ObservableObject
     /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMark))]
+    [NotifyPropertyChangedFor(nameof(HasMark), nameof(NeedsALook))]
     public partial string? NotInEffect { get; set; }
 
     /// <summary>Gets a value indicating whether its row has a line of marks, under the name.</summary>

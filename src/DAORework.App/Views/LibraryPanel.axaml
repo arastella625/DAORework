@@ -9,11 +9,33 @@
   <controls:Card Margin="12,0,12,12">
     <StackPanel Spacing="10">
       <TextBlock Classes="SectionTitle" Text="Your mods" />
-      <Grid ColumnDefinitions="Auto,12,Auto,12,*">
-        <Button Name="ImportFileButton" Content="Add mods" Command="{Binding Library.ImportFileCommand}" />
-        <Button Grid.Column="2" Name="ImportFolderButton" Content="Add a folder" Command="{Binding Library.ImportFolderCommand}" />
-        <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="Secondary" TextWrapping="Wrap"
-                   Text="Or drop .dazip, .zip, .7z or .rar files here. Adding a mod doesn't change your game until you turn it on." />
+      <WrapPanel Name="ModsToolbar" ItemSpacing="10" LineSpacing="8">
+        <Button Name="ImportFileButton" Content="Add mods" Command="{Binding Library.ImportFileCommand}"
+                ToolTip.Tip="You can drop .dazip, .zip, .7z or .rar files here too. Adding a mod doesn't change your game until you turn it on." />
+        <Button Name="ImportFolderButton" Content="Add a folder" Command="{Binding Library.ImportFolderCommand}" />
+        <Button Name="ArrangeButton" Content="Arrange" Command="{Binding Filter.ToggleArrangeCommand}" />
+        <!-- Until Fixes holds it (P2.11-10). -->
+        <Button Name="FindProblemModButton" Content="Find the problem mod" Command="{Binding Filter.PickKindCommand}"
+                CommandParameter="{x:Static vm:ModKindFilter.CombinedFiles}" />
+      </WrapPanel>
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+        <TextBox Name="ModSearch" MinWidth="120" Text="{Binding Filter.SearchText}" PlaceholderText="Search your mods" AutomationProperties.Name="Search your mods" />
+        <ComboBox Grid.Column="1" Name="ModShowBox" Width="196" AutomationProperties.Name="Show" ItemsSource="{Binding Filter.ShowChoices.Listed}"
+                  SelectedItem="{Binding Filter.ShowChoice}" DisplayMemberBinding="{Binding Label, DataType=vm:ModShowChoice}" />
+        <ComboBox Grid.Column="2" Name="ModSortBox" Width="130" AutomationProperties.Name="Sort" SelectedIndex="{Binding Filter.SortIndex}">
+          <ComboBoxItem Content="By name" />
+          <ComboBoxItem Content="Newest first" />
+          <ComboBoxItem Content="On first" />
+        </ComboBox>
+        <Panel Grid.Column="3" VerticalAlignment="Center">
+          <Border Classes="segments">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Name="ShowAsList" Classes="segment" GroupName="layout" Content="List" IsChecked="{Binding Layout.AsList, Mode=OneWay}" Command="{Binding Layout.ShowListCommand}" />
+              <RadioButton Name="ShowAsCards" Classes="segment" GroupName="layout" Content="Cards" IsChecked="{Binding Layout.AsCards, Mode=OneWay}" Command="{Binding Layout.ShowCardsCommand}" />
+            </StackPanel>
+          </Border>
+          <controls:NineSliceFrame Classes="control" Mask="button-gilt@8" />
+        </Panel>
       </Grid>
       <TextBlock Name="LibraryStatus" Classes="Status" Classes.Error="{Binding Library.IsError}" Text="{Binding Library.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Library.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -42,25 +64,32 @@
       <TextBlock Name="ProgramStatus" Classes="Status" Classes.Error="{Binding Programs.IsError}" Text="{Binding Programs.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Programs.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Name="LibraryEmpty" Classes="Secondary" TextWrapping="Wrap"
-                 Text="No mods yet. A mod you add is kept here and scanned by your antivirus; it reaches your game only when you turn it on."
-                 IsVisible="{Binding !Library.Mods.Count}" />
-      <!-- Ticking several mods is in List only (ADR-0050 §5). -->
-      <StackPanel Name="LibrarySelectionBar" Orientation="Horizontal" Spacing="8">
-        <StackPanel.IsVisible>
+                 Text="No mods yet. A mod you add, or drop here, is kept here and scanned by your antivirus; it reaches your game only when you turn it on.">
+        <TextBlock.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!Library.Mods.Count" />
+            <Binding Path="!Filter.NothingMatches" />
+          </MultiBinding>
+        </TextBlock.IsVisible>
+      </TextBlock>
+      <StackPanel Spacing="10" IsVisible="{Binding Filter.ShowsMods}">
+      <!-- Ticking several mods is in List only (ADR-0050 §5). What comes and goes with the ticks is last, so ticking moves no row. -->
+      <WrapPanel Name="LibrarySelectionBar" MinHeight="32" ItemSpacing="8" LineSpacing="8">
+        <WrapPanel.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="Library.Mods.Count" Converter="{x:Static views:CountConverters.IsPositive}" />
             <Binding Path="Layout.AsList" />
           </MultiBinding>
-        </StackPanel.IsVisible>
-        <Button Name="ActivateSelectedButton" Classes="accent" Content="Turn on selected" Command="{Binding Selection.ActivateSelectedCommand}" />
-        <Button Name="DeactivateSelectedButton" Content="Turn off selected" Command="{Binding Selection.DeactivateSelectedCommand}" />
+        </WrapPanel.IsVisible>
         <Button Name="SelectAllModsButton" Content="Select all" Command="{Binding Selection.SelectAllCommand}" />
-        <Button Name="ClearModsSelectionButton" Content="Clear" Command="{Binding Selection.ClearSelectionCommand}" />
         <Button Name="KeepEachButton" Content="Keep one of each" Command="{Binding KeepEach.PlanCommand}"
                 ToolTip.Tip="For every mod you have more than once, keep one copy and remove the others from your Library. You'll see a preview first."
                 IsVisible="{Binding Library.CopySets, Converter={x:Static views:CountConverters.IsPositive}}" />
-      </StackPanel>
-      <ItemsControl Name="LibraryMods" ItemsSource="{Binding Filter.VisibleMods}" IsVisible="{Binding Layout.AsList}">
+        <Button Name="ClearModsSelectionButton" Content="Clear" Command="{Binding Selection.ClearSelectionCommand}" Click="KeepTheKeyboard" IsVisible="{Binding Selection.HasSelection}" />
+        <Button Name="ActivateSelectedButton" Classes="accent" Content="{Binding Selection.ActivateLabel}" Command="{Binding Selection.ActivateSelectedCommand}" IsVisible="{Binding Selection.CanActivateSelected}" />
+        <Button Name="DeactivateSelectedButton" Content="{Binding Selection.DeactivateLabel}" Command="{Binding Selection.DeactivateSelectedCommand}" IsVisible="{Binding Selection.CanDeactivateSelected}" />
+      </WrapPanel>
+      <controls:RowsAsNeeded Name="LibraryMods" ItemsSource="{Binding Filter.VisibleMods}" IsVisible="{Binding Layout.AsList}">
         <!-- Only the rows on screen are built, so search and scrolling don't depend on how many mods there are (P2.6-49). -->
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -71,7 +100,8 @@
           <DataTemplate x:DataType="vm:LibraryModRow">
             <Border Padding="0,2" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
               <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
-                <CheckBox VerticalAlignment="Center" IsChecked="{Binding IsSelected}" ToolTip.Tip="Tick to turn it on or off with the others" />
+                <CheckBox VerticalAlignment="Center" IsChecked="{Binding IsSelected}" ToolTip.Tip="Tick to turn it on or off with the others"
+                          AutomationProperties.Name="{Binding Title, StringFormat='Select {0}'}" />
                 <views:ModThumb Grid.Column="1" />
                 <!-- The name opens the mod's page (ADR-0050 §3). A warning stays on the row: it is never behind a click. -->
                 <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
@@ -111,10 +141,10 @@
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      </controls:RowsAsNeeded>
       <!-- The same mods as picture cards (ADR-0050 §5): the lead picture, the name, what it adds, a warning, and the switch. -->
       <TextBlock Name="LayoutError" Classes="Warning" TextWrapping="Wrap" Text="{Binding Layout.StatusMessage}" IsVisible="{Binding Layout.IsError}" />
-      <ItemsControl Name="LibraryCards" ItemsSource="{Binding Cards.Rows}" IsVisible="{Binding Layout.AsCards}" SizeChanged="FitTheCards">
+      <controls:RowsAsNeeded Name="LibraryCards" ItemsSource="{Binding Cards.Rows}" IsVisible="{Binding Layout.AsCards}" SizeChanged="FitTheCards">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <VirtualizingStackPanel />
@@ -168,7 +198,9 @@
       </ItemsControl>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      </controls:RowsAsNeeded>
+      </StackPanel>
+      <TextBlock Name="NothingMatches" Classes="Secondary" Text="No mods match that." IsVisible="{Binding Filter.NothingMatches}" />
     </StackPanel>
   </controls:Card>
 </UserControl>
