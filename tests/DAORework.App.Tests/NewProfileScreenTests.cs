@@ -245,7 +245,32 @@ public sealed class NewProfileScreenTests : IDisposable
         Assert.True(last.TranslatePoint(new Point(0, last.Bounds.Height), window)!.Value.Y <= 300);
 
         sheet.IsVisible = false;
+        Settle(window);
         Assert.Same(opener, window.FocusManager?.GetFocusedElement());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ASheetGivesTheFocusBack_OrToTheSheetUnderIt_WhenWhatOpenedItIsGone()
+    {
+        var (first, opener) = (new Button { Content = "First" }, new Button { Content = "Opener" });
+        var over = new AskSheet { IsVisible = false, Content = new Button { Content = "Over" } };
+        var under = new AskSheet { IsVisible = false, Content = new StackPanel { Children = { first, opener } } };
+        var window = new Window { Width = 400, Height = 300, Content = new Panel { Children = { under, over } } };
+        window.Show();
+        under.IsVisible = true;
+        Settle(window);
+        opener.Focus();
+
+        (opener.IsEnabled, opener.IsEnabled) = (false, true); // Pressed, and done at once.
+        Settle(window);
+        Assert.Same(opener, window.FocusManager?.GetFocusedElement());
+
+        over.IsVisible = true;
+        Settle(window);
+        (opener.IsVisible, over.IsVisible) = (false, false);
+        Settle(window);
+        Assert.Same(first, window.FocusManager?.GetFocusedElement());
         window.Close();
     }
 

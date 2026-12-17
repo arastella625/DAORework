@@ -101,8 +101,8 @@ public sealed partial class RemoveModViewModel : PageViewModel
     private void Cancel() => Clear();
 
     /// <summary>
-    /// Plans again, since the window stays usable under the preview: a mod turned on since, or one that runs inside the game
-    /// and was turned on in its own preview, shows the new preview instead of going.
+    /// Plans again, since the preview may have been up a while: a mod turned on since, as from the command line, shows the
+    /// new preview instead of going.
     /// </summary>
     /// <returns>Whether the preview was shown again, or an error, so nothing goes.</returns>
     private async Task<bool> ChangedAsync((RemoveModPreview Preview, PlanRemoveModRequest Request) pending, CancellationToken cancellationToken)

@@ -60,6 +60,7 @@ internal static class ThemeResources
     {
         theme[ThemeTokens.EmphasisBrush] = Horizontal(ColorOf(theme, "EmphasisStart"), ColorOf(theme, "EmphasisEnd"));
         theme["VeilBrush"] = new SolidColorBrush(WithAlpha(ColorOf(theme, "Background"), 0xBF));
+        theme["SideVeilBrush"] = new SolidColorBrush(WithAlpha(ColorOf(theme, "Background"), 0x80));
 
         var smoke = ColorOf(theme, "EmphasisStart");
         theme["SmokeBrush"] = new RadialGradientBrush

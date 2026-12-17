@@ -1,7 +1,8 @@
 <!-- A confirm dialog's panel and the rule under its title (ADR-0016): the emphasis gradient, or Danger when the
      change removes something. -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
   <Style Selector="Border.Dialog">
     <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
@@ -18,8 +19,27 @@
   <Style Selector="Border.EmphasisRule.Danger">
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
   </Style>
+  <!-- A preview, in the window's middle (ADR-0066 §4). Every mod held more than once needs the room for its picks. -->
+  <Style Selector="controls|Card.preview">
+    <Setter Property="Width" Value="520" />
+  </Style>
+  <Style Selector="controls|Card.preview.wide">
+    <Setter Property="Width" Value="640" />
+  </Style>
+  <!-- A sheet's name is said as it opens, and a button named after a mod is cut short rather than cut off. -->
+  <Style Selector="controls|Card.sheet">
+    <Setter Property="AutomationProperties.AccessibilityView" Value="Control" />
+    <Setter Property="AutomationProperties.ControlTypeOverride" Value="Pane" />
+  </Style>
+  <Style Selector="controls|Card.sheet Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
   <!-- The veil behind an open dialog. Avalonia cannot blur what is behind it, so it dims instead. -->
   <Style Selector="Border.Veil">
     <Setter Property="Background" Value="{DynamicResource VeilBrush}" />
+  </Style>
+  <!-- Thinner, as what is beside a mod's sheet is still of use. -->
+  <Style Selector="Border.Veil.side">
+    <Setter Property="Background" Value="{DynamicResource SideVeilBrush}" />
   </Style>
 </Styles>

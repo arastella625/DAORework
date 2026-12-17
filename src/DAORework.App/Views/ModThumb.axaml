@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.ModThumb"
+             x:DataType="vm:LibraryModRow"
+             Width="40" Height="40" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
+  <!-- The mod's own picture, or else a crest by kind (ADR-0050 §2). A screen reader passes over both: the name says it. -->
+  <Panel>
+    <Border Name="RowPicture" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding HasPicture}">
+      <Image Source="{Binding Picture}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+    </Border>
+    <controls:TintedMask Size="{x:Static views:ModCrests.RowSize}" Tint="{x:Static views:ModCrests.Tint}"
+                         Mark="{Binding ModKind, Converter={x:Static views:ModCrests.Mark}}" IsVisible="{Binding !HasPicture}" />
+  </Panel>
+</UserControl>

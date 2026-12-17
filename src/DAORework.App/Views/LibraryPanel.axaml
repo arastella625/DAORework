@@ -72,14 +72,7 @@
             <Border Padding="0,2" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
               <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
                 <CheckBox VerticalAlignment="Center" IsChecked="{Binding IsSelected}" ToolTip.Tip="Tick to turn it on or off with the others" />
-                <!-- The mod's own picture, or else a crest by kind (ADR-0050 §2). A screen reader passes over both: the name says it. -->
-                <Panel Grid.Column="1" Width="40" Height="40" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
-                  <Border Name="RowPicture" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding HasPicture}">
-                    <Image Source="{Binding Picture}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
-                  </Border>
-                  <controls:TintedMask Size="{x:Static views:ModCrests.RowSize}" Tint="{x:Static views:ModCrests.Tint}"
-                                       Mark="{Binding ModKind, Converter={x:Static views:ModCrests.Mark}}" IsVisible="{Binding !HasPicture}" />
-                </Panel>
+                <views:ModThumb Grid.Column="1" />
                 <!-- The name opens the mod's page (ADR-0050 §3). A warning stays on the row: it is never behind a click. -->
                 <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
                   <Button Name="ModDetails" Classes="rowName" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CommandParameter="{Binding}"

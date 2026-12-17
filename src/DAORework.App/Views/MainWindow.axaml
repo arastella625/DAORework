@@ -50,7 +50,7 @@
           </TabItem>
           <TabItem Header="Mods" Icon="emblem-mods@20">
             <DockPanel>
-              <views:PreviewSheet DockPanel.Dock="Bottom" DataContext="{Binding ModsTab}" />
+              <views:ArrangeBar DockPanel.Dock="Bottom" DataContext="{Binding ModsTab}" />
               <ScrollViewer>
                 <views:ModsListPanel Margin="0,12,0,0" DataContext="{Binding ModsTab}" />
               </ScrollViewer>
@@ -131,6 +131,9 @@
     </Grid>
     <!-- Over the whole window, as nothing under it can be used until it's answered (ADR-0066 §4). -->
     <views:NewProfileSheet DataContext="{Binding Profiles}" />
+    <!-- Off while a change is made, as the pages are: a second change would find the first one's journal. -->
+    <views:AboutModPanel DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
+    <views:PreviewSheet DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
     <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"

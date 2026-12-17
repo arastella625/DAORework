@@ -933,8 +933,10 @@ anything is built.
   or crest, and its *Undo* asks right there. A change that stopped has a headline of its own, *Finish it* and *Put it
   back*, each asked first. The card says while a change is being made and once it's in, and *Play* opens its doors over
   the window. The 128 *Welcome* and the first run stay with P2.11-13. Undoing a change is asked on a sheet everywhere.*
-- P2.11-09 to P2.11-12 Screen by screen, as the mock settles them: Mods (the empty places, a mod's sheet,
-  crossed banners); Fixes and Saves; History; Settings (*Motion*).
+- P2.11-09 Mods, as M3 settled it, in four parts. *The sheets are done (2026-12-16): every preview is in the window's
+  middle, and a mod opens down the right with *Previous* and *Next*. Next: the list and its toolbar; *Arrange*, *Where
+  mods overlap* and the empty places; the *Add mods* sheet and the Vortex card.*
+- P2.11-10 to P2.11-12 Screen by screen, as the mock settles them: Fixes and Saves; History; Settings (*Motion*).
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.

@@ -29,14 +29,10 @@ public sealed partial class ModPageViewModel : PageViewModel
     [RelayCommand]
     private void Open(string? link)
     {
-        var result = _open.Execute(link);
-        if (result.Error is { } error)
+        ReportSuccess(string.Empty); // The same words again would be no news to the next mod's sheet.
+        if (_open.Execute(link).Error is { } error)
         {
             ReportError(error);
-        }
-        else
-        {
-            ReportSuccess(string.Empty);
         }
     }
 }
