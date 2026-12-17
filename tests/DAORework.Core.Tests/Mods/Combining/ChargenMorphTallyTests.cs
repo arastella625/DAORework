@@ -95,6 +95,7 @@ public sealed class ChargenMorphTallyTests
         var tally = new ChargenMorphTally(Copies(("a", a), ("b", b)), Read(Game));
 
         Assert.Equal("Character creation has 2 more hairstyles", tally.Gained([], ["a"])!.Gained());
+        Assert.Equal("Character creation will have 2 more hairstyles", tally.Gained([], ["a"])!.WillGain());
         Assert.Equal("Character creation has 1 more hairstyle", tally.Gained(["a"], ["a", "b"])!.Gained());
         Assert.Null(tally.Gained(["a", "b"], ["a"])!.Gained()); // Turning one off gains nothing.
         Assert.Null(tally.Gained([], ["not-a-chargen-mod"]));

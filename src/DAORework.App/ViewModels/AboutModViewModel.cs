@@ -7,9 +7,9 @@ using DAORework.Core.Mods.Library;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// <i>About this mod</i> (ADR-0050 §3, P2.10-05): a mod's own page, shown on the Mods tab in place of the list. It
-/// replaces ADR-0038's expand in place: the row stays one line, and what it used to unfold is under <i>Details</i>.
-/// The page follows the Library, so reading it again shows the same mod's new row, and a mod that has gone closes it.
+/// <i>About this mod</i> (ADR-0050 §3): a mod's own sheet, down the window's right with the list still beside it, and
+/// <i>Previous</i> and <i>Next</i> go through that list (ADR-0066 §3). The row stays one line, and the rest is here.
+/// The sheet follows the Library, so reading it again shows the same mod's new row, and a mod that has gone closes it.
 /// </summary>
 public sealed partial class AboutModViewModel : ObservableObject
 {
@@ -22,12 +22,31 @@ public sealed partial class AboutModViewModel : ObservableObject
         _mods.CollectionChanged += Follow;
     }
 
-    /// <summary>Raised when the page opens or closes, so the view can keep the list's place.</summary>
-    public event EventHandler? OpenedOrClosed;
+    /// <summary>Raised as a mod is opened, from the list or from the mod beside it.</summary>
+    public event EventHandler? Opened;
 
-    /// <summary>Gets the mod shown, or null when the list is.</summary>
+    /// <summary>Raised as the sheet closes, so the list can go to the mod it showed last.</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>Gets or sets the list as it shows now, searched and sorted, which <i>Previous</i> and <i>Next</i> go through.</summary>
+    public ObservableCollection<LibraryModRow> Listed
+    {
+        get;
+        set
+        {
+            field.CollectionChanged -= ListChanged;
+            field = value;
+            field.CollectionChanged += ListChanged;
+            ListChanged(null, null);
+        }
+    }
+
+        = [];
+
+    /// <summary>Gets the mod shown, or null when the sheet is closed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOpen), nameof(Kind), nameof(Byline))]
+    [NotifyCanExecuteChangedFor(nameof(PreviousCommand), nameof(NextCommand))]
     public partial LibraryModRow? Mod { get; private set; }
 
     /// <summary>Gets or sets a value indicating whether <i>Details</i> is open.</summary>
@@ -51,7 +70,7 @@ public sealed partial class AboutModViewModel : ObservableObject
         _ => "Override mod",
     };
 
-    /// <summary>Gets the mod the page showed last, so <i>Back</i> can bring its row into view.</summary>
+    /// <summary>Gets the mod the sheet showed last, so closing it can bring its row into view.</summary>
     public LibraryModRow? LastShown { get; private set; }
 
     // A new row for the same mod, after the Library reads again, keeps the pictures already shown.
@@ -69,12 +88,39 @@ public sealed partial class AboutModViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(mod);
         ShowsDetails = false;
         Mod = mod;
-        OpenedOrClosed?.Invoke(this, EventArgs.Empty);
+        Opened?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary><i>Back to your mods</i>: the list, at the place it was left.</summary>
+    [RelayCommand(CanExecute = nameof(HasPrevious))]
+    private void Previous() => OpenBeside(-1);
+
+    [RelayCommand(CanExecute = nameof(HasNext))]
+    private void Next() => OpenBeside(1);
+
+    private bool HasPrevious() => Beside(-1) is not null;
+
+    private bool HasNext() => Beside(1) is not null;
+
+    private void OpenBeside(int by)
+    {
+        if (Beside(by) is { } mod)
+        {
+            Open(mod);
+        }
+    }
+
+    // None for a mod a search has left out meanwhile.
+    private LibraryModRow? Beside(int by) =>
+        Mod is { } shown && Listed.IndexOf(shown) is >= 0 and var at ? Listed.ElementAtOrDefault(at + by) : null;
+
+    private void ListChanged(object? sender, NotifyCollectionChangedEventArgs? e)
+    {
+        PreviousCommand.NotifyCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
+    }
+
     [RelayCommand]
-    private void Back()
+    private void Close()
     {
         if (Mod is null)
         {
@@ -83,10 +129,10 @@ public sealed partial class AboutModViewModel : ObservableObject
 
         LastShown = Mod;
         Mod = null;
-        OpenedOrClosed?.Invoke(this, EventArgs.Empty);
+        Closed?.Invoke(this, EventArgs.Empty);
     }
 
-    // The Library replaces its rows when it reads again; the page moves to the same mod's new row, or closes.
+    // The Library replaces its rows when it reads again; the sheet moves to the same mod's new row, or closes.
     private void Follow(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (Mod is not { } shown)
@@ -100,7 +146,7 @@ public sealed partial class AboutModViewModel : ObservableObject
         }
         else
         {
-            Back();
+            Close();
         }
     }
 }

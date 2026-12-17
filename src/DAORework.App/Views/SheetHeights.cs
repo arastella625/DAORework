@@ -3,23 +3,26 @@ using Avalonia.Data.Converters;
 namespace DAORework.App.Views;
 
 /// <summary>
-/// How tall a preview sheet's parts can be when it holds a long list, so the sheet and its buttons fit a window of any
-/// height and the mods list above keeps a share of what's left (ADR-0038). Checked at the smallest window by RealScaleKeepEachTests.
+/// How tall the part of a preview that scrolls can be, in a window of any height, so the buttons under it always show
+/// (ADR-0066 §4). Checked at the smallest window by RealScaleKeepEachTests and PreviewSheetScreenTests.
 /// </summary>
 public static class SheetHeights
 {
-    private const double SmallestPlan = 110;
-    private const double TallestPlan = 180;
-    private const double PlanShare = 0.24;
+    /// <summary>What the sheet's frame, its buttons and the room around it take up.</summary>
+    private const double TakenUp = 150;
+    private const double PlanShare = 0.3;
+    private const double SmallestPlan = 130;
+    private const double TallestPlan = 220;
+    private const double Between = 8;
 
-    /// <summary>What the title, the tabs, the footer and the sheet's buttons take up.</summary>
-    private const double TakenUp = 300;
-    private const double SmallestList = 100;
-    private const double ListShare = 0.6;
+    /// <summary>Gets the height for all of a preview.</summary>
+    public static FuncValueConverter<double, double> All { get; } = new(window => window - TakenUp);
 
-    /// <summary>Gets the height for the plan above the list, enough for its summary, notes and <i>Show details</i>.</summary>
-    public static FuncValueConverter<double, double> PlanFor { get; } = new(window => Math.Clamp(window * PlanShare, SmallestPlan, TallestPlan));
+    /// <summary>Gets the height for a plan with a long list under it, enough for its summary, notes and <i>Show details</i>.</summary>
+    public static FuncValueConverter<double, double> PlanFor { get; } = new(Plan);
 
-    /// <summary>Gets the height for the list.</summary>
-    public static FuncValueConverter<double, double> ListFor { get; } = new(window => Math.Max(SmallestList, (window - TakenUp) * ListShare));
+    /// <summary>Gets the height for that list.</summary>
+    public static FuncValueConverter<double, double> ListFor { get; } = new(window => window - TakenUp - Between - Plan(window));
+
+    private static double Plan(double window) => Math.Clamp(window * PlanShare, SmallestPlan, TallestPlan);
 }

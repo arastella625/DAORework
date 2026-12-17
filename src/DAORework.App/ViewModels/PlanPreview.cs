@@ -23,6 +23,14 @@ public sealed partial class PlanPreview : ObservableObject
     /// <summary>Gets the plan's full text, shown on <i>Show details</i>.</summary>
     public ObservableCollection<string> Lines { get; } = [];
 
+    /// <summary>Gets or sets the mods it is about, a few of them, whose pictures it starts with (MOCK-PASSES M3).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<LibraryModRow> Mods { get; set; } = [];
+
+    /// <summary>Gets or sets what character creation will have more of, or null.</summary>
+    [ObservableProperty]
+    public partial string? Gain { get; set; }
+
     [ObservableProperty]
     public partial string? Title { get; set; }
 
@@ -76,6 +84,8 @@ public sealed partial class PlanPreview : ObservableObject
     {
         Title = null;
         Summary = null;
+        Gain = null;
+        Mods = [];
         ShowDetails = false;
         Problems.Clear();
         Notes.Clear();

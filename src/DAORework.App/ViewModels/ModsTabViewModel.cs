@@ -46,7 +46,7 @@ public sealed class ModsTabViewModel
         Handover = deployed.Handover;
         Handover.AfterCopyAsync = library.LoadAsync;
         ModPage.Pictures.AfterChangeAsync = library.LoadAsync;
-        library.About.OpenedOrClosed += (_, _) => ModPage.Pictures.Forget();
+        library.About.Opened += (_, _) => ModPage.Pictures.Forget();
         NewDownloads = deployed.NewDownloads;
         NewDownloads.AddAsync = library.AddPathsAsync;
         library.LookFirstAsync = (paths, token) => LookFirst.HoldBackAsync(paths, FoundInGame(), token);
@@ -71,6 +71,8 @@ public sealed class ModsTabViewModel
                 Filter.AddInMarks = AddIns.Marks;
             }
         };
+        library.About.Listed = Filter.VisibleMods;
+        Said = new AboutModWords(library.About, Activation, Programs, KeepCopy, RemoveMod, ModPage);
         Selection = new LibrarySelectionViewModel(library.Mods, Filter.VisibleMods, Activation);
         Cards = new ModCardRows(Filter.VisibleMods, Layout);
         Setup = new SetupSummary(this);
@@ -95,6 +97,9 @@ public sealed class ModsTabViewModel
 
     /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7), and the small copies of a mod's pictures (ADR-0049).</summary>
     public ModPageViewModel ModPage { get; }
+
+    /// <summary>Gets what was just said about the mod whose sheet is open.</summary>
+    public AboutModWords Said { get; }
 
     /// <summary>Gets <i>List | Cards</i> (ADR-0050 §5).</summary>
     public ModsLayoutViewModel Layout { get; }
