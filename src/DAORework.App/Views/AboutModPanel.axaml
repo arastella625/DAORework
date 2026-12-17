@@ -28,6 +28,11 @@
                         Command="{Binding Activation.DeactivateCommand}" />
               </StackPanel>
             </Grid>
+            <!-- The window's own banner is half under this sheet. -->
+            <StackPanel Name="AboutChange" Spacing="6" IsVisible="{Binding Activation.Change.IsRunning}">
+              <TextBlock FontWeight="SemiBold" Text="{Binding Activation.Change.Title}" TextWrapping="Wrap" />
+              <TextBlock Classes="Secondary" Text="{Binding Activation.Change.Detail}" TextWrapping="Wrap" />
+            </StackPanel>
             <TextBlock Name="AboutStatus" Classes="Status" Classes.Error="{Binding Said.IsError}" Text="{Binding Said.Text}" TextWrapping="Wrap"
                        IsVisible="{Binding Said.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <!-- The mod's own lead picture (ADR-0049), or else a crest in the theme's colours, by kind. A screen reader passes over both.

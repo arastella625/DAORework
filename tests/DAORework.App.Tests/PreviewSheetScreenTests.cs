@@ -1,5 +1,6 @@
 using System.IO.Abstractions.TestingHelpers;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -108,6 +109,22 @@ public sealed class PreviewSheetScreenTests : IDisposable
         Settle(window);
 
         Assert.Same(activation.Options.Choices[1], Assert.IsType<ComboBox>(Focused(window)).DataContext);
+        Assert.Equal("Two Handed Weapons: talent_singletarget", ControlAutomationPeer.CreatePeerForElement(Focused(window)).GetName());
+
+        var profile = activation.ProfileName;
+        activation.ProfileName = "gone"; // So the next plan fails.
+        activation.Options.Choices[0].Pick = activation.Options.Choices[0].Options[0];
+        await activation.RepickCommand.ExecutionTask!;
+        Settle(window);
+        Assert.Equal(activation.StatusMessage, Shown<TextBlock>(window, "PlanStatus").Text);
+        Assert.NotEmpty(activation.StatusMessage);
+
+        activation.ProfileName = profile;
+        activation.Options.Choices[0].Pick = activation.Options.Choices[0].Options[1];
+        await activation.RepickCommand.ExecutionTask!;
+        Settle(window);
+        Assert.False(Find<TextBlock>(window, "PlanStatus").IsVisible);
+        Assert.True(activation.CanApply);
     }
 
     [AvaloniaFact]

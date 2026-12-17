@@ -71,7 +71,7 @@ public sealed class ModsTabViewModel
                 Filter.AddInMarks = AddIns.Marks;
             }
         };
-        library.About.Listed = Filter.VisibleMods;
+        library.About.GoThrough(Filter.VisibleMods);
         Said = new AboutModWords(library.About, Activation, Programs, KeepCopy, RemoveMod, ModPage);
         Selection = new LibrarySelectionViewModel(library.Mods, Filter.VisibleMods, Activation);
         Cards = new ModCardRows(Filter.VisibleMods, Layout);

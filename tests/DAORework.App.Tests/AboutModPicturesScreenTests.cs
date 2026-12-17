@@ -118,8 +118,10 @@ public sealed class AboutModPicturesScreenTests : IDisposable
         var focused = Assert.IsType<Button>(TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement());
         Assert.Equal(("ShowFirstButton", "2-side.png"), (focused.Name, ((ModPictureThumb)focused.DataContext!).Path)); // The focus stays with the pictures.
 
+        pictures.StatusMessage = "Couldn't add it.";
         about.CloseCommand.Execute(null);
-        Assert.Empty(pictures.StatusMessage); // What adding said stays with that mod.
+        about.OpenCommand.Execute(viewModel.Library.Mods.Single());
+        Assert.Empty(pictures.StatusMessage); // What adding said stays with that time.
     }
 
     [AvaloniaFact]

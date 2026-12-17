@@ -14,6 +14,7 @@ namespace DAORework.App.ViewModels;
 public sealed partial class AboutModViewModel : ObservableObject
 {
     private readonly ObservableCollection<LibraryModRow> _mods;
+    private ObservableCollection<LibraryModRow> _listed = [];
 
     public AboutModViewModel(ObservableCollection<LibraryModRow> mods)
     {
@@ -27,21 +28,6 @@ public sealed partial class AboutModViewModel : ObservableObject
 
     /// <summary>Raised as the sheet closes, so the list can go to the mod it showed last.</summary>
     public event EventHandler? Closed;
-
-    /// <summary>Gets or sets the list as it shows now, searched and sorted, which <i>Previous</i> and <i>Next</i> go through.</summary>
-    public ObservableCollection<LibraryModRow> Listed
-    {
-        get;
-        set
-        {
-            field.CollectionChanged -= ListChanged;
-            field = value;
-            field.CollectionChanged += ListChanged;
-            ListChanged(null, null);
-        }
-    }
-
-        = [];
 
     /// <summary>Gets the mod shown, or null when the sheet is closed.</summary>
     [ObservableProperty]
@@ -70,8 +56,17 @@ public sealed partial class AboutModViewModel : ObservableObject
         _ => "Override mod",
     };
 
-    /// <summary>Gets the mod the sheet showed last, so closing it can bring its row into view.</summary>
-    public LibraryModRow? LastShown { get; private set; }
+    /// <summary>Has <i>Previous</i> and <i>Next</i> go through <paramref name="listed"/>: the list as it shows, searched and sorted.</summary>
+    public void GoThrough(ObservableCollection<LibraryModRow> listed)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+        _listed = listed;
+        listed.CollectionChanged += (_, _) =>
+        {
+            PreviousCommand.NotifyCanExecuteChanged();
+            NextCommand.NotifyCanExecuteChanged();
+        };
+    }
 
     // A new row for the same mod, after the Library reads again, keeps the pictures already shown.
     partial void OnModChanged(LibraryModRow? oldValue, LibraryModRow? newValue)
@@ -111,13 +106,7 @@ public sealed partial class AboutModViewModel : ObservableObject
 
     // None for a mod a search has left out meanwhile.
     private LibraryModRow? Beside(int by) =>
-        Mod is { } shown && Listed.IndexOf(shown) is >= 0 and var at ? Listed.ElementAtOrDefault(at + by) : null;
-
-    private void ListChanged(object? sender, NotifyCollectionChangedEventArgs? e)
-    {
-        PreviousCommand.NotifyCanExecuteChanged();
-        NextCommand.NotifyCanExecuteChanged();
-    }
+        Mod is { } shown && _listed.IndexOf(shown) is >= 0 and var at ? _listed.ElementAtOrDefault(at + by) : null;
 
     [RelayCommand]
     private void Close()
@@ -127,7 +116,6 @@ public sealed partial class AboutModViewModel : ObservableObject
             return;
         }
 
-        LastShown = Mod;
         Mod = null;
         Closed?.Invoke(this, EventArgs.Empty);
     }

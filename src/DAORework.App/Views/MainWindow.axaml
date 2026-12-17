@@ -131,8 +131,9 @@
     </Grid>
     <!-- Over the whole window, as nothing under it can be used until it's answered (ADR-0066 §4). -->
     <views:NewProfileSheet DataContext="{Binding Profiles}" />
-    <views:AboutModPanel DataContext="{Binding ModsTab}" />
-    <views:PreviewSheet DataContext="{Binding ModsTab}" />
+    <!-- Off while a change is made, as the pages are: a second change would find the first one's journal. -->
+    <views:AboutModPanel DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
+    <views:PreviewSheet DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
     <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"

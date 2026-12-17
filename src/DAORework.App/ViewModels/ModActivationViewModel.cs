@@ -208,9 +208,9 @@ public sealed partial class ModActivationViewModel : PageViewModel
         if (!keepShown)
         {
             ClearPlan();
-            ReportSuccess(string.Empty);
         }
 
+        ReportSuccess(string.Empty);
         CanApply = CanLeaveOut = false;
         var asked = ++_asked;
         if (change.Mods.Count == 0)

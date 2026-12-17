@@ -26,6 +26,14 @@
   <Style Selector="controls|Card.preview.wide">
     <Setter Property="Width" Value="640" />
   </Style>
+  <!-- A sheet's name is said as it opens, and a button named after a mod is cut short rather than cut off. -->
+  <Style Selector="controls|Card.sheet">
+    <Setter Property="AutomationProperties.AccessibilityView" Value="Control" />
+    <Setter Property="AutomationProperties.ControlTypeOverride" Value="Pane" />
+  </Style>
+  <Style Selector="controls|Card.sheet Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
   <!-- The veil behind an open dialog. Avalonia cannot blur what is behind it, so it dims instead. -->
   <Style Selector="Border.Veil">
     <Setter Property="Background" Value="{DynamicResource VeilBrush}" />

@@ -9,7 +9,6 @@ namespace DAORework.App.Views;
 
 public sealed partial class AboutModPanel : UserControl
 {
-    private ModPicturesViewModel? _pictures;
     private AboutModViewModel? _about;
     private bool _pickHadFocus;
 
@@ -22,14 +21,13 @@ public sealed partial class AboutModPanel : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (_pictures is not null)
+        if (_about is not null)
         {
-            _pictures.PropertyChanged -= Refocus;
-            _about!.Opened -= StartAtTheTop; // Set with the pictures, below.
+            _about.Pictures.PropertyChanged -= Refocus;
+            _about.Opened -= StartAtTheTop;
         }
 
         _about = (DataContext as ModsTabViewModel)?.Library.About;
-        _pictures = _about?.Pictures;
         if (_about is not null)
         {
             _about.Pictures.PropertyChanged += Refocus;
