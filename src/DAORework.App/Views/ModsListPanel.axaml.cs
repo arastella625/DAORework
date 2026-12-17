@@ -1,5 +1,8 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using DAORework.App.ViewModels;
@@ -23,7 +26,8 @@ public sealed partial class ModsListPanel : UserControl
         base.OnDataContextChanged(e);
         if (_tab is not null)
         {
-            _tab.Filter.OpenedFromHome -= BringCardsIntoView;
+            _tab.Filter.OpenedFromHome -= BringTilesIntoView;
+            _tab.Filter.PropertyChanged -= KeepTheKeyboard;
             _tab.Library.About.Opened -= RememberShown;
             _tab.Library.About.Closed -= GoBack;
         }
@@ -31,7 +35,8 @@ public sealed partial class ModsListPanel : UserControl
         _tab = DataContext as ModsTabViewModel;
         if (_tab is not null)
         {
-            _tab.Filter.OpenedFromHome += BringCardsIntoView;
+            _tab.Filter.OpenedFromHome += BringTilesIntoView;
+            _tab.Filter.PropertyChanged += KeepTheKeyboard;
             _tab.Library.About.Opened += RememberShown;
             _tab.Library.About.Closed += GoBack;
         }
@@ -48,8 +53,38 @@ public sealed partial class ModsListPanel : UserControl
         }
     }
 
-    private void BringCardsIntoView(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(() => KindCards.BringIntoView(), DispatcherPriority.Background);
+    private void BringTilesIntoView(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() => this.BringIntoView(new Rect(0, 0, 1, 1)), DispatcherPriority.Background);
+
+    // Two across where four would leave too little room for their words.
+    private void FitTheTiles(object? sender, SizeChangedEventArgs e)
+    {
+        if (KindTiles.ItemsPanelRoot is UniformGrid tiles)
+        {
+            tiles.Columns = e.NewSize.Width < 760 ? 2 : 4;
+        }
+    }
+
+    // Arrange and Show every kind go away when pressed, and what goes away takes the focus with it.
+    private void KeepTheKeyboard(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ModListFilter.Arranging) or nameof(ModListFilter.Kind) && IsKeyboardFocusWithin)
+        {
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    if (HasNoFocus())
+                    {
+                        (_tab?.Filter.Arranging == true ? DoneArrangingButton : Named("ArrangeButton"))?.Focus(NavigationMethod.Tab);
+                    }
+                },
+                DispatcherPriority.Background);
+        }
+    }
+
+    private bool HasNoFocus() => TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is null;
+
+    private Control? Named(string name) => this.GetLogicalDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name);
 
     private void RememberShown(object? sender, EventArgs e) => Remember(_tab?.Library.About.Mod);
 
@@ -70,9 +105,9 @@ public sealed partial class ModsListPanel : UserControl
 
     private void GoBackIfLost()
     {
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is null)
+        if (HasNoFocus())
         {
-            GoTo(_last);
+            GoTo(_last ?? (string.Empty, 0)); // With no mod to go back to, the first, as after Select all.
         }
     }
 
@@ -90,7 +125,7 @@ public sealed partial class ModsListPanel : UserControl
     {
         var cards = _tab!.Layout.AsCards; // Asked for only with a tab, above.
         object? item = cards ? _tab.Cards.RowOf(mod) : mod;
-        if (item is null || this.GetLogicalDescendants().OfType<ItemsControl>().FirstOrDefault(i => i.Name == (cards ? "LibraryCards" : "LibraryMods")) is not { } list)
+        if (item is null || Named(cards ? "LibraryCards" : "LibraryMods") is not ItemsControl list)
         {
             return;
         }
