@@ -58,7 +58,7 @@
     </Panel>
     <views:VortexHandoverPanel DataContext="{Binding Handover}" IsVisible="{Binding IsShown}" x:DataType="vm:VortexHandoverViewModel" />
     <views:NewDownloadsPanel DataContext="{Binding NewDownloads}" IsVisible="{Binding IsShown}" x:DataType="vm:NewDownloadsViewModel" />
-    <views:ProblemSearchPanel DataContext="{Binding ProblemSearch}">
+    <views:ProblemSearchPanel Name="ProblemSearch" DataContext="{Binding ProblemSearch}">
       <views:ProblemSearchPanel.IsVisible>
         <MultiBinding Converter="{x:Static BoolConverters.Or}">
           <Binding Path="$parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.ShowsCombined" />
@@ -83,6 +83,8 @@
                 IsVisible="{Binding HasKind}">
       <TextBlock Name="KindNote" Classes="Secondary" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Text="{Binding KindNote}" />
       <Button Name="ShowEveryKindButton" Content="Show every kind" Command="{Binding ShowEveryKindCommand}" />
+      <!-- The list's own Arrange is away with it, and this is where the overlaps are. -->
+      <Button Name="ArrangeOverlapsButton" Content="Arrange" Command="{Binding ToggleArrangeCommand}" IsVisible="{Binding ShowsCombined}" />
     </StackPanel>
 
     <TextBlock Name="ModPageStatus" Margin="12,0" Classes="Status" Classes.Error="{Binding ModPage.IsError}" Text="{Binding ModPage.StatusMessage}" TextWrapping="Wrap"

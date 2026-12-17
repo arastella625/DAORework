@@ -113,6 +113,8 @@ public sealed partial class ModListFilter : ObservableObject
 
     partial void OnShowChanged(ModShowFilter value) => Update();
 
+    partial void OnArrangingChanged(bool value) => Update();
+
     partial void OnSearchTextChanged(string? value) => Update();
 
     partial void OnSortIndexChanged(int value) => Update();

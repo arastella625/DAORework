@@ -1,17 +1,16 @@
 using Avalonia;
-using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Mods.Adoption;
 using Xunit;
 using static DAORework.App.Tests.HomeScenario;
+using static DAORework.App.Tests.ModsListScenario;
 
 namespace DAORework.App.Tests;
 
@@ -27,7 +26,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [InlineData(true)]
     public async Task Tab_GoesThroughEveryMod_AndBack(bool asCards)
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         if (asCards)
         {
             await viewModel.ModsTab.Layout.ShowCardsCommand.ExecuteAsync(null);
@@ -50,7 +49,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [InlineData(true)]
     public async Task ScrolledAwayFrom_TheModKeepsTheKeyboard_AndTabGoesOnFromIt(bool asCards)
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         if (asCards)
         {
             await viewModel.ModsTab.Layout.ShowCardsCommand.ExecuteAsync(null);
@@ -78,7 +77,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task Show_IsOneList_AndAlwaysHasALinePicked()
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         var filter = viewModel.ModsTab.Filter;
         var box = Shown<ComboBox>(window, "ModShowBox");
         Assert.Equal(["All", "On", "Off", "Needs a look", "Found in your game"], box.Items.Cast<ModShowChoice>().Select(c => c.Label[..c.Label.LastIndexOf(" (", StringComparison.Ordinal)]));
@@ -105,7 +104,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task ATile_NarrowsTheList_KeepsTheKeyboard_AndSaysWhatNeedsALook()
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         var (filter, setup) = (viewModel.ModsTab.Filter, viewModel.ModsTab.Setup);
         var tile = Tile(window, ModKindFilter.AddIns);
         tile.Focus(NavigationMethod.Tab);
@@ -135,7 +134,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task Ticking_SaysHowMany_MovesNoRow_AndClearKeepsTheKeyboard()
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         var mods = viewModel.ModsTab.Filter.VisibleMods;
         var list = Shown<ItemsControl>(window, "LibraryMods");
         var top = list.TranslatePoint(default, window);
@@ -161,7 +160,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task TurningOnWhatIsTicked_LeavesTheKeyboardInTheList()
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         var activation = viewModel.ModsTab.Activation;
         viewModel.Library.Mods.Single(m => m.Title == "Better Lashes").IsSelected = true;
         Settle(window);
@@ -176,7 +175,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task ArrangeAndBack_AndShowEveryKind_KeepTheKeyboard()
     {
-        var (window, _) = await OpenAsync();
+        var (window, _) = await OpenModsAsync(_host);
         Shown<Button>(window, "ArrangeButton").Focus(NavigationMethod.Tab);
         Press(window, PhysicalKey.Enter);
         Assert.Equal("DoneArrangingButton", Focused(window).Name);
@@ -187,6 +186,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
 
         Shown<Button>(window, "FindProblemModButton").Focus(NavigationMethod.Tab);
         Press(window, PhysicalKey.Enter);
+        Assert.Equal("ProblemWords", Focused(window).Name); // The first thing it asks.
         Shown<Button>(window, "ShowEveryKindButton").Focus(NavigationMethod.Tab);
         Press(window, PhysicalKey.Enter);
         Assert.Equal("ArrangeButton", Focused(window).Name);
@@ -195,7 +195,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task EveryControl_HasAName()
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
 
         Assert.Equal("Search your mods", NameOf(Shown<TextBox>(window, "ModSearch")));
         Assert.Equal("Show", NameOf(Shown<ComboBox>(window, "ModShowBox")));
@@ -207,7 +207,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
     [AvaloniaFact]
     public async Task InTheSmallestWindow_TheToolbarAndTheHintsFitTheirCards()
     {
-        var (window, viewModel) = await OpenAsync();
+        var (window, viewModel) = await OpenModsAsync(_host);
         (window.Width, window.Height) = (720, 480);
         viewModel.ModsTab.Filter.ShowChoice = viewModel.ModsTab.Filter.ShowChoices[ModShowFilter.Found];
         viewModel.Library.Mods[0].IsSelected = true;
@@ -245,38 +245,5 @@ public sealed class ModsToolbarScreenTests : IDisposable
         }
 
         return mods;
-    }
-
-    private static string? NameOf(Control control) => ControlAutomationPeer.CreatePeerForElement(control).GetName();
-
-    private static Button Tile(Window window, ModKindFilter kind) =>
-        window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "KindTile" && b.DataContext is SetupPart part && part.Kind == kind);
-
-    private static IEnumerable<Panel> Picked(Window window) => window.GetVisualDescendants().OfType<Panel>().Where(p => p.Name == "PickedTile" && p.IsVisible);
-
-    private static Control Focused(Window window) => Assert.IsAssignableFrom<Control>(window.FocusManager?.GetFocusedElement());
-
-    private static void Press(Window window, PhysicalKey key)
-    {
-        window.KeyPressQwerty(key, RawInputModifiers.None);
-        window.KeyReleaseQwerty(key, RawInputModifiers.None);
-        Settle(window);
-    }
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
-
-    private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenAsync()
-    {
-        var (window, viewModel) = await new RealScaleScenario(_host).OpenAsync();
-        await viewModel.CheckingGame;
-        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
-        Settle(window);
-        return (window, viewModel);
     }
 }

@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Adoption;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -25,7 +26,14 @@ public sealed class LibraryScreenTests : IDisposable
         var (window, viewModel) = await OpenModsTabAsync();
 
         Assert.Empty(viewModel.Library.Mods);
-        Assert.True(Panel(window).FindControl<TextBlock>("LibraryEmpty")!.IsVisible);
+        Assert.Equal((true, false), WhatItSays());
+
+        viewModel.ModsTab.HandInstalled.Candidates.Add(HandInstalledModRow.From(new InstallOverrideMod("Old Hair", 1, 64)));
+        viewModel.ModsTab.Filter.ShowOnlyCommand.Execute(ModShowFilter.On);
+        Assert.Equal((false, true), WhatItSays()); // One or the other, never both.
+
+        (bool NoneYet, bool NoneMatch) WhatItSays() =>
+            (Panel(window).FindControl<TextBlock>("LibraryEmpty")!.IsVisible, Panel(window).FindControl<TextBlock>("NothingMatches")!.IsVisible);
     }
 
     [AvaloniaFact]

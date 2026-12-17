@@ -39,7 +39,7 @@ public sealed partial class LibrarySelectionViewModel : ObservableObject
 
     public bool HasSelection => _mods.Any(m => m.IsSelected);
 
-    /// <summary>Gets what the button says: how many it would turn on, as a search may be hiding some of them.</summary>
+    /// <summary>Gets what the button says: how many of the ticked mods are off, as a search may be hiding some of them.</summary>
     public string ActivateLabel => $"Turn on {Ticked(on: false)} selected";
 
     public string DeactivateLabel => $"Turn off {Ticked(on: true)} selected";

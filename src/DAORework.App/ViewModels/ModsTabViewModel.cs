@@ -167,7 +167,7 @@ public sealed class ModsTabViewModel
     /// <summary>Gets the tiles, <i>Show</i> and Arrange, which filter the page (ADR-0026, P2.5-26).</summary>
     public ModListFilter Filter { get; }
 
-    /// <summary>Gets the three kinds of mod with what is on and whether each is ready; the cards here and on Home.</summary>
+    /// <summary>Gets the tiles: each kind of mod and where mods overlap, with what is on and whether it is ready.</summary>
     public SetupSummary Setup { get; }
 
     /// <summary>Gets the one next step, here and on Home (P2.6-27).</summary>
@@ -258,7 +258,7 @@ public sealed class ModsTabViewModel
 
     private Task TurnOnAsync(IReadOnlyList<string> modIds, IReadOnlyList<AddInsListChange> restoredAddIns, CancellationToken cancellationToken)
     {
-        Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which <i>Show</i> may be hiding.
+        Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which Show may be hiding.
         var rows = modIds.Select(id => Library.Mods.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))).OfType<LibraryModRow>().ToList();
         return Activation.PlanChangeAsync(ModChangeKind.Activate, rows, restoredAddIns, cancellationToken);
     }

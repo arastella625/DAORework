@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 
 namespace DAORework.App.Views;
@@ -12,12 +13,20 @@ namespace DAORework.App.Views;
 public sealed partial class ModsListPanel : UserControl
 {
     private ModsTabViewModel? _tab;
+    private object? _on; // What the keyboard was on last, here: a mod, a tile, or the page for its own buttons.
     private (string Id, int At)? _last; // The mod the keyboard was on last, here or on its sheet, and its place in the list.
 
     public ModsListPanel()
     {
         InitializeComponent();
-        AddHandler(GotFocusEvent, (_, e) => Remember((e.Source as StyledElement)?.DataContext as LibraryModRow), handledEventsToo: true);
+        AddHandler(
+            GotFocusEvent,
+            (_, e) =>
+            {
+                _on = (e.Source as StyledElement)?.DataContext;
+                Remember(_on as LibraryModRow);
+            },
+            handledEventsToo: true);
     }
 
     /// <summary>The page keeps its place between tabs, so what Home opens, such as <i>Find the problem mod</i>, could be out of sight (P2.6-63).</summary>
@@ -28,6 +37,8 @@ public sealed partial class ModsListPanel : UserControl
         {
             _tab.Filter.OpenedFromHome -= BringTilesIntoView;
             _tab.Filter.PropertyChanged -= KeepTheKeyboard;
+            _tab.Filter.VisibleMods.CollectionChanged -= KeepWhatIsBuiltAgain;
+            _tab.Setup.Parts.CollectionChanged -= KeepWhatIsBuiltAgain;
             _tab.Library.About.Opened -= RememberShown;
             _tab.Library.About.Closed -= GoBack;
         }
@@ -37,6 +48,8 @@ public sealed partial class ModsListPanel : UserControl
         {
             _tab.Filter.OpenedFromHome += BringTilesIntoView;
             _tab.Filter.PropertyChanged += KeepTheKeyboard;
+            _tab.Filter.VisibleMods.CollectionChanged += KeepWhatIsBuiltAgain;
+            _tab.Setup.Parts.CollectionChanged += KeepWhatIsBuiltAgain;
             _tab.Library.About.Opened += RememberShown;
             _tab.Library.About.Closed += GoBack;
         }
@@ -65,20 +78,50 @@ public sealed partial class ModsListPanel : UserControl
         }
     }
 
-    // Arrange and Show every kind go away when pressed, and what goes away takes the focus with it.
+    // Arrange, Show every kind and Find the problem mod go away when pressed, and what goes away takes the focus with it.
     private void KeepTheKeyboard(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(ModListFilter.Arranging) or nameof(ModListFilter.Kind) && IsKeyboardFocusWithin)
         {
+            var arranged = e.PropertyName == nameof(ModListFilter.Arranging);
             Dispatcher.UIThread.Post(
                 () =>
                 {
                     if (HasNoFocus())
                     {
-                        (_tab?.Filter.Arranging == true ? DoneArrangingButton : Named("ArrangeButton"))?.Focus(NavigationMethod.Tab);
+                        NextInLine(arranged)?.Focus(NavigationMethod.Tab);
                     }
                 },
                 DispatcherPriority.Background);
+        }
+    }
+
+    private InputElement? NextInLine(bool arranged) => _tab?.Filter switch
+    {
+        { Arranging: true } => DoneArrangingButton,
+        { ShowsCombined: true } when arranged => ArrangeOverlapsButton,
+        { ShowsCombined: true } => ProblemSearch.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(e => e is { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true }),
+        _ => Named("ArrangeButton"),
+    };
+
+    // A list or a tile that says something new is built again, and the focus goes with the old one.
+    private void KeepWhatIsBuiltAgain(object? sender, EventArgs e)
+    {
+        if (_on is LibraryModRow)
+        {
+            Dispatcher.UIThread.Post(GoBackIfLost, DispatcherPriority.Background);
+        }
+        else if (_on is SetupPart tile)
+        {
+            Dispatcher.UIThread.Post(() => GoBackTo(tile.Kind), DispatcherPriority.Background);
+        }
+    }
+
+    private void GoBackTo(ModKindFilter tile)
+    {
+        if (HasNoFocus())
+        {
+            KindTiles.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.DataContext is SetupPart part && part.Kind == tile)?.Focus(NavigationMethod.Tab);
         }
     }
 

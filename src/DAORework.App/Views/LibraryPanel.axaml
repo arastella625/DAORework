@@ -11,7 +11,7 @@
       <TextBlock Classes="SectionTitle" Text="Your mods" />
       <WrapPanel Name="ModsToolbar" ItemSpacing="10" LineSpacing="8">
         <Button Name="ImportFileButton" Content="Add mods" Command="{Binding Library.ImportFileCommand}"
-                ToolTip.Tip="You can drop .dazip, .zip, .7z or .rar files here too" />
+                ToolTip.Tip="You can drop .dazip, .zip, .7z or .rar files here too. Adding a mod doesn't change your game until you turn it on." />
         <Button Name="ImportFolderButton" Content="Add a folder" Command="{Binding Library.ImportFolderCommand}" />
         <Button Name="ArrangeButton" Content="Arrange" Command="{Binding Filter.ToggleArrangeCommand}" />
         <!-- Until Fixes holds it (P2.11-10). -->
@@ -64,8 +64,14 @@
       <TextBlock Name="ProgramStatus" Classes="Status" Classes.Error="{Binding Programs.IsError}" Text="{Binding Programs.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Programs.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Name="LibraryEmpty" Classes="Secondary" TextWrapping="Wrap"
-                 Text="No mods yet. A mod you add, or drop here, is kept here and scanned by your antivirus; it reaches your game only when you turn it on."
-                 IsVisible="{Binding !Library.Mods.Count}" />
+                 Text="No mods yet. A mod you add, or drop here, is kept here and scanned by your antivirus; it reaches your game only when you turn it on.">
+        <TextBlock.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!Library.Mods.Count" />
+            <Binding Path="!Filter.NothingMatches" />
+          </MultiBinding>
+        </TextBlock.IsVisible>
+      </TextBlock>
       <StackPanel Spacing="10" IsVisible="{Binding Filter.ShowsMods}">
       <!-- Ticking several mods is in List only (ADR-0050 §5). What comes and goes with the ticks is last, so ticking moves no row. -->
       <WrapPanel Name="LibrarySelectionBar" MinHeight="32" ItemSpacing="8" LineSpacing="8">

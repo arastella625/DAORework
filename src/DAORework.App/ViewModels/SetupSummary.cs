@@ -79,14 +79,14 @@ public sealed partial class SetupSummary : ObservableObject
     {
         var on = _mods.Library.Mods.Where(m => m.Tile == kind && m.IsActive).ToList();
         var looks = on.Any(m => m.NeedsALook);
-        return new(title, Count(on.Count, found), looks ? "Needs a look" : "Ready", !looks, HomeTarget.ModsLibrary, kind);
+        return new(title, Count(on.Count, found), looks ? "Needs a look" : "Ready", !looks, kind);
     }
 
     // Override mods are ready only once the files they share are known, and none is left to settle.
     private SetupPart OverrideMods(SetupPart mods, SharedFilesCheck check) => (Unknown(check), _mods.LoadOrder.OverlapCount) switch
     {
         ({ } unknown, _) => mods with { Status = unknown, IsReady = false, IsChecking = check == SharedFilesCheck.Checking },
-        (_, > 0 and var overlaps) => mods with { Status = Counted.Of(overlaps, "overlap"), IsReady = false, Target = HomeTarget.ModsArrange },
+        (_, > 0 and var overlaps) => mods with { Status = Counted.Of(overlaps, "overlap"), IsReady = false },
         _ => mods,
     };
 
@@ -95,7 +95,6 @@ public sealed partial class SetupSummary : ObservableObject
         check == SharedFilesCheck.Done ? CombinedCount(_mods.LoadOrder.CombinedCount, _mods.LoadOrder.SharedCount) : "Not known yet",
         Unknown(check) ?? "Ready",
         check == SharedFilesCheck.Done,
-        HomeTarget.ModsCombined,
         ModKindFilter.CombinedFiles,
         check == SharedFilesCheck.Checking);
 
