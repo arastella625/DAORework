@@ -114,8 +114,9 @@ public sealed partial class ModActivationViewModel : PageViewModel
                 {
                     if (!await GoOnWithoutAsync(error, pending.Documents, planned, token))
                     {
-                        ReportError(error with { Message = $"The change did not complete: {error.Message}" });
                         await ReadActiveAsync(token);
+                        await (AfterChangeAsync?.Invoke(token) ?? Task.CompletedTask); // So Home and History hear that it stopped.
+                        ReportError(error with { Message = $"The change did not complete: {error.Message}" });
                     }
 
                     return;

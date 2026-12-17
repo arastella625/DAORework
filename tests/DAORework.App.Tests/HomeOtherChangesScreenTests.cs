@@ -134,6 +134,25 @@ public sealed class HomeOtherChangesScreenTests : IDisposable
 
     /// <summary>The guide's card stood over the two ways out, and over what Home says for a moment.</summary>
     [AvaloniaFact]
+    public async Task TurningAModOn_ThatStopsPartWay_IsOnHomeAtOnce()
+    {
+        var (_, viewModel) = await _home.OpenAsync(turnedOn: false);
+        var activation = viewModel.ModsTab.Activation;
+        await activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+        foreach (var copy in _host.FileSystem.AllFiles.Where(f => f.Contains(viewModel.Library.Mods.Single().Id, StringComparison.Ordinal) && f.EndsWith(".dds", StringComparison.Ordinal)).ToList())
+        {
+            _host.FileSystem.File.Delete(copy); // Gone from the Library since it was planned.
+        }
+
+        await activation.ApplyCommand.ExecuteAsync(null);
+
+        Assert.StartsWith("The change did not complete", activation.StatusMessage, StringComparison.Ordinal);
+        Assert.True(activation.IsError);
+        Assert.True(viewModel.ModsTab.Changes.ChangeUnfinished);
+        Assert.Equal(HomeHeadlineKind.ChangeStopped, viewModel.Home.Card.Kind);
+    }
+
+    [AvaloniaFact]
     public async Task TheGuide_MakesWay_ForAChangeThatStopped_AndForAMoment()
     {
         var (window, viewModel) = await _home.OpenAsync(turnedOn: false, skipGuide: false);
