@@ -1,31 +1,30 @@
-using System.IO.Abstractions.TestingHelpers;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
+using static DAORework.App.Tests.ArrangeScenario;
 
 namespace DAORework.App.Tests;
 
 /// <summary><i>Arrange</i> as ADR-0066 §3 has it: only the mods whose order changes a file, with their pictures, the rest a click away.</summary>
 public sealed class ArrangeScreenTests : IDisposable
 {
-    private static readonly string _downloads = MockUnixSupport.Path(@"C:\Users\Me\Downloads");
-
     private readonly AppTestHost _host = new();
     private readonly ModsTabScenario _scenario;
+    private readonly ArrangeScenario _arrange;
 
     public ArrangeScreenTests()
     {
         _scenario = new ModsTabScenario(_host);
+        _arrange = new ArrangeScenario(_scenario);
     }
 
     private static ThemeSwitcher Switcher => ((App)Avalonia.Application.Current!).Themes; // The headless host runs App.
@@ -39,7 +38,7 @@ public sealed class ArrangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task OnlyModsThatShareAFile_AreListed_AndTheRestAClickAway()
     {
-        var (window, arrange) = await OpenAsync();
+        var (window, arrange) = await _arrange.OpenAsync();
 
         Assert.Equal(["Red Hair", "Blue Hair"], arrange.Shown.Select(r => r.Name));
         Assert.All(arrange.Shown, row => Assert.NotNull(row.Mod));
@@ -59,7 +58,7 @@ public sealed class ArrangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task UpAndDown_GoPastAModThatIsntListed()
     {
-        var (_, arrange) = await OpenAsync();
+        var (_, arrange) = await _arrange.OpenAsync();
         var order = arrange.LoadOrder;
 
         await arrange.MoveUpCommand.ExecuteAsync(arrange.Shown[1]);
@@ -83,7 +82,7 @@ public sealed class ArrangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task ADrop_LandsBetweenTheModsItFallsBetween_WhateverIsHidden()
     {
-        var (_, arrange) = await OpenAsync(); // Red Hair, Lips (hidden), Blue Hair.
+        var (_, arrange) = await _arrange.OpenAsync(); // Red Hair, Lips (hidden), Blue Hair.
         var (red, blue) = (arrange.Shown[0], arrange.Shown[1]);
 
         Assert.Equal(2, arrange.PlaceFor(red, 2)); // Below Blue Hair: the bottom.
@@ -98,8 +97,8 @@ public sealed class ArrangeScreenTests : IDisposable
     public async Task WithNoFileShared_ItSaysSo_WithTheKeysInTheirLocks()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Eyes.zip"), ("eyes.dds", "eyes"));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Nails.zip"), ("nails.dds", "nails"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Eyes.zip"), ("eyes.dds", "eyes"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Nails.zip"), ("nails.dds", "nails"));
         await _scenario.ActivateAsync(viewModel, "Eyes");
         await _scenario.ActivateAsync(viewModel, "Nails");
         ModsTabScenario.Show<LoadOrderPanel>(window);
@@ -119,7 +118,7 @@ public sealed class ArrangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task DraggingAModBelowTheLastOne_TakesItPastTheHiddenModToo()
     {
-        var (window, arrange) = await OpenAsync(); // Red Hair, Lips (hidden), Blue Hair.
+        var (window, arrange) = await _arrange.OpenAsync(); // Red Hair, Lips (hidden), Blue Hair.
         window.CaptureRenderedFrame(); // A press finds what was drawn last, and the pictures came in after the first layout.
         var grips = window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("dragGrip")).ToList();
         var start = grips[0].TranslatePoint(new Point(4, 4), window)!.Value;
@@ -136,7 +135,7 @@ public sealed class ArrangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task EveryMoveButton_SaysWhichModItMoves_AndKeepsTheKeyboardAfterTheMove()
     {
-        var (window, arrange) = await OpenAsync();
+        var (window, arrange) = await _arrange.OpenAsync();
         var up = Buttons(window, "MoveUpButton")[1];
         Assert.Equal("Move Blue Hair up", AutomationProperties.GetName(up));
         Assert.Equal("Move Red Hair to the bottom", AutomationProperties.GetName(Buttons(window, "MoveToBottomButton")[0]));
@@ -154,7 +153,7 @@ public sealed class ArrangeScreenTests : IDisposable
     [AvaloniaFact]
     public async Task TheCrossedBanners_StandBesideAModThatWins_AndAPlainLookHasTheWordsAlone()
     {
-        var (window, _) = await OpenAsync();
+        var (window, _) = await _arrange.OpenAsync();
         var banners = Named<TintedMask>(window, "CrossedBanners");
         Assert.True(banners.IsEffectivelyVisible && banners.Bounds.Width > 0);
         Assert.NotNull(Named<TintedMask>(window, "ArrangePicture").Source);
@@ -165,16 +164,22 @@ public sealed class ArrangeScreenTests : IDisposable
         foreach (var picture in new[] { banners, Named<TintedMask>(window, "ArrangePicture") })
         {
             Assert.Null(picture.Source);
-            Assert.Equal(0, picture.Bounds.Width); // So the words close up.
+            Assert.False(picture.IsVisible); // So its gap goes with it, and the words close up:
         }
+
+        var winner = Named<TextBlock>(window, "Winner");
+        Assert.Equal(0, winner.TranslatePoint(default, winner.FindAncestorOfType<WhoWins>()!)!.Value.X);
+        var title = window.GetVisualDescendants().OfType<LoadOrderPanel>().Single().GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Arrange");
+        var rows = Named<ItemsControl>(window, "Order");
+        Assert.Equal(rows.TranslatePoint(default, window)!.Value.X, title.TranslatePoint(default, window)!.Value.X);
     }
 
     [AvaloniaFact]
     public async Task AFileWhoseCopiesAreTheSame_HasNoBanners()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Red Hair.zip"), ("hair.dds", "same"));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Blue Hair.zip"), ("hair.dds", "same"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Red Hair.zip"), ("hair.dds", "same"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Blue Hair.zip"), ("hair.dds", "same"));
         await _scenario.ActivateAsync(viewModel, "Red Hair");
         await _scenario.ActivateAsync(viewModel, "Blue Hair");
         ModsTabScenario.Show<LoadOrderPanel>(window);
@@ -197,42 +202,7 @@ public sealed class ArrangeScreenTests : IDisposable
 
         Switcher.Apply(AppThemes.Korcari);
         window.UpdateLayout();
-        Assert.Equal(0, bookcase.Bounds.Height);
-    }
-
-    private static async Task Settle(Window window, Func<bool> done)
-    {
-        for (var i = 0; i < 100 && !done(); i++)
-        {
-            await Task.Delay(20, TestContext.Current.CancellationToken);
-            Dispatcher.UIThread.RunJobs();
-        }
-
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-    }
-
-    private static T Named<T>(Window window, string name)
-        where T : Control => window.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
-
-    private static List<Button> Buttons(Window window, string name) => [.. window.GetVisualDescendants().OfType<Button>().Where(b => b.Name == name)];
-
-    // Red Hair and Blue Hair share hair.dds, Blue Hair's winning; Lips, between them, shares nothing.
-    private async Task<(MainWindow Window, ArrangeList Arrange)> OpenAsync()
-    {
-        var (window, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Red Hair.zip"), ("hair.dds", "red"));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Lips.zip"), ("lips.dds", "lips"));
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Blue Hair.zip"), ("hair.dds", "blue"));
-        foreach (var name in new[] { "Red Hair", "Lips", "Blue Hair" })
-        {
-            await _scenario.ActivateAsync(viewModel, name);
-        }
-
-        ModsTabScenario.Show<LoadOrderPanel>(window);
-        window.Height = 900; // Every row in sight.
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs(); // What opening Arrange does next, as the window would before a press.
-        return (window, viewModel.ModsTab.Arrange);
+        Assert.False(bookcase.IsVisible);
+        Assert.Equal(0, Named<TextBlock>(window, "LibraryEmptyLine").TranslatePoint(default, Named<StackPanel>(window, "LibraryEmpty"))!.Value.Y);
     }
 }

@@ -103,20 +103,6 @@ public sealed partial class LoadOrderViewModel : PageViewModel
     /// <summary>Moves a mod to <paramref name="place"/>, counted from 0, as dropping it does (ADR-0038). One move, one preview.</summary>
     public Task MoveToPlaceAsync(LoadOrderRow mod, int place, CancellationToken cancellationToken = default) => MoveToAsync(mod, place, cancellationToken);
 
-    [RelayCommand]
-    private Task MoveUpAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, mod.Position - 2, cancellationToken);
-
-    [RelayCommand]
-    private Task MoveDownAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, mod.Position, cancellationToken);
-
-    /// <summary>Moves a mod to the top in one step and one preview (P2.6-19), where the others' copies of its files win.</summary>
-    [RelayCommand]
-    private Task MoveToTopAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, 0, cancellationToken);
-
-    /// <summary>Moves a mod to the bottom in one step and one preview (P2.6-19), where its copies of files win.</summary>
-    [RelayCommand]
-    private Task MoveToBottomAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, Order.Count - 1, cancellationToken);
-
     [RelayCommand(CanExecute = nameof(CanApply))]
     private Task ApplyAsync(CancellationToken cancellationToken) =>
         GuardAsync(
@@ -206,8 +192,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         var details = await Task.Run(() => _details.ExecuteAsync(plan.TargetModIds, cancellationToken), cancellationToken);
         ConflictMarks = order is null ? Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods, details.Packed) : ConflictMarks;
         var names = details.Names.ToDictionary(n => n.Key, n => ModDisplayName.For(n.Value), StringComparer.OrdinalIgnoreCase);
-        var sharing = ArrangeList.Sharing(plan);
-        Show(plan.TargetModIds.Select((id, i) => new LoadOrderRow(id, names.TryGetValue(id, out var name) ? name : id, i + 1) { SharesFiles = sharing.Contains(id) }).ToList(), plan, names);
+        Show(plan.TargetModIds.Select((id, i) => RowFor(id, i + 1, names)).ToList(), plan, names);
         ShowPacked(details, names);
         Overlaps.Show([.. CombinedFiles, .. PackedConflicts, .. SharedRows]);
         SharedSummary = SharedFileRank.Summary([.. plan.Conflicts.BetweenMods.Where(c => !c.SameContent).Select(c => c.FileName), .. details.Packed.Select(p => p.FileName)]);
@@ -223,6 +208,10 @@ public sealed partial class LoadOrderViewModel : PageViewModel
             CanApply = !plan.IsBlocked && !plan.IsEmpty;
         }
     }
+
+    // Which mods share a file doesn't change with their order, so the saved order's marks hold for any order planned.
+    private LoadOrderRow RowFor(string id, int position, Dictionary<string, string> names) =>
+        new(id, names.TryGetValue(id, out var name) ? name : id, position) { SharesFiles = ConflictMarks.TryGetValue(id, out var overlap) && overlap.Mark is not null };
 
     private void ShowPlan(ModActivationPlan plan, Dictionary<string, string> names)
     {

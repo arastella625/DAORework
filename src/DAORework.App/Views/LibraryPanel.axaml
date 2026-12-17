@@ -72,7 +72,7 @@
         </StackPanel.IsVisible>
         <!-- An empty bookcase (Art Pass 27), quiet behind the words. A plain look has the words alone. -->
         <controls:TintedMask Name="NoModsYetPicture" Mark="place-no-mods-yet-empty-bookcase" Size="120" Tint="TextSecondary"
-                             HorizontalAlignment="Left" />
+                             HorizontalAlignment="Left" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock Name="LibraryEmptyLine" Classes="Secondary" TextWrapping="Wrap"
                    Text="No mods yet. A mod you add, or drop here, is kept here and scanned by your antivirus; it reaches your game only when you turn it on." />
       </StackPanel>

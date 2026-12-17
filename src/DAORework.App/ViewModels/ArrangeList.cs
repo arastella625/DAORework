@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DAORework.Core.Mods.Planning;
 
 namespace DAORework.App.ViewModels;
 
@@ -61,16 +60,6 @@ public sealed partial class ArrangeList : ObservableObject
     /// <summary>Gets the button that shows or hides them.</summary>
     public string OthersLabel => ShowsAll ? "Show only mods that share files" : OthersCount == 1 ? "Show it" : "Show them";
 
-    /// <summary>The mods whose order changes what the game gets: each that ships a file another one does, with its own copy.</summary>
-    public static IReadOnlySet<string> Sharing(ModActivationPlan plan)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        return plan.Conflicts.BetweenMods
-            .Where(c => !c.SameContent)
-            .SelectMany(c => c.OtherModIds.Append(c.Winner.ModId))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-    }
-
     /// <summary>
     /// The place in the whole order a mod dropped into gap <paramref name="gap"/> of <see cref="Shown"/> lands (ADR-0038).
     /// Dropped beside itself it stays, rather than moving past a mod that isn't listed for no difference.
@@ -95,18 +84,23 @@ public sealed partial class ArrangeList : ObservableObject
     }
 
     [RelayCommand]
-    private Task MoveUpAsync(ArrangeRow row) =>
-        Shown.IndexOf(row) is > 0 and var at ? LoadOrder.MoveToPlaceAsync(row.Row, Shown[at - 1].Row.Position - 1) : Task.CompletedTask;
+    private Task MoveUpAsync(ArrangeRow row, CancellationToken cancellationToken) =>
+        Shown.IndexOf(row) is > 0 and var at ? MoveToAsync(row, Shown[at - 1], cancellationToken) : Task.CompletedTask;
 
     [RelayCommand]
-    private Task MoveDownAsync(ArrangeRow row) =>
-        Shown.IndexOf(row) is >= 0 and var at && at < Shown.Count - 1 ? LoadOrder.MoveToPlaceAsync(row.Row, Shown[at + 1].Row.Position - 1) : Task.CompletedTask;
+    private Task MoveDownAsync(ArrangeRow row, CancellationToken cancellationToken) =>
+        Shown.IndexOf(row) is >= 0 and var at && at < Shown.Count - 1 ? MoveToAsync(row, Shown[at + 1], cancellationToken) : Task.CompletedTask;
+
+    // To the place of the first mod listed, not the very top: past a hidden mod, the list would look the same.
+    [RelayCommand]
+    private Task MoveToTopAsync(ArrangeRow row, CancellationToken cancellationToken) => MoveToAsync(row, Shown[0], cancellationToken);
 
     [RelayCommand]
-    private Task MoveToTopAsync(ArrangeRow row) => LoadOrder.MoveToPlaceAsync(row.Row, 0);
+    private Task MoveToBottomAsync(ArrangeRow row, CancellationToken cancellationToken) => MoveToAsync(row, Shown[^1], cancellationToken);
 
-    [RelayCommand]
-    private Task MoveToBottomAsync(ArrangeRow row) => LoadOrder.MoveToPlaceAsync(row.Row, LoadOrder.Order.Count - 1);
+    // Where the other mod is now: taken out first, the moved one lands just past it, above or below.
+    private Task MoveToAsync(ArrangeRow row, ArrangeRow other, CancellationToken cancellationToken) =>
+        LoadOrder.MoveToPlaceAsync(row.Row, other.Row.Position - 1, cancellationToken);
 
     // The order is filled again after every plan, cleared and then added a mod at a time.
     private void Follow(object? sender, NotifyCollectionChangedEventArgs e)

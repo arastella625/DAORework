@@ -8,16 +8,16 @@
   <!-- Arrange (ADR-0066 §3): only the mods whose order changes a file, each with its picture, the rest a click away. -->
   <controls:Card Margin="12,0,12,12">
     <StackPanel Spacing="10">
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-        <!-- The pennants on their rail (Art Pass 32), quiet behind the words. A plain look has none. -->
-        <controls:TintedMask Name="ArrangePicture" Mark="picture-arrange-pennants-on-a-rail" Size="48" Tint="TextSecondary"
-                             VerticalAlignment="Top" />
-        <StackPanel Grid.Column="1" Spacing="4">
+      <DockPanel>
+        <!-- The pennants on their rail (Art Pass 32), quiet behind the words. A plain look has none, nor its gap. -->
+        <controls:TintedMask Name="ArrangePicture" DockPanel.Dock="Left" Margin="0,0,12,0" Mark="picture-arrange-pennants-on-a-rail" Size="48" Tint="TextSecondary"
+                             VerticalAlignment="Top" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Spacing="4">
           <TextBlock Classes="SectionTitle" Text="Arrange" />
           <TextBlock Classes="Secondary" TextWrapping="Wrap"
                      Text="The mods whose order matters. When two mods change the same file, the lower one wins. Drag a mod by its grip, or use its buttons. Moving a mod shows a preview first." />
         </StackPanel>
-      </Grid>
+      </DockPanel>
       <TextBlock Name="LoadOrderEmpty" Classes="Secondary" Text="No mods are on yet."
                  IsVisible="{Binding !LoadOrder.Order.Count}" />
       <Panel IsVisible="{Binding Shown.Count}">
@@ -32,13 +32,13 @@
                   <views:ModThumb DataContext="{Binding Mod}" />
                 </Panel>
                 <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                <Button Name="MoveToTopButton" Grid.Column="3" Content="To top" CommandParameter="{Binding}" AutomationProperties.Name="{Binding ToTopName}"
+                <Button Name="MoveToTopButton" Grid.Column="3" Content="To top" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} to the top'}"
                         Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveToTopCommand}" />
-                <Button Name="MoveUpButton" Grid.Column="4" Content="Up" CommandParameter="{Binding}" AutomationProperties.Name="{Binding UpName}"
+                <Button Name="MoveUpButton" Grid.Column="4" Content="Up" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} up'}"
                         Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveUpCommand}" />
-                <Button Name="MoveDownButton" Grid.Column="5" Content="Down" CommandParameter="{Binding}" AutomationProperties.Name="{Binding DownName}"
+                <Button Name="MoveDownButton" Grid.Column="5" Content="Down" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} down'}"
                         Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveDownCommand}" />
-                <Button Name="MoveToBottomButton" Grid.Column="6" Content="To bottom" CommandParameter="{Binding}" AutomationProperties.Name="{Binding ToBottomName}"
+                <Button Name="MoveToBottomButton" Grid.Column="6" Content="To bottom" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} to the bottom'}"
                         Command="{Binding $parent[views:LoadOrderPanel].((vm:ArrangeList)DataContext).MoveToBottomCommand}" />
               </Grid>
             </Border>
@@ -50,7 +50,14 @@
       <StackPanel Name="Others" Spacing="8" IsVisible="{Binding HasOthers}">
         <!-- Two keys in two locks (Art Pass 27): each mod in a place of its own. -->
         <controls:TintedMask Name="NoneSharePicture" Mark="place-nothing-overlaps-two-keys-in-two-locks" Size="120" Tint="TextSecondary"
-                             HorizontalAlignment="Left" IsVisible="{Binding NoneShare}" />
+                             HorizontalAlignment="Left">
+          <controls:TintedMask.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="NoneShare" />
+              <Binding Path="$self.Source" Converter="{x:Static ObjectConverters.IsNotNull}" />
+            </MultiBinding>
+          </controls:TintedMask.IsVisible>
+        </controls:TintedMask>
         <TextBlock Name="OthersLine" Classes="Secondary" TextWrapping="Wrap" Text="{Binding OthersLine}" />
         <Button Name="ShowOthersButton" Content="{Binding OthersLabel}" Command="{Binding ToggleShowAllCommand}"
                 AutomationProperties.HelpText="{Binding OthersLine}" />

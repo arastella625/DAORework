@@ -12,13 +12,14 @@ namespace DAORework.App.Views;
 /// <summary>
 /// The Mods tab's <i>Arrange</i>: the mods whose order matters and the files they share (P2.5-05, ADR-0066 §3). A mod is
 /// moved by its grip (ADR-0038) with plain pointer events, since it never leaves this list: dropping it plans one move,
-/// like the buttons. Every move builds the rows again, so the keyboard is put back on the button that was pressed.
+/// like the buttons. Every move builds the rows again, so the keyboard is put back on the button that was pressed, the way
+/// it got there.
 /// </summary>
 public sealed partial class LoadOrderPanel : UserControl
 {
     private ArrangeRow? _dragged;
     private ArrangeList? _list;
-    private (string Mod, string? Button)? _on;
+    private (string Mod, string? Button, NavigationMethod How)? _on;
 
     public LoadOrderPanel()
     {
@@ -29,7 +30,7 @@ public sealed partial class LoadOrderPanel : UserControl
         Order.AddHandler(PointerCaptureLostEvent, (_, _) => EndDrag(), RoutingStrategies.Bubble);
         AddHandler(
             GotFocusEvent,
-            (_, e) => _on = (e.Source as StyledElement)?.DataContext is ArrangeRow row ? (row.Row.Id, (e.Source as Control)?.Name) : null,
+            (_, e) => _on = (e.Source as StyledElement)?.DataContext is ArrangeRow row ? (row.Row.Id, (e.Source as Control)?.Name, e.NavigationMethod) : null,
             handledEventsToo: true);
     }
 
@@ -56,7 +57,7 @@ public sealed partial class LoadOrderPanel : UserControl
         }
     }
 
-    private void GoBackTo((string Mod, string? Button) on)
+    private void GoBackTo((string Mod, string? Button, NavigationMethod How) on)
     {
         if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not null)
         {
@@ -64,7 +65,7 @@ public sealed partial class LoadOrderPanel : UserControl
         }
 
         var row = Rows().FirstOrDefault(r => r.DataContext is ArrangeRow shown && string.Equals(shown.Row.Id, on.Mod, StringComparison.OrdinalIgnoreCase));
-        row?.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == on.Button)?.Focus(NavigationMethod.Tab);
+        row?.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == on.Button)?.Focus(on.How); // As it came, so a click shows no keyboard ring.
     }
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)

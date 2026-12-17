@@ -60,7 +60,7 @@
         </StackPanel.IsVisible>
         <!-- Two keys in two locks (Art Pass 27): each mod in a place of its own. A plain look has the words alone. -->
         <controls:TintedMask Name="NothingOverlapsPicture" Mark="place-nothing-overlaps-two-keys-in-two-locks" Size="120" Tint="TextSecondary"
-                             HorizontalAlignment="Left" />
+                             HorizontalAlignment="Left" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock Name="NoSharedFilesLine" Classes="Secondary" Text="No two mods change the same file right now." />
       </StackPanel>
       <TextBlock Name="SharedCheckNote" Classes="Secondary" TextWrapping="Wrap" Text="{Binding SharedCheckNote}"

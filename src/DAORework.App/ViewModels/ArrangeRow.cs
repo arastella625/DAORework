@@ -7,16 +7,4 @@ public sealed record ArrangeRow(LoadOrderRow Row, LibraryModRow? Mod)
 {
     /// <summary>Gets the mod's name.</summary>
     public string Name => Row.Name;
-
-    /// <summary>Gets what a screen reader says for <i>To top</i>, as every row has one.</summary>
-    public string ToTopName => $"Move {Name} to the top";
-
-    /// <summary>Gets what a screen reader says for <i>Up</i>.</summary>
-    public string UpName => $"Move {Name} up";
-
-    /// <summary>Gets what a screen reader says for <i>Down</i>.</summary>
-    public string DownName => $"Move {Name} down";
-
-    /// <summary>Gets what a screen reader says for <i>To bottom</i>.</summary>
-    public string ToBottomName => $"Move {Name} to the bottom";
 }
