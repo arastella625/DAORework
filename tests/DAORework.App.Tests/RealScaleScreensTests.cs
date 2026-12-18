@@ -39,7 +39,7 @@ public sealed class RealScaleScreensTests : IDisposable
         window.UpdateLayout();
         var order = viewModel.ModsTab.LoadOrder;
 
-        await order.MoveToBottomCommand.ExecuteAsync(order.Order[0]);
+        await order.MoveToPlaceAsync(order.Order[0], order.Order.Count - 1);
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();

@@ -1107,6 +1107,11 @@ panel at its real size with its words, in each look, quiet or gold, and the 2x m
   unless asked for); the diamond bow came out round (a smooth curve through four points), so it has straight sides;
   "two keys, two locks" kept its comma in the render's file name, which the export couldn't find.
 - Each picture needs its own roadmap task, which also writes its words (only *No mods yet* has them today).
+- **Softened (2026-12-17)**, on the owner's word once the first two were in the window (P2.11-09): tinted, the
+  bookcase's walnut back came out almost black between the shelves, and the locks' board a pale square on the dark
+  card. The bookcase has no back now, so the page shows through its bays, and the locks hang from one oak rail in
+  place of the three planks. Only those two scenes were made again in *marks.blend* (with the new *build_places.py*)
+  and rendered, the other two scenes hidden as *render_all_marks.py* hides them; their masks were installed alone.
 - **The owner's answers** (2026-12-01): the pictures are tinted quiet, with `TextSecondary`, the secondary text's
   colour, so they sit back behind the words. The four scenes stay as they are. Korcari shows the words alone.
 

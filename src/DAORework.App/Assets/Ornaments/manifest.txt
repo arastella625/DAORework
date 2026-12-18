@@ -124,3 +124,10 @@ icon-info@16
 icon-lock@16
 icon-ok@16
 icon-warning@16
+
+# The pictures on Mods (ADR-0066 §3), tinted quiet. None is bare: a plain look has the words alone (ADR-0052 §6).
+# Arrange's pennants, the crossed banners beside "<mod> wins" (Art Pass 32), no mods yet and nothing shared (Pass 27).
+picture-arrange-pennants-on-a-rail@48
+picture-one-wins-crossed-banners@24
+place-no-mods-yet-empty-bookcase@120
+place-nothing-overlaps-two-keys-in-two-locks@120

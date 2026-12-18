@@ -12,7 +12,7 @@
           <StackPanel Spacing="2">
             <TextBlock FontWeight="SemiBold" Text="{Binding PlainName}" IsVisible="{Binding PlainName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Classes="Mono" FontWeight="SemiBold" Text="{Binding FileName}" />
-            <TextBlock Text="{Binding Winner}" IsVisible="{Binding Winner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <views:WhoWins />
             <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Detail}" />
           </StackPanel>
           <!-- Only where the section's heading doesn't say it already. -->
@@ -49,16 +49,20 @@
         </StackPanel>
         <ItemsControl Name="HarmlessOverlaps" ItemsSource="{Binding Overlaps.Harmless}" ItemTemplate="{StaticResource Overlap}" IsVisible="{Binding Overlaps.ShowsHarmless}" />
       </StackPanel>
-      <TextBlock Name="NoSharedFiles" Classes="Secondary" Text="No two mods change the same file right now.">
-        <TextBlock.IsVisible>
+      <StackPanel Name="NoSharedFiles" Spacing="8">
+        <StackPanel.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
             <Binding Path="!Conflicts.Count" />
             <Binding Path="!PackedConflicts.Count" />
             <Binding Path="!CombinedFiles.Count" />
             <Binding Path="SharedCheckNote" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
           </MultiBinding>
-        </TextBlock.IsVisible>
-      </TextBlock>
+        </StackPanel.IsVisible>
+        <!-- Two keys in two locks (Art Pass 27): each mod in a place of its own. A plain look has the words alone. -->
+        <controls:TintedMask Name="NothingOverlapsPicture" Mark="place-nothing-overlaps-two-keys-in-two-locks" Size="120" Tint="TextSecondary"
+                             HorizontalAlignment="Left" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Name="NoSharedFilesLine" Classes="Secondary" Text="No two mods change the same file right now." />
+      </StackPanel>
       <TextBlock Name="SharedCheckNote" Classes="Secondary" TextWrapping="Wrap" Text="{Binding SharedCheckNote}"
                  IsVisible="{Binding SharedCheckNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <TextBlock Name="SharedCheckError" Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"

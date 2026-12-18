@@ -33,7 +33,7 @@ public sealed class LibraryScreenTests : IDisposable
         Assert.Equal((false, true), WhatItSays()); // One or the other, never both.
 
         (bool NoneYet, bool NoneMatch) WhatItSays() =>
-            (Panel(window).FindControl<TextBlock>("LibraryEmpty")!.IsVisible, Panel(window).FindControl<TextBlock>("NothingMatches")!.IsVisible);
+            (Panel(window).FindControl<StackPanel>("LibraryEmpty")!.IsVisible, Panel(window).FindControl<TextBlock>("NothingMatches")!.IsVisible);
     }
 
     [AvaloniaFact]
@@ -58,7 +58,7 @@ public sealed class LibraryScreenTests : IDisposable
             $"Extra Dog Slot.dazip differs from the known downloads of Extra Dog Slot. Unless it is a newer version, get it from https://www.nexusmods.com/dragonage/mods/664 ({DiagnosticCodes.ModSafetyDownloadDiffers})",
             row.Warning);
         Assert.Equal("Add mods", Assert.Single(_host.Picker.Titles));
-        Assert.False(Panel(window).FindControl<TextBlock>("LibraryEmpty")!.IsVisible);
+        Assert.False(Panel(window).FindControl<StackPanel>("LibraryEmpty")!.IsVisible);
         viewModel.ModsTab.ModPage.OpenCommand.Execute(row.PageLink);
         Assert.Equal("https://www.nexusmods.com/dragonage/mods/664", _host.UriLauncher.LastUri?.AbsoluteUri);
         viewModel.ModsTab.ModPage.OpenCommand.Execute("calc.exe");
