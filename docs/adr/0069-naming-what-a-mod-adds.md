@@ -23,9 +23,10 @@ most sections, and `<resource>` entries with a `name`. No other format is needed
    holds, and the game shows none, so DAORework never makes one up from a name's parts. An entry without a `name` is
    listed as *Unnamed*. The same name twice under one kind (another `cut`, another race) is listed once.
 3. **Who it's for comes from the groups above the entry.** In a group's name, split at `_`, the words `human`, `elf`,
-   `dwarf` and `qunari` are the race, and `male` and `female` the body: *Human and elf, female*. A colour also says
-   which list it's in, from the section's name without `_colors`: *Hair*. A group with neither is named as written. An
-   entry with nothing above it is for *Anyone*.
+   `dwarf` and `qunari` are the race, and `male` and `female` the body: *Human and elf, female*. Each race keeps its
+   own bodies, so races for different bodies are said apart, *Human, female · Dwarf, male*, and nothing is claimed
+   that the file doesn't list. A colour also says which list it's in, from the section's name without `_colors`:
+   *Hair*. A group with neither is named as written. An entry with nothing above it is for *Anyone*.
 4. **Shown by kind, folded.** Under the line of what it adds, each kind is one fold, its header the count the row
    uses (*12 hairstyles*), and inside it each *who it's for* with its names. Every fold starts closed, so a mod with
    800 hairstyles takes a line until it's opened. `Other` entries (the colour lists that repeat the hair colours, and
