@@ -32,7 +32,4 @@ public sealed partial class AddModRow : ObservableObject
 
     /// <summary>Gets a value indicating whether what it looks like is in the game and can be managed instead.</summary>
     public bool CanManage => _held?.CanManage ?? false;
-
-    /// <summary>Gets the name a screen reader hears for its tick.</summary>
-    public string TickName => $"Add {Download.Title}";
 }

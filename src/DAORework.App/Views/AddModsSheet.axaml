@@ -17,6 +17,7 @@
                        Text="What you add waits in your list, turned off. Nothing in your game changes until you turn it on." />
             <TextBlock FontWeight="SemiBold" Text="From your downloads" />
             <TextBlock Name="LookingLine" Classes="Secondary" Text="Looking in your downloads…" IsVisible="{Binding IsBusy}" />
+            <TextBlock Name="AddModsError" Classes="Status Error" Text="{Binding StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding IsError}" />
             <TextBlock Name="NothingNewLine" Classes="Secondary" Text="{Binding NothingNew}" TextWrapping="Wrap"
                        IsVisible="{Binding NothingNew, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <StackPanel Spacing="8" IsVisible="{Binding Downloads.IsError}">
@@ -31,7 +32,7 @@
                 <DataTemplate x:DataType="vm:AddModRow">
                   <Border Padding="0,8" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                      <CheckBox Name="AddModTick" VerticalAlignment="Top" IsChecked="{Binding IsTicked}" AutomationProperties.Name="{Binding TickName}" />
+                      <CheckBox Name="AddModTick" VerticalAlignment="Top" IsChecked="{Binding IsTicked}" AutomationProperties.Name="{Binding Download.Title, StringFormat='Add {0}'}" />
                       <StackPanel Grid.Column="1" Spacing="2">
                         <TextBlock FontWeight="SemiBold" Text="{Binding Download.Title}" TextWrapping="Wrap" />
                         <TextBlock Name="AddModLine" Text="{Binding Line}" TextWrapping="Wrap" />
@@ -39,6 +40,7 @@
                       </StackPanel>
                       <StackPanel Grid.Column="2" Spacing="6">
                         <Button Name="ManageInsteadButton" Content="Manage it instead" IsVisible="{Binding CanManage}" CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding Download.Title, StringFormat='Instead of adding {0}, manage the one in your game'}"
                                 Command="{Binding $parent[views:AddModsSheet].((vm:AddModsViewModel)DataContext).ManageInsteadCommand}" />
                         <Button Name="NotThisOneButton" Content="Not this one" CommandParameter="{Binding}"
                                 AutomationProperties.Name="{Binding Download.Title, StringFormat='Stop offering {0}'}"

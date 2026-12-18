@@ -66,8 +66,8 @@ public sealed class VortexHandoverScreenTests : IDisposable
         Assert.Equal(VortexHandoverStep.Purge, handover.Step);
 
         Purge();
-        await handover.CheckAgainCommand.ExecuteAsync(null);
-        Assert.Equal(VortexHandoverStep.TurnOn, handover.Step);
+        HomeScenario.FromWindows(window, "Activated"); // Back from Vortex, having purged there.
+        await HomeScenario.UntilAsync(() => handover.Step == VortexHandoverStep.TurnOn && !handover.IsBusy);
         window.UpdateLayout();
         Assert.Equal(["VortexTurnOnButton"], ButtonsShown(window));
         Assert.Equal([true, true], Ticks(window));

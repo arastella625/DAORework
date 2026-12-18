@@ -12,10 +12,12 @@ namespace DAORework.App.ViewModels;
 /// The <i>Add mods</i> sheet, from Home or Mods (ADR-0066 §3, M10): every new download, ticked unless it looks like
 /// something already held (ADR-0039), with what each one is; files and folders from anywhere else; and one button that
 /// adds what's ticked. What's added waits in the list, off. A download left unticked stays new, to be offered again.
+/// While it's open it follows the downloads: a look when the window comes back, or a folder chosen, shows here too.
 /// </summary>
 public sealed partial class AddModsViewModel : PageViewModel
 {
     private readonly LookBeforeAdding _look;
+    private readonly Dictionary<string, HeldDownload?> _looked = [];
 
     public AddModsViewModel(NewDownloadsViewModel downloads, LookBeforeAdding look, ILogger<AddModsViewModel> logger)
         : base(logger)
@@ -24,10 +26,16 @@ public sealed partial class AddModsViewModel : PageViewModel
         Downloads = downloads;
         _look = look;
         Downloads.Rows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ButtonLabel));
-        Rows.CollectionChanged += (_, _) => Counted();
+        Downloads.PropertyChanged += (_, e) => DownloadsChanged(e.PropertyName);
+        Downloads.Settings.PropertyChanged += (_, _) => OnPropertyChanged(nameof(NothingNew));
+        Rows.CollectionChanged += (_, _) =>
+        {
+            Ticked(this, new PropertyChangedEventArgs(nameof(AddModRow.IsTicked)));
+            OnPropertyChanged(nameof(NothingNew));
+        };
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IsBusy))
+            if (e.PropertyName is nameof(IsBusy) or nameof(IsError))
             {
                 OnPropertyChanged(nameof(NothingNew));
             }
@@ -73,7 +81,7 @@ public sealed partial class AddModsViewModel : PageViewModel
     };
 
     /// <summary>Gets the line in place of the list when there's nothing new, or null.</summary>
-    public string? NothingNew => (Rows.Count > 0 || Downloads.IsError || IsBusy, Downloads.Settings.Enabled) switch
+    public string? NothingNew => (Rows.Count > 0 || Downloads.IsError || IsError || IsBusy || Downloads.IsBusy, Downloads.Settings.Enabled) switch
     {
         (true, _) => null,
         (false, true) => "Nothing new in your downloads.",
@@ -83,47 +91,81 @@ public sealed partial class AddModsViewModel : PageViewModel
     [RelayCommand]
     private Task OpenAsync(CancellationToken cancellationToken)
     {
-        Rows.Clear();
+        Close();
         IsOpen = true; // At once, saying it's looking, while the downloads are listed.
-        return GuardAsync(LookAsync, cancellationToken);
+        return GuardAsync(
+            async token =>
+            {
+                await Downloads.LookAsync(token);
+                await FillAsync(token);
+            },
+            cancellationToken);
     }
 
-    private async Task LookAsync(CancellationToken token)
+    // What each download is (ADR-0039) is looked at once, then the rows follow the downloads as they are now, each keeping its tick.
+    private async Task FillAsync(CancellationToken token)
     {
-        await Downloads.LookAsync(token);
-        var paths = Downloads.Rows.Select(r => r.Download.File.Path).ToList();
-        var found = FoundInGame?.Invoke() ?? [];
-        var held = paths.Count == 0 ? [] : await Task.Run(() => _look.ExecuteAsync(paths, found, token), token);
+        for (var unseen = Unseen(); unseen.Count > 0; unseen = Unseen())
+        {
+            var found = FoundInGame?.Invoke() ?? [];
+            var held = await Task.Run(() => _look.ExecuteAsync(unseen, found, token), token);
+            foreach (var path in unseen)
+            {
+                _looked[path] = held.FirstOrDefault(h => h.Path == path);
+            }
+        }
+
+        if (!IsOpen || Downloads.IsBusy)
+        {
+            return; // Closed meanwhile, or a look under way that fills it again when it ends.
+        }
+
+        var ticks = Rows.ToDictionary(r => PathOf(r.Download), r => r.IsTicked);
+        Rows.Clear();
         foreach (var download in Downloads.Rows)
         {
-            Rows.Add(new AddModRow(download, held.FirstOrDefault(h => h.Path == download.Download.File.Path)));
+            var row = new AddModRow(download, _looked[PathOf(download)]);
+            if (ticks.TryGetValue(PathOf(download), out var ticked))
+            {
+                row.IsTicked = ticked;
+            }
+
+            row.PropertyChanged += Ticked;
+            Rows.Add(row);
         }
+
+        List<string> Unseen() => [.. Downloads.Rows.Select(PathOf).Where(p => !_looked.ContainsKey(p))];
     }
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
-    private Task AddAsync(CancellationToken cancellationToken) => GuardAsync(
-        async token =>
-        {
-            var paths = Rows.Where(r => r.IsTicked).Select(r => r.Download.Download.File.Path).ToList();
-            Close();
-            var notAdded = ImportAsync is { } import ? await import(paths, token) : paths;
-            await Downloads.AnsweredAsync([.. paths.Where(p => !notAdded.Contains(p))], token); // What failed is offered again (#181).
-        },
-        cancellationToken);
+    private Task AddAsync(CancellationToken cancellationToken) => GuardAsync(token => AddTickedAsync(Rows.Where(r => r.IsTicked), token), cancellationToken);
 
+    // The other ticked downloads go in first, as ADR-0039 has it, then the takeover is planned.
     [RelayCommand]
     private Task ManageInsteadAsync(AddModRow row, CancellationToken cancellationToken) => GuardAsync(
         async token =>
         {
-            Rows.Remove(row);
+            await AddTickedAsync(Rows.Where(r => r.IsTicked && r != row), token);
             if (row.Held is { } held && ManageInGameAsync is { } manage)
             {
-                Close();
                 await manage([held], token);
                 await Downloads.AnsweredAsync([held.Path], token);
             }
         },
         cancellationToken);
+
+    private async Task AddTickedAsync(IEnumerable<AddModRow> ticked, CancellationToken token)
+    {
+        var paths = ticked.Select(r => PathOf(r.Download)).ToList();
+        Close();
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        var notAdded = ImportAsync is { } import ? await import(paths, token) : paths;
+        await Downloads.AnsweredAsync([.. paths.Where(p => !notAdded.Contains(p))], token); // What failed is offered again (#181).
+    }
 
     [RelayCommand]
     private async Task NotThisOneAsync(AddModRow row)
@@ -143,6 +185,7 @@ public sealed partial class AddModsViewModel : PageViewModel
     {
         IsOpen = false;
         Rows.Clear();
+        _looked.Clear();
     }
 
     // The picker's own: what it picks is checked against what's held (ADR-0039) and added as Add mods always has.
@@ -152,16 +195,16 @@ public sealed partial class AddModsViewModel : PageViewModel
         return pick?.ExecuteAsync(null) ?? Task.CompletedTask;
     }
 
-    private void Counted()
-    {
-        foreach (var row in Rows)
-        {
-            row.PropertyChanged -= Ticked;
-            row.PropertyChanged += Ticked;
-        }
+    private static string PathOf(NewDownloadRow download) => download.Download.File.Path;
 
-        Ticked(this, new PropertyChangedEventArgs(nameof(AddModRow.IsTicked)));
+    // A look that ends, or a download dealt with, while the sheet is open shows here too.
+    private void DownloadsChanged(string? property)
+    {
         OnPropertyChanged(nameof(NothingNew));
+        if (property == nameof(IsBusy) && !Downloads.IsBusy && IsOpen && !IsBusy)
+        {
+            _ = GuardAsync(FillAsync, CancellationToken.None);
+        }
     }
 
     private void Ticked(object? sender, PropertyChangedEventArgs e)
