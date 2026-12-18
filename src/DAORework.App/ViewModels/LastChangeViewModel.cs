@@ -88,9 +88,9 @@ public sealed partial class LastChangeViewModel : ObservableObject
     private Task UndoAsync() =>
         _last is { } last && Asking(last.Where) is { } changes ? changes.RollBackToCommand.ExecuteAsync(last.Row) : Task.CompletedTask;
 
+    // The top of History's list (P2.11-11).
     private static (BackupRow Row, RecoverableChangesViewModel Where)? Newest(params RecoverableChangesViewModel[] changes) =>
-        changes.SelectMany(where => where.Backups.Select(row => ((BackupRow Row, RecoverableChangesViewModel Where)?)(row, where)))
-            .MaxBy(entry => entry?.Row.At);
+        ChangeTimeline.Of(changes) is [var top, ..] ? top : null;
 
     private RecoverableChangesViewModel? Stopped() => _mods is { Changes.ChangeUnfinished: true } mods ? mods.Changes : _fixes;
 

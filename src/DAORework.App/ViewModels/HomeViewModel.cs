@@ -15,8 +15,9 @@ public sealed partial class HomeViewModel : ObservableObject
     private bool _hasProfile;
     private bool _isLoading;
 
-    public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide, MotionViewModel motion)
+    public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide, MotionViewModel motion, HistoryViewModel history)
     {
+        History = history;
         NextSteps = nextSteps;
         WorthALook = new WorthALookViewModel(nextSteps);
         Guide = guide;
@@ -52,6 +53,9 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets <i>Last change</i>, with <i>Undo</i>.</summary>
     public LastChangeViewModel Last { get; } = new();
+
+    /// <summary>Gets History (P2.11-11), whose top is <see cref="Last"/>: Home follows both, so they agree.</summary>
+    public HistoryViewModel History { get; }
 
     /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start, a change is unfinished, or Home says something for a moment.</summary>
     public bool ShowsGuide => Guide.IsShown && Moment.Card is null && Card.Kind is not (HomeHeadlineKind.NotReady or HomeHeadlineKind.ChangeStopped);
@@ -122,6 +126,7 @@ public sealed partial class HomeViewModel : ObservableObject
         WorthALook.Watch(mods.NewDownloads, mods.Setup);
         Moment.Watch(mods.Activation.Change);
         Last.Watch(mods, fixes.Status);
+        History.Watch(mods.Changes, fixes.Status);
         ShowCard();
         if (NextMove.Facts is { } known)
         {

@@ -129,6 +129,7 @@ public static class DependencyInjection
         services.AddSingleton<ReadOptionPicks>();
         services.AddSingleton<PlanTurnOn>();
         services.AddSingleton<RollBackModChange>();
+        services.AddSingleton<UndoChangesTo>();
         services.AddSingleton<GetModStatus>();
         services.AddSingleton<ScanForAdoption>();
         services.AddSingleton<AdoptCandidate>();
