@@ -14,6 +14,9 @@ public static class FixIds
     /// <summary>The folder under the library that holds fix entries; its name is never a mod id, which ends in a hash.</summary>
     public const string LibraryFolder = "fixes";
 
+    /// <summary>Gets the fixes DAORework knows, by id.</summary>
+    public static IReadOnlyList<string> Known { get; } = [LargeAddressAware, Dxvk];
+
     public static string CreateEntryId(string fix, string? version, string sha256) =>
         ModIds.Create(version is null ? fix : $"{fix} {version}", sha256);
 
@@ -26,6 +29,9 @@ public static class FixIds
     /// <summary>Whether a record's library id is an entry of <paramref name="fix"/>: its id starts with the fix's name.</summary>
     public static bool IsEntryOf(string libraryId, string fix) =>
         libraryId.StartsWith($"{LibraryFolder}/{fix}-", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The known fix a record's library id is an entry of, or null for one DAORework does not know.</summary>
+    public static string? KnownFixOf(string libraryId) => Known.FirstOrDefault(fix => IsEntryOf(libraryId, fix));
 
     /// <summary>The name a person reads for a fix: "4 GB patch", "DXVK", or the id itself for one DAORework does not know.</summary>
     public static string DisplayName(string fix) => fix switch

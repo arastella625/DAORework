@@ -1,7 +1,6 @@
 using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Profiles;
@@ -58,9 +57,15 @@ public sealed class FixesScreenTests : IDisposable
         Assert.True(Visible(window, "RemoveLaaButton"));
         Assert.False(Visible(window, "ApplyLaaButton"));
 
+        // Read again after the change: the flag is DAORework's, so it's the switch, not another tool's.
+        await viewModel.Fixes.Reading;
+        Assert.True(viewModel.Fixes.Switches.FlagSet);
+        Assert.False(viewModel.Fixes.Switches.SetElsewhere);
+
         // What Steam's Verify integrity does: it puts the original executable back.
         _host.FileSystem.File.WriteAllBytes(Exe, _original);
         await viewModel.Fixes.Status.RefreshAsync(TestContext.Current.CancellationToken);
+        await viewModel.Fixes.Reading;
         window.UpdateLayout();
 
         var undone = Assert.Single(viewModel.Fixes.Status.Applied);
@@ -226,9 +231,9 @@ public sealed class FixesScreenTests : IDisposable
         Assert.EndsWith($"({DiagnosticCodes.FixInstallNotSet})", viewModel.Fixes.Change.StatusMessage, StringComparison.Ordinal);
     }
 
-    internal static bool Visible(Window window, string name) => Find<Control>(window, name) is { IsEffectivelyVisible: true };
+    internal static bool Visible(Window window, string name) => HomeScenario.Find<Control>(window, name).IsEffectivelyVisible;
 
-    internal static string? Text(Window window, string name) => Find<TextBlock>(window, name)?.Text;
+    internal static string? Text(Window window, string name) => HomeScenario.Find<TextBlock>(window, name).Text;
 
     /// <summary>Opens the window on Fixes, with <paramref name="program"/> as the game's program.</summary>
     internal static async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenFixesTabAsync(AppTestHost host, byte[] program)
@@ -248,9 +253,6 @@ public sealed class FixesScreenTests : IDisposable
         window.UpdateLayout();
         return (window, viewModel);
     }
-
-    private static T? Find<T>(Window window, string name)
-        where T : Control => window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
 
     private Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenFixesTabAsync() => OpenFixesTabAsync(_host, _original);
 }

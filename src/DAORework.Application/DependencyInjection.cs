@@ -146,7 +146,7 @@ public static class DependencyInjection
         services.AddSingleton<FindMissingNeeds>();
         services.AddSingleton<GameProgramSteps>();
         services.AddSingleton<GetFixStatus>();
-        services.AddSingleton<ReadSteamProtection>();
+        services.AddSingleton<ReadGameProgramState>();
 
         return services;
     }

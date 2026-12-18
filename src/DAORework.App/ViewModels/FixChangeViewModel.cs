@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Application.Fixes;
 using DAORework.Application.Profiles;
+using DAORework.Core.Common;
 using DAORework.Core.Fixes;
 using Microsoft.Extensions.Logging;
 
@@ -20,6 +21,7 @@ public sealed partial class FixChangeViewModel : PageViewModel
     private readonly PlanFix _plan;
     private readonly ApplyFix _apply;
     private (string Install, PlannedFix Planned)? _pending;
+    private int _asked; // One more each time the sheet closes, so a plan still being worked out then is dropped.
 
     public FixChangeViewModel(GetProfile getProfile, PlanFix plan, ApplyFix apply, DxvkSetupViewModel setup, ILogger<FixChangeViewModel> logger)
         : base(logger)
@@ -88,7 +90,7 @@ public sealed partial class FixChangeViewModel : PageViewModel
     {
         Close();
         ReportSuccess(string.Empty);
-        Setup.Start();
+        Setup.IsShown = true;
         Show(FixIds.Dxvk, FixChangeKind.Apply);
         IsOpen = true;
     }
@@ -132,36 +134,58 @@ public sealed partial class FixChangeViewModel : PageViewModel
         ReportSuccess("Nothing was changed.");
     }
 
-    // A switch's plan that can't be made is said on the page, as there's nothing to show; while DXVK is set up, on its sheet.
-    private Task PlanAsync(string fix, FixChangeKind kind, string? source, CancellationToken cancellationToken) =>
-        GuardAsync(
-            async token =>
-            {
-                ClearPlan();
-                ReportSuccess(string.Empty);
-                if (!(await ProfileInstall.ForAsync(_getProfile, ProfileName, token)).TryGetValue(out var install, out var error)
-                    || !(await Task.Run(() => _plan.ExecuteAsync(new PlanFixRequest(install, fix, kind, source), token), token)).TryGetValue(out var planned, out error))
-                {
-                    if (Setup.IsShown)
-                    {
-                        Setup.CouldNotPlan(error);
-                        return;
-                    }
+    // A switch's plan that can't be made is said on the page, as there's nothing to show; while DXVK is set up, on its
+    // sheet, whatever went wrong, as the sheet is over the page.
+    private async Task PlanAsync(string fix, FixChangeKind kind, string? source, CancellationToken cancellationToken)
+    {
+        var asked = _asked; // As it is now, as the plan may wait for the game's check first.
+        await GuardAsync(token => PlanOnceAsync(fix, kind, source, asked, token), cancellationToken);
+        if (Setup.IsShown && IsError)
+        {
+            Setup.CouldNotPlan(StatusMessage);
+            ReportSuccess(string.Empty);
+        }
+    }
 
-                    Close();
-                    ReportError(error);
-                    return;
-                }
+    private async Task PlanOnceAsync(string fix, FixChangeKind kind, string? source, int asked, CancellationToken token)
+    {
+        ClearPlan();
+        ReportSuccess(string.Empty);
+        if (!(await ProfileInstall.ForAsync(_getProfile, ProfileName, token)).TryGetValue(out var install, out var error)
+            || !(await Task.Run(() => _plan.ExecuteAsync(new PlanFixRequest(install, fix, kind, source), token), token)).TryGetValue(out var planned, out error))
+        {
+            CouldNotPlan(error, asked);
+            return;
+        }
 
-                Show(fix, kind);
-                Fill(planned);
-                _pending = (install, planned);
-                IsOpen = true;
+        if (asked != _asked)
+        {
+            return; // Cancelled meanwhile.
+        }
 
-                // A plan that only brings the record up to date changes nothing on disk, so it may go ahead, as in the CLI.
-                CanApply = !planned.Plan.Change.IsBlocked;
-            },
-            cancellationToken);
+        Show(fix, kind);
+        Fill(planned);
+        _pending = (install, planned);
+        IsOpen = true;
+
+        // A plan that only brings the record up to date changes nothing on disk, so it may go ahead, as in the CLI.
+        CanApply = !planned.Plan.Change.IsBlocked;
+    }
+
+    private void CouldNotPlan(Error error, int asked)
+    {
+        if (asked != _asked)
+        {
+            return; // Cancelled meanwhile.
+        }
+
+        if (!Setup.IsShown)
+        {
+            Close();
+        }
+
+        ReportError(error);
+    }
 
     private void Show(string fix, FixChangeKind kind)
     {
@@ -192,6 +216,7 @@ public sealed partial class FixChangeViewModel : PageViewModel
 
     private void Close()
     {
+        _asked++;
         ClearPlan();
         Setup.Close();
         (IsOpen, PlanTitle, ShowDetails) = (false, null, false);

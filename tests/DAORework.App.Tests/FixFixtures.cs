@@ -34,6 +34,14 @@ internal static class FixFixtures
         return bytes;
     }
 
+    /// <summary>The same, with the 4 GB flag set by another tool, such as NTCore's 4GB Patch.</summary>
+    public static byte[] FlaggedExecutable()
+    {
+        var bytes = Executable();
+        bytes[0x84 + 18] |= 0x20;
+        return bytes;
+    }
+
     /// <summary>Whether an executable's header has the large-address-aware flag.</summary>
     public static bool LargeAddressAware(byte[] executable) =>
         (BinaryPrimitives.ReadUInt16LittleEndian(executable.AsSpan(0x84 + 18)) & 0x0020) != 0;

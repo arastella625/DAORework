@@ -8,22 +8,27 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// The two fix cards' switches, as M4 settled them (ADR-0066 §3): each is on only while its files are as DAORework left
 /// them, and says so when Steam's <i>Verify integrity</i> or a game update put the originals back. On Steam's protected
-/// copy the 4 GB patch has a lock in place of its switch (ADR-0023), known before anything is pressed.
+/// copy the 4 GB patch has a lock in place of its switch (ADR-0023), known before anything is pressed, unless DAORework
+/// patched it before that rule, when its switch stays to take the patch off. A flag another tool set is said, not offered.
 /// </summary>
 public sealed partial class FixSwitchesViewModel : ObservableObject
 {
-    private const string PutBack = "Steam's Verify integrity or a game update put the original files back, so it's off now. Turn it on again to put it back.";
+    private const string PutBack = "Steam's Verify integrity or a game update put the original files back, so it's off now.";
 
     private readonly GetProfile _getProfile;
-    private readonly ReadSteamProtection _steam;
+    private readonly ReadGameProgramState _read;
+    private string? _laaPutBack;
+    private bool _laaRecorded; // DAORework's, in effect or not: the flag isn't another tool's then.
 
-    public FixSwitchesViewModel(GetProfile getProfile, ReadSteamProtection steam)
+    public FixSwitchesViewModel(GetProfile getProfile, ReadGameProgramState read)
     {
         _getProfile = getProfile;
-        _steam = steam;
+        _read = read;
     }
 
+    /// <summary>Gets or sets a value indicating whether the 4 GB patch DAORework applied is in effect.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLock), nameof(ShowsSwitch), nameof(SetElsewhere))]
     public partial bool LargeAddressAwareOn { get; set; }
 
     [ObservableProperty]
@@ -31,30 +36,57 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
 
     /// <summary>Gets or sets a value indicating whether the game is Steam's protected copy, which the 4 GB patch can't go on.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLock), nameof(ShowsSwitch), nameof(SetElsewhere), nameof(LargeAddressAwarePutBack))]
     public partial bool SteamLocked { get; set; }
 
-    /// <summary>Gets or sets what the 4 GB patch's card says when it was put back outside DAORework, or null.</summary>
+    /// <summary>Gets or sets a value indicating whether the game's program has the 4 GB flag, whoever set it.</summary>
     [ObservableProperty]
-    public partial string? LargeAddressAwarePutBack { get; set; }
+    [NotifyPropertyChangedFor(nameof(ShowsSwitch), nameof(SetElsewhere))]
+    public partial bool FlagSet { get; set; }
 
     [ObservableProperty]
     public partial string? DxvkPutBack { get; set; }
 
-    /// <summary>Reads whether the game is Steam's protected copy. A program that can't be read keeps the switch: its plan says why.</summary>
+    /// <summary>Gets or sets what the fixes DAORework doesn't know, such as one a newer version applied, say on the page, or null.</summary>
+    [ObservableProperty]
+    public partial string? Others { get; set; }
+
+    public bool ShowsLock => SteamLocked && !LargeAddressAwareOn;
+
+    /// <summary>Gets a value indicating whether another tool set the flag: there's nothing for DAORework to turn on or off.</summary>
+    public bool SetElsewhere => !SteamLocked && FlagSet && !_laaRecorded;
+
+    public bool ShowsSwitch => !ShowsLock && !SetElsewhere;
+
+    /// <summary>Gets why the 4 GB patch is off, when Steam or an update put the original back. On Steam's copy, that's as it should be.</summary>
+    public string? LargeAddressAwarePutBack => SteamLocked ? null : _laaPutBack;
+
+    /// <summary>Reads the game's program. One that can't be read keeps the switch, and its plan says why.</summary>
     public async Task LoadAsync(string? profileName, CancellationToken cancellationToken)
     {
-        SteamLocked = (await ProfileInstall.ForAsync(_getProfile, profileName, cancellationToken)).TryGetValue(out var install, out _)
-            && (await Task.Run(() => _steam.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var locked, out _)
-            && locked;
+        var state = new GameProgramState(false, false);
+        if ((await ProfileInstall.ForAsync(_getProfile, profileName, cancellationToken)).TryGetValue(out var install, out _)
+            && (await Task.Run(() => _read.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var read, out _))
+        {
+            state = read;
+        }
+
+        (SteamLocked, FlagSet) = (state.SteamProtected, state.LargeAddressAware);
     }
 
     public void Show(IEnumerable<AppliedFixRow> applied)
     {
         var rows = applied.ToList();
-        (LargeAddressAwareOn, LargeAddressAwarePutBack) = StateOf(rows, FixIds.LargeAddressAware);
-        (DxvkOn, DxvkPutBack) = StateOf(rows, FixIds.Dxvk);
+        _laaRecorded = rows.Exists(row => row.Fix == FixIds.LargeAddressAware);
+        (LargeAddressAwareOn, _laaPutBack) = StateOf(rows, FixIds.LargeAddressAware, "Turn it on again to put it back.");
+        OnPropertyChanged(nameof(LargeAddressAwarePutBack));
+        OnPropertyChanged(nameof(SetElsewhere));
+        OnPropertyChanged(nameof(ShowsSwitch));
+        (DxvkOn, DxvkPutBack) = StateOf(rows, FixIds.Dxvk, "Set it up again to put it back.");
+        var others = rows.Where(row => row.Fix is null).Select(row => row.Title).ToList();
+        Others = others.Count == 0 ? null : $"Also on through DAORework: {string.Join(", ", others)}.";
     }
 
-    private static (bool On, string? PutBack) StateOf(List<AppliedFixRow> rows, string fix) =>
-        rows.Find(row => row.Fix == fix) is { } row ? (row.InEffect, row.InEffect ? null : PutBack) : (false, null);
+    private static (bool On, string? PutBack) StateOf(List<AppliedFixRow> rows, string fix, string again) =>
+        rows.Find(row => row.Fix == fix) is { } row ? (row.InEffect, row.InEffect ? null : $"{PutBack} {again}") : (false, null);
 }

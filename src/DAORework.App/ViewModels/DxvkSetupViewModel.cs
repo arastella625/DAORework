@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.App.Services;
 using DAORework.Application.Catalog;
-using DAORework.Core.Common;
 using Microsoft.Extensions.Logging;
 
 namespace DAORework.App.ViewModels;
@@ -38,12 +37,6 @@ public sealed partial class DxvkSetupViewModel : PageViewModel
     [ObservableProperty]
     public partial string? Chosen { get; set; }
 
-    public void Start()
-    {
-        Close();
-        IsShown = true;
-    }
-
     public void Close()
     {
         IsShown = false;
@@ -52,7 +45,7 @@ public sealed partial class DxvkSetupViewModel : PageViewModel
     }
 
     /// <summary>Says on the sheet why the file chosen can't be set up, such as one with no DXVK in it.</summary>
-    public void CouldNotPlan(Error error) => ReportError(error);
+    public void CouldNotPlan(string message) => ReportFailure(message);
 
     [RelayCommand]
     private void OpenPage()
@@ -74,10 +67,16 @@ public sealed partial class DxvkSetupViewModel : PageViewModel
                 }
 
                 ReportSuccess(string.Empty);
-                Chosen = Path.GetFileName(file);
+                Chosen = null;
                 if (ChosenAsync is not null)
                 {
                     await ChosenAsync(file, token);
+                }
+
+                // Only once its plan is shown, as a file refused isn't ready; and not if the sheet was cancelled meanwhile.
+                if (!IsError && IsShown)
+                {
+                    Chosen = Path.GetFileName(file);
                 }
             },
             cancellationToken);

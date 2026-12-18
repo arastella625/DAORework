@@ -96,6 +96,8 @@ public sealed class FixCardsScreenTests : IDisposable
         Assert.True(change.IsOpen);
         Assert.True(change.Setup.IsError);
         Assert.True(Visible(window, "DxvkSetupError"));
+        Assert.Null(change.Setup.Chosen); // Refused, so not "ready".
+        Assert.False(Visible(window, "DxvkChosen"));
         Assert.False(change.ApplyCommand.CanExecute(null));
         Assert.Equal(string.Empty, change.StatusMessage);
     }

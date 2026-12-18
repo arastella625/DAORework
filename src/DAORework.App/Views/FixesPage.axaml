@@ -33,20 +33,27 @@
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="30">
             <TextBlock Classes="SectionTitle" VerticalAlignment="Center" Text="4 GB patch" />
             <!-- A switch (ADR-0026 §4): pressing it shows the preview; it moves once the change is applied. -->
-            <Panel Grid.Column="1" IsVisible="{Binding !Switches.SteamLocked}">
+            <Panel Grid.Column="1" IsVisible="{Binding Switches.ShowsSwitch}">
               <Button Name="ApplyLaaButton" Classes="switch" Content="Off" IsVisible="{Binding !Switches.LargeAddressAwareOn}"
                       AutomationProperties.Name="Turn on the 4 GB patch" ToolTip.Tip="Turn on" Command="{Binding Change.ApplyLargeAddressAwareCommand}" />
               <Button Name="RemoveLaaButton" Classes="switch on" Content="On" IsVisible="{Binding Switches.LargeAddressAwareOn}"
                       AutomationProperties.Name="Turn off the 4 GB patch" ToolTip.Tip="Turn off" Command="{Binding Change.RemoveLargeAddressAwareCommand}" />
             </Panel>
-            <StackPanel Grid.Column="1" Name="LaaLocked" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Switches.SteamLocked}">
+            <!-- Unless DAORework patched it before ADR-0023: its switch then stays, to take the patch off. -->
+            <StackPanel Grid.Column="1" Name="LaaLocked" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Switches.ShowsLock}">
               <controls:KitDrawing Classes="Muted" Mask="icon-lock@16" VerticalAlignment="Center" />
               <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Can't be used" />
             </StackPanel>
+            <StackPanel Grid.Column="1" Name="LaaSetElsewhere" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Switches.SetElsewhere}">
+              <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" VerticalAlignment="Center" />
+              <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="On" />
+            </StackPanel>
           </Grid>
           <TextBlock TextWrapping="Wrap" Text="Lets the game use up to 4 GB of memory, which large texture mods need." />
-          <TextBlock Name="LaaSteamLine" Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Switches.SteamLocked}"
+          <TextBlock Name="LaaSteamLine" Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Switches.ShowsLock}"
                      Text="Steam won't start the game once it has this patch, so DAORework leaves yours as it is." />
+          <TextBlock Name="LaaElsewhereLine" Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Switches.SetElsewhere}"
+                     Text="Something other than DAORework turned it on, so DAORework leaves it as it is." />
           <TextBlock Name="LaaPutBack" Classes="Warning" TextWrapping="Wrap" Text="{Binding Switches.LargeAddressAwarePutBack}"
                      IsVisible="{Binding Switches.LargeAddressAwarePutBack, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
@@ -66,5 +73,7 @@
         </StackPanel>
       </controls:Card>
     </Grid>
+    <TextBlock Name="OtherFixes" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Switches.Others}"
+               IsVisible="{Binding Switches.Others, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
   </StackPanel>
 </UserControl>
