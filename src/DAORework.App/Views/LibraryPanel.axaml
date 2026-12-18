@@ -13,9 +13,6 @@
         <Button Name="ImportFileButton" Content="{Binding AddMods.ButtonLabel}" Command="{Binding AddMods.OpenCommand}"
                 ToolTip.Tip="You can drop .dazip, .zip, .7z or .rar files here too. Adding a mod doesn't change your game until you turn it on." />
         <Button Name="ArrangeButton" Content="Arrange" Command="{Binding Filter.ToggleArrangeCommand}" />
-        <!-- Until Fixes holds it (P2.11-10). -->
-        <Button Name="FindProblemModButton" Content="Find the problem mod" Command="{Binding Filter.PickKindCommand}"
-                CommandParameter="{x:Static vm:ModKindFilter.CombinedFiles}" />
       </WrapPanel>
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
         <TextBox Name="ModSearch" MinWidth="120" Text="{Binding Filter.SearchText}" PlaceholderText="Search your mods" AutomationProperties.Name="Search your mods" />

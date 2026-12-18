@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Core.Mods.Troubleshooting;
 
@@ -11,6 +12,13 @@ public sealed partial class ProblemSearchViewModel
 
     /// <summary>Gets a value indicating whether the mods on now aren't the ones this round tests.</summary>
     public bool IsOutOfStep => Search is { End: ProblemSearchEnd.None } search && ActiveMods is { } active && !ProblemSearchStep.InStep(search, active());
+
+    /// <summary>
+    /// Gets a value indicating whether going back was planned but can't be made, such as with a file DAORework placed
+    /// changed since: <i>Forget this search</i> shows then, as when it can't be planned at all (ADR-0042, M4).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool BackIsBlocked { get; private set; }
 
     /// <summary>Gets a value indicating whether the player can say what happened this round.</summary>
     public bool CanAnswer => IsTesting && !IsOutOfStep;

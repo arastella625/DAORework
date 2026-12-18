@@ -1,4 +1,5 @@
 using System.IO.Abstractions.TestingHelpers;
+using System.Text.Json.Nodes;
 using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Troubleshooting;
@@ -40,6 +41,46 @@ public sealed class JsonProblemSearchStoreTests
     }
 
     [Fact]
+    public async Task Save_ThenLoad_KeepsWhatWasLeftOn()
+    {
+        await _store.SaveAsync(Documents, ProblemSearch.Start(["a", "b", "looks"], ["looks"]));
+
+        Assert.Equal(["looks"], (await _store.LoadAsync(Documents)).Value!.LeftOn);
+    }
+
+    [Theory]
+    [InlineData(1, "None", "looks")] // Every mod it tests is still a suspect, so the rest was left on.
+    [InlineData(2, "None", "")] // A mod ruled out looks the same as one left on, so neither is said.
+    [InlineData(1, "Found", "")]
+    public async Task Load_ASearchFromVersion1_GetsWhatItLeftOn_WhileThatCanBeTold(int round, string end, string leftOn)
+    {
+        await WriteAsync(document =>
+        {
+            document.Remove("leftOn");
+            (document["schemaVersion"], document["round"], document["end"]) = (1, round, end);
+        });
+
+        var loaded = (await _store.LoadAsync(Documents)).Value!;
+
+        Assert.Equal(leftOn, string.Join(",", loaded.LeftOn));
+        Assert.Equal(ProblemSearch.CurrentSchemaVersion, loaded.SchemaVersion);
+    }
+
+    [Theory]
+    [InlineData("leftOn")]
+    [InlineData("original")]
+    [InlineData("off")]
+    public async Task Load_AListWrittenAsNull_SaysItCantBeRead_AndHowToGetPastIt(string list)
+    {
+        await WriteAsync(document => document[list] = null);
+
+        var loaded = await _store.LoadAsync(Documents);
+
+        Assert.Equal(DiagnosticCodes.ModSearchUnreadable, loaded.Error!.Code);
+        Assert.Equal("Start a new search to replace it.", loaded.Error.Recommendation);
+    }
+
+    [Fact]
     public async Task Save_AFinishedSearch_KeepsHowItEnded()
     {
         var search = ProblemSearch.Start(["only"]).Answer(stillHappens: false);
@@ -74,5 +115,15 @@ public sealed class JsonProblemSearchStoreTests
         var result = await _store.LoadAsync(Documents);
 
         Assert.Equal(DiagnosticCodes.ModSearchUnreadable, result.Error!.Code);
+    }
+
+    // A search as saved, then changed as an older build or a hand would leave it.
+    private async Task WriteAsync(Action<JsonObject> change)
+    {
+        await _store.SaveAsync(Documents, ProblemSearch.Start(["a", "b", "looks"], ["looks"]));
+        var file = _fileSystem.AllFiles.Single();
+        var document = JsonNode.Parse(_fileSystem.File.ReadAllText(file))!.AsObject(); // Just saved, so never empty.
+        change(document);
+        _fileSystem.File.WriteAllText(file, document.ToJsonString());
     }
 }

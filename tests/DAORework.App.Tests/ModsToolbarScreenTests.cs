@@ -184,9 +184,8 @@ public sealed class ModsToolbarScreenTests : IDisposable
         Press(window, PhysicalKey.Enter);
         Assert.Equal("ArrangeButton", Focused(window).Name);
 
-        Shown<Button>(window, "FindProblemModButton").Focus(NavigationMethod.Tab);
+        Tile(window, ModKindFilter.AddIns).Focus(NavigationMethod.Tab);
         Press(window, PhysicalKey.Enter);
-        Assert.Equal("ProblemWords", Focused(window).Name); // The first thing it asks.
         Shown<Button>(window, "ShowEveryKindButton").Focus(NavigationMethod.Tab);
         Press(window, PhysicalKey.Enter);
         Assert.Equal("ArrangeButton", Focused(window).Name);
@@ -212,7 +211,7 @@ public sealed class ModsToolbarScreenTests : IDisposable
         viewModel.ModsTab.Filter.ShowChoice = viewModel.ModsTab.Filter.ShowChoices[ModShowFilter.Found];
         viewModel.Library.Mods[0].IsSelected = true;
         Settle(window);
-        foreach (var name in new[] { "FindProblemModButton", "ModSearch", "ShowAsCards", "FoundHint", "SelectionHint" })
+        foreach (var name in new[] { "ArrangeButton", "ModSearch", "ShowAsCards", "FoundHint", "SelectionHint" })
         {
             var control = Find<Control>(window, name);
             var card = control.FindAncestorOfType<Controls.Card>()!; // Each is in one.

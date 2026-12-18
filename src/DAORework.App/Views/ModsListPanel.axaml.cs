@@ -78,29 +78,27 @@ public sealed partial class ModsListPanel : UserControl
         }
     }
 
-    // Arrange, Show every kind and Find the problem mod go away when pressed, and what goes away takes the focus with it.
+    // Arrange and Show every kind go away when pressed, and what goes away takes the focus with it.
     private void KeepTheKeyboard(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(ModListFilter.Arranging) or nameof(ModListFilter.Kind) && IsKeyboardFocusWithin)
         {
-            var arranged = e.PropertyName == nameof(ModListFilter.Arranging);
             Dispatcher.UIThread.Post(
                 () =>
                 {
                     if (HasNoFocus())
                     {
-                        NextInLine(arranged)?.Focus(NavigationMethod.Tab);
+                        NextInLine()?.Focus(NavigationMethod.Tab);
                     }
                 },
                 DispatcherPriority.Background);
         }
     }
 
-    private InputElement? NextInLine(bool arranged) => _tab?.Filter switch
+    private Control? NextInLine() => _tab?.Filter switch
     {
         { Arranging: true } => DoneArrangingButton,
-        { ShowsCombined: true } when arranged => ArrangeOverlapsButton,
-        { ShowsCombined: true } => ProblemSearch.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(e => e is { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true }),
+        { ShowsCombined: true } => ArrangeOverlapsButton,
         _ => Named("ArrangeButton"),
     };
 

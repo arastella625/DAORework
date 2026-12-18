@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.ProblemStartSheet"
+             x:DataType="vm:TroubleViewModel">
+  <!-- Starting Find the problem mod, in the window's middle (ADR-0066 §4, M4): what it does, what's going wrong in the
+       player's words, and the two choices. Its first round's preview follows, as every round's does. -->
+  <controls:AskSheet IsVisible="{Binding IsAsking}" CancelCommand="{Binding CancelAskCommand}">
+    <controls:Card Name="ProblemStartCard" Classes="sheet" AutomationProperties.Name="Find the problem mod">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="SectionTitle" Text="Find the problem mod" />
+        <TextBlock TextWrapping="Wrap" Text="Each round turns off half of the mods that could be the one." />
+        <TextBlock TextWrapping="Wrap" Text="Nothing is removed, and everything goes back at the end." />
+        <TextBlock Margin="0,4,0,0" Text="What's going wrong?" />
+        <TextBox Name="ProblemWords" Text="{Binding Search.Problem}" PlaceholderText="Such as: the game crashes in Denerim"
+                 AutomationProperties.Name="What's going wrong?" />
+        <CheckBox Name="KeepLooksOn" Content="Keep my looks on, and test gameplay mods only" IsChecked="{Binding Search.KeepLooksOn}" />
+        <CheckBox Name="PlainFirstBox" Content="Check with no mods first, in case it's the game" IsChecked="{Binding PlainFirst}" />
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <Button Name="StartSearchButton" Classes="accent" Content="Start" Command="{Binding StartCommand}" />
+          <Button Name="CancelStartButton" Content="Cancel" Command="{Binding CancelAskCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </controls:Card>
+  </controls:AskSheet>
+</UserControl>

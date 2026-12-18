@@ -36,7 +36,14 @@ public sealed class JsonProblemSearchStore : IProblemSearchStore
         try
         {
             var search = await MigratingJsonFile.ReadAsync<ProblemSearch>(_fileSystem, path, MigrationChains.ProblemSearches, cancellationToken);
-            return search is null ? Unreadable(path, "it is empty") : Result.Success<ProblemSearch?>(search);
+            return search switch
+            {
+                null => Unreadable(path, "it is empty"),
+
+                // Written as null by hand, a list would stop the search on Fixes each time it's read.
+                { Original: null } or { Suspects: null } or { Off: null } or { LeftOn: null } => Unreadable(path, "a list of mods in it is missing"),
+                _ => Result.Success<ProblemSearch?>(search),
+            };
         }
         catch (Exception exception) when (exception is JsonException or InvalidDataException)
         {
