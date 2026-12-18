@@ -47,7 +47,7 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         {
             await WriteZipAsync(tempPath, profileName, now, files, cancellationToken);
             _fileSystem.File.Move(tempPath, path, overwrite: false);
-            return Result.Success(new SaveBackup(path, now, _fileSystem.FileInfo.New(path).Length));
+            return Result.Success(new SaveBackup(path, now, _fileSystem.FileInfo.New(path).Length) { Saves = files.Count(f => SaveGames.IsSave(f.RelativePath)) });
         }
         catch (IOException exception)
         {
@@ -74,13 +74,15 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
             : _fileSystem.Directory.EnumerateFiles(folder, "*.zip")
                 .Select(path => (Path: path, Created: ParseCreated(_fileSystem.Path.GetFileNameWithoutExtension(path))))
                 .Where(entry => entry.Created is not null)
-                .Select(entry => new SaveBackup(entry.Path, entry.Created!.Value, _fileSystem.FileInfo.New(entry.Path).Length))
+                .Select(entry => new SaveBackup(entry.Path, entry.Created!.Value, _fileSystem.FileInfo.New(entry.Path).Length) { Saves = SavesIn(entry.Path) }) // Kept by the Where above.
                 .OrderByDescending(b => b.CreatedAtUtc)
                 .ThenByDescending(b => b.Path, StringComparer.Ordinal)
                 .ToList();
 
         return Task.FromResult(backups);
     }
+
+    public string FolderOf(string profileName) => ProfileFolder(profileName);
 
     public Task DeleteAsync(SaveBackup backup, CancellationToken cancellationToken = default)
     {
@@ -101,6 +103,21 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         && DateTimeOffset.TryParseExact(stem[..TimestampFormat.Length], TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var created)
             ? created
             : null;
+
+    // Read from the zip's own list of what's in it, so nothing is unpacked. A zip that can't be read says nothing.
+    private int? SavesIn(string path)
+    {
+        try
+        {
+            using var stream = _fileSystem.FileStream.New(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
+            return zip.Entries.Count(entry => SaveGames.IsSave(entry.FullName));
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     private string ProfileFolder(string profileName) =>
         ProfileName.Create(profileName).TryGetValue(out var name, out var error)

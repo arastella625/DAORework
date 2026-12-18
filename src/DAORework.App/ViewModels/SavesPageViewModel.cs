@@ -8,33 +8,69 @@ using Microsoft.Extensions.Logging;
 
 namespace DAORework.App.ViewModels;
 
-/// <summary>The saves page: back up the profile's saves now, choose how many backups to keep, and see the existing ones.</summary>
+/// <summary>
+/// Saves (M5): how many saves aren't backed up, with <i>Back up now</i>, then the backups, newest first, with how many
+/// to keep. With none yet, the blank ledger asks for the first. The saves folder is only ever read.
+/// </summary>
 public sealed partial class SavesPageViewModel : PageViewModel
 {
     private readonly BackupSaves _backupSaves;
     private readonly ListSaveBackups _listSaveBackups;
+    private readonly CountSavesNotBackedUp _count;
+    private readonly OpenSaveBackupsFolder _openFolder;
+    private int _reads;
 
-    public SavesPageViewModel(BackupSaves backupSaves, ListSaveBackups listSaveBackups, ILogger<SavesPageViewModel> logger)
+    public SavesPageViewModel(BackupSaves backupSaves, ListSaveBackups listSaveBackups, CountSavesNotBackedUp count, OpenSaveBackupsFolder openFolder, ILogger<SavesPageViewModel> logger)
         : base(logger)
     {
         _backupSaves = backupSaves;
         _listSaveBackups = listSaveBackups;
-        KeepLatest = SaveBackupRetention.DefaultKeepLatest;
+        _count = count;
+        _openFolder = openFolder;
     }
 
-    public ObservableCollection<SaveBackup> Backups { get; } = [];
+    /// <summary>Gets how many backups can be kept, as the mock offers them.</summary>
+    public static IReadOnlyList<int> KeepChoices { get; } = [5, SaveBackupRetention.DefaultKeepLatest, 25, 100];
+
+    public ObservableCollection<SaveBackupRow> Backups { get; } = [];
 
     [ObservableProperty]
     public partial string? ProfileName { get; set; }
 
-    /// <summary>Gets or sets how many backups to keep; decimal because that is what a NumericUpDown binds to.</summary>
+    /// <summary>Gets or sets how many backups to keep: older ones go when the next backup is made.</summary>
     [ObservableProperty]
-    public partial decimal? KeepLatest { get; set; }
+    public partial int KeepLatest { get; set; } = SaveBackupRetention.DefaultKeepLatest;
+
+    /// <summary>Gets the saves counted against the newest backup, or null before they are read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Headline), nameof(Words), nameof(ShowsState), nameof(NoBackupsYet))]
+    public partial SavesNotBackedUp? Count { get; private set; }
+
+    /// <summary>Gets a value indicating whether a backup is being made: the progress band runs meanwhile.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Headline), nameof(Words), nameof(ShowsState), nameof(NoBackupsYet))]
+    public partial bool IsBackingUp { get; private set; }
+
+    /// <summary>Gets a value indicating whether the newest backup was made on this page just now.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Words))]
+    public partial bool JustBackedUp { get; private set; }
+
+    /// <summary>Gets a value indicating whether the card saying how the saves stand is shown.</summary>
+    public bool ShowsState => IsBackingUp || Count is { HasBackups: true };
+
+    /// <summary>Gets a value indicating whether the blank ledger is shown, as there's no backup yet.</summary>
+    public bool NoBackupsYet => !IsBackingUp && Count is { HasBackups: false };
+
+    public string? Headline => SavesWords.Headline(IsBackingUp, Count);
+
+    public string? Words => SavesWords.Words(IsBackingUp, Count, JustBackedUp);
 
     public Task LoadAsync(string? profileName, CancellationToken cancellationToken = default)
     {
         ProfileName = profileName;
         Backups.Clear();
+        (Count, JustBackedUp) = (null, false);
         ReportSuccess(string.Empty);
         return profileName is null ? Task.CompletedTask : RefreshAsync(cancellationToken);
     }
@@ -49,21 +85,51 @@ public sealed partial class SavesPageViewModel : PageViewModel
                     return;
                 }
 
-                var request = new BackupSavesRequest(ProfileName, (int)(KeepLatest ?? SaveBackupRetention.DefaultKeepLatest));
-                if (!(await Task.Run(() => _backupSaves.ExecuteAsync(request, token), token)).TryGetValue(out var result, out var error))
+                var request = new BackupSavesRequest(ProfileName, KeepLatest);
+                IsBackingUp = true;
+                Result<SaveBackupResult> backedUp;
+                try
+                {
+                    backedUp = await Task.Run(() => _backupSaves.ExecuteAsync(request, token), token);
+                }
+                finally
+                {
+                    IsBackingUp = false;
+                }
+
+                if (!backedUp.TryGetValue(out var result, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
                 await ReloadAsync(token);
-                var removed = result.Deleted.Count == 0 ? string.Empty : $" Removed {Counted.Of(result.Deleted.Count, "older backup")}.";
-                ReportSuccess($"Backed up {Counted.Of(result.FileCount, "file")}, {new ByteSize(result.SourceBytes)}.{removed}");
+                JustBackedUp = true;
+                ReportSuccess(result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {KeepLatest}.");
             },
             cancellationToken);
 
+    /// <summary>Reads the backups and the saves again: the page asks each time it's shown, as a game may have saved since.</summary>
     [RelayCommand]
     private Task RefreshAsync(CancellationToken cancellationToken) => GuardAsync(ReloadAsync, cancellationToken);
+
+    [RelayCommand]
+    private Task OpenFolderAsync(CancellationToken cancellationToken) =>
+        GuardAsync(
+            async token =>
+            {
+                if (ProfileName is null)
+                {
+                    return;
+                }
+
+                var request = new ListSaveBackupsRequest(ProfileName); // Read here, on the window's thread.
+                if ((await Task.Run(() => _openFolder.ExecuteAsync(request, token), token)).Error is { } error)
+                {
+                    ReportError(error);
+                }
+            },
+            cancellationToken);
 
     private async Task ReloadAsync(CancellationToken cancellationToken)
     {
@@ -73,16 +139,31 @@ public sealed partial class SavesPageViewModel : PageViewModel
         }
 
         var request = new ListSaveBackupsRequest(ProfileName); // Read here, on the window's thread.
-        if (!(await Task.Run(() => _listSaveBackups.ExecuteAsync(request, cancellationToken), cancellationToken)).TryGetValue(out var backups, out var error))
+        var read = ++_reads;
+        var listed = await Task.Run(() => _listSaveBackups.ExecuteAsync(request, cancellationToken), cancellationToken);
+        var counted = await Task.Run(() => _count.ExecuteAsync(request, cancellationToken), cancellationToken);
+        if (read != _reads)
         {
-            ReportError(error);
+            return; // A later read, such as a backup's own, has started: what this one saw is older.
+        }
+
+        if (!listed.TryGetValue(out var backups, out var listError))
+        {
+            ReportError(listError);
             return;
         }
 
         Backups.Clear();
         foreach (var backup in backups)
         {
-            Backups.Add(backup);
+            Backups.Add(new SaveBackupRow(backup));
+        }
+
+        // The backups still show when the saves can't all be counted; the card waits for a count it can trust.
+        (Count, JustBackedUp) = (counted.Error is null ? counted.Value : null, false);
+        if (counted.Error is { } countError)
+        {
+            ReportError(countError);
         }
     }
 }

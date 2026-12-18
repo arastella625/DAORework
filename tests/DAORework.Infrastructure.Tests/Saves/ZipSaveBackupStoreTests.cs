@@ -68,6 +68,29 @@ public sealed class ZipSaveBackupStoreTests
     }
 
     [Fact]
+    public async Task CreateThenList_SayHowManySavesEachHolds_ByTheirDasFiles()
+    {
+        var files = new[] { Save(@"A\Saves\Slot_1\Slot_1.das", "one"), Save(@"A\Saves\Slot_1\screen.dds", "p"), Save(@"B\Saves\Slot_2\Slot_2.DAS", "two") };
+
+        var made = (await _store.CreateAsync("Default", files)).Value;
+
+        Assert.Equal(2, made.Saves);
+        Assert.Equal(2, Assert.Single(await _store.ListAsync("Default")).Saves);
+    }
+
+    [Fact]
+    public async Task ListAsync_AZipThatCantBeRead_IsListed_WithoutSayingHowManySaves()
+    {
+        var folder = _store.FolderOf("Default");
+        _fileSystem.AddFile(Path.Combine(folder, "20260101-120000-000-abcd.zip"), new MockFileData("not a zip"));
+
+        var listed = Assert.Single(await _store.ListAsync("Default"));
+
+        Assert.Null(listed.Saves);
+        Assert.Equal(Path.Combine(_appData, "save-backups", "Default"), folder);
+    }
+
+    [Fact]
     public async Task DeleteAsync_OutsideTheStore_IsRefused()
     {
         var save = Save(@"A\Saves\Slot_1\Slot_1.das", "precious");

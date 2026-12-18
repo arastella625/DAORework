@@ -1,5 +1,4 @@
 using System.IO.Abstractions.TestingHelpers;
-using DAORework.Application.Abstractions;
 using DAORework.Application.Profiles;
 using DAORework.Application.Saves;
 using DAORework.Application.Tests.Fakes;
@@ -17,7 +16,7 @@ public sealed class BackupSavesTests
 
     private readonly MockFileSystem _fileSystem = new();
     private readonly InMemoryProfileRepository _repository = new();
-    private readonly FakeStore _store = new();
+    private readonly FakeSaveBackupStore _store = new();
 
     public BackupSavesTests()
     {
@@ -100,30 +99,4 @@ public sealed class BackupSavesTests
 
     private void AddSave(string character, string slot, string file, int bytes = 1) =>
         _fileSystem.AddFile(Path.Combine(GamePaths.CharactersDirectory(_documents), character, "Saves", slot, file), new MockFileData(new byte[bytes]));
-
-    private sealed class FakeStore : ISaveBackupStore
-    {
-        private int _clock;
-
-        public List<IReadOnlyList<SaveFile>> Created { get; } = [];
-
-        public List<SaveBackup> Backups { get; } = [];
-
-        public Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken = default)
-        {
-            Created.Add(files);
-            var backup = new SaveBackup($"{profileName}-{_clock}.zip", DateTimeOffset.UnixEpoch.AddMinutes(_clock++), 1);
-            Backups.Add(backup);
-            return Task.FromResult(Result.Success(backup));
-        }
-
-        public Task<IReadOnlyList<SaveBackup>> ListAsync(string profileName, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<SaveBackup>>(Backups.OrderByDescending(b => b.CreatedAtUtc).ToList());
-
-        public Task DeleteAsync(SaveBackup backup, CancellationToken cancellationToken = default)
-        {
-            Backups.Remove(backup);
-            return Task.CompletedTask;
-        }
-    }
 }

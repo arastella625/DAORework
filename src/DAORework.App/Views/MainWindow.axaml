@@ -62,7 +62,9 @@
             </ScrollViewer>
           </TabItem>
           <TabItem Header="Saves" Icon="emblem-saves@20">
-            <views:SavesPage DataContext="{Binding Saves}" />
+            <ScrollViewer>
+              <views:SavesPage DataContext="{Binding Saves}" />
+            </ScrollViewer>
           </TabItem>
           <TabItem Header="History" Icon="emblem-history@20">
             <!-- Every change DAORework made, from Mods and Fixes, each undoable (ADR-0026, P2.5-27). -->
