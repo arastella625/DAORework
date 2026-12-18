@@ -23,6 +23,25 @@ internal static class FixFixtures
         return bytes;
     }
 
+    /// <summary>The same, as Steam's protected copy: its section table holds <c>.text</c> and <c>.bind</c>, the section Steam's protection adds.</summary>
+    public static byte[] SteamExecutable()
+    {
+        var bytes = Executable();
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x84 + 2), 2);
+        bytes.AsSpan(0x98 + 224, 80).Clear();
+        ".text"u8.CopyTo(bytes.AsSpan(0x98 + 224));
+        ".bind"u8.CopyTo(bytes.AsSpan(0x98 + 224 + 40));
+        return bytes;
+    }
+
+    /// <summary>The same, with the 4 GB flag set by another tool, such as NTCore's 4GB Patch.</summary>
+    public static byte[] FlaggedExecutable()
+    {
+        var bytes = Executable();
+        bytes[0x84 + 18] |= 0x20;
+        return bytes;
+    }
+
     /// <summary>Whether an executable's header has the large-address-aware flag.</summary>
     public static bool LargeAddressAware(byte[] executable) =>
         (BinaryPrimitives.ReadUInt16LittleEndian(executable.AsSpan(0x84 + 18)) & 0x0020) != 0;

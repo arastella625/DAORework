@@ -1,23 +1,45 @@
+using System.ComponentModel;
+
 namespace DAORework.App.ViewModels;
 
-/// <summary>The Fixes tab (P2.5-06): what is applied, and applying or removing the 4 GB patch and DXVK.</summary>
+/// <summary>The Fixes tab (P2.5-06): a card for each fix, with its switch, and turning it on or off through a preview.</summary>
 public sealed class FixesTabViewModel
 {
-    public FixesTabViewModel(FixStatusViewModel status, FixChangeViewModel change)
+    public FixesTabViewModel(FixStatusViewModel status, FixChangeViewModel change, FixSwitchesViewModel switches)
     {
+        ArgumentNullException.ThrowIfNull(status);
         ArgumentNullException.ThrowIfNull(change);
         Status = status;
         Change = change;
+        Switches = switches;
         change.AfterChangeAsync = status.RefreshAsync;
+        status.Applied.CollectionChanged += (_, _) => switches.Show(status.Applied);
+        status.PropertyChanged += ReadAgain;
     }
 
     public FixStatusViewModel Status { get; }
 
     public FixChangeViewModel Change { get; }
 
+    public FixSwitchesViewModel Switches { get; }
+
+    /// <summary>Gets the program's last read, after the record's, which is waited for as <c>CheckingGame</c> is.</summary>
+    public Task Reading { get; private set; } = Task.CompletedTask;
+
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
         Change.Load(profileName);
         await Status.LoadAsync(profileName, cancellationToken);
+        await Reading; // Started as the record's read ended.
+    }
+
+    // Whatever changed the record (a fix turned on or off, undone in History, or a new game folder) may have changed the
+    // program too, so it's read again once the record has been.
+    private void ReadAgain(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Status.IsBusy) && !Status.IsBusy)
+        {
+            Reading = Switches.LoadAsync(Status.ProfileName, CancellationToken.None);
+        }
     }
 }

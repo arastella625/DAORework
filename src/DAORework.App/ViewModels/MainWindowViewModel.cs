@@ -169,7 +169,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 break;
             case NextStepKind.InstallDxvk:
                 SelectedPage = FixesPage;
-                await Fixes.Change.InstallDxvkCommand.ExecuteAsync(null);
+                Fixes.Change.InstallDxvkCommand.Execute(null);
                 break;
             case NextStepKind.ChooseGameDocumentsFolder:
                 await OpenFromHomeAsync(HomeTarget.GameFolders, cancellationToken);
@@ -229,7 +229,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         NotifyCollectionChangedEventHandler backups = (_, _) => Changed();
         ModsTab.Changes.Backups.CollectionChanged += backups;
         Fixes.Status.Backups.CollectionChanged += backups;
-        Profile.Paths.AfterSave = Changed;
+        Profile.Paths.AfterSave = () =>
+        {
+            Changed();
+            _ = Fixes.Status.RefreshAsync(); // The fixes' cards are of the game folder now named.
+        };
         Profile.Installs.Applied += (_, _) => Changed();
     }
 
