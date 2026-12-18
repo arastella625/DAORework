@@ -92,7 +92,7 @@ public sealed class RealScaleScreensTests : IDisposable
         Screenshots.Save(window, "real-scale-screen-combined");
         ModsTabScenario.Show<LoadOrderPanel>(window);
         Screenshots.Save(window, "real-scale-screen-arrange");
-        ModsTabScenario.Show<ChangesPanel>(window);
+        ModsTabScenario.Show<HistoryPage>(window);
         Screenshots.Save(window, "real-scale-screen-history");
 
         await viewModel.CheckingGame; // Checked again after the change, in the background (ADR-0050 §1).

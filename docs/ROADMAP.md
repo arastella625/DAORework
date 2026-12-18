@@ -945,6 +945,10 @@ anything is built.
   problem mod*, started from a sheet and showing every mod it tests as its picture, and what's new since your game last
   worked, both moved from Mods. So is Saves (2026-12-18): how many saves aren't backed up, *Back up now*, and the
   backups with how many saves each holds, or the blank ledger before the first. Putting saves back is P2.11-17.*
+  *History is done (2026-12-18, P2.11-11): one list for mods and fixes, newest first by day, with *Show* for one kind.
+  Pointing at *Undo to here* lights the changes that go with it, the sheet names them, and their bars lift off before
+  it's undone. *Undo to here* now undoes every later change of its kind (`UndoChangesTo`), not that one alone. Saves
+  join the list with P2.11-17, as there's nothing of theirs to undo until then.*
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.

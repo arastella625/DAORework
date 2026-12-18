@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="HistoryRowTemplate" x:DataType="vm:HistoryRow">
+      <Panel MinHeight="52">
+        <!-- Lit while an undo it goes with is pointed at: the accent, faint, behind its words. -->
+        <Border Name="LitBand" CornerRadius="4" Background="{DynamicResource AccentBrush}" Opacity="0.22" IsVisible="{Binding IsLit}" />
+        <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Margin="0,6,8,6">
+          <!-- The thread from the change before, and the door: barred while the change stands; its bar lifts as it's undone. -->
+          <Border Width="1" Margin="0,-18,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Height="24"
+                  Background="{DynamicResource BorderStrongBrush}" IsVisible="{Binding !StartsDay}" />
+          <controls:TintedMask Name="HistoryDoor" Width="28" Height="28" Moves="True" Arrival="undo" Tint="TextSecondary"
+                               Size="{x:Static views:HeadlineMarks.SmallDoorSize}" RenderOptions.BitmapInterpolationMode="HighQuality"
+                               Mark="{Binding IsLifting, Converter={x:Static views:HeadlineMarks.SmallDoor}}" />
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
+            <TextBlock Classes="Secondary" Text="{Binding Time}" />
+          </StackPanel>
+          <Button Grid.Column="2" Name="HistoryUndoButton" VerticalAlignment="Center" CommandParameter="{Binding}"
+                  Command="{Binding $parent[views:HistoryPage].((vm:HistoryViewModel)DataContext).UndoCommand, FallbackValue={x:Null}}"
+                  AutomationProperties.Name="{Binding UndoText}" AutomationProperties.HelpText="{Binding Text}"
+                  PointerEntered="OnPointed" PointerExited="OnLeft" GotFocus="OnPointed" LostFocus="OnLeft">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <controls:KitDrawing Mask="icon-undo@16" IsVisible="{Binding IsNewest}" />
+              <TextBlock Text="{Binding UndoText}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Panel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <!-- One list for mods and fixes, newest first by day, with Show for one kind (ADR-0066 §5, M6). Each change has its
+       barred door; pointing at Undo to here lights every change that goes with it, and their bars lift before it's undone. -->
+  <StackPanel Margin="12" Spacing="12">
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <controls:KitDrawing Classes="PageTitle" Mask="emblem-history@32" />
+          <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="History" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding HasChanges}">
+          <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Show" />
+          <ComboBox Name="HistoryShowBox" Width="150" AutomationProperties.Name="Show" ItemsSource="{x:Static vm:HistoryShowChoice.All}"
+                    SelectedItem="{Binding Show}" DisplayMemberBinding="{Binding Label, DataType=vm:HistoryShowChoice}" />
+        </StackPanel>
+      </Grid>
+      <controls:KnotDivider />
+    </StackPanel>
+
+    <!-- A change that stopped: no other can be made until one of these is pressed, and each asks first. -->
+    <controls:Card Name="Unfinished" IsVisible="{Binding Stopped, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+          <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
+          <TextBlock Grid.Column="1" Classes="Warning" TextWrapping="Wrap"
+                     Text="A change didn't finish, so no other change can be made. Finish it, or put it back as it was before it." />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Name="FinishButton" Content="Finish it" Command="{Binding Stopped.AskToFinishCommand, FallbackValue={x:Null}}" />
+          <Button Name="RollBackInterruptedButton" Content="Put it back" Command="{Binding Stopped.AskToPutBackCommand, FallbackValue={x:Null}}" />
+        </StackPanel>
+      </StackPanel>
+    </controls:Card>
+
+    <TextBlock Name="HistoryStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding Message}" TextWrapping="Wrap"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <controls:Card Name="NoChangesYet" IsVisible="{Binding !HasChanges}">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="SectionTitle" Text="No changes yet" />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="When you turn a mod or fix on or off, it shows here." />
+      </StackPanel>
+    </controls:Card>
+
+    <controls:Card Name="ChangesCard" IsVisible="{Binding HasChanges}">
+      <StackPanel Spacing="4">
+        <TextBlock Name="NoneLikeThat" Classes="Secondary" Text="No changes like that yet." IsVisible="{Binding NoneLikeThat}" />
+        <ItemsControl Name="HistoryDays" ItemsSource="{Binding Days}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryDay">
+              <StackPanel Margin="0,4,0,0">
+                <TextBlock Classes="Label" Margin="0,0,0,4" Text="{Binding Name}" />
+                <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource HistoryRowTemplate}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </controls:Card>
+  </StackPanel>
+
+</UserControl>

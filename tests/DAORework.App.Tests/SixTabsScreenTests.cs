@@ -56,8 +56,7 @@ public sealed class SixTabsScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Turned on Hair Pack", Assert.Single(viewModel.ModsTab.Changes.Backups).Change);
-        Assert.Single(window.GetLogicalDescendants().OfType<ChangesPanel>().Distinct());
-        Assert.Single(window.GetLogicalDescendants().OfType<FixHistoryPanel>().Distinct());
+        Assert.Single(window.GetLogicalDescendants().OfType<HistoryPage>().Distinct()); // One list for mods and fixes (ADR-0066 §5).
         Screenshots.Save(window, "33-history");
     }
 

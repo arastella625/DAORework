@@ -69,6 +69,7 @@ public static class AppServices
         services.AddTransient<NextStepsViewModel>();
         services.AddTransient<CozyGuideViewModel>();
         services.AddTransient<MotionViewModel>();
+        services.AddTransient<HistoryViewModel>();
         services.AddTransient<HomeViewModel>();
         services.AddTransient<PagesViewModel>();
         services.AddTransient<LaunchViewModel>();

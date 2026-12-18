@@ -47,7 +47,7 @@ public sealed class ModChangesScreenTests : IDisposable
 
         Assert.StartsWith("Undo back to before \u201cTurned on Hair Pack\u201d? ", changes.Question?.Text, StringComparison.Ordinal);
         Assert.Single(_scenario.DeployedHair());
-        ModsTabScenario.Show<ChangesPanel>(window);
+        ModsTabScenario.Show<HistoryPage>(window);
         Screenshots.Save(window, "15-changes-rollback");
 
         await changes.ConfirmRollbackCommand.ExecuteAsync(null);
