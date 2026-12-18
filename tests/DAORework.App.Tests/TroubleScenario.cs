@@ -45,5 +45,5 @@ internal sealed class TroubleScenario(AppTestHost host)
         return opened;
     }
 
-    public List<string> Placed() => [.. host.FileSystem.AllFiles.Where(f => f.Contains(@"override\DAORework", StringComparison.OrdinalIgnoreCase))];
+    public List<string> Placed() => [.. host.FileSystem.AllFiles.Where(f => f.Replace('\\', '/').Contains("override/DAORework", StringComparison.OrdinalIgnoreCase))]; // Either separator, as CI runs on Linux too.
 }
