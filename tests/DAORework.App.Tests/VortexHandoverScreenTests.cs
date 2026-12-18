@@ -1,6 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.Text.Json;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.Views;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.Handover;
@@ -45,6 +46,8 @@ public sealed class VortexHandoverScreenTests : IDisposable
         Assert.Equal(VortexHandoverStep.Copy, handover.Step);
         Assert.Equal(["Blue Hair · 1 file", "Red Hair · 1 file"], handover.Mods);
         ModsTabScenario.Show<VortexHandoverPanel>(window);
+        Assert.Equal(["VortexCopyButton"], ButtonsShown(window)); // A button on only the step the player is at (M10).
+        Assert.Equal("Step 1 of 3", handover.StepLine);
         Screenshots.Save(window, "38-move-from-vortex");
 
         await handover.CopyCommand.ExecuteAsync(null);
@@ -54,13 +57,20 @@ public sealed class VortexHandoverScreenTests : IDisposable
         Assert.Equal(VortexHandoverStep.Purge, handover.Step);
         Assert.Equal(2, viewModel.Library.Mods.Count);
         Assert.True(_host.FileSystem.File.Exists(Path.Combine(Override, "hair.dds")));
+        window.UpdateLayout();
+        Assert.Equal(["VortexCheckButton"], ButtonsShown(window));
+        Assert.Equal([true, false], Ticks(window));
+        Screenshots.Save(window, "move-from-vortex-purge");
 
         await handover.CheckAgainCommand.ExecuteAsync(null);
         Assert.Equal(VortexHandoverStep.Purge, handover.Step);
 
         Purge();
-        await handover.CheckAgainCommand.ExecuteAsync(null);
-        Assert.Equal(VortexHandoverStep.TurnOn, handover.Step);
+        HomeScenario.FromWindows(window, "Activated"); // Back from Vortex, having purged there.
+        await HomeScenario.UntilAsync(() => handover.Step == VortexHandoverStep.TurnOn && !handover.IsBusy);
+        window.UpdateLayout();
+        Assert.Equal(["VortexTurnOnButton"], ButtonsShown(window));
+        Assert.Equal([true, true], Ticks(window));
 
         viewModel.ModsTab.Filter.ShowOnlyCommand.Execute(DAORework.App.ViewModels.ModShowFilter.Found);
         await handover.TurnOnAllCommand.ExecuteAsync(null);
@@ -125,4 +135,13 @@ public sealed class VortexHandoverScreenTests : IDisposable
             _host.FileSystem.File.Delete(Path.Combine(Override, file));
         }
     }
+
+    private static List<string?> ButtonsShown(Avalonia.Controls.Window window) =>
+        [.. Card(window).OfType<Avalonia.Controls.Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Name)];
+
+    private static List<bool> Ticks(Avalonia.Controls.Window window) =>
+        [.. Card(window).OfType<DAORework.App.Controls.KitDrawing>().Select(k => k.IsEffectivelyVisible)];
+
+    private static IEnumerable<Avalonia.Visual> Card(Avalonia.Controls.Window window) =>
+        window.GetVisualDescendants().OfType<VortexHandoverPanel>().Single().GetVisualDescendants();
 }

@@ -48,7 +48,7 @@ public sealed partial class ModsTabViewModel
         ModPage.Pictures.AfterChangeAsync = library.LoadAsync;
         library.About.Opened += (_, _) => ModPage.Pictures.Forget();
         NewDownloads = deployed.NewDownloads;
-        NewDownloads.AddAsync = library.AddPathsAsync;
+        AddMods = WireAddMods(deployed.AddMods, library);
         library.LookFirstAsync = (paths, token) => LookFirst.HoldBackAsync(paths, FoundInGame(), token);
         LookFirst.AddAsync = library.ImportPathsAsync;
         LookFirst.ManageAsync = ManageHeldAsync;
@@ -161,7 +161,7 @@ public sealed partial class ModsTabViewModel
     /// <summary>Gets the <i>Move from Vortex</i> card (ADR-0028 §3).</summary>
     public VortexHandoverViewModel Handover { get; }
 
-    /// <summary>Gets the <i>New downloads</i> card (ADR-0034 §5).</summary>
+    /// <summary>Gets what's new in the downloads folder (ADR-0034 §5), which the <i>Add mods</i> sheet offers.</summary>
     public NewDownloadsViewModel NewDownloads { get; }
 
     /// <summary>Gets the tiles, <i>Show</i> and Arrange, which filter the page (ADR-0026, P2.5-26).</summary>
@@ -181,6 +181,7 @@ public sealed partial class ModsTabViewModel
         KeepEach.Load(profileName);
         RemoveMod.Load(profileName);
         LookFirst.CancelCommand.Execute(null);
+        AddMods.CloseCommand.Execute(null);
         HandInstalled.Load(profileName);
         ChargenAdds.Load(profileName);
         await Activation.LoadAsync(profileName, cancellationToken); // First, so a listed mod's state is known as it is read.
