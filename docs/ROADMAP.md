@@ -937,7 +937,8 @@ anything is built.
   middle, and a mod opens down the right with *Previous* and *Next*. So is the list: four tiles, one toolbar with *Show*
   in place of the chips, how many are ticked on the buttons that turn them on and off, and Tab through every mod. So are
   *Arrange*, *Where mods overlap* and the empty places (2026-12-17): only the mods that share files, each with its
-  picture, the crossed banners and Pass 27's bookcase and keys. Next: the *Add mods* sheet and the Vortex card.*
+  picture, the crossed banners and Pass 27's bookcase and keys. So are the *Add mods* sheet and the Vortex card
+  (2026-12-17): every new download ticked, with what each one is, and the three steps from Vortex with one button.*
 - P2.11-10 to P2.11-12 Screen by screen, as the mock settles them: Fixes and Saves; History; Settings (*Motion*).
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each

@@ -37,6 +37,7 @@ public static class AppServices
         services.AddTransient<VortexHandoverViewModel>();
         services.AddTransient<NewDownloadsSettingsViewModel>();
         services.AddTransient<NewDownloadsViewModel>();
+        services.AddTransient<AddModsViewModel>();
         services.AddTransient<DeployedModsViewModel>();
         services.AddTransient<ModPageViewModel>();
         services.AddTransient<ModPictureChoiceViewModel>();

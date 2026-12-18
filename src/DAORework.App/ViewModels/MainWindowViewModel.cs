@@ -176,6 +176,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 break;
             case NextStepKind.SeeNewDownloads:
                 await OpenFromHomeAsync(HomeTarget.ModsLibrary, cancellationToken);
+                await ModsTab.AddMods.OpenCommand.ExecuteAsync(null);
                 break;
             case NextStepKind.FindProblemMod:
                 await OpenFromHomeAsync(HomeTarget.ModsCombined, cancellationToken);

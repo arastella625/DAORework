@@ -8,6 +8,8 @@
   <!-- The Mods tab as one page (ADR-0026, P2.5-26): the tiles filter it; Arrange turns it into the load order.
        A mod's name opens its sheet beside it (ADR-0066 §3). -->
   <StackPanel Spacing="12">
+    <!-- At the top, as Home says it's the one thing first (M10). -->
+    <views:VortexHandoverPanel DataContext="{Binding Handover}" IsVisible="{Binding IsShown}" x:DataType="vm:VortexHandoverViewModel" />
     <ItemsControl Name="KindTiles" Margin="12,0,0,-12" ItemsSource="{Binding Setup.Parts}" IsVisible="{Binding !Filter.Arranging}" SizeChanged="FitTheTiles">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
@@ -56,8 +58,6 @@
     <Panel IsVisible="{Binding !Filter.Arranging}">
       <views:NextMovePanel DataContext="{Binding NextMove}" IsVisible="{Binding IsShown}" x:DataType="vm:NextMoveCard" />
     </Panel>
-    <views:VortexHandoverPanel DataContext="{Binding Handover}" IsVisible="{Binding IsShown}" x:DataType="vm:VortexHandoverViewModel" />
-    <views:NewDownloadsPanel DataContext="{Binding NewDownloads}" IsVisible="{Binding IsShown}" x:DataType="vm:NewDownloadsViewModel" />
     <views:ProblemSearchPanel Name="ProblemSearch" DataContext="{Binding ProblemSearch}">
       <views:ProblemSearchPanel.IsVisible>
         <MultiBinding Converter="{x:Static BoolConverters.Or}">

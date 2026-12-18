@@ -32,9 +32,10 @@ public sealed class BeforeReleaseScreenTests : IDisposable
         _scenario.SaveZip(broken, ("red.erf", "x"));
         await downloads.LookAsync(TestContext.Current.CancellationToken);
         Assert.Equal(2, downloads.Rows.Count);
+        await viewModel.ModsTab.AddMods.OpenCommand.ExecuteAsync(null);
         _host.FileSystem.AddFile(broken, new MockFileData("not a zip any more"));
 
-        await downloads.AddAllCommand.ExecuteAsync(null);
+        await viewModel.ModsTab.AddMods.AddCommand.ExecuteAsync(null);
 
         Assert.Equal("Red Hair", Assert.Single(downloads.Rows).Title);
         Assert.Equal("Blue Hair", Assert.Single(viewModel.Library.Mods).Title);
