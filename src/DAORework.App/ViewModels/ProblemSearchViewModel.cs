@@ -51,7 +51,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
     public partial string? ProfileName { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsTesting), nameof(IsFinished), nameof(Found), nameof(Headline), nameof(Body), nameof(PutBackWithoutLabel), nameof(YouSaid), nameof(StillHappensLabel), nameof(ItsGoneLabel), nameof(Progress), nameof(RuledOut), nameof(IsOutOfStep), nameof(CanAnswer))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsTesting), nameof(IsFinished), nameof(Found), nameof(Headline), nameof(Body), nameof(PutBackWithoutLabel), nameof(YouSaid), nameof(StillHappensLabel), nameof(ItsGoneLabel), nameof(IsOutOfStep), nameof(CanAnswer))]
     public partial ProblemSearch? Search { get; private set; }
 
     [ObservableProperty]
@@ -84,10 +84,6 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
     public string StillHappensLabel => ProblemSearchWords.StillHappens(Search);
 
     public string ItsGoneLabel => ProblemSearchWords.ItsGone(Search);
-
-    public string Progress => ProblemSearchWords.Progress(Search);
-
-    public double RuledOut => Search is { Original.Count: > 0 } search ? 100.0 * (search.Original.Count - search.Suspects.Count) / search.Original.Count : 0;
 
     public string? PutBackWithoutLabel => Search?.Culprit is { } mod ? $"Put everything back without {Preview.NameOf(mod)}" : null;
 

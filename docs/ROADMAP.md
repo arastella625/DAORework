@@ -941,7 +941,9 @@ anything is built.
   (2026-12-17): every new download ticked, with what each one is, and the three steps from Vortex with one button.*
 - P2.11-10 to P2.11-12 Screen by screen, as the mock settles them: Fixes and Saves; History; Settings (*Motion*).
   *Fixes' two cards are done (2026-12-18): each fix with its switch and its preview in the window's middle, the 4 GB
-  patch locked on Steam's copy, and DXVK set up on one sheet. *When something goes wrong* and Saves come next.*
+  patch locked on Steam's copy, and DXVK set up on one sheet. So is *When something goes wrong* (2026-12-18): *Find the
+  problem mod*, started from a sheet and showing every mod it tests as its picture, and what's new since your game last
+  worked, both moved from Mods. Saves comes next.*
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.

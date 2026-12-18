@@ -119,21 +119,6 @@ public sealed class SharedCheckScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task TheModsTab_ReachesFindTheProblemMod_FromTheList()
-    {
-        var (window, viewModel) = await OpenWithHairPackOnAsync();
-        var button = Named<Button>(window, "FindProblemModButton");
-        Assert.True(button.IsVisible);
-
-        button.Command!.Execute(button.CommandParameter);
-        window.UpdateLayout();
-
-        Assert.True(viewModel.ModsTab.Filter.ShowsCombined);
-        Assert.True(Named<ProblemSearchPanel>(window, null).IsVisible);
-        Assert.False(button.IsEffectivelyVisible);
-    }
-
-    [AvaloniaFact]
     public async Task Home_ReachesFindTheProblemMod_OnceAModIsOn()
     {
         var (window, viewModel) = await OpenWithNothingInTheGameAsync();
@@ -152,8 +137,8 @@ public sealed class SharedCheckScreenTests : IDisposable
 
         await viewModel.Home.WorthALook.TakeCommand.ExecuteAsync((NextStep)button.CommandParameter!);
 
-        Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
-        Assert.True(viewModel.ModsTab.Filter.ShowsCombined);
+        Assert.Equal(MainWindowViewModel.FixesPage, viewModel.SelectedPage); // Where it lives now (ADR-0066 §3).
+        Assert.True(viewModel.Fixes.Trouble!.IsAsking);
     }
 
     [AvaloniaFact]

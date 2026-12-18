@@ -1,41 +1,108 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.ProblemSearchPanel"
-             x:DataType="vm:ProblemSearchViewModel">
-  <!-- Finding the problem mod (ADR-0042). Each round's preview opens in the sheet with the others. -->
-  <controls:Card Margin="12,0,12,12">
-    <StackPanel Spacing="10">
-      <TextBlock Name="SearchHeadline" Classes="SectionTitle" Text="{Binding Headline}" />
-      <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Body}" />
-      <TextBlock Name="SearchStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
-                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <StackPanel Spacing="10" IsVisible="{Binding IsIdle}">
-        <TextBox Name="ProblemWords" Text="{Binding Problem}" PlaceholderText="What's going wrong? Such as: the game crashes in Denerim" />
-        <CheckBox Name="KeepLooksOn" Content="Keep my looks on, and test gameplay mods only" IsChecked="{Binding KeepLooksOn}" />
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="StartSearchButton" Content="Start" Command="{Binding StartCommand}" />
-          <Button Name="StartPlainButton" Content="Check with no mods first" Command="{Binding StartPlainCommand}"
-                  ToolTip.Tip="Turns every mod off, to learn whether it's a mod at all." />
-        </StackPanel>
+             x:DataType="vm:TroubleViewModel">
+  <!-- Finding the problem mod (ADR-0042, M4), in place of the rest of Fixes while it's under way: every mod it tests as
+       its picture, lit while still on, dark while off this round, faint with a tick once ruled out. Each round's
+       preview opens in the window's middle with the others. -->
+  <UserControl.Styles>
+    <Style Selector="Panel.suspect.off views|ModThumb">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Panel.suspect.cleared views|ModThumb">
+      <Setter Property="Opacity" Value="0.22" />
+    </Style>
+    <Style Selector="Ellipse.key">
+      <Setter Property="Width" Value="9" />
+      <Setter Property="Height" Value="9" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <controls:Card Name="ProblemSearchCard">
+    <StackPanel Spacing="12">
+      <TextBlock Classes="Secondary" Text="Find the problem mod" />
+      <TextBlock Name="SearchHeadline" Classes="SectionTitle" TextWrapping="Wrap" Text="{Binding Search.Headline}" />
+      <TextBlock Name="YouSaid" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Search.YouSaid}"
+                 IsVisible="{Binding Search.YouSaid, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <StackPanel Spacing="12" IsVisible="{Binding Search.IsTesting}">
+        <ItemsControl Name="Suspects" ItemsSource="{Binding Suspects}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="10" LineSpacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SuspectRow">
+              <Panel Classes="suspect" Classes.off="{Binding IsOff}" Classes.cleared="{Binding IsCleared}" Width="48" Height="48"
+                     ToolTip.Tip="{Binding Says}" AutomationProperties.Name="{Binding Says}">
+                <Border CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource HeadingBrush}" IsVisible="{Binding IsOn}" />
+                <views:ModThumb HorizontalAlignment="Center" DataContext="{Binding Mod}" />
+                <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" HorizontalAlignment="Center" IsVisible="{Binding IsCleared}" />
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel Name="SuspectKey" ItemSpacing="22" LineSpacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Classes="key" Fill="{DynamicResource HeadingBrush}" />
+            <TextBlock Classes="Secondary" Text="{Binding StillOn}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Classes="key" Fill="{DynamicResource BackgroundBrush}" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1" />
+            <TextBlock Classes="Secondary" Text="{Binding OffNow}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Classes="key" Fill="{DynamicResource SuccessBrush}" />
+            <TextBlock Classes="Secondary" Text="{Binding RuledOut}" />
+          </StackPanel>
+        </WrapPanel>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+          <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
+          <TextBlock Grid.Column="1" Name="DontSave" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.DontSave}" />
+        </Grid>
+        <TextBlock TextWrapping="Wrap" Text="{Binding Search.Body}" />
+        <TextBlock Name="OutOfStep" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.OutOfStepNote}" IsVisible="{Binding Search.IsOutOfStep}" />
+        <Button Name="PutRoundBackButton" Classes="accent" Content="Put this round's mods back" Command="{Binding Search.PutRoundBackCommand}" IsVisible="{Binding Search.IsOutOfStep}" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14" MaxWidth="560" HorizontalAlignment="Left" IsVisible="{Binding Search.CanAnswer}">
+          <Button Name="StillHappensButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" Padding="16,12"
+                  AutomationProperties.Name="{Binding Search.StillHappensLabel}" Command="{Binding Search.StillHappensCommand}">
+            <StackPanel Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="Yes, still happening" />
+              <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding StillMeans}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Name="ItsGoneButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" Padding="16,12"
+                  AutomationProperties.Name="{Binding Search.ItsGoneLabel}" Command="{Binding Search.ItsGoneCommand}">
+            <StackPanel Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="No, it's gone" />
+              <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding GoneMeans}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <Button Name="StopSearchButton" Content="Stop, and turn everything back on" Command="{Binding Search.PutBackCommand}" />
       </StackPanel>
-      <StackPanel Spacing="10" IsVisible="{Binding IsTesting}">
-        <TextBlock Name="YouSaid" TextWrapping="Wrap" Text="{Binding YouSaid}" IsVisible="{Binding YouSaid, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <TextBlock Name="DontSave" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.DontSave}" />
-        <ProgressBar Name="RuledOutBar" Minimum="0" Maximum="100" Value="{Binding RuledOut}" />
-        <TextBlock Classes="Secondary" Text="{Binding Progress}" />
-        <TextBlock Name="OutOfStep" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.OutOfStepNote}" IsVisible="{Binding IsOutOfStep}" />
-        <Button Name="PutRoundBackButton" Classes="accent" Content="Put this round's mods back" Command="{Binding PutRoundBackCommand}" IsVisible="{Binding IsOutOfStep}" />
-        <Button Name="StillHappensButton" HorizontalAlignment="Stretch" Content="{Binding StillHappensLabel}" Command="{Binding StillHappensCommand}" IsVisible="{Binding CanAnswer}" />
-        <Button Name="ItsGoneButton" HorizontalAlignment="Stretch" Content="{Binding ItsGoneLabel}" Command="{Binding ItsGoneCommand}" IsVisible="{Binding CanAnswer}" />
-        <Button Name="StopSearchButton" Content="Stop and turn everything back on" Command="{Binding PutBackCommand}" />
+
+      <StackPanel Spacing="12" IsVisible="{Binding Search.IsFinished}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+          <Viewbox Name="CulpritPicture" Width="72" Height="72" VerticalAlignment="Top" IsVisible="{Binding Culprit, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <views:ModThumb DataContext="{Binding Culprit}" />
+          </Viewbox>
+          <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Search.Body}" />
+        </Grid>
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <Button Name="PutBackWithoutButton" Classes="accent" Content="{Binding Search.PutBackWithoutLabel}" Command="{Binding Search.PutBackWithoutCommand}" IsVisible="{Binding Search.Found}" />
+          <Button Name="PutBackButton" Content="Put everything back" Command="{Binding Search.PutBackCommand}" />
+        </WrapPanel>
       </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsFinished}">
-        <Button Name="PutBackWithoutButton" Classes="accent" Content="{Binding PutBackWithoutLabel}" Command="{Binding PutBackWithoutCommand}" IsVisible="{Binding Found}" />
-        <Button Name="PutBackButton" Content="Put everything back" Command="{Binding PutBackCommand}" />
-      </StackPanel>
-      <Button Name="ForgetSearchButton" HorizontalAlignment="Left" Content="Forget this search" Command="{Binding ForgetCommand}" IsVisible="{Binding !IsIdle}"
+
+      <TextBlock Name="SearchStatus" Classes="Status" Classes.Error="{Binding Search.IsError}" Text="{Binding Search.StatusMessage}" TextWrapping="Wrap"
+                 IsVisible="{Binding Search.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <!-- Only when going back can't be planned (ADR-0042, M4): it leaves your mods as they are now. -->
+      <Button Name="ForgetSearchButton" HorizontalAlignment="Left" Content="Forget this search" Command="{Binding Search.ForgetCommand}" IsVisible="{Binding Search.IsError}"
               ToolTip.Tip="Stops the search and leaves your mods as they are now." />
     </StackPanel>
   </controls:Card>

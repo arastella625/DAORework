@@ -47,9 +47,9 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
 - **Moves your mods over from Vortex.** *Move from Vortex* takes you through it a step at a time: copy them, purge in
   Vortex, then turn them on in the same order. It has only been run on simulated Vortex records so far, and doesn't
   cover add-ins Vortex placed yet.
-- **Helps when something goes wrong.** *Find the problem mod* turns off half your mods each round; you play, say
-  whether the problem is still there, and in a few rounds one mod is left. Everything goes back at the end. *What
-  changed* shows what's new since your last game with other mods, and takes you back to them.
+- **Helps when something goes wrong.** On Fixes, *Find the problem mod* turns off half your mods each round; you play,
+  say whether the problem is still there, and in a few rounds one mod is left. Everything goes back at the end. *Since
+  your game last worked* shows what's new since your last game with other mods, and takes you back to them.
 - **Keeps one copy of each mod.** Adding a mod looks first: if it looks like something already in your game, you're
   offered *Manage it* instead of a second copy. *Keep one of each* clears the copies a library builds up, into the
   Recycle Bin, and *Remove from Library* takes out any mod you no longer want.
@@ -297,7 +297,7 @@ deployments/         what is on in each documents folder, the options picked the
 deployment-backups/  what each change replaced, for Undo
 save-backups/        your save backups
 problem-searches/    a search for the problem mod still under way
-play-history/        your recent games, for What changed
+play-history/        your recent games, for Since your game last worked
 vortex-handovers/    a move from Vortex still under way
 looks/               custom looks
 reports/             dao-runtime-report-*.json and dao-mod-inventory-*.json

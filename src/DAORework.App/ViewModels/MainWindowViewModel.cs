@@ -179,7 +179,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 await ModsTab.AddMods.OpenCommand.ExecuteAsync(null);
                 break;
             case NextStepKind.FindProblemMod:
-                await OpenFromHomeAsync(HomeTarget.ModsCombined, cancellationToken);
+                SelectedPage = FixesPage;
+                Fixes.Trouble?.AskCommand.Execute(null);
                 break;
             default:
                 SelectedPage = ModsPage;
@@ -278,14 +279,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
         Fixes.Status.AfterChangeAsync = programs.RefreshActiveAsync;
         Fixes.Status.ModName = id => ModsTab.Changes.NameOf(id);
+        Fixes.Trouble = new TroubleViewModel(ModsTab.ProblemSearch, ModsTab.LastGame, ModsTab.Library.Mods);
     }
 
-    // Home's cards open the Mods page as they say: Arrange for an overlap, the combined files, or every mod.
+    // Home's cards open the Mods page as they say: Arrange for an overlap, or every mod.
     private void ShowOnModsPage(HomeTarget target)
     {
         ModsTab.Library.About.CloseCommand.Execute(null); // A mod's sheet is over the list, so what Home opens would stay hidden.
         var filter = ModsTab.Filter;
-        filter.Kind = target == HomeTarget.ModsCombined ? ModKindFilter.CombinedFiles : ModKindFilter.All;
+        filter.Kind = ModKindFilter.All;
         filter.Show = ModShowFilter.All;
         filter.Arranging = target == HomeTarget.ModsArrange;
         filter.NoteOpenedFromHome();

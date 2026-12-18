@@ -40,6 +40,20 @@ public sealed class JsonProblemSearchStoreTests
     }
 
     [Fact]
+    public async Task Save_ThenLoad_KeepsWhatWasLeftOn_AndASearchFromBeforeThat_LeftNothingOn()
+    {
+        await _store.SaveAsync(Documents, ProblemSearch.Start(["a", "b", "looks"], ["looks"]));
+        Assert.Equal(["looks"], (await _store.LoadAsync(Documents)).Value!.LeftOn);
+
+        var file = _fileSystem.AllFiles.Single();
+        _fileSystem.File.WriteAllText(file, _fileSystem.File.ReadAllText(file).Replace("\"LeftOn\"", "\"Unknown\"", StringComparison.OrdinalIgnoreCase));
+        var older = (await _store.LoadAsync(Documents)).Value!;
+
+        Assert.Empty(older.LeftOn);
+        Assert.Equal(["a", "b", "looks"], older.Tested());
+    }
+
+    [Fact]
     public async Task Save_AFinishedSearch_KeepsHowItEnded()
     {
         var search = ProblemSearch.Start(["only"]).Answer(stillHappens: false);
