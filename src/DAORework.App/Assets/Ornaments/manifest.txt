@@ -131,3 +131,7 @@ picture-arrange-pennants-on-a-rail@48
 picture-one-wins-crossed-banners@24
 place-no-mods-yet-empty-bookcase@120
 place-nothing-overlaps-two-keys-in-two-locks@120
+
+# The pictures on Saves (M5), tinted quiet: a backup's sealed scroll (Art Pass 32), and no backups yet (Pass 27).
+picture-a-backup-sealed-scroll@24
+place-no-backups-yet-blank-ledger@120

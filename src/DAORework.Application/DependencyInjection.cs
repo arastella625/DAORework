@@ -102,6 +102,8 @@ public static class DependencyInjection
         services.AddSingleton<ExportSupportBundle>();
         services.AddSingleton<BackupSaves>();
         services.AddSingleton<ListSaveBackups>();
+        services.AddSingleton<CountSavesNotBackedUp>();
+        services.AddSingleton<OpenSaveBackupsFolder>();
         services.AddSingleton<DetectKnownItems>();
         services.AddSingleton<BackUpDeployment>();
         services.AddSingleton<RestoreDeployment>();
