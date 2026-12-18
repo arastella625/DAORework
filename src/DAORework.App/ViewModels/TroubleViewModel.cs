@@ -9,7 +9,8 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// <i>When something goes wrong</i> on Fixes (ADR-0066 §3, M4): <i>Find the problem mod</i>, started from its own sheet,
 /// with every mod it tests as its picture, and what's new since the game last worked. Both stay the Mods page's, which
-/// reads its lists again after either changes your mods; this only shows them.
+/// reads its lists again after either changes your mods; this only shows them. What each answer means is kept here
+/// rather than on the search, whose file is near the 300-line limit.
 /// </summary>
 public sealed partial class TroubleViewModel : ObservableObject
 {
@@ -18,6 +19,7 @@ public sealed partial class TroubleViewModel : ObservableObject
     public TroubleViewModel(ProblemSearchViewModel search, LastGameViewModel lastGame, ObservableCollection<LibraryModRow> mods)
     {
         ArgumentNullException.ThrowIfNull(search);
+        ArgumentNullException.ThrowIfNull(lastGame);
         ArgumentNullException.ThrowIfNull(mods);
         Search = search;
         LastGame = lastGame;
@@ -31,8 +33,8 @@ public sealed partial class TroubleViewModel : ObservableObject
 
     public LastGameViewModel LastGame { get; }
 
-    /// <summary>Gets every mod the search tests, in the player's order.</summary>
-    public ObservableCollection<SuspectRow> Suspects { get; } = [];
+    /// <summary>Gets every mod the search tests, in the player's order: built again whole, so the pictures are made once a round.</summary>
+    public RowList<SuspectRow> Suspects { get; } = [];
 
     /// <summary>Gets or sets a value indicating whether the sheet that starts a search is open.</summary>
     [ObservableProperty]
@@ -98,29 +100,23 @@ public sealed partial class TroubleViewModel : ObservableObject
 
     private void ShowSuspects()
     {
-        Suspects.Clear();
         var search = Search.Search;
         Culprit = search?.Culprit is { } culprit ? RowOf(culprit) : null;
         (StillMeans, GoneMeans) = (ProblemSearchWords.StillHappensMeans(search), ProblemSearchWords.ItsGoneMeans(search));
         if (search is null)
         {
+            Suspects.ReplaceAll([]);
             (StillOn, OffNow, RuledOut) = (null, null, null);
             return;
         }
 
         var ids = StringComparer.OrdinalIgnoreCase;
-        var tested = search.Tested();
         SuspectState StateOf(string id) =>
             search.Off.Contains(id, ids) ? SuspectState.Off : search.Suspects.Contains(id, ids) ? SuspectState.On : SuspectState.Cleared;
-        foreach (var id in tested)
-        {
-            if (RowOf(id) is { } row)
-            {
-                Suspects.Add(new SuspectRow(row, StateOf(id)));
-            }
-        }
+        Suspects.ReplaceAll(search.Tested().Select(id => RowOf(id) is { } row ? new SuspectRow(row, StateOf(id)) : null).OfType<SuspectRow>());
 
-        string Count(SuspectState state) => $"{tested.Count(id => StateOf(id) == state)} {SuspectRow.Words(state)}";
+        // The pictures shown, so a mod gone from the Library since isn't counted under nothing.
+        string Count(SuspectState state) => $"{Suspects.Count(row => row.State == state)} {SuspectRow.Words(state)}";
         (StillOn, OffNow, RuledOut) = (Count(SuspectState.On), Count(SuspectState.Off), Count(SuspectState.Cleared));
     }
 

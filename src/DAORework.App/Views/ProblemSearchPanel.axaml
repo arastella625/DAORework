@@ -101,9 +101,16 @@
 
       <TextBlock Name="SearchStatus" Classes="Status" Classes.Error="{Binding Search.IsError}" Text="{Binding Search.StatusMessage}" TextWrapping="Wrap"
                  IsVisible="{Binding Search.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <!-- Only when going back can't be planned (ADR-0042, M4): it leaves your mods as they are now. -->
-      <Button Name="ForgetSearchButton" HorizontalAlignment="Left" Content="Forget this search" Command="{Binding Search.ForgetCommand}" IsVisible="{Binding Search.IsError}"
-              ToolTip.Tip="Stops the search and leaves your mods as they are now." />
+      <!-- Only when going back can't be planned or made (ADR-0042, M4): it leaves your mods as they are now. -->
+      <Button Name="ForgetSearchButton" HorizontalAlignment="Left" Content="Forget this search" Command="{Binding Search.ForgetCommand}"
+              ToolTip.Tip="Stops the search and leaves your mods as they are now.">
+        <Button.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.Or}">
+            <Binding Path="Search.IsError" />
+            <Binding Path="Search.BackIsBlocked" />
+          </MultiBinding>
+        </Button.IsVisible>
+      </Button>
     </StackPanel>
   </controls:Card>
 </UserControl>

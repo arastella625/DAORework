@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
@@ -12,6 +11,7 @@ using DAORework.App.Views;
 using DAORework.Core.Mods.Planning;
 using Xunit;
 using static DAORework.App.Tests.HomeScenario;
+using static DAORework.App.Tests.TroubleScenario;
 
 namespace DAORework.App.Tests;
 
@@ -19,11 +19,11 @@ namespace DAORework.App.Tests;
 public sealed class TroubleScreenTests : IDisposable
 {
     private readonly AppTestHost _host = new();
-    private readonly ModsTabScenario _small;
+    private readonly TroubleScenario _scenario;
 
     public TroubleScreenTests()
     {
-        _small = new ModsTabScenario(_host);
+        _scenario = new TroubleScenario(_host);
     }
 
     public void Dispose() => _host.Dispose();
@@ -31,12 +31,17 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task Fixes_HoldsBothCards_AndFindIt_AsksOnASheet_ThenTheFirstRoundsPreview()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         Assert.True(Shown<Control>(window, "FindProblemCard").IsEffectivelyVisible);
         Assert.True(Shown<Control>(window, "LastGameNothing").IsEffectivelyVisible);
         Assert.False(Find<Button>(window, "GoBackButton").IsEffectivelyVisible); // Nothing to go back to yet.
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "FindProblemModButton"); // Gone from Mods.
         Screenshots.Save(window, "fixes-trouble");
+        viewModel.SelectedPage = MainWindowViewModel.ModsPage; // Only the page shown is in the window.
+        Settle(window);
+        Assert.True(Shown<Control>(window, "ModsToolbar").IsEffectivelyVisible);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "FindProblemModButton"); // Gone from Mods.
+        viewModel.SelectedPage = MainWindowViewModel.FixesPage;
+        Settle(window);
 
         Shown<Button>(window, "FindProblemButton").Command!.Execute(null);
         Settle(window);
@@ -58,7 +63,7 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task CancelOrEscape_OnTheSheet_StartsNothing()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         var trouble = viewModel.Fixes.Trouble!;
         trouble.AskCommand.Execute(null);
         Settle(window);
@@ -79,7 +84,7 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task ARound_TakesTheFixesPlace_AndShowsEveryModItTests()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         var trouble = viewModel.Fixes.Trouble!;
         await StartAsync(trouble);
         Settle(window);
@@ -108,7 +113,7 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task LooksLeftOn_AreNeitherTestedNorRuledOut()
     {
-        var (_, viewModel) = await OpenOnFixesAsync();
+        var (_, viewModel) = await _scenario.OpenOnFixesAsync();
         var trouble = viewModel.Fixes.Trouble!;
         trouble.Search.KeepLooksOn = true;
 
@@ -117,12 +122,24 @@ public sealed class TroubleScreenTests : IDisposable
         Assert.Equal(3, trouble.Suspects.Count);
         Assert.DoesNotContain(trouble.Suspects, s => s.Mod.Title == "Pretty");
         Assert.Equal("0 ruled out", trouble.RuledOut);
+
+        while (trouble.Search.IsTesting)
+        {
+            await trouble.Search.StillHappensCommand.ExecuteAsync(null); // Never gone: it isn't one of those tested.
+            if (trouble.Search.CanApply)
+            {
+                await trouble.Search.ApplyCommand.ExecuteAsync(null);
+            }
+        }
+
+        Assert.Equal("It doesn't look like one of your gameplay mods", trouble.Search.Headline);
+        Assert.Contains("It could be one of your looks", trouble.Search.Body, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]
     public async Task Found_ShowsTheModsPicture_ThenEverythingGoesBackWithoutIt()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         var trouble = viewModel.Fixes.Trouble!;
         await StartAsync(trouble);
         while (trouble.Search.IsTesting)
@@ -154,10 +171,10 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task SinceTheLastGame_SaysWhatsNew_OnFixes_WithAWayBack()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         await viewModel.Launch.LaunchCommand.ExecuteAsync(null);
         var downloads = MockUnixSupport.Path(@"C:\Users\Me\Downloads");
-        await _small.ImportAsync(viewModel, Path.Combine(downloads, "Later.zip"), ("later.gda", "Later"));
+        await _scenario.Small.ImportAsync(viewModel, Path.Combine(downloads, "Later.zip"), ("later.gda", "Later"));
         var later = viewModel.Library.Mods.Single(m => m.Title == "Later");
         await viewModel.ModsTab.Activation.PlanChangeAsync(ModChangeKind.Activate, [later], TestContext.Current.CancellationToken);
         await viewModel.ModsTab.Activation.ApplyCommand.ExecuteAsync(null);
@@ -173,7 +190,7 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task InEveryLook_ARoundReads()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         await viewModel.Fixes.Trouble!.Search.StillHappensCommand.ExecuteAsync(null); // Nothing under way: nothing happens.
         await StartAsync(viewModel.Fixes.Trouble);
         var themes = ((App)Avalonia.Application.Current!).Themes; // The headless host runs App.
@@ -196,7 +213,7 @@ public sealed class TroubleScreenTests : IDisposable
     [AvaloniaFact]
     public async Task AtTheSmallestWindow_TheStartSheetFits()
     {
-        var (window, viewModel) = await OpenOnFixesAsync();
+        var (window, viewModel) = await _scenario.OpenOnFixesAsync();
         (window.Width, window.Height) = (720, 480); // The window's least size.
         viewModel.Fixes.Trouble!.AskCommand.Execute(null);
         Settle(window);
@@ -204,36 +221,5 @@ public sealed class TroubleScreenTests : IDisposable
         var card = Shown<Control>(window, "ProblemStartCard");
         Assert.True(new Rect(window.ClientSize).Contains(new Rect(card.TranslatePoint(default, window)!.Value, card.Bounds.Size)));
         Screenshots.Save(window, "fixes-find-start-smallest-window");
-    }
-
-    private static async Task StartAsync(TroubleViewModel trouble)
-    {
-        await trouble.StartCommand.ExecuteAsync(null);
-        await trouble.Search.ApplyCommand.ExecuteAsync(null);
-    }
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
-
-    private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenOnFixesAsync()
-    {
-        var opened = await _small.OpenAsync();
-        var downloads = MockUnixSupport.Path(@"C:\Users\Me\Downloads");
-        foreach (var (name, file) in new[] { ("Pretty", "pretty.dds"), ("Rules", "rules.gda"), ("Talk", "talk.ncs"), ("Skills", "skills.gda") })
-        {
-            await _small.ImportAsync(opened.ViewModel, Path.Combine(downloads, name + ".zip"), (file, name));
-        }
-
-        var activation = opened.ViewModel.ModsTab.Activation;
-        await activation.PlanChangeAsync(ModChangeKind.Activate, [.. opened.ViewModel.Library.Mods], TestContext.Current.CancellationToken);
-        await activation.ApplyCommand.ExecuteAsync(null);
-        opened.ViewModel.SelectedPage = MainWindowViewModel.FixesPage;
-        Settle(opened.Window);
-        return opened;
     }
 }

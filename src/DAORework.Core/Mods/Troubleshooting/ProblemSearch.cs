@@ -9,7 +9,7 @@ namespace DAORework.Core.Mods.Troubleshooting;
 /// <param name="Off">The suspects turned off this round.</param>
 public sealed record ProblemSearch(IReadOnlyList<string> Original, IReadOnlyList<string> Suspects, IReadOnlyList<string> Off)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     private static readonly StringComparer _ids = StringComparer.OrdinalIgnoreCase;
 

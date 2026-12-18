@@ -245,6 +245,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         }
 
         Preview.Show(title, plan);
+        BackIsBlocked = next is null && plan.IsBlocked;
         _pending = (folders.Documents, plan, next, done);
         CanApply = !plan.IsBlocked;
     }
@@ -262,6 +263,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         }
 
         Search = next;
+        BackIsBlocked = false;
         ReportSuccess(done);
     }
 

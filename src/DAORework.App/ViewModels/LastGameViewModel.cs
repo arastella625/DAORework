@@ -12,8 +12,8 @@ using Microsoft.Extensions.Logging;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// What changed since the last game with other mods (ADR-0043). DAORework can't see whether that game worked, so it says
-/// <i>if</i>. Going back is an ordinary preview and <i>Apply</i>.
+/// <i>Since your game last worked</i>: what's new since the last game with other mods (ADR-0043). DAORework can't see
+/// whether that game worked, so what it says begins <i>if</i>. Going back is an ordinary preview and <i>Apply</i>.
 /// </summary>
 public sealed partial class LastGameViewModel : PageViewModel
 {
