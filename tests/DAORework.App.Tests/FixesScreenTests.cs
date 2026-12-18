@@ -1,6 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Profiles;
@@ -34,7 +35,10 @@ public sealed class FixesScreenTests : IDisposable
         await change.ApplyLargeAddressAwareCommand.ExecuteAsync(null);
 
         Assert.False(change.IsError, change.StatusMessage);
-        Assert.Equal("Apply 4 GB patch", change.PlanTitle);
+        Assert.Equal("Turn on the 4 GB patch", change.PlanTitle);
+        window.UpdateLayout();
+        Assert.True(Visible(window, "FixPlanCard"));
+        Assert.Contains("Lets the game use up to 4 GB of memory.", change.Lines);
         Assert.Contains("  Replace bin_ship/daorigins.exe", change.PlanLines);
         Assert.True(change.ApplyCommand.CanExecute(null));
         Assert.Equal(_original, _host.FileSystem.File.ReadAllBytes(Exe));
@@ -44,49 +48,77 @@ public sealed class FixesScreenTests : IDisposable
 
         Assert.False(change.IsError, change.StatusMessage);
         Assert.StartsWith("Done.", change.StatusMessage, StringComparison.Ordinal);
+        window.UpdateLayout();
+        Assert.False(Visible(window, "FixPlanCard"));
         Assert.True(FixFixtures.LargeAddressAware(_host.FileSystem.File.ReadAllBytes(Exe)));
         var applied = Assert.Single(viewModel.Fixes.Status.Applied);
         Assert.True(applied.InEffect);
         Assert.StartsWith("4 GB patch", applied.Title, StringComparison.Ordinal);
+        window.UpdateLayout();
+        Assert.True(Visible(window, "RemoveLaaButton"));
+        Assert.False(Visible(window, "ApplyLaaButton"));
 
         // What Steam's Verify integrity does: it puts the original executable back.
         _host.FileSystem.File.WriteAllBytes(Exe, _original);
         await viewModel.Fixes.Status.RefreshAsync(TestContext.Current.CancellationToken);
+        window.UpdateLayout();
 
         var undone = Assert.Single(viewModel.Fixes.Status.Applied);
         Assert.False(undone.InEffect);
-        Assert.Contains("Steam's Verify integrity", undone.State, StringComparison.Ordinal);
+        Assert.True(Visible(window, "ApplyLaaButton"));
+        Assert.Contains("Steam's Verify integrity", Text(window, "LaaPutBack"), StringComparison.Ordinal);
         Screenshots.Save(window, "19-fixes-undone");
     }
 
     [AvaloniaFact]
-    public async Task Dxvk_InstalledFromAPickedRelease_ThenRemoved()
+    public async Task Dxvk_SetUpFromAChosenFile_ThenTurnedOff()
     {
         _host.FileSystem.AddFile(_release, new MockFileData(FixFixtures.DxvkRelease("2.3")));
-        var (_, viewModel) = await OpenFixesTabAsync();
+        var (window, viewModel) = await OpenFixesTabAsync();
         var change = viewModel.Fixes.Change;
+
+        change.InstallDxvkCommand.Execute(null);
+        window.UpdateLayout();
+
+        Assert.Equal("Set up DXVK", change.PlanTitle);
+        Assert.True(Visible(window, "DxvkSteps"));
+        Assert.False(change.ApplyCommand.CanExecute(null));
+        Assert.Empty(_host.Picker.Titles);
+
         _host.Picker.Enqueue(_release);
+        await change.Setup.ChooseCommand.ExecuteAsync(null);
 
-        await change.InstallDxvkCommand.ExecuteAsync(null);
-
-        Assert.False(change.IsError, change.StatusMessage);
-        Assert.Equal("Apply DXVK", change.PlanTitle);
-        Assert.Equal("Choose the DXVK release you downloaded", Assert.Single(_host.Picker.Titles));
+        Assert.False(change.Setup.IsError, change.Setup.StatusMessage);
+        Assert.Equal("Choose the DXVK file you downloaded", Assert.Single(_host.Picker.Titles));
+        Assert.Equal("dxvk-2.3.zip", change.Setup.Chosen);
+        Assert.Equal("Set up DXVK", change.PlanTitle);
+        Assert.True(change.ApplyCommand.CanExecute(null));
         Assert.False(_host.FileSystem.File.Exists(D3D9));
+        window.UpdateLayout();
+        Assert.Equal("dxvk-2.3.zip is ready.", Text(window, "DxvkChosen"));
+        Screenshots.Save(window, "18-fixes-dxvk");
 
         await change.ApplyCommand.ExecuteAsync(null);
 
         Assert.False(change.IsError, change.StatusMessage);
         Assert.True(_host.FileSystem.File.Exists(D3D9));
         Assert.Equal("DXVK 2.3", Assert.Single(viewModel.Fixes.Status.Applied).Title);
+        window.UpdateLayout();
+        Assert.True(Visible(window, "RemoveDxvkButton"));
+        Assert.False(Visible(window, "InstallDxvkButton"));
 
         await change.RemoveDxvkCommand.ExecuteAsync(null);
-        Assert.Equal("Remove DXVK", change.PlanTitle);
+        Assert.Equal("Turn off DXVK", change.PlanTitle);
+        window.UpdateLayout();
+        Assert.True(Visible(window, "FixPlanCard"));
+        Assert.False(Visible(window, "DxvkSteps"));
         await change.ApplyCommand.ExecuteAsync(null);
 
         Assert.False(change.IsError, change.StatusMessage);
         Assert.False(_host.FileSystem.File.Exists(D3D9));
         Assert.Empty(viewModel.Fixes.Status.Applied);
+        window.UpdateLayout();
+        Assert.True(Visible(window, "InstallDxvkButton"));
     }
 
     [AvaloniaFact]
@@ -157,20 +189,31 @@ public sealed class FixesScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Dxvk_PickerCancelled_ChangesNothing()
+    public async Task Dxvk_PickerCancelled_KeepsTheSheet_AndCancelChangesNothing()
     {
         var (_, viewModel) = await OpenFixesTabAsync();
+        var change = viewModel.Fixes.Change;
+        change.InstallDxvkCommand.Execute(null);
 
-        await viewModel.Fixes.Change.InstallDxvkCommand.ExecuteAsync(null);
+        await change.Setup.ChooseCommand.ExecuteAsync(null);
 
-        Assert.Null(viewModel.Fixes.Change.PlanTitle);
-        Assert.Equal(string.Empty, viewModel.Fixes.Change.StatusMessage);
+        Assert.True(change.IsOpen);
+        Assert.Null(change.Setup.Chosen);
+        Assert.False(change.ApplyCommand.CanExecute(null));
+
+        change.CancelPlanCommand.Execute(null);
+
+        Assert.False(change.IsOpen);
+        Assert.False(change.Setup.IsShown);
+        Assert.Equal("Nothing was changed.", change.StatusMessage);
     }
 
     [AvaloniaFact]
     public async Task Apply_ProfileWithoutAnInstallFolder_SaysWhereToChooseOne()
     {
         var (_, viewModel) = await OpenFixesTabAsync();
+        await viewModel.Fixes.Change.ApplyLargeAddressAwareCommand.ExecuteAsync(null);
+        Assert.True(viewModel.Fixes.Change.IsOpen); // Asked again from Home's step, say, with a preview up.
         var profiles = _host.Resolve<IProfileRepository>();
         var profile = await profiles.LoadAsync("Default", TestContext.Current.CancellationToken);
         await profiles.SaveAsync(profile! with { InstallDirectory = null }, TestContext.Current.CancellationToken);
@@ -178,15 +221,22 @@ public sealed class FixesScreenTests : IDisposable
         await viewModel.Fixes.Change.ApplyLargeAddressAwareCommand.ExecuteAsync(null);
 
         Assert.True(viewModel.Fixes.Change.IsError);
+        Assert.False(viewModel.Fixes.Change.IsOpen);
         Assert.Contains("Choose it on the Profile page", viewModel.Fixes.Change.StatusMessage, StringComparison.Ordinal);
         Assert.EndsWith($"({DiagnosticCodes.FixInstallNotSet})", viewModel.Fixes.Change.StatusMessage, StringComparison.Ordinal);
     }
 
-    private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenFixesTabAsync()
+    internal static bool Visible(Window window, string name) => Find<Control>(window, name) is { IsEffectivelyVisible: true };
+
+    internal static string? Text(Window window, string name) => Find<TextBlock>(window, name)?.Text;
+
+    /// <summary>Opens the window on Fixes, with <paramref name="program"/> as the game's program.</summary>
+    internal static async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenFixesTabAsync(AppTestHost host, byte[] program)
     {
-        _host.SeedRealisticInstall();
-        _host.FileSystem.AddFile(Exe, new MockFileData(_original));
-        var viewModel = _host.Resolve<MainWindowViewModel>();
+        ArgumentNullException.ThrowIfNull(host);
+        host.SeedRealisticInstall();
+        host.FileSystem.AddFile(Exe, new MockFileData(program));
+        var viewModel = host.Resolve<MainWindowViewModel>();
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
@@ -198,4 +248,9 @@ public sealed class FixesScreenTests : IDisposable
         window.UpdateLayout();
         return (window, viewModel);
     }
+
+    private static T? Find<T>(Window window, string name)
+        where T : Control => window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
+
+    private Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenFixesTabAsync() => OpenFixesTabAsync(_host, _original);
 }

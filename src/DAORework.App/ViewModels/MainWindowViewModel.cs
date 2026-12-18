@@ -169,7 +169,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 break;
             case NextStepKind.InstallDxvk:
                 SelectedPage = FixesPage;
-                await Fixes.Change.InstallDxvkCommand.ExecuteAsync(null);
+                Fixes.Change.InstallDxvkCommand.Execute(null);
                 break;
             case NextStepKind.ChooseGameDocumentsFolder:
                 await OpenFromHomeAsync(HomeTarget.GameFolders, cancellationToken);

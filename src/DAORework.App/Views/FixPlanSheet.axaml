@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.FixPlanSheet"
+             x:DataType="vm:FixChangeViewModel">
+  <!-- A fix's switch, previewed in the window's middle (ADR-0066 §4, M4): what it does in words, what stops it, and the
+       files on request. Setting up DXVK starts here with its two steps. All but its title and buttons scrolls. -->
+  <controls:AskSheet IsVisible="{Binding IsOpen}" CancelCommand="{Binding CancelPlanCommand}">
+    <controls:Card Name="FixPlanCard" Classes="sheet preview" AutomationProperties.Name="{Binding PlanTitle}">
+      <StackPanel Spacing="10">
+        <TextBlock Name="FixPlanTitle" Classes="SectionTitle" Text="{Binding PlanTitle}" />
+        <ScrollViewer Name="FixPlanBody" MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+          <StackPanel Spacing="8">
+            <Grid Name="DxvkSteps" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="10" IsVisible="{Binding Setup.IsShown}">
+              <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="1." />
+              <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="Download DXVK from its project's page." />
+              <Button Grid.Column="2" Name="OpenDxvkPageButton" Content="Open the page" Command="{Binding Setup.OpenPageCommand}"
+                      ToolTip.Tip="Opens in your browser" />
+              <TextBlock Grid.Row="1" VerticalAlignment="Center" FontWeight="SemiBold" Text="2." />
+              <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="Choose the file you downloaded."
+                         IsVisible="{Binding Setup.Chosen, Converter={x:Static ObjectConverters.IsNull}}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Name="DxvkChosen" VerticalAlignment="Center" TextWrapping="Wrap"
+                         Text="{Binding Setup.Chosen, StringFormat='{}{0} is ready.'}"
+                         IsVisible="{Binding Setup.Chosen, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Button Grid.Row="1" Grid.Column="2" Name="ChooseDxvkButton" Content="Choose the file" Command="{Binding Setup.ChooseCommand}" />
+            </Grid>
+            <TextBlock Name="DxvkSetupError" Classes="Status Error" Text="{Binding Setup.StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding Setup.IsError}" />
+            <ItemsControl Name="FixPlanLines" ItemsSource="{Binding Lines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Name="FixPlanProblems" ItemsSource="{Binding Problems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,3">
+                    <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Name="FixPlanNotes" ItemsSource="{Binding Notes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="Secondary" Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ToggleButton Name="FixDetailsButton" Content="Show details" IsChecked="{Binding ShowDetails}" IsVisible="{Binding PlanLines.Count}" />
+            <ItemsControl Name="FixPlanDetails" ItemsSource="{Binding PlanLines}" IsVisible="{Binding ShowDetails}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <Button Name="ApplyFixPlanButton" Classes="accent" Content="{Binding ApplyLabel}" Command="{Binding ApplyCommand}" />
+          <Button Name="CancelFixPlanButton" Content="Cancel" Command="{Binding CancelPlanCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </controls:Card>
+  </controls:AskSheet>
+</UserControl>

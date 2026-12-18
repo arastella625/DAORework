@@ -59,6 +59,8 @@ public static class AppServices
         services.AddTransient<SavesPageViewModel>();
         services.AddTransient<FixStatusViewModel>();
         services.AddTransient<FixChangeViewModel>();
+        services.AddTransient<DxvkSetupViewModel>();
+        services.AddTransient<FixSwitchesViewModel>();
         services.AddTransient<FixesTabViewModel>();
         services.AddTransient<LookListViewModel>();
         services.AddTransient<LookDetailsViewModel>();

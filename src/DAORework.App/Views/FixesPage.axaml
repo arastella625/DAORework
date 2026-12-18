@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DAORework.App.ViewModels"
-             xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.FixesPage"
              x:DataType="vm:FixesTabViewModel">
+  <!-- A card for each fix, in words alone, and its switch, whose preview says what changes (ADR-0066 §3, M4). -->
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
       <StackPanel Orientation="Horizontal" Spacing="10">
@@ -13,81 +13,58 @@
       </StackPanel>
       <controls:KnotDivider />
     </StackPanel>
-    <TextBlock Classes="Secondary" TextWrapping="Wrap"
-               Text="Fixes change files in your game folder. Each one shows a preview first, and turning it off puts the original files back." />
-    <controls:Card>
-      <StackPanel Spacing="10">
-        <TextBlock Classes="SectionTitle" Text="On now" />
-        <TextBlock Name="FixSummary" Text="{Binding Status.Summary}" TextWrapping="Wrap"
-                   IsVisible="{Binding Status.Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <controls:Card Name="FixUnfinished" Classes="inner" IsVisible="{Binding Status.ChangeUnfinished}">
-          <StackPanel Spacing="8">
-            <TextBlock Classes="Warning" TextWrapping="Wrap"
-                       Text="A fix change didn't finish, so nothing else can change here yet. Finish it, or put your game folder back as it was before it." />
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Button Name="FinishFixButton" Content="Finish it" Command="{Binding Status.AskToFinishCommand}" />
-              <Button Name="RollBackFixButton" Content="Put it back" Command="{Binding Status.AskToPutBackCommand}" />
-            </StackPanel>
-          </StackPanel>
-        </controls:Card>
-        <TextBlock Classes="Status" Classes.Error="{Binding Status.IsError}" Text="{Binding Status.StatusMessage}" TextWrapping="Wrap"
-                   IsVisible="{Binding Status.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <ItemsControl Name="AppliedFixes" ItemsSource="{Binding Status.Applied}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:AppliedFixRow">
-              <Border Padding="0,8" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-                <StackPanel Spacing="2">
-                  <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
-                  <TextBlock Text="{Binding State}" TextWrapping="Wrap" Classes.Warning="{Binding !InEffect}" />
-                </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
-    </controls:Card>
-    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-      <controls:Card>
-        <StackPanel Spacing="8">
-          <TextBlock Classes="SectionTitle" Text="4 GB patch" />
-          <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                     Text="Lets the game use up to 4 GB of memory, which large texture mods need. DAORework patches a copy of the game executable; removing it puts the original back." />
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button Name="ApplyLaaButton" Content="Turn on" Command="{Binding Change.ApplyLargeAddressAwareCommand}" />
-            <Button Name="RemoveLaaButton" Content="Turn off" Command="{Binding Change.RemoveLargeAddressAwareCommand}" />
-          </StackPanel>
-        </StackPanel>
-      </controls:Card>
-      <controls:Card Grid.Column="1">
-        <StackPanel Spacing="8">
-          <TextBlock Classes="SectionTitle" Text="DXVK" />
-          <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                     Text="Runs the game's Direct3D 9 on Vulkan, which often fixes stutter on modern systems. Download a release from the DXVK project first; DAORework installs its 32-bit d3d9.dll." />
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button Name="InstallDxvkButton" Content="Set up from a download" Command="{Binding Change.InstallDxvkCommand}" />
-            <Button Name="RemoveDxvkButton" Content="Turn off" Command="{Binding Change.RemoveDxvkCommand}" />
-          </StackPanel>
-        </StackPanel>
-      </controls:Card>
-    </Grid>
-    <controls:Card Name="FixPlan" IsVisible="{Binding Change.PlanTitle, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <controls:Card Name="FixUnfinished" Classes="inner" IsVisible="{Binding Status.ChangeUnfinished}">
       <StackPanel Spacing="8">
-        <TextBlock FontWeight="SemiBold" Text="{Binding Change.PlanTitle}" />
-        <TextBlock Classes="Secondary" Text="Nothing changes in your game folder until you apply it." TextWrapping="Wrap" />
-        <ItemsControl ItemsSource="{Binding Change.PlanLines}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <TextBlock Classes="Warning" TextWrapping="Wrap"
+                   Text="A fix change didn't finish, so nothing else can change here yet. Finish it, or put your game folder back as it was before it." />
         <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyFixPlanButton" Classes="accent" Content="Apply" Command="{Binding Change.ApplyCommand}" />
-          <Button Name="CancelFixPlanButton" Content="Cancel" Command="{Binding Change.CancelPlanCommand}" />
+          <Button Name="FinishFixButton" Content="Finish it" Command="{Binding Status.AskToFinishCommand}" />
+          <Button Name="RollBackFixButton" Content="Put it back" Command="{Binding Status.AskToPutBackCommand}" />
         </StackPanel>
       </StackPanel>
     </controls:Card>
     <TextBlock Name="FixStatus" Classes="Status" Classes.Error="{Binding Change.IsError}" Text="{Binding Change.StatusMessage}" TextWrapping="Wrap"
                IsVisible="{Binding Change.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <TextBlock Name="FixRecordStatus" Classes="Status" Classes.Error="{Binding Status.IsError}" Text="{Binding Status.StatusMessage}" TextWrapping="Wrap"
+               IsVisible="{Binding Status.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+      <controls:Card Name="LargeAddressAwareCard">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="30">
+            <TextBlock Classes="SectionTitle" VerticalAlignment="Center" Text="4 GB patch" />
+            <!-- A switch (ADR-0026 §4): pressing it shows the preview; it moves once the change is applied. -->
+            <Panel Grid.Column="1" IsVisible="{Binding !Switches.SteamLocked}">
+              <Button Name="ApplyLaaButton" Classes="switch" Content="Off" IsVisible="{Binding !Switches.LargeAddressAwareOn}"
+                      AutomationProperties.Name="Turn on the 4 GB patch" ToolTip.Tip="Turn on" Command="{Binding Change.ApplyLargeAddressAwareCommand}" />
+              <Button Name="RemoveLaaButton" Classes="switch on" Content="On" IsVisible="{Binding Switches.LargeAddressAwareOn}"
+                      AutomationProperties.Name="Turn off the 4 GB patch" ToolTip.Tip="Turn off" Command="{Binding Change.RemoveLargeAddressAwareCommand}" />
+            </Panel>
+            <StackPanel Grid.Column="1" Name="LaaLocked" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Switches.SteamLocked}">
+              <controls:KitDrawing Classes="Muted" Mask="icon-lock@16" VerticalAlignment="Center" />
+              <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Can't be used" />
+            </StackPanel>
+          </Grid>
+          <TextBlock TextWrapping="Wrap" Text="Lets the game use up to 4 GB of memory, which large texture mods need." />
+          <TextBlock Name="LaaSteamLine" Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Switches.SteamLocked}"
+                     Text="Steam won't start the game once it has this patch, so DAORework leaves yours as it is." />
+          <TextBlock Name="LaaPutBack" Classes="Warning" TextWrapping="Wrap" Text="{Binding Switches.LargeAddressAwarePutBack}"
+                     IsVisible="{Binding Switches.LargeAddressAwarePutBack, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </controls:Card>
+      <controls:Card Grid.Column="1" Name="DxvkCard">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="30">
+            <TextBlock Classes="SectionTitle" VerticalAlignment="Center" Text="DXVK" />
+            <!-- It's turned on by setting it up, so its switch only shows once it's on, and only turns it off. -->
+            <Button Grid.Column="1" Name="RemoveDxvkButton" Classes="switch on" Content="On" IsVisible="{Binding Switches.DxvkOn}"
+                    AutomationProperties.Name="Turn off DXVK" ToolTip.Tip="Turn off" Command="{Binding Change.RemoveDxvkCommand}" />
+          </Grid>
+          <TextBlock TextWrapping="Wrap" Text="Runs the game's graphics in a newer way, which often fixes stutter on today's computers." />
+          <TextBlock Name="DxvkPutBack" Classes="Warning" TextWrapping="Wrap" Text="{Binding Switches.DxvkPutBack}"
+                     IsVisible="{Binding Switches.DxvkPutBack, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Name="InstallDxvkButton" Content="Set up DXVK" IsVisible="{Binding !Switches.DxvkOn}" Command="{Binding Change.InstallDxvkCommand}" />
+        </StackPanel>
+      </controls:Card>
+    </Grid>
   </StackPanel>
 </UserControl>
