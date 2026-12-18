@@ -12,7 +12,7 @@
         <Border Name="LitBand" CornerRadius="4" Background="{DynamicResource AccentBrush}" Opacity="0.22" IsVisible="{Binding IsLit}" />
         <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Margin="0,6,8,6">
           <!-- The thread from the change before, and the door: barred while the change stands; its bar lifts as it's undone. -->
-          <Border Width="1" Margin="0,-18,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Height="24"
+          <Border Name="HistoryThread" Width="1" Margin="0,-18,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Height="24"
                   Background="{DynamicResource BorderStrongBrush}" IsVisible="{Binding !StartsDay}" />
           <controls:TintedMask Name="HistoryDoor" Width="28" Height="28" Moves="True" Arrival="undo" Tint="TextSecondary"
                                Size="{x:Static views:HeadlineMarks.SmallDoorSize}" RenderOptions.BitmapInterpolationMode="HighQuality"

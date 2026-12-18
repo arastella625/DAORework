@@ -44,6 +44,7 @@ public sealed class HistoryScreenTests : IDisposable
         Assert.Equal(["Undo", "Undo", "Undo to here"], UndoButtons(window).Select(b => b.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         Assert.Equal(day.Rows.Select(r => r.Text), UndoButtons(window).Select(b => (string?)b.GetValue(Avalonia.Automation.AutomationProperties.HelpTextProperty)));
         Assert.Equal([true, false, false], day.Rows.Select(r => r.StartsDay));
+        Assert.Equal([false, true, true], Threads(window)); // Each door is joined to the one above it, under its day.
         Assert.All(Doors(window), door => Assert.Equal("mark-shield-applied-barred-door", door.Mark));
         Assert.False(Named<Control>(window, "NoChangesYet").IsEffectivelyVisible);
         Screenshots.Save(window, "history-one-list");
@@ -119,6 +120,7 @@ public sealed class HistoryScreenTests : IDisposable
         Assert.Equal(["Today", "28 November 2025"], viewModel.Home.History.Days.Select(d => d.Name));
         Assert.Equal("Turned on Hair Pack", Assert.Single(viewModel.Home.History.Days[1].Rows).Text);
         Assert.True(viewModel.Home.History.Days[1].Rows[0].StartsDay);
+        Assert.Equal([false, true, false], Threads(window)); // A new day starts without one.
         Screenshots.Save(window, "history-two-days");
     }
 
@@ -166,6 +168,9 @@ public sealed class HistoryScreenTests : IDisposable
 
     internal static List<TintedMask> Doors(Window window) =>
         [.. window.GetVisualDescendants().OfType<TintedMask>().Where(m => m.Name == "HistoryDoor" && m.IsEffectivelyVisible)];
+
+    internal static List<bool> Threads(Window window) =>
+        [.. window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "HistoryThread").Select(b => b.IsVisible)];
 
     internal static void Settle(Window window)
     {

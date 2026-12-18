@@ -51,6 +51,20 @@ public sealed class HistoryUndoScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task OnceAsked_NothingStaysLit_AsTheSheetNamesThem()
+    {
+        var (_, viewModel) = await OpenWithThreeChangesAsync(_home);
+        var history = viewModel.Home.History;
+        var oldest = history.Days[0].Rows[2];
+        history.Light(oldest); // Pointed at with the mouse, which stays where it was as the sheet opens.
+
+        await history.UndoCommand.ExecuteAsync(oldest);
+
+        Assert.NotNull(viewModel.ModsTab.Changes.Question);
+        Assert.All(history.Days[0].Rows, row => Assert.False(row.IsLit));
+    }
+
+    [AvaloniaFact]
     public async Task UndoToHere_NamesEachChange_ThenUndoesThemAll_AndLeavesTheFix()
     {
         var (window, viewModel) = await OpenWithThreeChangesAsync(_home);
