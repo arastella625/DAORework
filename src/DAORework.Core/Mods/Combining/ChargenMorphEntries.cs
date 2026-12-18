@@ -22,9 +22,9 @@ public sealed class ChargenMorphEntries
         ("crew_cut_colors", ChargenMorphKind.Other),
     ];
 
-    private readonly Dictionary<string, ChargenMorphKind> _entries;
+    private readonly Dictionary<string, ChargenMorphEntry> _entries;
 
-    private ChargenMorphEntries(Dictionary<string, ChargenMorphKind> entries) => _entries = entries;
+    private ChargenMorphEntries(Dictionary<string, ChargenMorphEntry> entries) => _entries = entries;
 
     /// <summary>Gets how many entries the copy offers.</summary>
     public int Count => _entries.Count;
@@ -41,13 +41,13 @@ public sealed class ChargenMorphEntries
                 return null;
             }
 
-            var entries = new Dictionary<string, ChargenMorphKind>(StringComparer.Ordinal);
+            var entries = new Dictionary<string, ChargenMorphEntry>(StringComparer.Ordinal);
             foreach (var section in root.Elements())
             {
                 var kind = KindOf(section.Name.LocalName);
                 foreach (var entry in section.DescendantsAndSelf().Where(ChargenMorphXml.IsEntry))
                 {
-                    entries.TryAdd(PathOf(entry) + ChargenMorphXml.Key(entry), kind);
+                    entries.TryAdd(PathOf(entry) + ChargenMorphXml.Key(entry), new ChargenMorphEntry(kind, section.Name.LocalName, GroupsOf(entry), NameOf(entry)));
                 }
             }
 
@@ -66,7 +66,7 @@ public sealed class ChargenMorphEntries
         var shared = copies.Count == 0
             ? []
             : copies.Skip(1).Aggregate(
-                new Dictionary<string, ChargenMorphKind>(copies.First()._entries, StringComparer.Ordinal),
+                new Dictionary<string, ChargenMorphEntry>(copies.First()._entries, StringComparer.Ordinal),
                 (common, copy) => common.Where(e => copy._entries.ContainsKey(e.Key)).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal));
         return new ChargenMorphEntries(shared);
     }
@@ -75,7 +75,7 @@ public sealed class ChargenMorphEntries
     public static ChargenMorphEntries Union(IEnumerable<ChargenMorphEntries> copies)
     {
         ArgumentNullException.ThrowIfNull(copies);
-        var all = new Dictionary<string, ChargenMorphKind>(StringComparer.Ordinal);
+        var all = new Dictionary<string, ChargenMorphEntry>(StringComparer.Ordinal);
         foreach (var entry in copies.SelectMany(c => c._entries))
         {
             all.TryAdd(entry.Key, entry.Value);
@@ -85,12 +85,14 @@ public sealed class ChargenMorphEntries
     }
 
     /// <summary>How many of each kind this copy offers that <paramref name="baseline"/> doesn't.</summary>
-    public IReadOnlyDictionary<ChargenMorphKind, int> Beyond(ChargenMorphEntries baseline)
+    public IReadOnlyDictionary<ChargenMorphKind, int> Beyond(ChargenMorphEntries baseline) =>
+        EntriesBeyond(baseline).GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
+
+    /// <summary>The entries this copy offers that <paramref name="baseline"/> doesn't, in the file's order (ADR-0069).</summary>
+    public IReadOnlyList<ChargenMorphEntry> EntriesBeyond(ChargenMorphEntries baseline)
     {
         ArgumentNullException.ThrowIfNull(baseline);
-        return _entries.Where(e => !baseline._entries.ContainsKey(e.Key))
-            .GroupBy(e => e.Value)
-            .ToDictionary(g => g.Key, g => g.Count());
+        return [.. _entries.Where(e => !baseline._entries.ContainsKey(e.Key)).Select(e => e.Value)];
     }
 
     // A named section first, then any other colour list (hair, skin, eyes, makeup, tattoo colours), then Other.
@@ -105,6 +107,13 @@ public sealed class ChargenMorphEntries
             ? ChargenMorphKind.Colour
             : ChargenMorphKind.Other;
     }
+
+    // The groups between an entry's section and the entry, such as human_male; none for an entry right in its section.
+    private static string[] GroupsOf(XElement entry) => [.. entry.Ancestors().Reverse().Skip(2).Select(a => a.Name.LocalName)];
+
+    // Its name attribute, as written; null when it has none to show.
+    private static string? NameOf(XElement entry) =>
+        entry.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("name", StringComparison.OrdinalIgnoreCase))?.Value.Trim() is { Length: > 0 } name ? name : null;
 
     // The sections and groups above an entry, so the same hair under human_male and elf_male is two entries.
     private static string PathOf(XElement entry) =>

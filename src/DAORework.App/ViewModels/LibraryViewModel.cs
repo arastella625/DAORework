@@ -217,7 +217,8 @@ public sealed partial class LibraryViewModel : PageViewModel
             var row = onScreen.TryGetValue(read.Id, out var same) && same.ShowsTheSameAs(read) ? same : read;
             Mark(row);
             MarkOverlap(row);
-            row.Adds = chargen.AddsOf(row.Id)?.Adds();
+            var adds = chargen.AddsOf(row.Id);
+            (row.Adds, row.Added) = (adds?.Adds(), ChargenMorphNames.Of(adds));
             row.IsSelected = false;
             rows.Add(row);
         }

@@ -11,6 +11,9 @@ public sealed class OptionPicks
 {
     public ObservableCollection<OptionChoiceRow> Choices { get; } = [];
 
+    /// <summary>Gets what each of those mods adds to character creation, by name (P2.11-16).</summary>
+    public OptionModAdds Adds { get; } = new();
+
     /// <summary>Gets the picks made so far.</summary>
     public IReadOnlyList<ModPick> Picks => [.. Choices.Where(c => c.Pick is not null).Select(c => new ModPick(c.ModId, c.Key, c.Pick!.Folder))];
 
@@ -27,11 +30,16 @@ public sealed class OptionPicks
         }
 
         Choices.Clear();
+        Adds.Show(choices, nameOf);
         foreach (var choice in choices)
         {
             Choices.Add(new OptionChoiceRow(choice, nameOf(choice.ModId), picked));
         }
     }
 
-    public void Clear() => Choices.Clear();
+    public void Clear()
+    {
+        Choices.Clear();
+        Adds.Clear();
+    }
 }

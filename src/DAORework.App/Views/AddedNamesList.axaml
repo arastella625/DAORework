@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:combining="using:DAORework.Core.Mods.Combining"
+             x:Class="DAORework.App.Views.AddedNamesList"
+             x:DataType="x:Object">
+  <!-- Every hairstyle, face and colour a mod adds, by name and who it's for (P2.11-16, ADR-0069 §4): one fold for each
+       kind, closed at first, so a mod with hundreds takes a line until it's opened. The data context is the list. -->
+  <ItemsControl Name="AddedKinds" ItemsSource="{Binding}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="combining:ChargenMorphKindNames">
+        <Expander Name="AddedKind" Header="{Binding Heading}" HorizontalAlignment="Stretch" Margin="0,0,0,4">
+          <ItemsControl Name="AddedGroups" ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="combining:ChargenMorphNameGroup">
+                <StackPanel Spacing="2" Margin="0,0,0,8">
+                  <TextBlock Name="AddedFor" Classes="Secondary" Text="{Binding For}" TextWrapping="Wrap" />
+                  <TextBlock Name="AddedNames" Text="{Binding Text}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Expander>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>
