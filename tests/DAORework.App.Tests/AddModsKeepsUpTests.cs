@@ -48,7 +48,7 @@ public sealed class AddModsKeepsUpTests : IDisposable
         await add.Downloads.Settings.TurnOnCommand.ExecuteAsync(null); // Nothing at C:\Users\Me\Downloads.
         await add.OpenCommand.ExecuteAsync(null);
         Assert.True(add.Downloads.IsError);
-        Assert.Contains(viewModel.Home.WorthALook.Steps, s => s.Title == "DAORework couldn't look in your downloads");
+        await HomeScenario.UntilAsync(() => viewModel.Home.WorthALook.Steps.Any(s => s.Title == "DAORework couldn't look in your downloads"));
 
         var mine = MockUnixSupport.Path(@"F:\Mine");
         _scenario.SaveZip(Path.Combine(mine, "Blue Hair-1-1-0.zip"), ("blue.erf", "x"));
@@ -60,7 +60,7 @@ public sealed class AddModsKeepsUpTests : IDisposable
         window.UpdateLayout();
         Assert.Null(add.NothingNew);
         Assert.Equal("Add 2 mods", add.AddLabel);
-        Assert.DoesNotContain(viewModel.Home.WorthALook.Steps, s => s.Title == "DAORework couldn't look in your downloads");
+        await HomeScenario.UntilAsync(() => viewModel.Home.WorthALook.Steps.All(s => s.Title != "DAORework couldn't look in your downloads"));
     }
 
     [AvaloniaFact]

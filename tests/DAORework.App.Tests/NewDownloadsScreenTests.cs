@@ -55,6 +55,8 @@ public sealed class NewDownloadsScreenTests : IDisposable
         Assert.Equal("2 new mods in your downloads", downloads.HomeLine);
         Assert.Empty(viewModel.Library.Mods);
 
+        // Worth a look fills once Home's check of the game, which runs on its own, has ended too.
+        await HomeScenario.UntilAsync(() => viewModel.Home.WorthALook.Steps.Any(s => s.Kind == NextStepKind.SeeNewDownloads));
         var step = Assert.Single(viewModel.Home.WorthALook.Steps, s => s.Kind == NextStepKind.SeeNewDownloads); // A step in Worth a look (ADR-0050 §1).
         Assert.Equal("2 new mods in your downloads", step.Title);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
