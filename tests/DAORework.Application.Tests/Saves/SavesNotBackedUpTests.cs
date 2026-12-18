@@ -6,6 +6,7 @@ using DAORework.Application.Tests.Fakes;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Profiles;
+using DAORework.Core.Saves;
 using Xunit;
 
 namespace DAORework.Application.Tests.Saves;
@@ -53,6 +54,45 @@ public sealed class SavesNotBackedUpTests
     }
 
     [Fact]
+    public async Task Count_ASaveCopiedInAfterTheBackup_IsNotBackedUp_ThoughItWasWrittenBefore()
+    {
+        await _store.CreateAsync("A", []); // At the epoch.
+        AddSave("Aeducan", "Slot_1", DateTimeOffset.UnixEpoch.AddMinutes(-1), copiedIn: DateTimeOffset.UnixEpoch.AddMinutes(30));
+
+        Assert.Equal(new SavesNotBackedUp(1, 1, true), (await Count()).Value);
+    }
+
+    [Fact]
+    public async Task Count_ANewestBackupThatCantBeRead_IsNotCountedOn_TheOneBeforeItIs()
+    {
+        AddSave("Aeducan", "Slot_1", DateTimeOffset.UnixEpoch.AddSeconds(30));
+        await _store.CreateAsync("A", []); // At the epoch.
+        _store.Backups.Add(new SaveBackup("A-damaged.zip", DateTimeOffset.UnixEpoch.AddHours(1), 1)); // Saves unknown.
+
+        Assert.Equal(new SavesNotBackedUp(1, 1, true), (await Count()).Value);
+    }
+
+    [Fact]
+    public async Task Count_OnlyABackupThatCantBeRead_IsAsIfThereWereNone()
+    {
+        AddSave("Aeducan", "Slot_1", DateTimeOffset.UnixEpoch);
+        _store.Backups.Add(new SaveBackup("A-damaged.zip", DateTimeOffset.UnixEpoch.AddHours(1), 1));
+
+        Assert.Equal(new SavesNotBackedUp(1, 1, false), (await Count()).Value);
+    }
+
+    [Fact]
+    public async Task Count_SavesThatCantBeRead_FailWithACode_InsteadOfThrowing()
+    {
+        var unreadable = new UnreadableDirectoryFileSystem();
+        unreadable.AddDirectory(GamePaths.CharactersDirectory(_documents));
+
+        var counted = await new CountSavesNotBackedUp(new GetProfile(_repository), _store, unreadable, new FakeKnownFolders()).ExecuteAsync(new ListSaveBackupsRequest("A"));
+
+        Assert.Equal(DiagnosticCodes.SavesUnreadable, counted.Error!.Code); // A failure has an error.
+    }
+
+    [Fact]
     public async Task Count_UnknownProfile_Fails()
     {
         Assert.Equal(DiagnosticCodes.ProfileNotFound, (await Count("Nope")).Error!.Code);
@@ -78,18 +118,42 @@ public sealed class SavesNotBackedUpTests
         Assert.Equal(folder + Path.DirectorySeparatorChar, _launcher.Opened.LocalPath);
     }
 
+    [Theory]
+    [InlineData("%2e%2e")] // Would open the folder above every profile's backups.
+    [InlineData("a%41b")] // Would open the backups of a profile named aAb.
+    public async Task OpenFolder_ANameALinkCouldReadAsAnotherFolder_OpensOnlyTheOneChecked(string profile)
+    {
+        _repository.Profiles[profile] = new RuntimeProfile { Name = profile, UserDocumentsDirectory = _documents };
+        var folder = _store.FolderOf(profile) + Path.DirectorySeparatorChar;
+        _fileSystem.AddDirectory(folder);
+
+        var opened = await new OpenSaveBackupsFolder(new GetProfile(_repository), _store, _fileSystem, _launcher).ExecuteAsync(new ListSaveBackupsRequest(profile));
+
+        // Windows reads %2e and %41 in a link as . and A; where a link keeps them, the folder itself opens.
+        if (_launcher.Opened is { } link)
+        {
+            Assert.Equal(folder, link.LocalPath);
+        }
+        else
+        {
+            Assert.Equal(DiagnosticCodes.SaveBackupFolderNotOpened, opened.Error!.Code); // Nothing opened: a failure.
+        }
+    }
+
     private Task<Result<SavesNotBackedUp>> Count(string profile = "A") =>
         new CountSavesNotBackedUp(new GetProfile(_repository), _store, _fileSystem, new FakeKnownFolders()).ExecuteAsync(new ListSaveBackupsRequest(profile));
 
     private Task<Result> Open() =>
         new OpenSaveBackupsFolder(new GetProfile(_repository), _store, _fileSystem, _launcher).ExecuteAsync(new ListSaveBackupsRequest("A"));
 
-    // A save is its .das file and the picture beside it, which isn't counted again.
-    private void AddSave(string character, string slot, DateTimeOffset written)
+    // A save is its .das file and the picture beside it, which isn't counted again. A copy keeps when it was written.
+    private void AddSave(string character, string slot, DateTimeOffset written, DateTimeOffset? copiedIn = null)
     {
         var folder = Path.Combine(GamePaths.CharactersDirectory(_documents), character, "Saves", slot);
-        _fileSystem.AddFile(Path.Combine(folder, slot + ".das"), new MockFileData([1]) { LastWriteTime = written });
-        _fileSystem.AddFile(Path.Combine(folder, "screen.dds"), new MockFileData([1]) { LastWriteTime = written });
+        foreach (var name in new[] { slot + ".das", "screen.dds" })
+        {
+            _fileSystem.AddFile(Path.Combine(folder, name), new MockFileData([1]) { LastWriteTime = written, CreationTime = copiedIn ?? written });
+        }
     }
 
     private sealed class RecordingLauncher : IUriLauncher

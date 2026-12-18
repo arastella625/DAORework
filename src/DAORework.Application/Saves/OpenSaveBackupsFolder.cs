@@ -8,7 +8,8 @@ namespace DAORework.Application.Saves;
 
 /// <summary>
 /// <i>Open folder</i> on Saves (M5): shows the profile's backups in the file manager. Only DAORework's own folder for
-/// them is opened, and only once it exists, so nothing but a folder is ever handed to the shell.
+/// them is opened, and only once it exists, so nothing but a folder is ever handed to the shell. A link reads
+/// <c>%41</c> or <c>..</c> in a name as something else, so one that wouldn't lead back to that folder isn't opened.
 /// </summary>
 public sealed class OpenSaveBackupsFolder
 {
@@ -33,9 +34,16 @@ public sealed class OpenSaveBackupsFolder
             return Result.Failure(error);
         }
 
-        var folder = _fileSystem.Path.GetFullPath(_store.FolderOf(profile.Name));
-        return _fileSystem.Directory.Exists(folder)
-            ? _launcher.Open(new Uri(folder.TrimEnd(_fileSystem.Path.DirectorySeparatorChar) + _fileSystem.Path.DirectorySeparatorChar)) // Ends in a separator: a folder, never a file.
-            : Result.Failure(new Error(DiagnosticCodes.SaveBackupFolderMissing, $"There's no folder of backups yet at {folder}.", "Back up your saves, and it's made."));
+        var separator = _fileSystem.Path.DirectorySeparatorChar;
+        var folder = _fileSystem.Path.GetFullPath(_store.FolderOf(profile.Name)).TrimEnd(separator) + separator; // A folder, never a file.
+        if (!_fileSystem.Directory.Exists(folder))
+        {
+            return Result.Failure(new Error(DiagnosticCodes.SaveBackupFolderMissing, "There's no folder of backups yet.", "Back up your saves, and it's made."));
+        }
+
+        var link = new Uri(folder);
+        return string.Equals(link.LocalPath, folder, StringComparison.OrdinalIgnoreCase)
+            ? _launcher.Open(link)
+            : Result.Failure(new Error(DiagnosticCodes.SaveBackupFolderNotOpened, "This profile's backups can't be opened from here, as its name reads as another folder.", "Open DAORework's save-backups folder from your file manager."));
     }
 }

@@ -82,6 +82,8 @@ public static class DiagnosticCodes
     public const string SaveBackupFailed = "DAO_SAVE_BACKUP_FAILED";
     public const string SaveBackupRetentionInvalid = "DAO_SAVE_BACKUP_RETENTION_INVALID";
     public const string SaveBackupFolderMissing = "DAO_SAVE_BACKUP_FOLDER_MISSING";
+    public const string SaveBackupFolderNotOpened = "DAO_SAVE_BACKUP_FOLDER_NOT_OPENED";
+    public const string SavesUnreadable = "DAO_SAVES_UNREADABLE";
 
     // P2-02: the mod library and conflict scanner (ADR-0012).
     public const string ModPathInvalid = "DAO_MOD_PATH_INVALID";

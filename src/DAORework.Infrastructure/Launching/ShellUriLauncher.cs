@@ -25,14 +25,15 @@ public sealed class ShellUriLauncher : IUriLauncher
         {
             return Result.Failure(new Error(
                 DiagnosticCodes.ProcessStartFailed,
-                $"{uri.AbsoluteUri} could not be opened. {exception.Message}",
-                Recommendation(uri)));
+                $"{(uri.IsFile ? "That folder" : uri.AbsoluteUri)} could not be opened. {exception.Message}",
+                AdviceFor(uri)));
         }
     }
 
-    private static string Recommendation(Uri uri) => uri switch
+    /// <summary>What to try when a link won't open. A folder's path isn't said, as paths go behind <i>Details</i> (VOICE.md 2).</summary>
+    public static string AdviceFor(Uri uri) => uri switch
     {
-        { IsFile: true } => $"Open {uri.LocalPath} from your file manager.",
+        { IsFile: true } => "Open it from your file manager.",
         { Scheme: "https" } => "Check that a default browser is set.",
         _ => "Check that Steam is installed, or start the game from Steam.",
     };

@@ -18,6 +18,7 @@ public sealed partial class SavesPageViewModel : PageViewModel
     private readonly ListSaveBackups _listSaveBackups;
     private readonly CountSavesNotBackedUp _count;
     private readonly OpenSaveBackupsFolder _openFolder;
+    private int _reads;
 
     public SavesPageViewModel(BackupSaves backupSaves, ListSaveBackups listSaveBackups, CountSavesNotBackedUp count, OpenSaveBackupsFolder openFolder, ILogger<SavesPageViewModel> logger)
         : base(logger)
@@ -61,26 +62,9 @@ public sealed partial class SavesPageViewModel : PageViewModel
     /// <summary>Gets a value indicating whether the blank ledger is shown, as there's no backup yet.</summary>
     public bool NoBackupsYet => !IsBackingUp && Count is { HasBackups: false };
 
-    public string? Headline => (IsBackingUp, Count) switch
-    {
-        (true, _) => "Backing up your saves",
-        (_, { HasBackups: false } or null) => null,
-        (_, { NotBackedUp: 0 }) => "Your saves are backed up",
-        (_, { NotBackedUp: 1 }) => "1 save isn't backed up",
-        (_, { NotBackedUp: var n }) => $"{n} saves aren't backed up",
-    };
+    public string? Headline => SavesWords.Headline(IsBackingUp, Count);
 
-    public string? Words => (IsBackingUp, Count, JustBackedUp) switch
-    {
-        (true, _, _) => "This takes a moment.",
-        (_, { HasBackups: false } or null, _) => null,
-        (_, { Saves: 0 }, _) => "There are no saves in your game's folder now. Your backups still have them.",
-        (_, { NotBackedUp: > 0 }, _) => "You've played since your newest backup.",
-        (_, { Saves: 1 }, true) => "Your one save, just now.",
-        (_, { Saves: 1 }, false) => "Your one save is in your newest backup.",
-        (_, { Saves: var n }, true) => $"All {n} of them, just now.",
-        (_, { Saves: var n }, false) => $"All {n} of them are in your newest backup.",
-    };
+    public string? Words => SavesWords.Words(IsBackingUp, Count, JustBackedUp);
 
     public Task LoadAsync(string? profileName, CancellationToken cancellationToken = default)
     {
@@ -134,7 +118,13 @@ public sealed partial class SavesPageViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                if (ProfileName is { } profile && (await _openFolder.ExecuteAsync(new ListSaveBackupsRequest(profile), token)).Error is { } error)
+                if (ProfileName is null)
+                {
+                    return;
+                }
+
+                var request = new ListSaveBackupsRequest(ProfileName); // Read here, on the window's thread.
+                if ((await Task.Run(() => _openFolder.ExecuteAsync(request, token), token)).Error is { } error)
                 {
                     ReportError(error);
                 }
@@ -149,23 +139,31 @@ public sealed partial class SavesPageViewModel : PageViewModel
         }
 
         var request = new ListSaveBackupsRequest(ProfileName); // Read here, on the window's thread.
+        var read = ++_reads;
         var listed = await Task.Run(() => _listSaveBackups.ExecuteAsync(request, cancellationToken), cancellationToken);
         var counted = await Task.Run(() => _count.ExecuteAsync(request, cancellationToken), cancellationToken);
-        if ((listed.Error ?? counted.Error) is { } error)
+        if (read != _reads)
         {
-            ReportError(error);
+            return; // A later read, such as a backup's own, has started: what this one saw is older.
+        }
+
+        if (!listed.TryGetValue(out var backups, out var listError))
+        {
+            ReportError(listError);
             return;
         }
 
         Backups.Clear();
-
-        // No error, so a value.
-        foreach (var backup in listed.Value!)
+        foreach (var backup in backups)
         {
             Backups.Add(new SaveBackupRow(backup));
         }
 
-        Count = counted.Value;
-        JustBackedUp = false;
+        // The backups still show when the saves can't all be counted; the card waits for a count it can trust.
+        (Count, JustBackedUp) = (counted.Error is null ? counted.Value : null, false);
+        if (counted.Error is { } countError)
+        {
+            ReportError(countError);
+        }
     }
 }

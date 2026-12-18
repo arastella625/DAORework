@@ -145,6 +145,57 @@ public sealed class SavesScreenTests : IDisposable
         Screenshots.Save(window, "saves-smallest-window");
     }
 
+    [AvaloniaFact]
+    public async Task SavesThatCantBeCounted_StillListTheBackups_AndSaySo()
+    {
+        var (window, viewModel) = await OpenOnSavesAsync();
+        await viewModel.Saves.BackUpCommand.ExecuteAsync(null);
+        _host.FileSystem.BeforeListing = path =>
+        {
+            if (path.Contains("Characters", StringComparison.Ordinal))
+            {
+                throw new UnauthorizedAccessException("Access to the path is denied.");
+            }
+        };
+
+        await viewModel.Saves.RefreshCommand.ExecuteAsync(null);
+        Settle(window);
+
+        Assert.Single(viewModel.Saves.Backups);
+        Assert.True(Shown<Control>(window, "BackupsCard").IsEffectivelyVisible);
+        Assert.False(Named<Control>(window, "SavesStateCard").IsEffectivelyVisible);
+        Assert.False(Named<Control>(window, "NoBackupsYet").IsEffectivelyVisible);
+        Assert.StartsWith("Your saves couldn't all be read", viewModel.Saves.StatusMessage, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public async Task AReadStartedBeforeABackup_ThatEndsAfterIt_DoesntBringTheLedgerBack()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        var saves = viewModel.Saves;
+        using var gate = new ManualResetEventSlim();
+        var counts = 0;
+        _host.FileSystem.BeforeListing = path =>
+        {
+            // The first read of the saves waits, as on a slow disk, until the backup is made.
+            if (path.Contains("Characters", StringComparison.Ordinal) && Interlocked.Increment(ref counts) == 1)
+            {
+                gate.Wait(TimeSpan.FromSeconds(10));
+            }
+        };
+
+        var stale = saves.RefreshCommand.ExecuteAsync(null); // Lists no backups, then waits at the saves.
+        await UntilAsync(window, () => Volatile.Read(ref counts) >= 1);
+        await saves.BackUpCommand.ExecuteAsync(null);
+        gate.Set();
+        await stale;
+        Settle(window);
+
+        Assert.False(saves.NoBackupsYet);
+        Assert.Single(saves.Backups);
+        Assert.Equal("Your one save, just now.", saves.Words);
+    }
+
     private static void Settle(Window window)
     {
         Dispatcher.UIThread.RunJobs();

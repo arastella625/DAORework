@@ -43,7 +43,10 @@ public sealed class WatchedFileSystem : MockFileSystem
 
     public override IFile File => Note(base.File);
 
-    public override IDirectory Directory => Note(base.Directory);
+    /// <summary>Gets or sets what happens before a folder's files are listed: a wait, or a folder that can't be read.</summary>
+    public Action<string>? BeforeListing { get; set; }
+
+    public override IDirectory Directory => Note(BeforeListing is { } before ? new Listing(this, before) : base.Directory);
 
     public override IFileInfoFactory FileInfo => Note(base.FileInfo);
 
@@ -67,4 +70,13 @@ public sealed class WatchedFileSystem : MockFileSystem
             .Select(f => f.GetMethod()?.DeclaringType?.FullName)
             .FirstOrDefault(t => t?.StartsWith("DAORework.App.", StringComparison.Ordinal) == true && !t.StartsWith("DAORework.App.Tests", StringComparison.Ordinal))
             ?? "somewhere outside the window's code";
+
+    private sealed class Listing(WatchedFileSystem disk, Action<string> before) : MockDirectory(disk, disk.Path.GetTempPath())
+    {
+        public override IEnumerable<string> EnumerateFiles(string path, string searchPattern, SearchOption searchOption)
+        {
+            before(path);
+            return base.EnumerateFiles(path, searchPattern, searchOption);
+        }
+    }
 }
