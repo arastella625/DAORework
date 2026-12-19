@@ -124,6 +124,17 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <!-- The same list as the mod's sheet, under its choices (P2.11-16, ADR-0069 §5). -->
+              <ItemsControl Name="OptionAdds" ItemsSource="{Binding Activation.Options.Adds.Mods}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OptionModAdded">
+                    <StackPanel Spacing="4" Margin="0,4,0,0">
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                      <views:AddedNamesList DataContext="{Binding Kinds}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
               <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Activation.CanApply}"
                          Text="Nothing changes in your game until you apply it." />
             </StackPanel>

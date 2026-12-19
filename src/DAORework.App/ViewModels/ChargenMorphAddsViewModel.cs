@@ -9,7 +9,7 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// What each mod adds to character creation, and what a change gained (P2.10-03, ADR-0050 §4), counted against the
 /// game's own copy in the profile's install folder where it can be read. The Library asks for it as it reads its mods;
-/// the line under a change's message and <i>Where mods overlap</i> use the last count.
+/// the line under a change's message, <i>Where mods overlap</i> and a preview's options (P2.11-16) use the last count.
 /// </summary>
 public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, CountChargenMorphAdds count) : ObservableObject
 {
@@ -28,6 +28,7 @@ public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, Cou
     {
         library.CountChargenMorph = CountAsync;
         activation.WillGain = (before, after) => Tally.Gained(before, after)?.WillGain();
+        activation.Options.Adds.NamesOf = modId => ChargenMorphNames.Of(Tally.AddsOf(modId)); // The same list as the mod's sheet.
         activation.ActiveModsChanged += (_, _) => NoteActive(activation.ActiveModIds);
         loadOrder.DescribeCombined = modIds => Gained([], modIds);
     }
