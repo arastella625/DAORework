@@ -5,8 +5,11 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.ModsListPanel"
              x:DataType="vm:ModsTabViewModel">
-  <!-- The Mods tab as one page (ADR-0026, P2.5-26): the kind cards and chips filter it; Arrange turns it into the load order. -->
-  <StackPanel Spacing="12">
+  <!-- The Mods tab as one page (ADR-0026, P2.5-26): the kind cards and chips filter it; Arrange turns it into the load order.
+       A mod's name opens its own page in place of all of it (ADR-0050 §3). -->
+  <Panel>
+  <views:AboutModPanel Name="AboutMod" IsVisible="{Binding Library.About.IsOpen}" />
+  <StackPanel Spacing="12" IsVisible="{Binding !Library.About.IsOpen}">
     <ItemsControl Name="KindCards" Margin="12,0" ItemsSource="{Binding Setup.Parts}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
@@ -86,11 +89,18 @@
     <Grid Margin="12,0" ColumnDefinitions="*,Auto" ColumnSpacing="10" DataContext="{Binding Filter}" x:DataType="vm:ModListFilter"
           IsVisible="{Binding ShowsList}">
       <TextBox Name="ModSearch" Text="{Binding SearchText}" PlaceholderText="Search your mods" />
-      <ComboBox Name="ModSortBox" Grid.Column="1" MinWidth="130" SelectedIndex="{Binding SortIndex}">
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
+                  DataContext="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Layout}" x:DataType="vm:ModsLayoutViewModel">
+        <RadioButton Name="ShowAsList" GroupName="layout" Content="List" IsChecked="{Binding AsList, Mode=OneWay}" Command="{Binding ShowListCommand}" />
+        <RadioButton Name="ShowAsCards" GroupName="layout" Content="Cards" IsChecked="{Binding AsCards, Mode=OneWay}" Command="{Binding ShowCardsCommand}" />
+      </StackPanel>
+      <ComboBox Name="ModSortBox" MinWidth="130" SelectedIndex="{Binding SortIndex}">
         <ComboBoxItem Content="By name" />
         <ComboBoxItem Content="Newest first" />
         <ComboBoxItem Content="On first" />
       </ComboBox>
+      </StackPanel>
     </Grid>
     <TextBlock Name="NothingMatches" Margin="12,0" Classes="Secondary" Text="No mods match that." DataContext="{Binding Filter}"
                x:DataType="vm:ModListFilter" IsVisible="{Binding NothingMatches}" />
@@ -109,4 +119,5 @@
     <views:LoadOrderPanel DataContext="{Binding LoadOrder}" IsVisible="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.Arranging}" />
     <views:CombinedFilesPanel DataContext="{Binding LoadOrder}" IsVisible="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.ShowsCombined}" />
   </StackPanel>
+  </Panel>
 </UserControl>

@@ -38,9 +38,9 @@ public sealed class ModOptionsScreenTests : IDisposable
             "It comes with options: rules_core has 3 and talent_singletarget has 2. Turning it on asks which you want.",
             weapons.Notes);
         Assert.DoesNotContain(hair.Notes, n => n.StartsWith("It comes with", StringComparison.Ordinal));
-        weapons.IsExpanded = true;
-        viewModel.ModsTab.Filter.SearchText = "two handed";
-        ModsTabScenario.Show<LibraryPanel>(window);
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(weapons); // The note is under the mod's page's Details (ADR-0050 §3).
+        viewModel.ModsTab.Library.About.ShowsDetails = true;
+        ModsTabScenario.Show<AboutModPanel>(window);
         Screenshots.Save(window, "50-mod-options-note");
     }
 }

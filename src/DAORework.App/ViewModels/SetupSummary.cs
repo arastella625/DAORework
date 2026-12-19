@@ -85,7 +85,7 @@ public sealed partial class SetupSummary : ObservableObject
     }
 
     private SetupPart CombinedFiles(SharedFilesCheck check) => new(
-        "Combined files",
+        "Where mods overlap",
         check == SharedFilesCheck.Done ? CombinedCount(_mods.LoadOrder.CombinedCount, _mods.LoadOrder.SharedCount) : "Not known yet",
         Unknown(check) ?? "Ready",
         check == SharedFilesCheck.Done,
@@ -103,9 +103,9 @@ public sealed partial class SetupSummary : ObservableObject
             (true, _, _) => "Your mods will show here once you've added some.",
             _ when elsewhere => "Your mods are in a documents folder the game doesn't read. Worth a look says which.",
             (_, _, true) => "Some mods in your game aren't looked after by DAORework yet.",
-            (_, true, _) => "Your add-ins, override mods and combined files are all set.",
+            (_, true, _) => "Your add-ins and override mods are all set.",
             _ when checking => "Seeing which files your mods share. This can take a minute.",
-            _ when check == SharedFilesCheck.Failed => "DAORework couldn't check which files your mods share. Combined files says why.",
+            _ when check == SharedFilesCheck.Failed => "DAORework couldn't check which files your mods share. Where mods overlap says why.",
             _ => "Some mods change the same file. Arrange them to choose which one wins.",
         };
     }
@@ -118,10 +118,10 @@ public sealed partial class SetupSummary : ObservableObject
         _ => null,
     };
 
-    /// <summary>The card lists files mods share as well as merged ones, so "None needed" is only true of neither.</summary>
+    /// <summary>The card lists files mods share as well as merged ones, so "None" is only true of neither.</summary>
     private static string CombinedCount(int combined, int shared) => (combined, shared) switch
     {
-        (0, 0) => "None needed",
+        (0, 0) => "None",
         (0, _) => $"{shared} shared",
         (_, 0) => $"{combined} combined",
         _ => $"{combined} combined · {shared} shared",

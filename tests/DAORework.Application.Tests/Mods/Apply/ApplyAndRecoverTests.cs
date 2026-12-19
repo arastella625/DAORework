@@ -138,7 +138,7 @@ public sealed class ApplyAndRecoverTests
         new Dictionary<string, string>(),
         [])).Value;
 
-    private ApplyModPlan Apply() => new(new BackUpDeployment(_backups), _stores, Runner());
+    private ApplyModPlan Apply() => new(new PlanHashesCheck(new FakeInstallFiles()), new BackUpDeployment(_backups), _stores, Runner());
 
     private RecoverModPlan Recover() => new(_stores, Runner(), new RestoreDeployment(_backups), _stores);
 

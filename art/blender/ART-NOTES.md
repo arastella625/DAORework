@@ -1,16 +1,21 @@
 # Ornament starters
 
 Starting shapes for the medieval touch, to shape however you like. Nothing here is in the app yet.
+[ART-GUIDE.md](ART-GUIDE.md) has the rules a new piece follows.
 [ADR-0052](../../docs/adr/0052-our-own-art.md) says why these sources live in the repository and how they're exported;
 `renders/`, `export/` and backups stay out of it.
 
 | File | What it is | Save the renders with |
 |---|---|---|
-| `clasp.blend` | Iron corner bracket with three rivets | `render_corners.py` (all four corners) |
-| `band.blend` | Tooled-leather strip for behind the header, one repeating tile | `render_band.py` |
-| `marks.blend` | Three replacements for the seal: Shield, Roundel, Banner, each with a tick (ready) and a ! (needs a look). The Shield also has an archway (*Welcome*) and an arrow (*One thing first*), and Pass 1's options beside them. The picks are the open door, the signpost, the nail !, the lantern and the bare candle (see ART-PASSES.md); the lantern is the one switched on | `render_all_marks.py` (every mark and the plain shield, three times each: full, `-small` and `-bare`; the plain one has no bare) |
+| `clasp.blend` | Iron corner bracket over mitred oak, with three rose-head rivets (the corner one big) | `render_corners.py` (all four corners) |
+| `band.blend` | Tooled-leather strip (made for behind the header; ADR-0058 gives that place to the looks' backdrops, so it waits for another), one repeating tile, worn along the middle, hand-stitched with one mend | `render_band.py` |
+| `marks.blend` | Three bodies, each saying one thing: the Shield (the headline marks), the Roundel (the Mods tiles) and the Banner (the crest of a mod with no picture). The Shield has the Pass 1 tick and ! switched off, and also has an archway (*Welcome*) and an arrow (*One thing first*), and Pass 1's options beside them. The picks are the open door, the signpost, the nail !, the lantern and the bare candle (see ART-PASSES.md); the lantern is the one switched on. The Roundel carries the lantern and the nail ! (Pass 10); the Banner carries the crest charges, key, hammer and wheel (Pass 13); their old tick and ! are switched off | `render_all_marks.py` (every mark and the plain shield, three times each: full, `-small` and `-bare`; the plain one has no bare) |
 | `rig.blend` | The light every piece shares: *Light: top left* (clasp, marks), *Light: from above (band)*, and the world *Soft ambient*. The pieces link it, so change the light here | nothing to render |
+| `materials.blend` | The surfaces one maker would share (ADR-0056): *Smith's iron* and *Hewn oak: adze scoops* (node groups) and the *Rose head nail* mesh. marks.blend and clasp.blend link them, so change them here | nothing to render |
+| `atmosphere.blend` | Pass 22's studies in air, for the bigger set pieces (never behind a mark): four scenes, *Light through a window* (two shafts with dust drifting in them), *Mist at a forest's edge*, *Embers rising* (over a burning keep's wall) and *Wisps in the Fade* (floating islands). Pick a scene at the top of the window to see it. Also each look's backdrop for behind the header (Pass 26, ADR-0058): three scenes a look, *Backdrop: <look> (far)*, *(air)* and *(near)*, each one tile of a band that repeats sideways | `render_atmosphere.py` (each study's still; add `-- loops` for every frame of its 4-second loop) and `render_backdrops.py` (every backdrop layer; `export_all.py` runs it) |
+| `frames.blend` | Pass 29's window kit, its frames: gilt rules for a card, one for a panel, along the header's lower edge, and a divider with a knot of two rings; the smith's iron for a sheet and along the change banner. Each is its own collection, and each edge repeats (*Repeats along the edge*), so the window repeats it without a seam. `rig_frames.py` builds them afresh. Below them, Pass 30's controls, each once in gilt and once in iron (`rig_controls.py`, with `rig_frames.py`'s helpers; run that first). Below those, Pass 31's six page emblems and fifteen icons in gilt wire (`rig_emblems.py`, the same helpers) | `render_frames.py` (each piece alone, into `renders/frames/`; `export_frames.py` cuts the masks) |
 | `export_all.py` | Renders every piece, then writes the shading masks the app tints to `export/` (`<piece>@<size>.png` and `@<size>@2x.png`, size in device-independent pixels) | `blender -b --factory-startup --python-exit-code 1 --python export_all.py` |
+| `copy_to_app.py` | Copies the masks the App draws from `export/` into `src/DAORework.App/Assets/Ornaments/`, exactly as that folder's `manifest.txt` lists them, each with its `@2x` copy, and the clips it lists (`@96-arrive`, `@96-idle`; ADR-0057 §5) (ADR-0052 §2). Add a line there for a new mask the App draws | `python -B copy_to_app.py`, after `export_all.py` |
 
 To run one: open the Scripting tab, pick the script in the text editor's list, then Run Script. Renders land in
 `renders/` next to each file. F12 is fine for a quick look, but it only shows the render, it doesn't save it. These
@@ -19,9 +24,9 @@ notes are also inside every file as the text `READ ME`.
 To render and export everything at once, close Blender and run `export_all.py` from a terminal (the line in the table).
 
 ## What the pieces are for
-A medieval touch, not a new art style. The window should still feel calm (0.8.0 is the "makes sense" release), and
-the words and buttons stay the main thing. An ornament earns its place if it makes the window feel like a well-kept
-book or a smith's work, and nobody has to look at it to use the app.
+A medieval touch, not a new art style. The window should still feel calm (the calm of 0.8.0, the "makes sense" release,
+carries into 0.9.0), and the words and buttons stay the main thing. An ornament earns its place if it makes the window
+feel like a well-kept book or a smith's work, and nobody has to look at it to use the app.
 
 ## Rules that keep the art usable
 - **Stay grey.** The app paints each theme's colour over the shape (gold in Witch of the Wilds, bronze in Blood and
@@ -30,11 +35,41 @@ book or a smith's work, and nobody has to look at it to use the app.
 - **Keep the light where it is**, top left (from above for the band). Every piece in the window must agree on where
   the light comes from, or they look pasted on. The suns are linked from `rig.blend`, so a piece can't drift on its
   own; to change the light, change it there.
+- **Take the shared surfaces from `materials.blend`** (ADR-0056). A piece's iron is a thin material: the linked
+  *Smith's iron* group with this piece's values (*Time and use*, *Polish* and *Shine on the edges*, *Rub brightness*,
+  *Lightness*, *Roughness*). Its hammer dents and fine grain are in each part's own space; *Dents follow the
+  Coordinates* at 1 puts both in the coordinates the piece feeds it, for a piece that repeats (the window kit's).
+  Change the values in the piece; change the recipe in `materials.blend`. Never make a linked group local: that's a
+  copy, and copies drift. `export_all.py` stops if a piece can't find what it links.
 - **Check it small.** The clasp shows at about 34 px, a mark at about 24 to 46 px, the band at 80 px tall. Detail
   under about 1/40 of the piece disappears. Bold shapes and a clear silhouette read best.
 - **Nothing from Dragon Age.** No griffons, Grey Warden heraldry, Chantry sunburst or anything traced from the games
   (LEGAL_BOUNDARIES.md). Our own shapes, or classic medieval motifs nobody owns.
 - **Red stays for danger only.** Shapes are grey anyway, but don't plan a piece around being red.
+
+## Built properly (the build check every pass ends with)
+Each drawing has a triangle budget for where it shows, and `audit_build.py` checks it (`export_all.py` runs it first
+and stops if a drawing is over):
+
+| Drawing | Shows at | Budget |
+|---|---|---|
+| Clasp | 34 px | 4,000 |
+| Band | 80 px tall | 12,000 |
+| Shield, big / small | up to 128 / 46 px | 12,000 / 4,000 |
+| Roundel (the Mods tiles) | 32 px | 4,000 |
+| Banner, big / small | up to 160 / 40 px | 12,000 / 4,000 |
+| Each piece of the window kit: a frame, an edge, the divider, a control | up to 26 px tall (the switch's groove), corners of 8 to 24 px | 4,000 |
+
+- **Nothing thinner than a pixel at the largest size** it's exported at; it becomes surface or goes. Strokes that
+  only read together as a texture (a darned grid, a frayed hem, a crack) may stay, and say so in the object property
+  *Build: why*.
+- **Curves** at resolution 6 or less; thin strokes with a bevel resolution of 1. **Turned parts** (*Screw*) turned
+  only as many times as their size needs.
+- **Options not picked** are left out of the view layer (unticked in the Outliner), not just hidden, so they're
+  never evaluated or rendered. Tick one back in to use it.
+- **Lighter versions are modifiers named *Build: …*** (un-subdivide, decimate), so the editable shape stays as it was.
+  `build_properly.py` makes them, and running it again changes nothing.
+- **Renders** use the GPU when there is one, 4 light bounces, and keep the scene between a clip's frames.
 
 ## How the files are built (so the edits stay easy)
 - Each plate is a flat **outline** with two modifiers: *Thickness* (Solidify) and *Rounded edges* (Bevel). Reshape it
@@ -46,6 +81,71 @@ book or a smith's work, and nobody has to look at it to use the app.
 - In marks.blend the Shield has two bodies: *big (planks)* and *small (plain)*. Tick an object's custom property
   `Fine detail` (Object Properties > Custom Properties) to keep it out of the small render.
   Each mark is also rendered *bare* (no body) for Korcari; an object with `Hole when bare` is left out of that render.
+  Only a body collection named *big* or *small* is rendered. The Roundel has only *small*; its other fields (*other*,
+  *old*) wait there; the Banner has *big (linen)* and *small (plain)*, and its folds are the shape key *Folds (push
+  me)*. To swap one in, first rename the current *small* to *other*, then rename the one you want to
+  *small*; the render stops with a message if two share a size.
+- The Banner can move: *Banner wind (lattice, Wind 0 = still)* has a property *Wind*. Leave it at 0 for every still
+  render (the motion is then switched off in the render); set it to 1 and press Play to see the 4-second loop, the
+  crest's breeze (Pass 24). Its *Cloth* property picks the motion: 1 the baked cloth (Pass 21), 0 the old sway.
+- The headline marks, the tiles' marks and the crests have *-arrive* clips (Pass 23): each has a control empty
+  *Clip: … (<Property> 0 = the still)* keyed from frame -36 to 0. Leave the scene at frame 0 or later for stills.
+- The lantern's and the candle's flames also have *-idle* loops (Pass 24), keyed on the same controls from frame 200
+  to 296: scrub there to watch them. Every property is 0 at frames 0, 200 and 296, so the stills and clips don't change.
+- The motion is made by re-runnable texts in the Scripting tab, each undoing what it made and making it again:
+  *rig_idle.py* (the flames' loops; it runs *rig_weight.py*, the clips keyed from the physics in *weight.py*, which
+  runs *rig_clips.py* first) and *rig_banner_cloth.py* (the Banner's cloth; it runs *rig_banner_motion.py* first). To
+  change how something moves, change its numbers in *weight.py* and run the rig. The cloth takes about 10 seconds to
+  bake. *IDLE_STRENGTH* in *weight.py* sets how strongly every loop moves (0.5 halves them all, for the minute test).
+- **atmosphere.blend is made by a script**, *build_atmosphere.py* (it runs *atmo_kit.py* first): running it again
+  makes every scene fresh, so change a study's numbers there rather than by hand, or a re-run loses the change. The
+  windows are live cuts (*Boolean* modifiers): move or reshape a *cutter* and the window follows.
+  - The air is a box with a volume material: a little even haze (what makes far things lighter and softer) and,
+    where there's more (mist, smoke, wisps), noise shaped into it. The dust and the embers are points on a mesh drawn
+    as tiny spheres by the *Drift (Pass 22)* geometry nodes.
+  - Everything moves on a 48-frame loop driven by the frame itself: the noise drifts round a circle through its own
+    fourth dimension, and each ember rises once a loop. Frame 48 is frame 0 again, so the loop has no seam, and its
+    first frame is the still (ADR-0057 section 5).
+- **The backdrops** (Pass 26) are made by *build_backdrops.py* (it runs *backdrop_kit.py*, which runs *atmo_kit.py*):
+  run it again after changing a look's numbers there. Each layer is its own scene, so nothing is switched on or off
+  between renders. A layer's things are drawn once, from x = 0 to 128 m, in a collection that's in no scene (*Witch:
+  far firs (one tile)* and so on), and empties hang that collection a tile to either side: edit the one tile and the
+  band follows. The air's noise goes round a circle once a tile (*periodic_noise*), so it repeats too. The camera
+  looks straight on (orthographic) and renders 256 px past the tile's right edge; the export checks that overlap is
+  the tile's start again, then cuts it off. The embers also repeat a band above and below, so the app can let them
+  rise.
+- The Banner hangs by *rig_banner_drape.py* (the gather and pleats are numbers at its top); run *rig_banner_cloth.py*
+  after it, so the wind moves the hanging cloth. The Roundel's characters are made by *rig_roundel.py*: change
+  *PICK* there to use another (rope rim, lobed flange, wolf's teeth or hand-forged).
+- Your crest's parts kit (Pass 28) is *Crest kit (Pass 28)*, made by *rig_crest.py*: the heater and banner are linked
+  copies of the plain bodies (the banner's cloth its own copy), moved past every starter; the round shield, the kite and
+  the oak leaf are made there. Each part is marked *field*, *rim* or *charge*; the stitched charges for the banner
+  (*stitched_charges.py*) are marked *wool* or *cord*, each charge's pieces a list of outlines there, laid flat over the
+  kit's banner. *sew_into_cloth.py* settles the kit's cloth again with each charge sewn on, into its shape key *Hanging
+  (charge)* (change *STIFF* there for how much a charge bends with the folds), and lays the charge a little wider so it
+  hangs its size. *render_crest.py* renders the kit alone, at four times the scene's size (*SUPER*; the export brings it
+  down) with a soft fill from the eye that lights the kit alone (*FILL*: higher, the folds go flat; lower, their shade
+  goes near black once tinted), and hangs each charge with its cloth only while it renders (kept hanging, its cut meshes
+  made the file 4 MB larger), so in the file the charges lie flat above the folds and the cloth shows its first hanging.
+  Anything left inside a starter's frame shows in every one of its marks, so keep the kit where it is. *export_crest.py*
+  tones each part against its own plain render, and the banner's fields and sewn charges against the plain banner's
+  field.
+- Pass 27's pictures for empty places are a fifth starter, *Places*, made by *rig_places.py* (it runs
+  *rig_moments.py* first). Places has no body: each mark is a whole small scene, fitted into the frame by the empty
+  named *Places: <mark> (the scene)*. The bookcase, the keys and locks, the ledger and the compass on its map are made
+  by *build_places.py*, one function each (`bookcase()`, `keys_and_locks()`, `ledger()`, `compass()`), from numbers at
+  the top of each. The export shades them against the plain shield. Keep commas out of a mark's name: the render's
+  file name keeps them.
+- Pass 32's pictures for the other pages are a sixth starter, *Pictures*, at x 11, made by *rig_pictures.py* with
+  *rig_places.py*'s helpers (its part above `def build():`). Like Places it has no body; one function draws each
+  scene (`scroll()`, `rail()`, `crossed()`), fitted by the empty *Pictures: <mark> (the picture)*. Keep curves coarse
+  (cord a pixel or two wide needs 3 steps a span, no bevel steps): the audit holds Pictures to 4,000 triangles.
+- Every linked library is a sibling, `//materials.blend` or `//rig.blend`. Link from the file's own folder; a link
+  made from another worktree keeps that worktree's path.
+- Pass 25's moments are made by *rig_moments.py*, the motion in *moments.py* (plain Python, like *weight.py*). The
+  Hall's lantern is one collection, *Hall lantern (one, drawn three times)*, left out of the view layer and hung by
+  empties: edit it and every lantern follows. An empty's *Unlit* (0 lit, 1 dark) is what its glass reads. Its wall is
+  *wall_mesh()* in *build_hall.py*: the seed there gives another hand-laid wall.
 - The band's motif and studs repeat with an *Array* modifier: edit the first tile on the left and the other eight
   follow. The leather grain repeats exactly every 4 units, so the render tiles with no seam. Keep the frame 4 wide.
 

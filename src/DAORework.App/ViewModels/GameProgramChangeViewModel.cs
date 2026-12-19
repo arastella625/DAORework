@@ -21,14 +21,16 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
     private readonly GetProfile _getProfile;
     private readonly GameProgramSteps _steps;
     private readonly GetGameProgramStatus _status;
+    private readonly FindProgramsNotInEffect _notInEffect;
     private (string Install, PlannedGameProgramMod Planned)? _pending;
 
-    public GameProgramChangeViewModel(GetProfile getProfile, GameProgramSteps steps, GetGameProgramStatus status, ILogger<GameProgramChangeViewModel> logger)
+    public GameProgramChangeViewModel(GetProfile getProfile, GameProgramSteps steps, GetGameProgramStatus status, FindProgramsNotInEffect notInEffect, ILogger<GameProgramChangeViewModel> logger)
         : base(logger)
     {
         _getProfile = getProfile;
         _steps = steps;
         _status = status;
+        _notInEffect = notInEffect;
     }
 
     /// <summary>Raised when <see cref="ActiveModIds"/> has been read again.</summary>
@@ -37,8 +39,14 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
     /// <summary>Gets or sets what runs after a change was applied, such as reading the Library again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
 
+    /// <summary>Gets or sets what applying a change waits for, such as a check that is reading the same files.</summary>
+    public Func<Task>? BeforeChangeAsync { get; set; }
+
     /// <summary>Gets the mods of this kind that are on in the profile's game folder.</summary>
     public IReadOnlyList<string> ActiveModIds { get; private set; } = [];
+
+    /// <summary>Gets each mod that is on whose program files are gone or changed (ADR-0033 §4), with those files.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> NotInEffect { get; private set; } = new Dictionary<string, IReadOnlyList<string>>();
 
     /// <summary>Gets what the plan notes, such as 64-bit DLLs or a file left in place.</summary>
     public ObservableCollection<string> Notes { get; } = [];
@@ -126,6 +134,7 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
 
                 var trusted = IsTrusted;
                 ClearPlan();
+                await (BeforeChangeAsync?.Invoke() ?? Task.CompletedTask);
                 var result = await Task.Run(() => _steps.Apply.ExecuteAsync(new ApplyGameProgramModRequest(pending.Install, pending.Planned, trusted), token), token);
                 await ReadActiveAsync(token);
                 if (AfterChangeAsync is not null)
@@ -193,11 +202,22 @@ public sealed partial class GameProgramChangeViewModel : PageViewModel
     private async Task ReadActiveAsync(CancellationToken cancellationToken)
     {
         ActiveModIds = [];
+        NotInEffect = new Dictionary<string, IReadOnlyList<string>>();
         if ((await ProfileInstall.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var install, out _))
         {
             if ((await Task.Run(() => _status.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var active, out var error))
             {
                 ActiveModIds = active;
+            }
+            else
+            {
+                ReportError(error);
+            }
+
+            // Read apart, so a file that can't be hashed still leaves the switches as the record says.
+            if ((await Task.Run(() => _notInEffect.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var notInEffect, out error))
+            {
+                NotInEffect = notInEffect;
             }
             else
             {

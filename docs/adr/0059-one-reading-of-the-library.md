@@ -1,6 +1,6 @@
 # ADR-0059: One reading of the Library for each refresh
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-08, merging #292)
 - **Date:** 2026-12-08
 
 ## Context

@@ -22,8 +22,8 @@ h1 { position: absolute; left: 70px; top: 56px; margin: 0; font: 600 76px/1 Cinz
   background: linear-gradient(#f0d9a0, #c9a96e 40%, #6b5a3a); box-shadow: 0 4px 10px #000a; }
 .knob { position: absolute; top: 228px; width: 24px; height: 24px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #f0d9a0, #c9a96e 50%, #6b5a3a); }
-.stops { position: absolute; left: 70px; top: 240px; display: grid; grid-template-columns: repeat(5, 340px);
-  column-gap: 22px; }
+.stops { position: absolute; left: 70px; top: 240px; display: grid; grid-template-columns: repeat(4, 415px);
+  column-gap: 40px; }
 .pic { position: relative; width: 190px; height: 190px; margin-bottom: 14px; }
 .ver { font: 600 46px/1 Cinzel, serif; }
 .goal .ver { color: #c9a96e; }
@@ -49,39 +49,48 @@ li::before { content: "\25C6"; color: #c9a96e; font-size: 14px; margin-right: 10
 
 <div class="stops">
   <div class="now"><div class="pic">
-      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-lantern@128@2x.png)"></i>
-      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-lantern@128@2x.png)"></i>
-      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
-    <span class="ver">0.6</span> <span class="chip">Out now</span>
-    <div class="title">Help when something goes wrong</div>
-    <ul><li>Find the problem mod</li><li>What changed since it worked</li><li>Keep one of each copy</li></ul></div>
-  <div class="building"><div class="pic">
-      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-wheel@128@2x.png)"></i>
-      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-wheel@128@2x.png)"></i>
-      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
-    <span class="ver">0.7</span> <span class="chip">Being built</span>
-    <div class="title">Mods that run inside the game</div>
-    <ul><li>DAO Lib and the like, with Undo</li><li>Which add-in wins</li><li>Options inside a mod</li></ul></div>
-  <div class="next"><div class="pic">
       <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-signpost@128@2x.png)"></i>
       <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-signpost@128@2x.png)"></i>
       <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
-    <span class="ver">0.8</span> <span class="chip">Next</span>
+    <span class="ver">0.8</span> <span class="chip">Out now</span>
     <div class="title">Easier to follow, nicer to look at</div>
-    <ul><li>One line: are you ready?</li><li>A page and pictures per mod</li><li>A friendly first-game guide</li></ul></div>
-  <div class="planned"><div class="pic">
+    <ul>
+      <li>One line: are you ready?</li>
+      <li>A page and pictures per mod</li>
+      <li>A friendly first-game guide</li>
+    </ul></div>
+  <div class="building"><div class="pic">
+      <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-hammer@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-hammer@128@2x.png)"></i>
+      <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
+    <span class="ver">0.9</span> <span class="chip">Being built</span>
+    <div class="title">A window that feels like part of the game</div>
+    <ul>
+      <li>Every page drawn in gilt and iron</li>
+      <li>Small moments that move</li>
+      <li>Your saves back from a backup</li>
+    </ul></div>
+  <div class="next"><div class="pic">
       <i class="mk cloth" style="--m:url(../../../art/blender/export/crest-banner-field-key@128@2x.png)"></i>
       <i class="mk gold" style="--m:url(../../../art/blender/export/crest-charge-key@128@2x.png)"></i>
       <i class="mk gold" style="--m:url(../../../art/blender/export/crest-banner-rim@128@2x.png)"></i></div>
-    <span class="ver">0.9</span> <span class="chip">Planned</span>
+    <span class="ver">0.10</span> <span class="chip">Next</span>
     <div class="title">Conflicts from the inside</div>
-    <ul><li>Which table lines two mods change</li><li>Keyboard and screen readers</li><li>Your Library carries over</li></ul></div>
+    <ul>
+      <li>Which table lines two mods change</li>
+      <li>Keyboard and screen readers</li>
+      <li>Your Library carries over</li>
+    </ul></div>
   <div class="goal"><div class="pic">
-      <i class="mk gold" style="--m:url(../../../art/blender/export/mark-shield-play-doors-flung-open@128@2x.png)"></i></div>
+      <i class="mk gold"
+        style="--m:url(../../../art/blender/export/mark-shield-play-doors-flung-open@128@2x.png)"></i></div>
     <span class="ver">1.0</span> <span class="chip">The goal</span>
     <div class="title">Ready for everyone</div>
-    <ul><li>Tried by players outside the project</li><li>On Steam, GOG and EA App copies</li>
-      <li>No known bug can lose your mods</li></ul></div>
+    <ul>
+      <li>Tried by players outside the project</li>
+      <li>On Steam, GOG and EA App copies</li>
+      <li>No known bug can lose your mods</li>
+    </ul></div>
 </div>
 
 <div class="later"><span class="title">After 1.0</span>Linux, through Proton · Mod Manager Download, if Nexus agrees ·

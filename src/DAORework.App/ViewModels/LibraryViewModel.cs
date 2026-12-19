@@ -4,6 +4,8 @@ using DAORework.App.Services;
 using DAORework.Application.Mods.Library;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Combining;
+using DAORework.Core.Mods.Conflicts;
 using DAORework.Core.Mods.Downloads;
 using DAORework.Core.Mods.Library;
 using Microsoft.Extensions.Logging;
@@ -23,7 +25,8 @@ public sealed partial class LibraryViewModel : PageViewModel
     private readonly CheckKnownDownload _checkKnownDownload;
     private readonly IPathPicker _picker;
     private HashSet<string> _active = new(StringComparer.Ordinal);
-    private IReadOnlyDictionary<string, string> _marks = new Dictionary<string, string>();
+    private IReadOnlyDictionary<string, ModOverlap> _marks = new Dictionary<string, ModOverlap>();
+    private IReadOnlyDictionary<string, IReadOnlyList<string>> _notInEffect = new Dictionary<string, IReadOnlyList<string>>();
 
     public LibraryViewModel(ListLibrary listLibrary, ImportMod importMod, CheckKnownDownload checkKnownDownload, IPathPicker picker, ILogger<LibraryViewModel> logger)
         : base(logger)
@@ -32,9 +35,16 @@ public sealed partial class LibraryViewModel : PageViewModel
         _importMod = importMod;
         _checkKnownDownload = checkKnownDownload;
         _picker = picker;
+        About = new AboutModViewModel(Mods);
     }
 
     public RowList<LibraryModRow> Mods { get; } = [];
+
+    /// <summary>Gets <i>About this mod</i>, the page a row's name opens on the Mods tab (P2.10-05).</summary>
+    public AboutModViewModel About { get; }
+
+    /// <summary>Gets the small picture on each mod's row (ADR-0050 §2).</summary>
+    public RowPicturesViewModel RowPictures { get; } = new();
 
     /// <summary>Gets how many mods the library holds more than once (ADR-0039).</summary>
     [ObservableProperty]
@@ -50,25 +60,32 @@ public sealed partial class LibraryViewModel : PageViewModel
     /// <summary>Gets or sets how a row finds the bigger mod it is inside (ADR-0041).</summary>
     public Func<IReadOnlyList<LibraryEntry>, IReadOnlyDictionary<string, ModInside>>? FindInside { get; set; }
 
+    /// <summary>Gets or sets how what each mod adds to character creation is counted, set by the Mods tab (P2.10-03).</summary>
+    public Func<IReadOnlyList<LibraryMod>, CancellationToken, Task<ChargenMorphTally>>? CountChargenMorph { get; set; }
+
     public Task LoadAsync(CancellationToken cancellationToken = default) => GuardAsync(RefreshAsync, cancellationToken);
 
-    /// <summary>Marks the mods active in the selected profile's documents folder, now and after every refresh.</summary>
-    public void ShowActive(IEnumerable<string> modIds)
+    /// <summary>
+    /// Marks the mods active in the selected profile's folders, now and after every refresh, and those that run in the
+    /// game whose program files are no longer as placed (<paramref name="notInEffect"/>, ADR-0033 §4).
+    /// </summary>
+    public void ShowActive(IEnumerable<string> modIds, IReadOnlyDictionary<string, IReadOnlyList<string>>? notInEffect = null)
     {
         _active = new HashSet<string>(modIds, StringComparer.Ordinal);
+        _notInEffect = notInEffect ?? new Dictionary<string, IReadOnlyList<string>>();
         foreach (var row in Mods)
         {
-            row.IsActive = _active.Contains(row.Id);
+            Mark(row);
         }
     }
 
     /// <summary>Shows what each mod's row says about its shared files, now and after every refresh (P2.6-33).</summary>
-    public void ShowConflicts(IReadOnlyDictionary<string, string> marks)
+    public void ShowConflicts(IReadOnlyDictionary<string, ModOverlap> marks)
     {
         _marks = marks;
         foreach (var row in Mods)
         {
-            row.ConflictMark = marks.GetValueOrDefault(row.Id);
+            MarkOverlap(row);
         }
     }
 
@@ -187,6 +204,7 @@ public sealed partial class LibraryViewModel : PageViewModel
         var copies = ModCopies.Find(shown, _active);
         var findInside = FindInside;
         var inside = findInside is null ? new Dictionary<string, ModInside>() : await Task.Run(() => findInside(shown), cancellationToken);
+        var chargen = await CountChargenAsync(shown, cancellationToken);
         var sets = copies.Values.GroupBy(c => c.Group, StringComparer.OrdinalIgnoreCase).ToList();
         CopySets = sets.Count;
         CopiesToClear = sets.Count(s => s.Any(c => c.HoldsAll));
@@ -197,15 +215,31 @@ public sealed partial class LibraryViewModel : PageViewModel
             var copy = copies.GetValueOrDefault(entry.Mod.Id);
             var read = LibraryModRow.From(entry, _checkKnownDownload.Execute(entry), copy, copy is null ? inside.GetValueOrDefault(entry.Mod.Id) : null);
             var row = onScreen.TryGetValue(read.Id, out var same) && same.ShowsTheSameAs(read) ? same : read;
-            row.IsActive = _active.Contains(row.Id);
-            row.ConflictMark = _marks.GetValueOrDefault(row.Id);
+            Mark(row);
+            MarkOverlap(row);
+            row.Adds = chargen.AddsOf(row.Id)?.Adds();
             row.IsSelected = false;
-            row.IsExpanded = false;
             rows.Add(row);
         }
 
         // Building a row on screen is the slowest thing the window does, so one that says the same stays (P2.6-49). The
         // list is still replaced, since the counts on the cards hear of a change from it, and that alone rebuilds nothing.
         Mods.ReplaceAll(rows);
+        RowPictures.FillCommand.Execute(rows);
+    }
+
+    private Task<ChargenMorphTally> CountChargenAsync(IReadOnlyList<LibraryEntry> shown, CancellationToken cancellationToken) =>
+        CountChargenMorph is null ? Task.FromResult(ChargenMorphTally.Empty) : CountChargenMorph([.. shown.Select(e => e.Mod)], cancellationToken);
+
+    private void MarkOverlap(LibraryModRow row)
+    {
+        var overlap = _marks.GetValueOrDefault(row.Id);
+        (row.ConflictMark, row.CouldBreakQuests) = (overlap?.Mark, overlap?.CouldBreakQuests == true);
+    }
+
+    private void Mark(LibraryModRow row)
+    {
+        row.IsActive = _active.Contains(row.Id);
+        row.NotInEffect = row.IsActive && _notInEffect.TryGetValue(row.Id, out var files) ? LibraryModRow.NotInEffectNote(files) : null;
     }
 }

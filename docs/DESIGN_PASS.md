@@ -77,3 +77,7 @@ showed the screens disagreeing with each other more than any one screen looking 
 7. Conflict marks on rows.
 8. Drag in *Arrange*.
 9. The cozy guide, last, since it describes the rest.
+
+## The whole window (2026-12-02)
+The list above is built, or planned in the roadmap. What comes next is the window as a whole, drawn from our own art:
+[MOCK-PASSES.md](MOCK-PASSES.md) plans it, pass by pass, and ends in an ADR amending ADR-0026.

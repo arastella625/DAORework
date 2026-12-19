@@ -1,0 +1,15 @@
+{
+  "about": "Pass 28: how a crest's field is divided, as vector shapes. Each path is the part of the field that takes the second colour, in a unit square (0 to 1 across, 0 to 1 down) laid over the shape's square render; the shape's field mask clips it. plain has no second part.",
+  "divisions": {
+    "plain": "",
+    "per-pale": "M0.5 0H1V1H0.5Z",
+    "per-fess": "M0 0.5H1V1H0Z",
+    "per-bend": "M0 0L1 1H0Z",
+    "per-bend-sinister": "M1 0V1H0Z",
+    "quarterly": "M0.5 0H1V0.5H0.5ZM0 0.5H0.5V1H0Z",
+    "per-chevron": "M0 1L0.5 0.42L1 1Z",
+    "per-saltire": "M0 0L0.5 0.5L0 1ZM1 0L0.5 0.5L1 1Z",
+    "chief": "M0 0H1V0.3H0Z",
+    "pale": "M0.36 0H0.64V1H0.36Z"
+  }
+}

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.AddIns;
@@ -39,6 +40,9 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets a value indicating whether it runs inside the game, so it is turned on by itself (ADR-0033 §3).</summary>
     public bool RunsInGame { get; private init; }
 
+    /// <summary>Gets what kind of mod it is, as its <i>Details</i> says it (P2.10-05).</summary>
+    public ModKind ModKind { get; private init; }
+
     public string Details { get; }
 
     public IReadOnlyList<string> Notes { get; }
@@ -63,6 +67,15 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets where it stands among the library's copies of this mod, or null when it is the only one (P2.6-18).</summary>
     public ModCopy? Copy { get; private init; }
 
+    /// <summary>Gets what the mod says about itself, from its <c>Manifest.xml</c> or readme, as plain text (ADR-0049 §3).</summary>
+    public string? Description { get; private init; }
+
+    /// <summary>Gets who made it, as its <c>Manifest.xml</c> says, or null.</summary>
+    public string? Author { get; private init; }
+
+    /// <summary>Gets the pictures it came with, relative to its Library folder, the lead one first (ADR-0049 §1).</summary>
+    public IReadOnlyList<string> Pictures { get; private init; } = [];
+
     [ObservableProperty]
     public partial bool IsActive { get; set; }
 
@@ -75,34 +88,59 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     public partial string? ConflictMark { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether a file it shares is of the kind a quest can depend on (P2.6-54), which its row says.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMark))]
+    public partial bool CouldBreakQuests { get; set; }
+
+    /// <summary>
+    /// Gets or sets what a mod that runs in the game says when it is on but a program file it placed is gone or changed
+    /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMark))]
+    public partial string? NotInEffect { get; set; }
+
+    /// <summary>Gets a value indicating whether its row has a line of marks, under the name.</summary>
+    public bool HasMark => CouldBreakQuests || NotInEffect is not null;
+
     /// <summary>Gets or sets its Priority and the files it shares with other add-ins, or null when it isn't an enabled add-in (P2.5-23).</summary>
     [ObservableProperty]
     public partial AddInMark? PriorityMark { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether its row is expanded to show its details (ADR-0038).</summary>
+    /// <summary>Gets or sets what it adds to character creation, such as <i>Adds 12 hairstyles</i>, or null (P2.10-03).</summary>
     [ObservableProperty]
-    public partial bool IsExpanded { get; set; }
+    [NotifyPropertyChangedFor(nameof(Glance))]
+    public partial string? Adds { get; set; }
 
-    /// <summary>Gets what a one-line row says beside the name: its kind, and anything worth a glance (ADR-0038).</summary>
-    public string Glance
-    {
-        get
-        {
-            var kind = Details.Split(" · ")[0].StartsWith("add-in", StringComparison.Ordinal) ? "add-in" : Details.Split(" · ")[0];
-            return string.Join(" · ", new[] { kind, IsInGame ? "in your game" : null, Copy is null ? null : $"{Copy.Count} copies" }.OfType<string>());
-        }
-    }
+    /// <summary>Gets what its row says under the name: what it adds, and whether it is in the game already (ADR-0050 §2). Its kind and copies are on its page.</summary>
+    public string Glance => string.Join(" · ", new[] { Adds, IsInGame ? "Already in your game" : null }.OfType<string>());
+
+    /// <summary>Gets or sets the small copy of its lead picture, or null while it has none to show.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPicture))]
+    public partial Bitmap? Picture { get; set; }
+
+    public bool HasPicture => Picture is not null;
 
     /// <summary>Gets or sets a value indicating whether it is ticked for <i>Activate selected</i> or <i>Deactivate selected</i> (P2.5-14).</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>The note for <see cref="NotInEffect"/>: the files by their place in the game folder, and how to put them back.</summary>
+    public static string NotInEffectNote(IReadOnlyList<string> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var them = files.Count == 1 ? "it" : "them";
+        return $"Gone or changed since DAORework placed {them}, so the game may not load this mod: {string.Join(", ", files)}. Turn it off and on again to put {them} back.";
+    }
 
     /// <summary>Whether this row says all that <paramref name="other"/> does, so the row on screen can stay (P2.6-49).</summary>
     public bool ShowsTheSameAs(LibraryModRow other)
     {
         ArgumentNullException.ThrowIfNull(other);
         return Id == other.Id && Title == other.Title && Details == other.Details && Warning == other.Warning
-            && PageLink == other.PageLink && AddedAt == other.AddedAt && Copy == other.Copy && Inside == other.Inside && Notes.SequenceEqual(other.Notes);
+            && PageLink == other.PageLink && AddedAt == other.AddedAt && Copy == other.Copy && Inside == other.Inside && Notes.SequenceEqual(other.Notes) && SaysTheSameWordsAs(other);
     }
 
     /// <param name="entry">The library mod.</param>
@@ -153,13 +191,20 @@ public sealed partial class LibraryModRow : ObservableObject
             AddInUid = entry.Mod.AddInUid,
             HasOptions = choices.Count > 0,
             RunsInGame = entry.Mod.Kind == ModKind.GameProgram,
+            ModKind = entry.Mod.Kind,
             AddedAt = entry.ImportedAtUtc,
             PageLink = check.IsSuccess ? check.Value.Item?.Source : null,
             Copy = copy,
             Inside = inside,
             OnlyLooks = ChangesOnlyLooks(entry.Mod),
+            Description = entry.Description,
+            Author = entry.Author,
+            Pictures = entry.Pictures ?? [],
         };
     }
+
+    private bool SaysTheSameWordsAs(LibraryModRow other) =>
+        Description == other.Description && Author == other.Author && Pictures.SequenceEqual(other.Pictures);
 
     private static bool ChangesOnlyLooks(LibraryMod mod) =>
         mod.Files.All(f => NonModFiles.Is(f.RelativePath) || GameDataFiles.Looks.Contains(Path.GetExtension(f.RelativePath)));

@@ -15,7 +15,8 @@ public sealed class ModsTabViewModel
         ModsPageViewModel folders,
         ModListsViewModel lists,
         DeployedModsViewModel deployed,
-        LibraryActionsViewModel actions)
+        LibraryActionsViewModel actions,
+        ModsLayoutViewModel layout)
     {
         ArgumentNullException.ThrowIfNull(lists);
         ArgumentNullException.ThrowIfNull(deployed);
@@ -23,7 +24,9 @@ public sealed class ModsTabViewModel
         var (library, handInstalled) = (lists.Library, lists.HandInstalled);
         _refreshes = lists.Refreshes;
         Folders = folders;
+        Layout = layout;
         ModPage = actions.ModPage;
+        library.About.Pictures.Thumbnails = library.RowPictures.Thumbnails = ModPage.Thumbnails;
         LookFirst = actions.LookFirst;
         KeepCopy = actions.KeepCopy;
         library.FindInside = KeepCopy.FindInside;
@@ -33,6 +36,8 @@ public sealed class ModsTabViewModel
         Programs = actions.Programs;
         LastGame = actions.Troubleshooting.LastGame;
         AddIns = actions.Troubleshooting.AddIns;
+        ChargenAdds = actions.Troubleshooting.ChargenAdds;
+        ChargenAdds.Attach(library, deployed.Activation, deployed.LoadOrder);
         HandInstalled = handInstalled;
         Library = library;
         Activation = deployed.Activation;
@@ -40,6 +45,8 @@ public sealed class ModsTabViewModel
         LoadOrder = deployed.LoadOrder;
         Handover = deployed.Handover;
         Handover.AfterCopyAsync = library.LoadAsync;
+        ModPage.Pictures.AfterChangeAsync = library.LoadAsync;
+        library.About.OpenedOrClosed += (_, _) => ModPage.Pictures.Forget();
         NewDownloads = deployed.NewDownloads;
         NewDownloads.AddAsync = library.AddPathsAsync;
         library.LookFirstAsync = (paths, token) => LookFirst.HoldBackAsync(paths, FoundInGame(), token);
@@ -55,7 +62,7 @@ public sealed class ModsTabViewModel
                 library.ShowConflicts(LoadOrder.ConflictMarks);
             }
         };
-        Working = WorkingOn();
+        Working = ModsTabWork.Line(this);
         Filter = new ModListFilter(library.Mods, handInstalled.Candidates);
         AddIns.PropertyChanged += (_, e) =>
         {
@@ -65,6 +72,7 @@ public sealed class ModsTabViewModel
             }
         };
         Selection = new LibrarySelectionViewModel(library.Mods, Filter.VisibleMods, Activation);
+        Cards = new ModCardRows(Filter.VisibleMods, Layout);
         Setup = new SetupSummary(this);
         NextMove = new NextMoveCard(this);
 
@@ -85,8 +93,14 @@ public sealed class ModsTabViewModel
         Changes.NameOf = NameOf;
     }
 
-    /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7).</summary>
+    /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7), and the small copies of a mod's pictures (ADR-0049).</summary>
     public ModPageViewModel ModPage { get; }
+
+    /// <summary>Gets <i>List | Cards</i> (ADR-0050 §5).</summary>
+    public ModsLayoutViewModel Layout { get; }
+
+    /// <summary>Gets the cards, a row at a time.</summary>
+    public ModCardRows Cards { get; }
 
     /// <summary>Gets what the window is working on, for its footer (P2.6-45).</summary>
     public WorkingLine Working { get; }
@@ -108,6 +122,9 @@ public sealed class ModsTabViewModel
 
     /// <summary>Gets each add-in's Priority and the files it shares with other add-ins (P2.5-23).</summary>
     public AddInPriorityViewModel AddIns { get; }
+
+    /// <summary>Gets what each mod adds to character creation (P2.10-03).</summary>
+    public ChargenMorphAddsViewModel ChargenAdds { get; }
 
     /// <summary>Gets <i>Find the problem mod</i> (ADR-0042).</summary>
     public ProblemSearchViewModel ProblemSearch { get; }
@@ -160,6 +177,7 @@ public sealed class ModsTabViewModel
         RemoveMod.Load(profileName);
         LookFirst.CancelCommand.Execute(null);
         HandInstalled.Load(profileName);
+        ChargenAdds.Load(profileName);
         await Activation.LoadAsync(profileName, cancellationToken); // First, so a listed mod's state is known as it is read.
         await Programs.LoadAsync(profileName, cancellationToken);
         await Library.LoadAsync(cancellationToken);
@@ -231,33 +249,13 @@ public sealed class ModsTabViewModel
         };
     }
 
-    private void ShowActive() => Library.ShowActive([.. Activation.ActiveModIds, .. Programs.ActiveModIds]);
+    private void ShowActive() => Library.ShowActive([.. Activation.ActiveModIds, .. Programs.ActiveModIds], Programs.NotInEffect);
 
     private Task TurnOnAsync(IReadOnlyList<string> modIds, IReadOnlyList<AddInsListChange> restoredAddIns, CancellationToken cancellationToken)
     {
         Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which a chip may be hiding.
         var rows = modIds.Select(id => Library.Mods.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))).OfType<LibraryModRow>().ToList();
         return Activation.PlanChangeAsync(ModChangeKind.Activate, rows, restoredAddIns, cancellationToken);
-    }
-
-    private WorkingLine WorkingOn()
-    {
-        var line = new WorkingLine(Activation.Change);
-        line.Watch(Library, "Reading your mods");
-        line.Watch(HandInstalled, "Looking at what's in your game");
-        line.Watch(LoadOrder, "Working out which mods win");
-        line.Watch(AddIns, "Comparing your add-ins");
-        line.Watch(Activation, "Working out the preview");
-        line.Watch(Programs, "Checking the mod and working out the preview");
-        line.Watch(HandInstalled.Adoption, "Copying to your Library and working out the preview");
-        line.Watch(LookFirst, "Looking at what you added");
-        line.Watch(Handover, "Working on your mods from Vortex");
-        line.Watch(KeepCopy, "Working out what to keep");
-        line.Watch(KeepEach, "Working out what to keep");
-        line.Watch(RemoveMod, "Working out what removing it does");
-        line.Watch(ProblemSearch, "Working out the next round");
-        line.Watch(LastGame, "Working out what changed");
-        return line;
     }
 
     private List<AdoptionCandidate> FoundInGame() => [.. HandInstalled.Candidates.Select(c => c.Candidate).OfType<AdoptionCandidate>()];

@@ -13,7 +13,7 @@ namespace DAORework.App.Tests;
 
 /// <summary>
 /// What a real library showed (P2.6-61 to 63): the window called everything fine while it was still reading the mods, a second
-/// copy could open, and <i>Find the problem mod</i> sat behind a card that can say <i>None needed</i>.
+/// copy could open, and <i>Find the problem mod</i> sat behind a card that can say <i>None</i>.
 /// </summary>
 public sealed class SharedCheckScreenTests : IDisposable
 {
@@ -59,7 +59,7 @@ public sealed class SharedCheckScreenTests : IDisposable
 
         Assert.Equal("Checking your mods", tab.Setup.Title);
         Assert.Equal("Checking", Part(tab, "Override mods").Status);
-        Assert.Equal("Not known yet", Part(tab, "Combined files").Count);
+        Assert.Equal("Not known yet", Part(tab, "Where mods overlap").Count);
         Assert.All(tab.Setup.Parts.Skip(1), p => Assert.False(p.IsReady || p.NeedsALook));
         Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
@@ -69,7 +69,7 @@ public sealed class SharedCheckScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Everything is in place", tab.Setup.Title);
-        Assert.Equal("None needed", Part(tab, "Combined files").Count);
+        Assert.Equal("None", Part(tab, "Where mods overlap").Count);
         Assert.True(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.False(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
     }
@@ -87,8 +87,8 @@ public sealed class SharedCheckScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Almost there", tab.Setup.Title);
-        Assert.Equal("Couldn't check", Part(tab, "Combined files").Status);
-        Assert.True(Part(tab, "Combined files").NeedsALook);
+        Assert.Equal("Couldn't check", Part(tab, "Where mods overlap").Status);
+        Assert.True(Part(tab, "Where mods overlap").NeedsALook);
         Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckError").IsVisible);
 
@@ -139,16 +139,18 @@ public sealed class SharedCheckScreenTests : IDisposable
         var (window, viewModel) = await OpenWithNothingInTheGameAsync();
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "FindProblemButton" && b.IsEffectivelyVisible);
+        Assert.DoesNotContain(viewModel.Home.WorthALook.Steps, s => s.Kind == NextStepKind.FindProblemMod);
 
         await _scenario.ImportHairPackAsync(viewModel);
         await _scenario.ActivateHairPackAsync(viewModel);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
-        var button = Named<Button>(window, "FindProblemButton");
-        Assert.True(button.IsEffectivelyVisible);
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "StepButton" && b.DataContext is NextStep { Kind: NextStepKind.FindProblemMod });
+        Assert.True(button.IsEffectivelyVisible); // A step in Worth a look (ADR-0050 §1).
+        ModsTabScenario.Show<NextStepsPanel>(window);
+        Screenshots.Save(window, "home-worth-a-look");
 
-        await viewModel.Home.OpenCommand.ExecuteAsync((HomeTarget)button.CommandParameter!);
+        await viewModel.Home.WorthALook.TakeCommand.ExecuteAsync((NextStep)button.CommandParameter!);
 
         Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
         Assert.True(viewModel.ModsTab.Filter.ShowsCombined);

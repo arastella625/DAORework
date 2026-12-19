@@ -95,7 +95,8 @@ The passes answered these by trying them:
 - `.blend` files can't be diffed in review. `ART-PASSES.md` says what each change did, and the PR shows before and
   after sheets.
 - `THIRD-PARTY-NOTICES.md` doesn't change, because the art is our own.
-- The marks land with P2.10-02, the headline card. The clasps and band follow this ADR when a roadmap task takes them.
+- The marks land with P2.10-02, the headline card. *(2026-12-14: 0.8.0 shipped P2.10-02 without them; they land with
+  P2.10-08, in Phase 2.11 for 0.9.0.)* The clasps and band follow this ADR when a roadmap task takes them.
   The Mods rows' small status marks and ADR-0050 §3's crest for a mod with no picture can use the same way later.
 
 ## Alternatives considered

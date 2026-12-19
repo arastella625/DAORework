@@ -61,6 +61,7 @@ public static class ModActivationPlanner
             InstallOverrideProblem = input.InstallOverrideProblem,
             SameUnmanagedCopies = ShadowsThatMatter.Same(conflicts.UnmanagedShadows, input.Current.ActiveModIds, input.DiskHashes),
             Choices = input.Choices,
+            LeftAsChanged = state.LeftAsChanged,
         });
     }
 
@@ -144,7 +145,15 @@ public static class ModActivationPlanner
         }
         else if (!SameHash(onDisk, recorded.Sha256))
         {
-            state.Block(PlanBlockerKind.ChangedSinceDeployed, file.TargetPath, $"{file.TargetPath} was changed after DAORework placed it; it would be replaced.");
+            if (SameHash(recorded.Sha256, file.Source.Sha256) && _paths.Equals(recorded.ModId, file.ModId))
+            {
+                // Its mod stays on with nothing new to put there, so the player's change stays (ADR-0012, amended; ADR-0062).
+                state.LeftAsChanged.Add(file.TargetPath);
+            }
+            else
+            {
+                state.Block(PlanBlockerKind.ChangedSinceDeployed, file.TargetPath, $"{file.TargetPath} was changed after DAORework placed it; it would be replaced.");
+            }
         }
         else
         {
@@ -210,6 +219,8 @@ public static class ModActivationPlanner
         public List<PlanBlocker> Blockers { get; } = [];
 
         public List<string> Missing { get; } = [];
+
+        public List<string> LeftAsChanged { get; } = [];
 
         public int Unchanged { get; set; }
 
