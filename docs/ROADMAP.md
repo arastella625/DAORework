@@ -944,7 +944,11 @@ anything is built.
   patch locked on Steam's copy, and DXVK set up on one sheet. So is *When something goes wrong* (2026-12-18): *Find the
   problem mod*, started from a sheet and showing every mod it tests as its picture, and what's new since your game last
   worked, both moved from Mods. So is Saves (2026-12-18): how many saves aren't backed up, *Back up now*, and the
-  backups with how many saves each holds, or the blank ledger before the first. Putting saves back is P2.11-17.*
+  backups with how many saves each holds, or the blank ledger before the first. Putting saves back is P2.11-17. So is
+  Settings (2026-12-18): five parts down the side, one at a time; each look a tile by its own backdrop, a profile's own
+  look chosen there, and your own look kept as it changes; *Motion* and the guide; Troubleshooting with what's wrong
+  first, *Find the problem mod* pointing to Fixes, and the details to copy when asking for help. Its *Header* card
+  waits for P2.11-15.*
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.

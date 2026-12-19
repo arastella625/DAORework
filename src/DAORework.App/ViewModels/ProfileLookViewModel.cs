@@ -10,8 +10,8 @@ using Microsoft.Extensions.Logging;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The look a launch profile shows while it is selected (ADR-0017): the app-wide one, a built-in theme, or one of the
-/// user's looks. Picking one saves it and shows it at once.
+/// The look a launch profile shows while it is selected (ADR-0017), under Settings › <i>Look</i> (ADR-0066 §6): the
+/// same as the rest, one of the four, or one of the player's own. Picking one saves it and shows it at once.
 /// </summary>
 public sealed partial class ProfileLookViewModel : PageViewModel
 {
@@ -37,9 +37,13 @@ public sealed partial class ProfileLookViewModel : PageViewModel
     public partial string? ProfileName { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOwnLook))]
     public partial LookChoice? SelectedChoice { get; set; }
 
     public bool HasProfile => ProfileName is not null;
+
+    /// <summary>Gets a value indicating whether the profile has a look of its own, which the look tiles then change.</summary>
+    public bool HasOwnLook => SelectedChoice?.Id is not null;
 
     public Task LoadAsync(string? profileName, CancellationToken cancellationToken = default)
     {
@@ -62,7 +66,7 @@ public sealed partial class ProfileLookViewModel : PageViewModel
 
                 _loading = true;
                 Choices.Clear();
-                Choices.Add(new LookChoice(null, "The app-wide look", $"Now {NameOf(preferences.Look, looks)}, set in Settings"));
+                Choices.Add(new LookChoice(null, "Same as the rest", $"Now {NameOf(preferences.Look, looks)}"));
                 foreach (var theme in AppThemes.All)
                 {
                     Choices.Add(new LookChoice(theme.Id, theme.Name, "Theme"));
@@ -108,7 +112,7 @@ public sealed partial class ProfileLookViewModel : PageViewModel
                 SelectedChoice = choice; // Already so when the user picked it; a choice made another way shows too.
                 _loading = false;
                 await _presenter.ShowForProfileAsync(ProfileName, token);
-                ReportSuccess(choice.Id is null ? $"{ProfileName} uses the app-wide look." : $"{ProfileName} shows {choice.Name} while it is selected.");
+                ReportSuccess(choice.Id is null ? $"{ProfileName} looks the same as the rest." : $"{choice.Name} is {ProfileName}'s own look now.");
             },
             cancellationToken);
 

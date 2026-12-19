@@ -14,6 +14,7 @@ public sealed class KitDrawingsInViewsTests
     {
         ["icon-ok@16"] = "Ok",
         ["icon-info@16"] = "Info",
+        ["icon-folder@20"] = "Muted",
         ["icon-warning@16"] = "Warning",
         ["icon-error@16"] = "Error",
         ["icon-lock@16"] = "Muted",

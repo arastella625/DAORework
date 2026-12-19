@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
@@ -68,12 +67,10 @@ public sealed class SixTabsScreenTests : IDisposable
 
         await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.GameFolders);
         Assert.Equal(MainWindowViewModel.SettingsPage, viewModel.SelectedPage);
-        Assert.True(viewModel.GameFoldersOpen);
+        Assert.Equal(SettingsPart.GameFolders, viewModel.Settings.Part);
 
         await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.Diagnostics);
-        Assert.True(viewModel.TroubleshootingOpen);
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs(); // The opened section scrolls itself into view.
+        Assert.Equal(SettingsPart.Troubleshooting, viewModel.Settings.Part);
         window.UpdateLayout();
         Screenshots.Save(window, "34-settings-sections");
     }

@@ -129,9 +129,8 @@ internal sealed class ModsTabScenario(AppTestHost host)
         filter.Arranging = typeof(TPanel) == typeof(LoadOrderPanel);
         filter.Kind = typeof(TPanel) == typeof(CombinedFilesPanel) ? ModKindFilter.CombinedFiles : ModKindFilter.All;
 
-        // Settings keeps the game folders and Troubleshooting closed until opened (P2.5-27).
-        viewModel.GameFoldersOpen |= typeof(TPanel) == typeof(ProfilePage);
-        viewModel.TroubleshootingOpen |= typeof(TPanel) == typeof(DiagnosticsPage) || typeof(TPanel) == typeof(ModsPage);
+        // Settings shows one part at a time (ADR-0066 §6), and the mod folders' figures only once opened.
+        ShowSettingsPart<TPanel>(window, viewModel.Settings);
 
         // Select the panel's tab, then scroll to the panel.
         window.UpdateLayout();
@@ -150,5 +149,24 @@ internal sealed class ModsTabScenario(AppTestHost host)
         var scroller = panel.FindAncestorOfType<ScrollViewer>() ?? throw new InvalidOperationException("The panel is not in a ScrollViewer.");
         scroller.Offset = new Avalonia.Vector(0, panel.Bounds.Top);
         window.UpdateLayout();
+    }
+
+    private static void ShowSettingsPart<TPanel>(MainWindow window, SettingsPageViewModel settings)
+        where TPanel : Control
+    {
+        var part = typeof(TPanel).Name switch
+        {
+            nameof(ProfilePage) => SettingsPart.GameFolders,
+            nameof(DiagnosticsPage) or nameof(ModsPage) or nameof(TroubleshootingPart) => SettingsPart.Troubleshooting,
+            nameof(NewDownloadsSettingsPanel) => SettingsPart.NewDownloads,
+            nameof(ThisWindowPart) => SettingsPart.ThisWindow,
+            nameof(LookPart) or nameof(OwnLookCard) or nameof(LookPicturePanel) => SettingsPart.Look,
+            _ => settings.Part,
+        };
+        settings.Part = part;
+        if (typeof(TPanel) == typeof(ModsPage))
+        {
+            window.GetLogicalDescendants().OfType<Expander>().Single(expander => expander.Name == "ModFolders").IsExpanded = true;
+        }
     }
 }

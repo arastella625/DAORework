@@ -27,8 +27,8 @@ public sealed class ProfileLookTests : IDisposable
     public async Task ALookMadeInSettings_IsOffered_AndChoosingItSavesAndShowsIt()
     {
         var (window, viewModel) = await OpenAsync();
-        await viewModel.Settings.Looks.NewLookCommand.ExecuteAsync(null);
-        var made = viewModel.Settings.Looks.Looks[0];
+        await viewModel.Settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        var made = viewModel.Settings.Looks.WornLook!; // Making one puts it on.
         var look = viewModel.Profile.Look;
         await Refreshed(look, made.Id);
 
@@ -92,7 +92,7 @@ public sealed class ProfileLookTests : IDisposable
         viewModel.Profiles.NewProfileName = Profile;
         await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
         await viewModel.SelectProfileAsync(Profile, TestContext.Current.CancellationToken);
-        ModsTabScenario.Show<ProfilePage>(window);
+        ModsTabScenario.Show<LookPart>(window);
         return (window, viewModel);
     }
 }

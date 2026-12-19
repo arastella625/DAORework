@@ -8,13 +8,15 @@ using Microsoft.Extensions.Logging;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// Edits a custom look's name, base theme and accent (ADR-0017). Saving shows the look at once, so the user sees the
-/// accent as the app will show it: the same hue, with its shades adjusted until the text is readable.
+/// A look of the player's own (ADR-0017, MOCK-PASSES M7): its name, the look it starts from and its colour. It saves as
+/// each one changes, with no <i>Save</i> button, one save after another so the last change is the one kept. A new
+/// start or colour shows at once: the same hue, its shades moved until words on it are easy to read. A red is refused.
 /// </summary>
 public sealed partial class LookDetailsViewModel : PageViewModel
 {
     private readonly UpdateLook _updateLook;
     private readonly LookPresenter _presenter;
+    private bool _loading;
 
     public LookDetailsViewModel(UpdateLook updateLook, LookPresenter presenter, ILogger<LookDetailsViewModel> logger)
         : base(logger)
@@ -24,13 +26,20 @@ public sealed partial class LookDetailsViewModel : PageViewModel
         BaseTheme = AppThemes.Default;
     }
 
-    /// <summary>Raised after a look is saved, so the list can show its new name.</summary>
+    /// <summary>Raised after a look is saved, so its tile can show its new name.</summary>
     public event EventHandler<Look>? Saved;
 
     public IReadOnlyList<AppTheme> Themes { get; } = AppThemes.All;
 
-    /// <summary>Gets accents to start from. None is a red: red is kept for danger (ADR-0016 rule 3).</summary>
-    public IReadOnlyList<string> SuggestedAccents { get; } = ["#8B5CF6", "#B9A3FF", "#4F8A6E", "#3BA3D9", "#A0703A", "#C9A227"];
+    /// <summary>Gets colours to start from, as the mock names them. None is a red: red is kept for danger (ADR-0016 rule 3).</summary>
+    public IReadOnlyList<AccentSwatch> Swatches { get; } =
+    [
+        new(string.Empty, "The look's own"), new("#8B5CF6", "Violet"), new("#B9A3FF", "Lavender"), new("#4F8A6E", "Green"),
+        new("#3BA3D9", "Blue"), new("#A0703A", "Bronze"), new("#C9A227", "Gold"),
+    ];
+
+    /// <summary>Gets the saves started so far, done when the last one has ended.</summary>
+    public Task Saving { get; private set; } = Task.CompletedTask;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLook))]
@@ -42,9 +51,7 @@ public sealed partial class LookDetailsViewModel : PageViewModel
     [ObservableProperty]
     public partial AppTheme BaseTheme { get; set; }
 
-    [ObservableProperty]
-    public partial bool UseThemeAccent { get; set; } = true;
-
+    /// <summary>Gets or sets the colour as <c>#RRGGBB</c>, or empty for the look's own.</summary>
     [ObservableProperty]
     public partial string Accent { get; set; } = string.Empty;
 
@@ -52,42 +59,60 @@ public sealed partial class LookDetailsViewModel : PageViewModel
 
     public void Edit(Look? look)
     {
+        _loading = true;
         Look = look;
         Name = look?.Name ?? string.Empty;
         BaseTheme = AppThemes.Find(look?.BaseTheme) ?? AppThemes.Default;
-        UseThemeAccent = look?.Accent is null;
         Accent = look?.Accent ?? string.Empty;
+        _loading = false;
         ReportSuccess(string.Empty);
     }
 
+    partial void OnNameChanged(string value) => SaveSoon(show: false);
+
+    partial void OnBaseThemeChanged(AppTheme value) => SaveSoon(show: true);
+
+    partial void OnAccentChanged(string value) => SaveSoon(show: true);
+
     [RelayCommand]
-    private void PickAccent(string accent)
+    private void PickAccent(string accent) => Accent = accent;
+
+    // After the save before it, reading the fields as they are then.
+    private void SaveSoon(bool show)
     {
-        UseThemeAccent = false;
-        Accent = accent;
+        if (!_loading && Look is not null)
+        {
+            Saving = SaveAfterAsync(Saving, show);
+        }
     }
 
-    [RelayCommand]
-    private Task SaveAsync(CancellationToken cancellationToken) =>
-        GuardAsync(
-            async token =>
-            {
-                if (Look is null)
-                {
-                    return;
-                }
+    private async Task SaveAfterAsync(Task before, bool show)
+    {
+        await before;
+        await GuardAsync(token => SaveAsync(show, token), CancellationToken.None);
+    }
 
-                var request = new UpdateLookRequest(Look.Id, Name, BaseTheme.Id, UseThemeAccent ? null : Accent);
-                if (!(await Task.Run(() => _updateLook.ExecuteAsync(request, token), token)).TryGetValue(out var saved, out var error))
-                {
-                    ReportError(error);
-                    return;
-                }
+    private async Task SaveAsync(bool show, CancellationToken token)
+    {
+        if (Look is null || Name.Trim().Length == 0)
+        {
+            return; // A name being typed again is kept once it has a letter.
+        }
 
-                Look = saved;
-                await _presenter.ShowAsync(saved.Id, token);
-                ReportSuccess($"Saved {saved.Name}.");
-                Saved?.Invoke(this, saved);
-            },
-            cancellationToken);
+        var request = new UpdateLookRequest(Look.Id, Name, BaseTheme.Id, Accent.Length == 0 ? null : Accent);
+        if (!(await Task.Run(() => _updateLook.ExecuteAsync(request, token), token)).TryGetValue(out var saved, out var error))
+        {
+            ReportError(error);
+            return;
+        }
+
+        Look = saved;
+        if (show)
+        {
+            await _presenter.ShowAsync(saved.Id, token);
+        }
+
+        ReportSuccess(string.Empty); // Saved as it changes, so there's nothing to say.
+        Saved?.Invoke(this, saved);
+    }
 }

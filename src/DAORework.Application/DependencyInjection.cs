@@ -100,6 +100,7 @@ public static class DependencyInjection
         services.AddSingleton<BuildModInventory>();
         services.AddSingleton<LaunchGame>();
         services.AddSingleton<ExportSupportBundle>();
+        services.AddSingleton<DescribeForHelp>();
         services.AddSingleton<BackupSaves>();
         services.AddSingleton<ListSaveBackups>();
         services.AddSingleton<CountSavesNotBackedUp>();

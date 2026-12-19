@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using DAORework.App.Controls;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
@@ -20,12 +19,6 @@ public sealed partial class MainWindow : Window
         Activated += (_, _) => RefreshHandover(); // Mid-handover, the player may have purged or deployed in Vortex meanwhile.
         FocusScrolling.ByKeyboardOnly(this);
         ShowPlaysMoment();
-
-        // A Settings section opened from Home scrolls into view, once its content has been laid out (P2.5-27).
-        foreach (var section in new[] { GameFolders, Troubleshooting })
-        {
-            section.Expanded += (_, _) => Dispatcher.UIThread.Post(() => section.BringIntoView(), DispatcherPriority.Background);
-        }
     }
 
     private void RefreshHandover()

@@ -9,8 +9,10 @@ using Microsoft.Extensions.Logging;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The custom looks on the Settings page (ADR-0017): make one from the current theme, pick one to edit and preview,
-/// make one the app-wide look, or delete one after a second click to confirm.
+/// Settings › <i>Look</i> (MOCK-PASSES M7, ADR-0017): the four looks and the player's own, each a tile. Pressing one
+/// changes the window at once and keeps it: for the profile alone while it has a look of its own, for every profile
+/// otherwise. <i>Make your own</i> starts from the look that's on. The look that's on follows the window, whoever
+/// changed it, so switching profiles shows theirs.
 /// </summary>
 public sealed partial class LookListViewModel : PageViewModel
 {
@@ -18,7 +20,6 @@ public sealed partial class LookListViewModel : PageViewModel
     private readonly CreateLook _createLook;
     private readonly DeleteLook _deleteLook;
     private readonly ThemePreference _themes;
-    private bool _replacing;
 
     public LookListViewModel(ListLooks listLooks, CreateLook createLook, DeleteLook deleteLook, ThemePreference themes, ILogger<LookListViewModel> logger)
         : base(logger)
@@ -27,37 +28,47 @@ public sealed partial class LookListViewModel : PageViewModel
         _createLook = createLook;
         _deleteLook = deleteLook;
         _themes = themes;
+        themes.Shown += (_, _) => Follow();
     }
 
-    /// <summary>Raised when the picked look changes, so the editor can show it (null when none is picked).</summary>
-    public event EventHandler<Look?>? Picked;
+    /// <summary>Raised when the look that's on becomes another of the player's own, or none of them (null).</summary>
+    public event EventHandler<Look?>? WornChanged;
 
-    /// <summary>Raised after a look is made, saved or deleted, so a page offering looks can read them again.</summary>
+    /// <summary>Raised after a look is made, saved or deleted, so what offers the looks can read them again.</summary>
     public event EventHandler? ListChanged;
 
-    public ObservableCollection<Look> Looks { get; } = [];
+    public ObservableCollection<LookTile> Tiles { get; } = [];
 
+    /// <summary>Gets the id of the look that's on: a theme's, or one of the player's own.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection))]
-    public partial Look? SelectedLook { get; set; }
+    [NotifyPropertyChangedFor(nameof(WornLook), nameof(WearsOwnLook))]
+    public partial string? WornId { get; private set; }
 
-    /// <summary>Gets or sets whether Delete was clicked once: the second click deletes.</summary>
+    /// <summary>Gets or sets whether <i>Delete it</i> was pressed once: the second press deletes.</summary>
     [ObservableProperty]
     public partial bool ConfirmingDelete { get; set; }
 
-    public bool HasSelection => SelectedLook is not null;
+    /// <summary>Gets or sets the selected profile's own look, which a tile changes while the profile has one.</summary>
+    public ProfileLookViewModel? ForProfile { get; set; }
+
+    /// <summary>Gets the player's own look that's on, or null while one of the four is.</summary>
+    public Look? WornLook => Tiles.FirstOrDefault(tile => tile.Id == WornId)?.Own;
+
+    public bool WearsOwnLook => WornLook is not null;
 
     public Task LoadAsync(CancellationToken cancellationToken = default) =>
         GuardAsync(
             async token =>
             {
                 var listing = (await Task.Run(() => _listLooks.ExecuteAsync(new ListLooksRequest(), token), token)).Value; // Listing never fails: bad looks are reported in it.
-                Looks.Clear();
-                foreach (var look in listing.Looks)
+                Tiles.Clear();
+                foreach (var tile in AppThemes.All.Select(LookTile.Of).Concat(listing.Looks.Select(LookTile.Of)))
                 {
-                    Looks.Add(look);
+                    Tiles.Add(tile);
                 }
 
+                WornId = null; // The tiles are new, so the editor is told which look is on even if its id is the same.
+                Follow();
                 if (listing.Unreadable.Count > 0)
                 {
                     ReportError(listing.Unreadable[0]);
@@ -65,74 +76,46 @@ public sealed partial class LookListViewModel : PageViewModel
             },
             cancellationToken);
 
-    /// <summary>Puts a saved look back in the list, so its card shows the new name.</summary>
+    /// <summary>Puts a saved look back in its tile, so the tile shows its new name.</summary>
     public void Replace(Look look)
     {
-        var index = Looks.ToList().FindIndex(existing => existing.Id == look.Id);
+        ArgumentNullException.ThrowIfNull(look);
+        var index = Tiles.ToList().FindIndex(tile => tile.Id == look.Id);
         if (index >= 0)
         {
-            // The list drops its selection while the card is swapped; the editor already has the look and it is shown.
-            _replacing = true;
-            Looks[index] = look;
-            SelectedLook = look;
-            _replacing = false;
-            ReportSuccess(string.Empty); // The editor says it was saved.
+            Tiles[index] = LookTile.Of(look);
+            OnPropertyChanged(nameof(WornLook));
             ListChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
-    partial void OnSelectedLookChanged(Look? value)
+    partial void OnWornIdChanged(string? value)
     {
-        if (_replacing)
-        {
-            return;
-        }
-
         ConfirmingDelete = false;
-        Picked?.Invoke(this, value);
-        if (value is not null)
-        {
-            _ = _themes.PreviewAsync(value.Id);
-        }
+        WornChanged?.Invoke(this, WornLook);
     }
 
     [RelayCommand]
-    private Task NewLookAsync(CancellationToken cancellationToken) =>
+    private Task PickAsync(LookTile tile, CancellationToken cancellationToken) =>
+        GuardAsync(token => WearAsync(tile, token), cancellationToken);
+
+    [RelayCommand]
+    private Task MakeYourOwnAsync(CancellationToken cancellationToken) =>
         GuardAsync(
             async token =>
             {
-                var name = $"My look {Looks.Count + 1}";
-                var request = new CreateLookRequest(name, _themes.Current.Id); // Read here, on the window's thread.
+                var from = WornLook?.BaseTheme ?? _themes.Current.Id; // Read here, on the window's thread.
+                var request = new CreateLookRequest(FreeName(), from);
                 if (!(await Task.Run(() => _createLook.ExecuteAsync(request, token), token)).TryGetValue(out var look, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
-                Looks.Add(look);
-                SelectedLook = look;
+                var tile = LookTile.Of(look);
+                Tiles.Add(tile);
                 ListChanged?.Invoke(this, EventArgs.Empty);
-                ReportSuccess($"Made {look.Name} from {_themes.Current.Name}. Change it below.");
-            },
-            cancellationToken);
-
-    [RelayCommand]
-    private Task UseEverywhereAsync(CancellationToken cancellationToken) =>
-        GuardAsync(
-            async token =>
-            {
-                if (SelectedLook is not { } look)
-                {
-                    return;
-                }
-
-                if (!(await _themes.ChooseLookAsync(look.Id, token)).TryGetValue(out _, out var error))
-                {
-                    ReportError(error);
-                    return;
-                }
-
-                ReportSuccess($"{look.Name} is now the app-wide look. Profiles with their own look keep it.");
+                await WearAsync(tile, token);
             },
             cancellationToken);
 
@@ -141,7 +124,7 @@ public sealed partial class LookListViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                if (SelectedLook is not { } look)
+                if (WornLook is not { } look)
                 {
                     return;
                 }
@@ -149,7 +132,7 @@ public sealed partial class LookListViewModel : PageViewModel
                 if (!ConfirmingDelete)
                 {
                     ConfirmingDelete = true;
-                    ReportStatus($"Click Delete again to delete {look.Name} and its picture. Profiles that used it go back to the default.");
+                    ReportStatus($"Press Delete it again to delete {look.Name} and its picture. Profiles that used it go back to the four.");
                     return;
                 }
 
@@ -159,11 +142,42 @@ public sealed partial class LookListViewModel : PageViewModel
                     return;
                 }
 
-                Looks.Remove(look);
-                SelectedLook = null;
+                Tiles.Remove(Tiles.Single(tile => tile.Id == look.Id));
                 ListChanged?.Invoke(this, EventArgs.Empty);
                 await _themes.ShowAppWideAsync(preferences.Look, token);
                 ReportSuccess($"Deleted {look.Name}.");
             },
             cancellationToken);
+
+    // For the profile alone while it has a look of its own (ADR-0017), for every profile otherwise.
+    private async Task WearAsync(LookTile tile, CancellationToken token)
+    {
+        if (ForProfile is { HasOwnLook: true } profile)
+        {
+            if (profile.Choices.All(choice => choice.Id != tile.Id))
+            {
+                await profile.RefreshAsync(token); // A look made a moment ago.
+            }
+
+            await profile.ChooseCommand.ExecuteAsync(profile.Choices.First(choice => choice.Id == tile.Id));
+            Follow();
+            return;
+        }
+
+        var kept = tile.Own is null ? await _themes.ChooseAsync(tile.Base, token) : await _themes.ChooseLookAsync(tile.Id, token);
+        if (!kept.TryGetValue(out _, out var error))
+        {
+            ReportError(error);
+        }
+
+        Follow();
+    }
+
+    private void Follow() => WornId = _themes.CurrentLookId ?? _themes.Current.Id;
+
+    private string FreeName()
+    {
+        var taken = Tiles.Select(tile => tile.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return Enumerable.Range(1, Tiles.Count + 1).Select(n => n == 1 ? "My look" : $"My look {n}").First(name => !taken.Contains(name));
+    }
 }

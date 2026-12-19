@@ -4,17 +4,36 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.NewDownloadsSettingsPanel"
              x:DataType="vm:NewDownloadsSettingsViewModel">
-  <controls:Card Margin="12,0">
-    <StackPanel Spacing="8">
+  <!-- Settings › New downloads (ADR-0034, M7): what it does today, in the kit's rows; the folder itself is behind its tip. -->
+  <controls:Card Name="NewDownloadsCard">
+    <StackPanel Spacing="14">
       <TextBlock Classes="SectionTitle" Text="New downloads" />
-      <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                 Text="Offers mods you download on the Mods tab. It looks for the game's own files, so a retexture of only .dds files isn't noticed: Add mods takes any mod." />
-      <TextBlock Name="DownloadsFolder" TextWrapping="Wrap" Text="{Binding FolderText}" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Name="DownloadsOn" Content="Turn on" Command="{Binding TurnOnCommand}" IsVisible="{Binding !Enabled}" />
-        <Button Name="DownloadsOff" Content="Turn off" Command="{Binding TurnOffCommand}" IsVisible="{Binding Enabled}" />
-        <Button Name="DownloadsFolderButton" Content="Choose folder" Command="{Binding ChooseFolderCommand}" />
-      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="2">
+          <TextBlock FontWeight="SemiBold" Text="Notice mods I download" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                     Text="DAORework looks in this folder and offers what it finds on Mods. It only reads the folder, and adds nothing until you say so." />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                     Text="It looks for the game's own files, so a retexture of only .dds files isn't noticed: Add mods takes any mod." />
+        </StackPanel>
+        <!-- A switch (ADR-0026 §4). -->
+        <Panel Grid.Column="1" VerticalAlignment="Top">
+          <Button Name="DownloadsOn" Classes="switch" Content="Off" AutomationProperties.Name="Notice mods I download" ToolTip.Tip="Turn on"
+                  Command="{Binding TurnOnCommand}" IsVisible="{Binding !Enabled}" />
+          <Button Name="DownloadsOff" Classes="switch on" Content="On" AutomationProperties.Name="Stop noticing mods I download" ToolTip.Tip="Turn off"
+                  Command="{Binding TurnOffCommand}" IsVisible="{Binding Enabled}" />
+        </Panel>
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <controls:KitDrawing Classes="Muted" Mask="icon-folder@20" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock FontWeight="SemiBold" Text="The folder it looks in" />
+          <TextBlock Name="DownloadsFolder" Classes="Secondary" TextWrapping="Wrap" Text="{Binding FolderWords}" ToolTip.Tip="{Binding FolderText}" />
+        </StackPanel>
+        <Button Grid.Column="2" Name="DownloadsFolderButton" VerticalAlignment="Center" Content="Change folder" Command="{Binding ChooseFolderCommand}" />
+      </Grid>
+      <TextBlock Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
   </controls:Card>
 </UserControl>
