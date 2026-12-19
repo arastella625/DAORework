@@ -22,7 +22,7 @@ internal static class KeyboardRing
     /// <returns>The control's sides with no ring, which should be none.</returns>
     public static IReadOnlyList<string> CutOff(Window window, Control control)
     {
-        control.BringIntoView(new Rect(control.Bounds.Size).Inflate(Past + 1)); // As a Tab does (FocusScrolling), so focus moves nothing.
+        control.BringIntoView(new Rect(control.Bounds.Size).Inflate(6)); // As a Tab does (FocusScrolling's 6 px), so focus moves nothing.
         window.UpdateLayout();
         window.FocusManager?.Focus(null);
         using var before = Frame(window);

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -193,7 +194,20 @@ public sealed class FirstRunScreenTests : IDisposable
         Screenshots.Save(window, "p2.11-13-welcome-smallest");
 
         await FindYourGameAsync(window, viewModel);
-        Assert.Empty(KeyboardRing.CutOff(window, "HallButton"));
+
+        // A Tab from the top brings the card's last button in with room for its ring under it (FocusScrolling)…
+        var button = Shown<Button>(window, "HallButton");
+        var page = button.FindAncestorOfType<ScrollViewer>()!; // Home scrolls: the card is taller than 480.
+        page.Offset = default;
+        Settle(window);
+        button.Focus(NavigationMethod.Tab);
+        Settle(window);
+        Assert.InRange(button.TranslatePoint(new Point(0, button.Bounds.Height + 4), page)!.Value.Y, 0, page.Viewport.Height);
+
+        // …and nothing in the card cuts the ring off.
+        page.ScrollToEnd();
+        Settle(window);
+        Assert.Empty(KeyboardRing.CutOff(window, button));
         Screenshots.Save(window, "p2.11-13-hall-smallest");
     }
 }

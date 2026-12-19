@@ -12,7 +12,7 @@ namespace DAORework.App.Views;
 /// </summary>
 internal static class FocusScrolling
 {
-    private const double Ring = 4; // The keyboard's ring is drawn up to 4 px past a control's edge.
+    private const double Ring = 6; // The keyboard's ring is drawn up to 4 px past a control's edge; 2 more keep it off the page's.
 
     public static void ByKeyboardOnly(Window window)
     {
