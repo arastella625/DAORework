@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DAORework.App.ViewModels"
-             xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
              xmlns:profiles="using:DAORework.Core.Profiles"
              xmlns:installations="using:DAORework.Core.Installations"
@@ -9,114 +8,117 @@
              xmlns:launching="using:DAORework.Core.Launching"
              x:Class="DAORework.App.Views.ProfilePage"
              x:DataType="vm:ProfilePageViewModel">
-  <UserControl.Styles>
-    <Style Selector="TextBox.path">
-      <Setter Property="IsReadOnly" Value="True" />
-      <Setter Property="PlaceholderText" Value="Not set" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="TextBlock.label">
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Margin" Value="0,0,12,0" />
-    </Style>
-  </UserControl.Styles>
-    <StackPanel Margin="12" Spacing="12">
-      <StackPanel DataContext="{Binding Paths}" x:DataType="vm:ProfilePathsViewModel" Spacing="12">
-        <StackPanel Spacing="6">
-          <TextBlock Classes="PageTitle" Text="{Binding ProfileName, TargetNullValue='No profile selected'}" />
-          <controls:KnotDivider />
-        </StackPanel>
-        <TextBlock Text="Create a profile in the header, then point it at your install." IsVisible="{Binding !HasProfile}" />
-        <Grid IsEnabled="{Binding HasProfile}" ColumnDefinitions="Auto,*,8,Auto" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">
-          <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="Install folder" />
-          <TextBox Grid.Row="0" Grid.Column="1" Classes="path" Name="InstallDirectory" Text="{Binding InstallDirectory}" />
-          <Button Grid.Row="0" Grid.Column="3" Content="Browse…" Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Install}" />
-
-          <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="Game executable" />
-          <TextBox Grid.Row="2" Grid.Column="1" Classes="path" Name="GameExecutablePath" Text="{Binding GameExecutablePath}" />
-          <Button Grid.Row="2" Grid.Column="3" Content="Browse…" Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Game}" />
-
-          <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="Launcher executable" />
-          <TextBox Grid.Row="4" Grid.Column="1" Classes="path" Name="LauncherExecutablePath" Text="{Binding LauncherExecutablePath}" />
-          <Button Grid.Row="4" Grid.Column="3" Content="Browse…" Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Launcher}" />
-
-          <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" Text="Documents folder" />
-          <TextBox Grid.Row="6" Grid.Column="1" Classes="path" Name="UserDocumentsDirectory" Text="{Binding UserDocumentsDirectory}" />
-          <Button Grid.Row="6" Grid.Column="3" Content="Browse…" Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Documents}" />
+  <!-- Settings › Game folders (M7): where this profile's game and its saves and mods are, found where they really are and
+       named by the player (CLAUDE.md); how Play starts; and finding them again after a move. The programs are under Details. -->
+  <StackPanel Spacing="12">
+    <controls:Card Name="GameFoldersCard" DataContext="{Binding Paths}" x:DataType="vm:ProfilePathsViewModel">
+      <StackPanel Spacing="14">
+        <TextBlock Classes="SectionTitle" TextWrapping="Wrap" Text="{Binding ProfileName, StringFormat='Game folders for {0}', TargetNullValue='Game folders'}" />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Make a profile in the header first, then say where its game is." IsVisible="{Binding !HasProfile}" />
+        <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="12" IsEnabled="{Binding HasProfile}">
+          <Panel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" IsVisible="{Binding InstallDirectory, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding InstallDirectory, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+          </Panel>
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Your game" />
+            <SelectableTextBlock Name="InstallDirectory" Classes="Secondary" TextWrapping="Wrap" Text="{Binding InstallDirectory, TargetNullValue='Not found yet.'}" />
+          </StackPanel>
+          <Button Grid.Column="2" Name="ChooseInstallButton" VerticalAlignment="Center" Content="Change" AutomationProperties.Name="Change your game's folder"
+                  Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Install}" />
         </Grid>
-        <StackPanel Orientation="Horizontal" Spacing="16" IsEnabled="{Binding HasProfile}">
-          <TextBlock Classes="label" Text="Launch" />
-          <RadioButton Name="GameTarget" Content="The game (daorigins.exe)" GroupName="target" IsChecked="{Binding IsGameTarget, Mode=OneWay}"
-                       Command="{Binding SetLaunchTargetCommand}" CommandParameter="{x:Static launching:LaunchTarget.Game}" />
-          <RadioButton Name="LauncherTarget" Content="The official launcher" GroupName="target" IsChecked="{Binding IsLauncherTarget, Mode=OneWay}"
-                       Command="{Binding SetLaunchTargetCommand}" CommandParameter="{x:Static launching:LaunchTarget.OfficialLauncher}" />
-        </StackPanel>
-        <TextBlock Name="Status" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" />
-      </StackPanel>
-
-      <controls:Card DataContext="{Binding Look}" x:DataType="vm:ProfileLookViewModel">
-        <StackPanel Spacing="8">
-          <TextBlock Classes="SectionTitle" Text="Look" />
-          <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                     Text="What DAORework looks like while this profile is selected. Make your own looks in Settings." />
-          <ComboBox Name="ProfileLook" MinWidth="320" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" IsEnabled="{Binding HasProfile}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:LookChoice">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Classes="Secondary" Text="{Binding Detail}" />
-                </StackPanel>
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-          <TextBlock Name="LookStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" />
-        </StackPanel>
-      </controls:Card>
-
-      <controls:Card DataContext="{Binding Installs}" x:DataType="vm:InstallsViewModel">
-        <StackPanel Spacing="8">
-          <Grid ColumnDefinitions="Auto,12,Auto,12,*">
-            <TextBlock Grid.Column="0" Classes="SectionTitle" VerticalAlignment="Center" Text="Detected installs" />
-            <Button Grid.Column="2" Name="DetectButton" Content="Detect" Command="{Binding DetectCommand}" />
-            <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Classes="Secondary"
-                       Text="Steam libraries on any drive, GOG Galaxy, the EA App, the usual folders, and your documents folder." />
+        <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="12" IsEnabled="{Binding HasProfile}">
+          <controls:KitDrawing Classes="Muted" Mask="icon-folder@20" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Your saves and mods" />
+            <SelectableTextBlock Name="UserDocumentsDirectory" Classes="Secondary" TextWrapping="Wrap" Text="{Binding UserDocumentsDirectory}"
+                                 IsVisible="{Binding UserDocumentsDirectory, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="The game's own, in your Documents folder."
+                       IsVisible="{Binding UserDocumentsDirectory, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+          </StackPanel>
+          <Button Grid.Column="2" Name="ChooseDocumentsButton" VerticalAlignment="Center" Content="Change" AutomationProperties.Name="Change your saves and mods folder"
+                  Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Documents}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsEnabled="{Binding HasProfile}">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Play starts" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="The launcher has the game's own settings, such as screen size." />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="segments" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Name="GameTarget" Classes="segment" Content="The game" GroupName="target" IsChecked="{Binding IsGameTarget, Mode=OneWay}"
+                           Command="{Binding SetLaunchTargetCommand}" CommandParameter="{x:Static launching:LaunchTarget.Game}" />
+              <RadioButton Name="LauncherTarget" Classes="segment" Content="Its launcher" GroupName="target" IsChecked="{Binding IsLauncherTarget, Mode=OneWay}"
+                           Command="{Binding SetLaunchTargetCommand}" CommandParameter="{x:Static launching:LaunchTarget.OfficialLauncher}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Expander Name="ProgramsDetails" Header="Details" HorizontalAlignment="Stretch" IsEnabled="{Binding HasProfile}">
+          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,10,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="The game's program" />
+              <SelectableTextBlock Name="GameExecutablePath" Classes="Secondary" TextWrapping="Wrap" Text="{Binding GameExecutablePath, TargetNullValue='Not set'}" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Change" VerticalAlignment="Center" AutomationProperties.Name="Change the game's program"
+                    Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Game}" />
+            <StackPanel Grid.Row="2" Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="The launcher's program" />
+              <SelectableTextBlock Name="LauncherExecutablePath" Classes="Secondary" TextWrapping="Wrap" Text="{Binding LauncherExecutablePath, TargetNullValue='Not set'}" />
+            </StackPanel>
+            <Button Grid.Row="2" Grid.Column="1" Content="Change" VerticalAlignment="Center" AutomationProperties.Name="Change the launcher's program"
+                    Command="{Binding BrowseCommand}" CommandParameter="{x:Static profiles:ProfilePathKind.Launcher}" />
           </Grid>
-          <TextBlock Name="InstallsStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}"
-                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <ItemsControl Name="Installs" ItemsSource="{Binding Installs}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="installations:Installation">
-                <Grid ColumnDefinitions="110,*,Auto" Margin="0,2">
-                  <TextBlock Grid.Column="0" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Distribution}" />
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding InstallDirectory}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Notes}" Classes="Secondary" FontSize="12" IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <TextBlock Text="daorigins.exe not found here" Classes="Error" FontSize="12" IsVisible="{Binding !HasValidGameExecutable}" />
-                  </StackPanel>
-                  <Button Grid.Column="2" Content="Use" VerticalAlignment="Center"
-                          Command="{Binding $parent[ItemsControl].((vm:InstallsViewModel)DataContext).UseCommand}" CommandParameter="{Binding}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock FontWeight="SemiBold" Text="Documents folders" IsVisible="{Binding HasDetected}" Margin="0,8,0,0" />
-          <ItemsControl Name="DocumentsFolders" ItemsSource="{Binding DocumentsFolders}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="documents:DocumentsFolder">
-                <Grid ColumnDefinitions="110,*,Auto" Margin="0,2">
-                  <TextBlock Grid.Column="0" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Source}" />
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
-                    <TextBlock Text="Folder not found yet (the game creates it on first launch)" Classes="Secondary" FontSize="12" IsVisible="{Binding !Exists}" />
-                    <TextBlock Text="Synced by OneDrive" Classes="Warning" FontSize="12" IsVisible="{Binding IsOneDrive}" />
-                  </StackPanel>
-                  <Button Grid.Column="2" Content="Use" VerticalAlignment="Center"
-                          Command="{Binding $parent[ItemsControl].((vm:InstallsViewModel)DataContext).UseDocumentsCommand}" CommandParameter="{Binding}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </controls:Card>
-    </StackPanel>
+        </Expander>
+        <TextBlock Name="Status" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </controls:Card>
+
+    <controls:Card Name="FindAgainCard" DataContext="{Binding Installs}" x:DataType="vm:InstallsViewModel">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Moved something?" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="DAORework looks on every drive, and in Steam's, GOG's and the EA app's own lists." />
+          </StackPanel>
+          <Button Grid.Column="1" Name="DetectButton" VerticalAlignment="Center" Content="Find them again" Command="{Binding DetectCommand}" />
+        </Grid>
+        <TextBlock Name="InstallsStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <ItemsControl Name="Installs" ItemsSource="{Binding Installs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="installations:Installation">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Distribution}" />
+                  <TextBlock Classes="Secondary" Text="{Binding InstallDirectory}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Notes}" Classes="Secondary" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Text="The game's program isn't in this folder." Classes="Warning" FontSize="12" IsVisible="{Binding !HasValidGameExecutable}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Use this one" VerticalAlignment="Center"
+                        Command="{Binding $parent[ItemsControl].((vm:InstallsViewModel)DataContext).UseCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock FontWeight="SemiBold" Text="Saves and mods folders" IsVisible="{Binding HasDetected}" Margin="0,6,0,0" />
+        <ItemsControl Name="DocumentsFolders" ItemsSource="{Binding DocumentsFolders}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="documents:DocumentsFolder">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Source}" />
+                  <TextBlock Classes="Secondary" Text="{Binding Path}" TextWrapping="Wrap" />
+                  <TextBlock Text="Not there yet: the game makes it the first time it starts." Classes="Secondary" FontSize="12" IsVisible="{Binding !Exists}" />
+                  <TextBlock Text="Synced by OneDrive" Classes="Warning" FontSize="12" IsVisible="{Binding IsOneDrive}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Use this one" VerticalAlignment="Center"
+                        Command="{Binding $parent[ItemsControl].((vm:InstallsViewModel)DataContext).UseDocumentsCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </controls:Card>
+  </StackPanel>
 </UserControl>

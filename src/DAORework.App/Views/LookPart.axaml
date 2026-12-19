@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:themes="using:DAORework.App.Themes"
+             x:Class="DAORework.App.Views.LookPart"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- Settings › Look (M7, ADR-0017): each look by its own backdrop, which changes the window at once; a look for this
+       profile alone; and, while one of the player's own is on, its name, start, colour and picture, kept as they change. -->
+  <StackPanel Spacing="12">
+    <controls:Card Name="LooksCard">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="SectionTitle" Text="Look" />
+        <StackPanel Spacing="10" DataContext="{Binding Settings.Looks}" x:DataType="vm:LookListViewModel">
+          <!-- Asking again before a look is deleted is said beside Delete it, on the look's own card. -->
+          <TextBlock Name="LooksStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="StatusMessage" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                <Binding Path="!ConfirmingDelete" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+          <ItemsControl Name="LookTiles" ItemsSource="{Binding Tiles}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="3" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LookTile">
+                <Panel Margin="0,0,10,10">
+                  <Button Name="LookTile" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}"
+                          Command="{Binding $parent[ItemsControl].((vm:LookListViewModel)DataContext).PickCommand}" CommandParameter="{Binding}">
+                    <StackPanel>
+                      <!-- Its backdrop holds still here: the header's is the one that drifts (ADR-0057 §2). -->
+                      <Panel Height="64" ClipToBounds="True" controls:Motion.IsOn="False" Background="{Binding Base, Converter={x:Static views:LookScenes.BackgroundOf}}">
+                        <controls:HeaderBackdrop Name="LookBackdrop" Scene="{Binding Base, Converter={x:Static views:LookScenes.Of}}" />
+                      </Panel>
+                      <StackPanel Margin="12,8,12,10" Spacing="2">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="Secondary" Text="{Binding Says}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Button>
+                  <!-- The look that's on. -->
+                  <Border Name="WornTile" IsHitTestVisible="False" CornerRadius="3" BorderThickness="3" BorderBrush="{DynamicResource HeadingBrush}">
+                    <Border.IsVisible>
+                      <MultiBinding Converter="{x:Static views:SameConverter.Instance}">
+                        <Binding Path="Id" />
+                        <Binding Path="$parent[ItemsControl].((vm:LookListViewModel)DataContext).WornId" />
+                      </MultiBinding>
+                    </Border.IsVisible>
+                  </Border>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Name="MakeYourOwnButton" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Padding="14,8" Command="{Binding MakeYourOwnCommand}">
+            <StackPanel Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="Make your own" />
+              <TextBlock Classes="Secondary" Text="Your colour, and a picture of yours behind it" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <Grid Name="ProfileLookLine" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4,0,0"
+              DataContext="{Binding Profile.Look}" x:DataType="vm:ProfileLookViewModel" IsVisible="{Binding HasProfile}">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Name="ProfileLookTitle" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding ProfileName, StringFormat='A look for {0} alone'}" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Switching to this profile changes the look too." />
+            <TextBlock Name="ProfileLookStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <ComboBox Grid.Column="1" Name="ProfileLook" MinWidth="180" VerticalAlignment="Center" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}"
+                    AutomationProperties.Name="{Binding ProfileName, StringFormat='The look for {0}'}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:LookChoice">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+      </StackPanel>
+    </controls:Card>
+
+    <views:OwnLookCard DataContext="{Binding Settings}" x:DataType="vm:SettingsPageViewModel" IsVisible="{Binding Looks.WearsOwnLook}" />
+    <!-- The Header card (ADR-0065) comes here, under the look, with P2.11-15. -->
+  </StackPanel>
+</UserControl>

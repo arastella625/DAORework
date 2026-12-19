@@ -59,7 +59,9 @@ public sealed partial class LookPictureViewModel : PageViewModel
     /// <summary>Gets the blur slider's top, as the slider takes it.</summary>
     public static double MaxBlur => LookBackground.MaxBlur;
 
-    public string FloorNote => $"The veil stays at {Floor}% or more over this picture, so text on it stays readable.";
+    public string FloorNote => Floor > 0
+        ? $"The veil stays at {Floor}% or more, so every word stays easy to read."
+        : "It's dark enough for the words without a veil.";
 
     /// <summary>Gets the save the latest change started; it finishes once the controls have been still for a moment.</summary>
     public Task Settled { get; private set; } = Task.CompletedTask;

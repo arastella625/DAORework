@@ -52,11 +52,16 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? BundlePath { get; set; }
 
+    /// <summary>Gets what the last check found, what's wrong first; null until a check has run.</summary>
+    [ObservableProperty]
+    public partial CheckOutcome? Outcome { get; private set; }
+
     public void Load(string? profileName)
     {
         ProfileName = profileName;
         Issues.Clear();
         HasReport = false;
+        Outcome = null;
         CanLaunch = false;
         ReportPath = null;
         BundlePath = null;
@@ -117,6 +122,7 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                 }
 
                 CanLaunch = report.CanLaunch;
+                Outcome = CheckOutcome.From(report.Issues);
                 HasReport = true;
                 ReportStatus(report.CanLaunch ? "The profile can launch." : "The profile cannot launch until the errors are fixed.");
                 if (AfterReportAsync is not null)

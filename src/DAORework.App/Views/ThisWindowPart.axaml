@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.ThisWindowPart"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- Settings › This window (M7): Motion (ADR-0057) and the guide again. Sound and Music come with their ADR, after 1.0:
+       a choice nobody can press is no help until then. -->
+  <controls:Card Name="ThisWindowCard">
+    <StackPanel Spacing="14">
+      <TextBlock Classes="SectionTitle" Text="This window" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DataContext="{Binding Home.Motion}" x:DataType="vm:MotionViewModel">
+        <StackPanel Spacing="2">
+          <TextBlock FontWeight="SemiBold" Text="Motion" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Whether the pictures move. Windows' own setting decides, unless you pick." />
+          <TextBlock Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <ComboBox Grid.Column="1" Name="MotionPicker" MinWidth="160" VerticalAlignment="Center" ItemsSource="{x:Static vm:MotionViewModel.Choices}"
+                  SelectedIndex="{Binding Picked}" AutomationProperties.Name="Motion" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DataContext="{Binding Home.Guide}" x:DataType="vm:CozyGuideViewModel">
+        <StackPanel Spacing="2">
+          <TextBlock FontWeight="SemiBold" Text="The guide" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="See the steps to a first game with mods again, on Home." />
+          <TextBlock Classes="Status" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <Button Grid.Column="1" Name="ShowGuideAgainButton" VerticalAlignment="Center" Content="Show the guide again" Command="{Binding ShowAgainCommand}" />
+      </Grid>
+    </StackPanel>
+  </controls:Card>
+</UserControl>

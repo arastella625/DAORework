@@ -36,6 +36,7 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IProcessLauncher>(ProcessLauncher));
         services.Replace(ServiceDescriptor.Singleton<IUriLauncher>(UriLauncher));
         services.Replace(ServiceDescriptor.Singleton<IPathPicker>(Picker));
+        services.Replace(ServiceDescriptor.Singleton<IClipboardText>(Clipboard));
         services.Replace(ServiceDescriptor.Singleton<IRegistry>(new EmptyRegistry()));
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
         services.Replace(ServiceDescriptor.Singleton<ISystemAnimations>(Animations));
@@ -64,6 +65,8 @@ internal sealed class AppTestHost : IDisposable
     public FakeUriLauncher UriLauncher { get; } = new();
 
     public FakePathPicker Picker { get; } = new();
+
+    public FakeClipboardText Clipboard { get; } = new();
 
     public FakeMalwareScanner Scanner { get; } = new();
 

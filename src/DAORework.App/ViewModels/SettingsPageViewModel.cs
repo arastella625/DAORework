@@ -1,30 +1,21 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using DAORework.App.Themes;
-using Microsoft.Extensions.Logging;
 
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The Settings page: the theme picker (ADR-0016) and the custom looks with their pictures (ADR-0017). Picking a theme shows it at once
-/// and saves it. The selection follows the theme that is applied, so the saved theme the app starts in shows as picked.
+/// Settings (ADR-0066 §6, MOCK-PASSES M7): its parts listed down the side, one shown at a time. <i>Look</i> has the
+/// looks as tiles and, while one of the player's own is on, its editor and its picture (ADR-0017); the other parts
+/// show what the window already has, and <i>Troubleshooting</i> adds <see cref="Help"/>.
 /// </summary>
-public sealed partial class SettingsPageViewModel : PageViewModel
+public sealed partial class SettingsPageViewModel : ObservableObject
 {
-    private readonly ThemePreference _themes;
-    private bool _following;
-
-    public SettingsPageViewModel(
-        ThemePreference themes, LookListViewModel looks, LookDetailsViewModel details, LookPictureViewModel picture, ILogger<SettingsPageViewModel> logger)
-        : base(logger)
+    public SettingsPageViewModel(LookListViewModel looks, LookDetailsViewModel details, LookPictureViewModel picture, HelpDetailsViewModel help)
     {
-        _themes = themes;
         Looks = looks;
         Details = details;
         Picture = picture;
-        SelectedTheme = themes.Current;
-        themes.Applied += (_, theme) => Follow(theme);
-        looks.Picked += (_, look) =>
+        Help = help;
+        looks.WornChanged += (_, look) =>
         {
             details.Edit(look);
             picture.Edit(look);
@@ -32,10 +23,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         details.Saved += (_, look) =>
         {
             looks.Replace(look);
-            picture.Edit(look); // A new base theme or accent can move the veil's floor.
+            picture.Edit(look); // A new start or colour can move the veil's floor.
         };
         picture.Changed += (_, look) => looks.Replace(look);
     }
+
+    /// <summary>Gets the rail's words, in <see cref="SettingsPart"/>'s order.</summary>
+    public static IReadOnlyList<string> PartNames { get; } = ["Look", "This window", "New downloads", "Game folders", "Troubleshooting"];
 
     public LookListViewModel Looks { get; }
 
@@ -43,40 +37,44 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     public LookPictureViewModel Picture { get; }
 
-    public IReadOnlyList<AppTheme> Themes { get; } = AppThemes.All;
+    public HelpDetailsViewModel Help { get; }
 
+    /// <summary>Gets or sets the part shown.</summary>
     [ObservableProperty]
-    public partial AppTheme SelectedTheme { get; set; }
+    [NotifyPropertyChangedFor(nameof(PartIndex), nameof(ShowsLook), nameof(ShowsThisWindow), nameof(ShowsNewDownloads))]
+    [NotifyPropertyChangedFor(nameof(ShowsGameFolders), nameof(ShowsTroubleshooting))]
+    public partial SettingsPart Part { get; set; }
 
-    public Task LoadAsync(CancellationToken cancellationToken = default) => Looks.LoadAsync(cancellationToken);
-
-    partial void OnSelectedThemeChanged(AppTheme value)
+    /// <summary>Gets or sets the part shown as the rail's index; the rail never leaves none picked.</summary>
+    public int PartIndex
     {
-        if (!_following && value != _themes.Current)
+        get
         {
-            _ = ChooseThemeCommand.ExecuteAsync(value);
+            return (int)Part;
+        }
+
+        set
+        {
+            if (Enum.IsDefined((SettingsPart)value))
+            {
+                Part = (SettingsPart)value;
+            }
+            else
+            {
+                OnPropertyChanged(); // Pressing the picked part again would unpick it; it stays picked.
+            }
         }
     }
 
-    [RelayCommand]
-    private Task ChooseThemeAsync(AppTheme theme, CancellationToken cancellationToken) =>
-        GuardAsync(
-            async token =>
-            {
-                if (!(await _themes.ChooseAsync(theme, token)).TryGetValue(out _, out var error))
-                {
-                    ReportError(error);
-                    return;
-                }
+    public bool ShowsLook => Part == SettingsPart.Look;
 
-                ReportSuccess($"Saved: {theme.Name}. DAORework opens in it from now on.");
-            },
-            cancellationToken);
+    public bool ShowsThisWindow => Part == SettingsPart.ThisWindow;
 
-    private void Follow(AppTheme theme)
-    {
-        _following = true;
-        SelectedTheme = theme;
-        _following = false;
-    }
+    public bool ShowsNewDownloads => Part == SettingsPart.NewDownloads;
+
+    public bool ShowsGameFolders => Part == SettingsPart.GameFolders;
+
+    public bool ShowsTroubleshooting => Part == SettingsPart.Troubleshooting;
+
+    public Task LoadAsync(CancellationToken cancellationToken = default) => Looks.LoadAsync(cancellationToken);
 }

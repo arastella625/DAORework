@@ -34,7 +34,7 @@ public sealed class CozyGuideScreenTests : IDisposable
         await guide.TakeStepCommand.ExecuteAsync(null);
 
         Assert.Equal(MainWindowViewModel.SettingsPage, window.SelectedPage);
-        Assert.True(window.GameFoldersOpen);
+        Assert.Equal(SettingsPart.GameFolders, window.Settings.Part);
     }
 
     [AvaloniaFact]

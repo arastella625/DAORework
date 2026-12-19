@@ -7,5 +7,6 @@ public sealed partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
+        SettingsRail.SelectionChanged += (_, _) => SettingsShown.Offset = default; // Each part opens at its top.
     }
 }

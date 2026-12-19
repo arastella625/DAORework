@@ -1,20 +1,31 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DAORework.App.Controls;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Preferences;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Looks;
+using DAORework.Core.Preferences;
 using Xunit;
+using static DAORework.App.Tests.ArrangeScenario;
+using static DAORework.App.Tests.HomeScenario;
 
 namespace DAORework.App.Tests;
 
-/// <summary>Making and editing custom looks on the Settings page (ADR-0017).</summary>
+/// <summary>Settings › Look (M7, ADR-0017): the looks as tiles, a look of your own kept as it changes, and a profile's own.</summary>
 public sealed class SettingsLooksTests : IDisposable
 {
-    private const int SettingsTab = MainWindowViewModel.SettingsPage;
-
     private readonly AppTestHost _host = new();
+    private readonly ModsTabScenario _scenario;
+
+    public SettingsLooksTests()
+    {
+        _scenario = new ModsTabScenario(_host);
+    }
 
     private static ThemeSwitcher Switcher => ((App)Avalonia.Application.Current!).Themes; // The headless host runs App.
 
@@ -25,102 +36,171 @@ public sealed class SettingsLooksTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task NewLook_StartsFromTheCurrentTheme_AndIsPreviewed()
+    public async Task TheFour_AreTiles_EachByItsOwnBackdrop_AndTheOneOnIsMarked()
     {
-        var (_, looks, details) = await OpenAsync();
+        var (window, looks) = await OpenOnLookAsync();
 
-        await looks.NewLookCommand.ExecuteAsync(null);
-
-        var look = Assert.Single(looks.Looks);
-        Assert.Same(look, looks.SelectedLook);
-        Assert.Equal(AppThemes.Default.Id, look.BaseTheme);
-        Assert.Equal(look.Name, details.Name);
-        Assert.True(details.UseThemeAccent);
+        Assert.Equal(AppThemes.All.Select(theme => theme.Id), looks.Tiles.Select(tile => tile.Id));
+        Assert.Equal(AppThemes.Default.Id, looks.WornId);
+        var backdrops = Find<ItemsControl>(window, "LookTiles").GetVisualDescendants().OfType<HeaderBackdrop>().ToList();
+        Assert.Equal(4, backdrops.Count);
+        Assert.Equal([true, false, true, true], backdrops.Select(backdrop => backdrop.Scene is not null)); // Korcari is plain.
+        Assert.All(backdrops, backdrop => Assert.False(backdrop.IsDrifting)); // Only the header's drifts.
+        Assert.Single(Marked(window));
+        Screenshots.Save(window, "settings-look");
     }
 
     [AvaloniaFact]
-    public async Task Save_KeepsTheNameThemeAndAccent_AndShowsTheLook()
+    public async Task PressingATile_ChangesTheWindowAtOnce_AndKeepsIt()
     {
-        var (window, looks, details) = await OpenAsync();
-        await looks.NewLookCommand.ExecuteAsync(null);
-        await Previewed(looks);
+        var (window, looks) = await OpenOnLookAsync();
+
+        await looks.PickCommand.ExecuteAsync(looks.Tiles.Single(tile => tile.Id == AppThemes.TheFade.Id));
+        Settle(window);
+
+        Assert.Same(AppThemes.TheFade, Switcher.Current);
+        Assert.Equal(AppThemes.TheFade.Id, (await PreferencesAsync()).Look);
+        Assert.Equal(AppThemes.TheFade.Id, looks.WornId);
+        Assert.Single(Marked(window));
+        Assert.False(window.GetVisualDescendants().OfType<OwnLookCard>().Single().IsVisible); // Only for a look of your own.
+        Screenshots.Save(window, "settings-look-the-fade");
+    }
+
+    [AvaloniaFact]
+    public async Task MakeYourOwn_StartsFromTheLookThatsOn_AndPutsItOn()
+    {
+        var (window, looks) = await OpenOnLookAsync();
+        await looks.PickCommand.ExecuteAsync(looks.Tiles.Single(tile => tile.Id == AppThemes.BloodAndShadow.Id));
+
+        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        Settle(window);
+
+        var mine = Assert.IsType<Look>(looks.WornLook);
+        Assert.Equal(("My look", AppThemes.BloodAndShadow.Id), (mine.Name, mine.BaseTheme));
+        Assert.Equal(mine.Id, Switcher.CurrentLookId);
+        Assert.Equal(mine.Id, (await PreferencesAsync()).Look);
+        Assert.Equal("From Blood and Shadow", looks.Tiles[^1].Says);
+        Assert.Equal("My look", Shown<TextBox>(window, "LookName").Text);
+        Assert.True(Shown<Control>(window, "NoPictureYet").IsEffectivelyVisible);
+        Screenshots.Save(window, "settings-your-look");
+    }
+
+    [AvaloniaFact]
+    public async Task YourLook_IsKeptAsItChanges_WithNoSaveButton()
+    {
+        var (window, looks) = await OpenOnLookAsync();
+        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        var details = Settings(window).Details;
 
         details.Name = "Wilds run";
         details.BaseTheme = AppThemes.TheFade;
         details.PickAccentCommand.Execute("#3BA3D9");
-        await details.SaveCommand.ExecuteAsync(null);
+        await details.Saving;
+        Settle(window);
 
-        Assert.Equal((false, "Saved Wilds run."), (details.IsError, details.StatusMessage));
-        Assert.Equal("Wilds run", Assert.Single(looks.Looks).Name);
-        Assert.Equal(("the-fade", "#3BA3D9"), (looks.Looks[0].BaseTheme, looks.Looks[0].Accent));
-        Assert.Equal(looks.Looks[0].Id, Switcher.CurrentLookId);
-        window.Height = 1080; // Tall enough to show the theme picker, the looks and the editor in one shot.
-        window.UpdateLayout();
-        Screenshots.Save(window, "25-settings-looks");
+        var kept = (await _host.Resolve<DAORework.Application.Looks.ListLooks>().ExecuteAsync(new(), TestContext.Current.CancellationToken)).Value.Looks.Single();
+        Assert.Equal(("Wilds run", AppThemes.TheFade.Id, "#3BA3D9"), (kept.Name, kept.BaseTheme, kept.Accent));
+        Assert.Equal("Wilds run", looks.Tiles[^1].Name);
+        Assert.Same(AppThemes.TheFade, Switcher.Current);
+        Assert.Equal(kept.Id, Switcher.CurrentLookId);
+        Assert.False(details.IsError, details.StatusMessage);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), button => Equals(button.Content, "Save"));
+        Screenshots.Save(window, "settings-your-look-kept");
     }
 
     [AvaloniaFact]
-    public async Task Save_ARedAccent_SaysWhyAndSavesNothing()
+    public async Task ARed_IsRefused_AndTheColourStaysAsItWas()
     {
-        var (_, looks, details) = await OpenAsync();
-        await looks.NewLookCommand.ExecuteAsync(null);
+        var (window, looks) = await OpenOnLookAsync();
+        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        var details = Settings(window).Details;
 
         details.PickAccentCommand.Execute("#C42B1C");
-        await details.SaveCommand.ExecuteAsync(null);
+        await details.Saving;
+        Settle(window);
 
         Assert.True(details.IsError);
         Assert.Contains(DiagnosticCodes.LookAccentReserved, details.StatusMessage, StringComparison.Ordinal);
-        Assert.Null(looks.Looks[0].Accent);
+        Assert.True(Shown<TextBlock>(window, "LookStatus").IsEffectivelyVisible);
+        Assert.Null(looks.WornLook?.Accent);
     }
 
     [AvaloniaFact]
-    public async Task Delete_TakesASecondClick_ThenGoesBackToTheDefault()
+    public async Task DeleteIt_AsksOnce_ThenGoesBackToTheFour()
     {
-        var (_, looks, _) = await OpenAsync();
-        await looks.NewLookCommand.ExecuteAsync(null);
-        await looks.UseEverywhereCommand.ExecuteAsync(null);
+        var (window, looks) = await OpenOnLookAsync();
+        await looks.MakeYourOwnCommand.ExecuteAsync(null);
 
         await looks.DeleteCommand.ExecuteAsync(null);
-        Assert.Single(looks.Looks);
-        Assert.True(looks.ConfirmingDelete);
+        Settle(window);
+        Assert.Equal(5, looks.Tiles.Count);
+        Assert.True(Shown<TextBlock>(window, "DeleteLookStatus").IsEffectivelyVisible);
+        Assert.False(Named<TextBlock>(window, "LooksStatus").IsEffectivelyVisible); // Said once, beside Delete it.
         await looks.DeleteCommand.ExecuteAsync(null);
 
-        Assert.Empty(looks.Looks);
+        Assert.Equal(4, looks.Tiles.Count);
         Assert.Null(Switcher.CurrentLookId);
         Assert.Same(AppThemes.Default, Switcher.Current);
+        Assert.Equal(AppThemes.Default.Id, looks.WornId);
     }
 
     [AvaloniaFact]
-    public async Task UseEverywhere_MakesTheLookTheAppWideOne()
+    public async Task WhileAProfileHasItsOwnLook_ATileChangesThatProfilesAlone()
     {
-        var (_, looks, _) = await OpenAsync();
-        await looks.NewLookCommand.ExecuteAsync(null);
+        var (window, viewModel) = await _scenario.OpenAsync();
+        var looks = viewModel.Settings.Looks;
+        var own = viewModel.Profile.Look;
+        await own.ChooseCommand.ExecuteAsync(own.Choices.Single(choice => choice.Id == AppThemes.TheFade.Id));
+        Assert.True(own.HasOwnLook);
 
-        await looks.UseEverywhereCommand.ExecuteAsync(null);
+        await looks.PickCommand.ExecuteAsync(looks.Tiles.Single(tile => tile.Id == AppThemes.BloodAndShadow.Id));
 
-        var preferences = (await _host.Resolve<GetPreferences>().ExecuteAsync(new GetPreferencesRequest(), TestContext.Current.CancellationToken)).Value;
-        Assert.Equal(looks.Looks[0].Id, preferences.Look);
-        Assert.Equal(looks.Looks[0].Id, Switcher.CurrentLookId);
+        var preferences = await PreferencesAsync();
+        Assert.Equal(AppThemes.BloodAndShadow.Id, preferences.ProfileLooks["Default"]);
+        Assert.NotEqual(AppThemes.BloodAndShadow.Id, preferences.Look); // The rest keep theirs.
+        Assert.Same(AppThemes.BloodAndShadow, Switcher.Current);
+        Assert.Equal(AppThemes.BloodAndShadow.Id, own.SelectedChoice?.Id);
+        ModsTabScenario.Show<LookPart>(window);
+        Assert.Equal("A look for Default alone", Shown<TextBlock>(window, "ProfileLookTitle").Text);
+        Screenshots.Save(window, "settings-look-for-one-profile");
     }
 
-    // Picking a look starts its preview without waiting; let it finish before the test applies anything else.
-    private static async Task Previewed(LookListViewModel looks)
+    [AvaloniaFact]
+    public async Task SwitchingToAProfileWithItsOwnLook_TheTilesFollow()
     {
-        for (var i = 0; i < 50 && Switcher.CurrentLookId != looks.SelectedLook?.Id; i++)
-        {
-            await Task.Delay(10, TestContext.Current.CancellationToken);
-        }
+        var (_, viewModel) = await _scenario.OpenAsync();
+        var own = viewModel.Profile.Look;
+        await own.ChooseCommand.ExecuteAsync(own.Choices.Single(choice => choice.Id == AppThemes.Korcari.Id));
+        viewModel.Profiles.NewProfileName = "Another run";
+        await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
+
+        var presenter = _host.Resolve<LookPresenter>(); // Shows a profile's look as the window picks it (App.axaml.cs).
+
+        await presenter.ShowForProfileAsync("Another run", TestContext.Current.CancellationToken);
+        Assert.Equal(AppThemes.Default.Id, viewModel.Settings.Looks.WornId);
+        await presenter.ShowForProfileAsync("Default", TestContext.Current.CancellationToken);
+
+        Assert.Equal(AppThemes.Korcari.Id, viewModel.Settings.Looks.WornId);
     }
 
-    private async Task<(MainWindow Window, LookListViewModel Looks, LookDetailsViewModel Details)> OpenAsync()
+    private static SettingsPageViewModel Settings(Window window) => ((MainWindowViewModel)window.DataContext!).Settings; // The window is opened with it.
+
+    private static List<Border> Marked(Window window) =>
+        window.GetVisualDescendants().OfType<Border>().Where(border => border.Name == "WornTile" && border.IsVisible).ToList();
+
+    private static void Settle(Window window)
     {
-        var viewModel = _host.Resolve<MainWindowViewModel>();
-        var window = new MainWindow { DataContext = viewModel };
-        window.Show();
-        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
-        var tabs = window.FindControl<TabControl>("Pages") ?? throw new InvalidOperationException("No tab control named Pages.");
-        tabs.SelectedIndex = SettingsTab;
+        Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
-        return (window, viewModel.Settings.Looks, viewModel.Settings.Details);
+    }
+
+    private async Task<AppPreferences> PreferencesAsync() =>
+        (await _host.Resolve<GetPreferences>().ExecuteAsync(new GetPreferencesRequest(), TestContext.Current.CancellationToken)).Value;
+
+    private async Task<(MainWindow Window, LookListViewModel Looks)> OpenOnLookAsync()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        ModsTabScenario.Show<LookPart>(window);
+        return (window, viewModel.Settings.Looks);
     }
 }

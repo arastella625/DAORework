@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:themes="using:DAORework.App.Themes"
+             x:Class="DAORework.App.Views.OwnLookCard"
+             x:DataType="vm:SettingsPageViewModel">
+  <!-- A look of the player's own (M7, ADR-0017): kept as each thing changes, with no Save button. A red is refused. -->
+  <StackPanel Spacing="12">
+    <controls:Card Name="OwnLook">
+      <StackPanel Spacing="10" DataContext="{Binding Details}" x:DataType="vm:LookDetailsViewModel">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="SectionTitle" VerticalAlignment="Center" Text="Your look" />
+          <Button Grid.Column="1" Name="DeleteLookButton" Content="Delete it"
+                  Command="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.DeleteCommand}"
+                  Classes.danger="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.ConfirmingDelete}" />
+        </Grid>
+        <TextBlock Name="DeleteLookStatus" Classes="Status" TextWrapping="Wrap"
+                   Text="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.StatusMessage}"
+                   IsVisible="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.ConfirmingDelete}" />
+        <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,4,Auto">
+          <TextBlock Classes="Label" Text="Name" />
+          <TextBox Grid.Row="2" Name="LookName" MaxLength="30" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Name" />
+          <TextBlock Grid.Column="2" Classes="Label" Text="Starts from" />
+          <ComboBox Grid.Row="2" Grid.Column="2" Name="LookBaseTheme" HorizontalAlignment="Stretch" ItemsSource="{Binding Themes}" SelectedItem="{Binding BaseTheme}"
+                    AutomationProperties.Name="Starts from">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="themes:AppTheme">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+        <StackPanel Spacing="6">
+          <TextBlock FontWeight="SemiBold" Text="Colour" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                     Text="For buttons, links and what's picked. It's made lighter or darker until words on it are easy to read." />
+          <WrapPanel Name="Swatches" Orientation="Horizontal">
+            <ItemsControl ItemsSource="{Binding Swatches}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="6" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccentSwatch">
+                  <Panel>
+                    <Button Name="Swatch" Width="32" Height="32" Padding="0" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                            Background="{Binding Hex, Converter={x:Static themes:LookBrushes.FromHex}}"
+                            Command="{Binding $parent[ItemsControl].((vm:LookDetailsViewModel)DataContext).PickAccentCommand}" CommandParameter="{Binding Hex}" />
+                    <Border IsHitTestVisible="False" CornerRadius="3" BorderThickness="3" BorderBrush="{DynamicResource HeadingBrush}">
+                      <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static views:SameConverter.Instance}">
+                          <Binding Path="Hex" />
+                          <Binding Path="$parent[ItemsControl].((vm:LookDetailsViewModel)DataContext).Accent" />
+                        </MultiBinding>
+                      </Border.IsVisible>
+                    </Border>
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox Name="LookAccent" Width="110" Margin="10,0,0,0" Text="{Binding Accent, UpdateSourceTrigger=LostFocus}" PlaceholderText="Like #3BA3D9"
+                     AutomationProperties.Name="Any colour" ToolTip.Tip="Any colour, as #RRGGBB" />
+          </WrapPanel>
+        </StackPanel>
+        <TextBlock Name="LookStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Grid Name="NoPictureYet" ColumnDefinitions="*,Auto" ColumnSpacing="12"
+              DataContext="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Picture}" x:DataType="vm:LookPictureViewModel"
+              IsVisible="{Binding !HasPicture}">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="A picture behind the pages" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Any picture of yours. It's tinted and veiled so every word stays easy to read." />
+            <TextBlock Name="ChoosePictureStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Button Grid.Column="1" Name="ChoosePictureButton" VerticalAlignment="Center" Content="Choose a picture" Command="{Binding ChooseCommand}" />
+        </Grid>
+      </StackPanel>
+    </controls:Card>
+    <views:LookPicturePanel DataContext="{Binding Picture}" x:DataType="vm:LookPictureViewModel" IsVisible="{Binding HasPicture}" />
+  </StackPanel>
+</UserControl>

@@ -6,52 +6,51 @@
              xmlns:diagnostics="using:DAORework.Core.Diagnostics"
              x:Class="DAORework.App.Views.DiagnosticsPage"
              x:DataType="vm:DiagnosticsPageViewModel">
-  <DockPanel Margin="12">
-    <StackPanel DockPanel.Dock="Top" Spacing="8">
-      <StackPanel Spacing="6">
-        <TextBlock Classes="PageTitle" Text="Diagnostics" />
-        <controls:KnotDivider />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Name="RunButton" Content="Check again" Command="{Binding RunDiagnosticsCommand}" />
-        <Button Name="BundleButton" Content="Save a support bundle" Command="{Binding ExportSupportBundleCommand}" />
-        <TextBlock VerticalAlignment="Center" Classes="Secondary" Text="{Binding ProfileName, TargetNullValue='No profile selected'}" />
-      </StackPanel>
-      <TextBlock Name="Status" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" />
-      <TextBlock IsVisible="{Binding HasReport}" Classes="Secondary" Text="{Binding ReportPath, StringFormat='Report written to {0}'}" TextWrapping="Wrap" />
-      <SelectableTextBlock Name="BundlePath" Text="{Binding BundlePath, StringFormat='Support bundle: {0}'}" TextWrapping="Wrap"
-                           Foreground="{DynamicResource TextSecondaryBrush}"
-                           IsVisible="{Binding BundlePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-    </StackPanel>
-      <ItemsControl Name="Issues" Margin="0,12,0,0" ItemsSource="{Binding Issues}">
+  <!-- The check of the game (M7): what's wrong first, each with what to do, then what's fine, with Check again. The code
+       is for a bug report, so it's in the tip (docs/VOICE.md rule 2). -->
+  <controls:Card Name="CheckCard">
+    <StackPanel Spacing="10">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Panel VerticalAlignment="Center">
+          <TextBlock Name="CheckHeadline" Classes="SectionTitle" TextWrapping="Wrap" IsVisible="{Binding !IsBusy}"
+                     Text="{Binding Outcome.Headline, FallbackValue='Not checked yet', TargetNullValue='Not checked yet'}" />
+          <TextBlock Classes="SectionTitle" Text="Checking your game" IsVisible="{Binding IsBusy}" />
+        </Panel>
+        <Button Grid.Column="1" Name="RunButton" VerticalAlignment="Center" Content="Check again" Command="{Binding RunDiagnosticsCommand}" />
+      </Grid>
+      <ProgressBar Name="CheckingProgress" IsIndeterminate="True" IsVisible="{Binding IsBusy}" AutomationProperties.Name="Checking your game" />
+      <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Choose a profile, and its game is checked here."
+                 IsVisible="{Binding ProfileName, Converter={x:Static ObjectConverters.IsNull}}" />
+      <TextBlock Name="Status" Classes="Status Error" Text="{Binding StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding IsError}" />
+      <ItemsControl Name="Issues" ItemsSource="{Binding Outcome.Wrong, FallbackValue={x:Null}}" IsVisible="{Binding !IsBusy}">
         <ItemsControl.ItemTemplate>
-          <!-- Each row shows its severity as an icon and a word as well as the stripe's color (ADR-0016 rule 4). -->
+          <!-- Each says how bad it is by its icon and its colour, never by colour alone (ADR-0016 rule 4). -->
           <DataTemplate x:DataType="diagnostics:DiagnosticIssue">
-            <Border Classes="Severity" Margin="0,0,0,6"
-                    Classes.Info="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}"
-                    Classes.Warning="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}"
-                    Classes.Error="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}">
-              <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="2">
-                <StackPanel Grid.RowSpan="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                  <controls:KitDrawing Classes="Info" Mask="icon-info@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}" />
-                  <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}" />
-                  <controls:KitDrawing Classes="Error" Mask="icon-error@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}" />
-                  <TextBlock FontWeight="SemiBold" Text="{Binding Severity}"
-                             Classes.Info="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}"
-                             Classes.Warning="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}"
-                             Classes.Error="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}" />
-                </StackPanel>
-                <!-- What it means first; the code, for a bug report, small and last (docs/VOICE.md rule 2). -->
-                <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Message}" ToolTip.Tip="{Binding Code}" />
-                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
-                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Recommendation}"
-                             IsVisible="{Binding Recommendation, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <TextBlock Name="DiagnosticCode" Classes="Secondary" FontSize="11" FontFamily="{StaticResource MonoFontFamily}" Text="{Binding Code}" />
-                </StackPanel>
-              </Grid>
-            </Border>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4" ToolTip.Tip="{Binding Code}">
+              <Panel VerticalAlignment="Top" Margin="0,2,0,0">
+                <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}" />
+                <controls:KitDrawing Classes="Error" Mask="icon-error@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}" />
+              </Panel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Message}" />
+                <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Recommendation}"
+                           IsVisible="{Binding Recommendation, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-  </DockPanel>
+      <ItemsControl Name="FineChecks" ItemsSource="{Binding Outcome.Fine, FallbackValue={x:Null}}" IsVisible="{Binding !IsBusy}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="diagnostics:DiagnosticIssue">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3" ToolTip.Tip="{Binding Code}">
+              <controls:KitDrawing Classes="Info" Mask="icon-info@16" VerticalAlignment="Top" Margin="0,2,0,0"
+                                   IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}" />
+              <TextBlock Grid.Column="1" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Message}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </controls:Card>
 </UserControl>
