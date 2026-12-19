@@ -1,6 +1,8 @@
 using System.IO.Abstractions.TestingHelpers;
 using DAORework.Core.Diagnostics;
 using DAORework.Infrastructure.Fixes;
+using DAORework.Infrastructure.Mods;
+using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
 namespace DAORework.Infrastructure.Tests.Fixes;
@@ -17,7 +19,7 @@ public sealed class InstallFolderFilesTests
     public InstallFolderFilesTests()
     {
         _fileSystem.AddFile(Full(Exe), new MockFileData("exe"));
-        _files = new InstallFolderFiles(_fileSystem);
+        _files = new InstallFolderFiles(_fileSystem, new RememberedHashes(_fileSystem, new FakeTimeProvider(DateTimeOffset.UtcNow.AddHours(1))));
     }
 
     [Fact]
@@ -34,6 +36,18 @@ public sealed class InstallFolderFilesTests
 
         Assert.Equal([Exe], hashes.Keys);
         Assert.Equal(64, hashes[Exe].Length);
+    }
+
+    [Fact]
+    public async Task Hash_AFileWithTheSameSizeAndTime_IsNotReadAgain()
+    {
+        var first = (await _files.HashAsync(_install, [Exe])).Value[Exe];
+        var written = _fileSystem.File.GetLastWriteTimeUtc(Full(Exe));
+
+        _fileSystem.AddFile(Full(Exe), new MockFileData("EXE"));
+        _fileSystem.File.SetLastWriteTimeUtc(Full(Exe), written);
+
+        Assert.Equal(first, (await _files.HashAsync(_install, [Exe])).Value[Exe]);
     }
 
     [Fact]

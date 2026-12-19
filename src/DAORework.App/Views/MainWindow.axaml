@@ -9,27 +9,44 @@
         Width="960" Height="640"
         MinWidth="720" MinHeight="480"
         Background="{DynamicResource BackgroundBrush}">
+  <!-- Pictures move only as the player wants, and never while the window is in the background (ADR-0057 §3). -->
+  <controls:Motion.IsOn>
+    <MultiBinding Converter="{x:Static BoolConverters.And}">
+      <Binding Path="Home.Motion.IsWanted" />
+      <Binding Path="$self.IsActive" />
+    </MultiBinding>
+  </controls:Motion.IsOn>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Padding="16,12" Background="{DynamicResource SurfaceBrush}"
+    <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}"
             BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1">
-      <!-- The status lines live outside the grid: inside it, a long message widens the auto columns and pushes the buttons off-screen. -->
-      <StackPanel Spacing="6">
-        <Grid ColumnDefinitions="Auto,14,Auto,220,16,Auto,200,8,Auto,*,Auto" IsEnabled="{Binding !Change.IsRunning}">
-          <PathIcon Grid.Column="0" Data="{StaticResource EmblemFeather}" Width="22" Height="22"
-                    Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
-          <TextBlock Grid.Column="2" Text="Profile" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <ComboBox Grid.Column="3" Name="ProfileSelector" HorizontalAlignment="Stretch"
-                    ItemsSource="{Binding Profiles.Profiles}" SelectedItem="{Binding Profiles.SelectedProfile}" PlaceholderText="No profiles yet" />
-          <TextBlock Grid.Column="5" Text="New" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <TextBox Grid.Column="6" Name="NewProfileName" Text="{Binding Profiles.NewProfileName}" PlaceholderText="Profile name" />
-          <Button Grid.Column="8" Name="CreateProfileButton" Content="Create" Command="{Binding Profiles.CreateProfileCommand}" />
-          <Button Grid.Column="10" Name="LaunchButton" Content="Play" Classes="accent" Command="{Binding Launch.LaunchCommand}" />
-        </Grid>
-        <TextBlock Name="ProfilesStatus" Classes="Status" Classes.Error="{Binding Profiles.IsError}" Text="{Binding Profiles.StatusMessage}"
-                   IsVisible="{Binding Profiles.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <TextBlock Name="LaunchStatus" Classes="Status" Classes.Error="{Binding Launch.IsError}" Text="{Binding Launch.StatusMessage}"
-                   IsVisible="{Binding Launch.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      </StackPanel>
+      <Panel>
+        <controls:HeaderBackdrop Name="HeaderBackdrop" Scene="{DynamicResource HeaderScene}">
+          <controls:HeaderBackdrop.IsUnderError>
+            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+              <Binding Path="Profiles.IsError" />
+              <Binding Path="Launch.IsError" />
+            </MultiBinding>
+          </controls:HeaderBackdrop.IsUnderError>
+        </controls:HeaderBackdrop>
+        <!-- The status lines live outside the grid: inside it, a long message widens the auto columns and pushes the buttons off-screen. -->
+        <StackPanel Margin="16,12" Spacing="6">
+          <Grid ColumnDefinitions="Auto,14,Auto,220,16,Auto,200,8,Auto,*,Auto" IsEnabled="{Binding !Change.IsRunning}">
+            <PathIcon Grid.Column="0" Data="{StaticResource EmblemFeather}" Width="22" Height="22"
+                      Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
+            <TextBlock Grid.Column="2" Text="Profile" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox Grid.Column="3" Name="ProfileSelector" HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Profiles.Profiles}" SelectedItem="{Binding Profiles.SelectedProfile}" PlaceholderText="No profiles yet" />
+            <TextBlock Grid.Column="5" Text="New" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Grid.Column="6" Name="NewProfileName" Text="{Binding Profiles.NewProfileName}" PlaceholderText="Profile name" />
+            <Button Grid.Column="8" Name="CreateProfileButton" Content="Create" Command="{Binding Profiles.CreateProfileCommand}" />
+            <Button Grid.Column="10" Name="LaunchButton" Content="Play" Classes="accent" Command="{Binding Launch.LaunchCommand}" />
+          </Grid>
+          <TextBlock Name="ProfilesStatus" Classes="Status" Classes.Error="{Binding Profiles.IsError}" Text="{Binding Profiles.StatusMessage}"
+                     IsVisible="{Binding Profiles.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Name="LaunchStatus" Classes="Status" Classes.Error="{Binding Launch.IsError}" Text="{Binding Launch.StatusMessage}"
+                     IsVisible="{Binding Launch.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Panel>
     </Border>
     <!-- A big change takes minutes: without this the window looks idle, and a second change only finds the first one's journal. -->
     <Border DockPanel.Dock="Top" Name="ChangeBanner" Padding="16,10" Background="{DynamicResource SurfaceBrush}"
@@ -94,7 +111,16 @@
           <ScrollViewer>
             <StackPanel Spacing="12">
               <views:SettingsPage DataContext="{Binding Settings}" />
+              <views:MotionSettingsPanel DataContext="{Binding Home.Motion}" />
               <views:NewDownloadsSettingsPanel DataContext="{Binding ModsTab.NewDownloads.Settings}" />
+              <controls:Card Margin="12,0" DataContext="{Binding Home.Guide}" x:DataType="vm:CozyGuideViewModel">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="SectionTitle" Text="The guide" />
+                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="A walk through a first game with mods, on Home. It picks up at the first step not done yet." />
+                  <TextBlock Classes="Status" Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <Button Name="ShowGuideAgainButton" Content="Show the guide again" Command="{Binding ShowAgainCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+              </controls:Card>
               <Expander Name="GameFolders" Margin="12,0" Header="Game folders" IsExpanded="{Binding GameFoldersOpen}" HorizontalAlignment="Stretch">
                 <views:ProfilePage DataContext="{Binding Profile}" />
               </Expander>

@@ -32,9 +32,9 @@ public sealed class RealScaleOptionsTests : IDisposable
 
         Assert.Equal("Texture Options", Assert.Single(withOptions).Title);
         Assert.Contains("It comes with 2 options.", withOptions[0].Notes.Single(n => n.StartsWith("It comes", StringComparison.Ordinal)), StringComparison.Ordinal);
-        withOptions[0].IsExpanded = true;
-        viewModel.ModsTab.Filter.SearchText = "texture options";
-        ModsTabScenario.Show<LibraryPanel>(window);
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(withOptions[0]); // The note is under the mod's page's Details (ADR-0050 §3).
+        viewModel.ModsTab.Library.About.ShowsDetails = true;
+        ModsTabScenario.Show<AboutModPanel>(window);
         Screenshots.Save(window, "real-scale-07-mod-options");
     }
 

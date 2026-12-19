@@ -9,14 +9,19 @@ using DAORework.Core.Mods.Planning;
 
 namespace DAORework.Infrastructure.Mods;
 
-/// <summary>Reads the documents folder for the planner (ROADMAP P2-06): hashes, hand-placed override files, registered add-ins. Never writes.</summary>
+/// <summary>
+/// Reads the documents folder for the planner (ROADMAP P2-06): hashes, hand-placed override files, registered add-ins.
+/// Never writes. A hash is remembered while the file's size and time stay the same (ADR-0062).
+/// </summary>
 public sealed class DocumentsScanner : IDocumentsScanner
 {
     private readonly IFileSystem _fileSystem;
+    private readonly RememberedHashes _hashes;
 
-    public DocumentsScanner(IFileSystem fileSystem)
+    public DocumentsScanner(IFileSystem fileSystem, RememberedHashes hashes)
     {
         _fileSystem = fileSystem;
+        _hashes = hashes;
     }
 
     public async Task<Result<DocumentsSnapshot>> ScanAsync(string documentsDirectory, IReadOnlyCollection<string> paths, CancellationToken cancellationToken = default)
@@ -30,7 +35,7 @@ public sealed class DocumentsScanner : IDocumentsScanner
                 var full = DocumentsPaths.Resolve(_fileSystem, documentsDirectory, relative);
                 if (_fileSystem.File.Exists(full))
                 {
-                    hashes[relative] = await FileHashes.ComputeAsync(_fileSystem, full, cancellationToken);
+                    hashes[relative] = await _hashes.HashAsync(full, cancellationToken); // Only to read and plan (ADR-0062).
                 }
             }
 

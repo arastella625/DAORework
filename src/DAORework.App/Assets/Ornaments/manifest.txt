@@ -1,0 +1,48 @@
+# The masks the App draws (ADR-0052 §2), one per line, by the name export_all.py gives them, without ".png".
+# Each line brings its @2x copy too. art/blender/copy_to_app.py copies exactly these from art/blender/export/,
+# and OrnamentsTests holds this folder to this list.
+
+# Home's headline marks (ADR-0052 §5), at 96: shaded, and bare for a plain look (Korcari).
+mark-shield-welcome-open-door@96
+mark-shield-welcome-open-door-bare@96
+mark-shield-one-thing-first-signpost@96
+mark-shield-one-thing-first-signpost-bare@96
+mark-shield-needs-a-look-nail@96
+mark-shield-needs-a-look-nail-bare@96
+mark-shield-ready-lantern@96
+mark-shield-ready-lantern-bare@96
+mark-shield-without-your-mods-candle@96
+mark-shield-without-your-mods-candle-bare@96
+
+# The clips of those that have them at 96 (ADR-0057 §5): the arrival, and the loop of the two that burn.
+mark-shield-one-thing-first-signpost@96-arrive
+mark-shield-needs-a-look-nail@96-arrive
+mark-shield-ready-lantern@96-arrive
+mark-shield-ready-lantern@96-idle
+mark-shield-without-your-mods-candle@96-arrive
+mark-shield-without-your-mods-candle@96-idle
+
+# The crest of a mod with no picture (ADR-0050 §3), by kind: 40 in a row, 96 on a card and the mod's page.
+mark-banner-override-hammer@40
+mark-banner-override-hammer-bare@40
+mark-banner-override-hammer@96
+mark-banner-override-hammer-bare@96
+mark-banner-add-in-key@40
+mark-banner-add-in-key-bare@40
+mark-banner-add-in-key@96
+mark-banner-add-in-key-bare@96
+mark-banner-runs-in-the-game-wheel@40
+mark-banner-runs-in-the-game-wheel-bare@40
+mark-banner-runs-in-the-game-wheel@96
+mark-banner-runs-in-the-game-wheel-bare@96
+
+# The backdrops behind the header (ADR-0058 §2), one tile a layer. Korcari has none.
+backdrop-witch-far@64
+backdrop-witch-air@64
+backdrop-witch-near@64
+backdrop-blood-far@64
+backdrop-blood-air@64
+backdrop-blood-near@64
+backdrop-fade-far@64
+backdrop-fade-air@64
+backdrop-fade-near@64

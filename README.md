@@ -32,12 +32,16 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   works for `DAORework.exe` and `dao.exe`).
 
 **What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. This README describes
-`main`, so a feature marked *from 0.7.0* isn't in the 0.6.0 download.
+`main`, so a feature marked *from 0.9.0* isn't in the 0.8.0 download.
 
 ## What it does
 
-![Home: the next step, the last change with Undo, and the setup at a glance](docs/screenshots/readme/01-next-steps.png)
+![Home: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
 
+- **Shows what each mod gave you.** A hair, face or colour mod says *Adds 12 hairstyles*, and each mod has its own
+  page, *About this mod*, with the pictures and words it came with, or a crest when it came with none. Mods show as a
+  list or as cards.
+- **Walks you to your first game with mods.** A short guide on Home: find your game, add mods, turn them on, play.
 - **Takes over the mods you already installed by hand**, in `override` and `AddIns`, without reinstalling them.
   Official DLC is never touched.
 - **Moves your mods over from Vortex.** *Move from Vortex* takes you through it a step at a time: copy them, purge in
@@ -48,21 +52,21 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   changed* shows what's new since your last game with other mods, and takes you back to them.
 - **Keeps one copy of each mod.** Adding a mod looks first: if it looks like something already in your game, you're
   offered *Manage it* instead of a second copy. *Keep one of each* clears the copies a library builds up, into the
-  Recycle Bin, and *Remove from Library* takes out any mod you no longer want (from 0.7.0).
+  Recycle Bin, and *Remove from Library* takes out any mod you no longer want.
 - **Asks which version you want** when a mod comes with options, such as a texture in two strengths, and puts only
-  that one in your game. *Change options* on its row picks another later (from 0.7.0).
+  that one in your game. *Change options* on its page picks another later.
 - **Picks up new downloads, if you turn it on.** When you come back from your browser, the mods you downloaded are
   offered on the Mods page. Nothing is added without a click.
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
   exactly what will be copied, replaced or removed first, takes a backup, and can be rolled back. Backups reuse the
   files your Library already has, so they don't fill your drive.
 - **Shows which add-in wins** when two ship a file of the same name, and each add-in's Priority, the game's own order
-  for them (from 0.7.0).
+  for them.
 - **Shows conflicts,** most serious first: files that could break quests before those that only change how things
   look. For every file two mods share, whose copy the game uses, and lets you reorder them. Files
   inside `.erf` archives are compared too, though there DAORework can't tell which copy the game uses.
 - **Checks every mod.** Your own antivirus scans every mod before it is kept, and a download that differs from the known
-  official one is pointed out. Programs inside an ordinary mod are named and left out. From 0.7.0, a mod that runs inside the
+  official one is pointed out. Programs inside an ordinary mod are named and left out. A mod that runs inside the
   game, such as DAO Lib, goes into your game folder only after you say you trust it, and is scanned again first. Its preview
   warns when something it needs is missing, such as the 4 GB patch.
 - **Installs DXVK** from a release you download, and **the 4 GB patch on copies that allow it** (GOG, EA App).
@@ -88,12 +92,16 @@ Phase 2.5 (release 0.3.0, the first public one) puts all of it in the window and
 by hand, `.7z` and `.rar` import, the load order and its conflicts, and mod safety checks (programs in a mod left out,
 your antivirus scans every mod, downloads compared with the known official ones). Phase 2.6 (releases 0.3.1 to 0.6.0)
 follows what real use shows: several mods at once, the six-tab window, combining hair and head mods, moving from
-Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. 0.5.0 also carries the first parts of three later pieces of work: mods that run inside the game, Steam on
-Linux (there is no Linux download yet) and the file-format toolkit.
+Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of each. Phase 2.8 (release 0.7.0) installs
+mods that run inside the game, such as DAO Lib, once you say you trust them, and 0.7.0 also brings what players
+asked for on 0.6.0: *Remove from Library* and options inside a mod. Phase 2.10 (release 0.8.0) makes the window
+calmer: one card on Home that says whether you can play, a page for each mod with the pictures it came with, what
+each mod adds to character creation, and a guide to your first game with mods. 0.5.0 also carries the first parts of
+three later pieces of work: mods that run inside the game, Steam on Linux (there is no Linux download yet) and the
+file-format toolkit.
 
-**Being built now: 0.7.0.** Mods that run inside the game, such as DAO Lib, add-ins that compete with each other,
-and what players asked for on 0.6.0: *Remove from Library* and options inside a mod. Most of it is on `main` already
-(see [CHANGELOG.md](CHANGELOG.md)); the rest, and what comes after on the way to 1.0, is on the
+**Being built now: 0.9.0.** The window, drawn with DAORework's own art, with every hairstyle, face and colour a mod
+adds listed by name, and putting your saves back from a backup. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
 [roadmap page](https://daorework.dilly-world.net/roadmap).
 
 ## How it is built
@@ -129,8 +137,7 @@ dotnet run --project src/DAORework.App
 ```
 
 Create a profile in the header: DAORework finds your install and documents folder, checks them, and **Home** says
-whether the game is ready to play, shows your add-ins, override mods and combined files at a glance, and lists what is
-worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
+in one card whether you can play and what to do next, with *Last change* and what is worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
 the load order and the files mods share, and *Move from Vortex* and *New downloads* when they apply; **Fixes** installs DXVK, and the 4 GB patch where the copy allows it;
 **Saves** backs up your saves; **History** lists every change, each with *Undo*; and **Settings** holds your theme or
 look, the game folders and Troubleshooting. Every change shows a preview before anything is written, and **Play**
@@ -140,15 +147,17 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
 | | |
 |---|---|
 | ![The Library on the Mods tab](docs/screenshots/readme/02-library.png) | ![The plan shown before activating a mod](docs/screenshots/readme/03-activate-plan.png) |
-| **Mods:** one line each, with a switch, and whether it wins or loses the files it shares | **Turn on:** a preview first, what could break quests at the top, nothing written until Apply |
-| ![Arranging the load order and the files mods share](docs/screenshots/readme/04-load-order.png) | ![Managing a mod found in the game](docs/screenshots/readme/05-adopt-plan.png) |
+| **Mods:** one line each, with its switch, and its own picture when it came with one | **Turn on:** a preview first, naming what could break quests, nothing written until Apply |
+| ![Arranging the order of the mods that are on](docs/screenshots/readme/04-load-order.png) | ![Managing a mod found in the game](docs/screenshots/readme/05-adopt-plan.png) |
 | **Arrange:** whose copy of a shared file wins; drag a mod, or send it to the top or bottom | **Manage:** mods you installed by hand, taken over without reinstalling, with *Swap* for who wins |
-| ![Combined files, most serious first](docs/screenshots/readme/10-combined-files.png) | ![A round of Find the problem mod](docs/screenshots/readme/11-problem-search.png) |
-| **Combined files:** what your mods share, what could break quests first | **Find the problem mod:** half off each round, until one is left |
+| ![Where mods overlap, most serious first](docs/screenshots/readme/10-combined-files.png) | ![A round of Find the problem mod](docs/screenshots/readme/11-problem-search.png) |
+| **Where mods overlap:** what your mods share, what could break quests first | **Find the problem mod:** half off each round, until one is left |
 | ![The Fixes tab](docs/screenshots/readme/06-fixes.png) | ![Undoing a change in History](docs/screenshots/readme/07-rollback.png) |
 | **Fixes:** DXVK, the 4 GB patch on copies that allow it, and when Steam's Verify integrity undid one | **History:** every change, each with *Undo to here* |
-| ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a picture](docs/screenshots/readme/09-custom-look.png) |
+| ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a background picture, on the Mods tab](docs/screenshots/readme/09-custom-look.png) |
 | **Themes:** four dark themes | **Your looks:** your own accent and background picture |
+| ![The guide on Home, at its Turn them on step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
+| **The guide**: your first game with mods, one step at a time, and *Skip the guide* hides it | **About this mod**: the pictures and words it came with, and a picture of your own if you like |
 
 *Screenshots come from the automated window tests, with made-up mods.*
 
@@ -216,7 +225,7 @@ dotnet run --project src/DAORework.Cli -- mods inventory Default --hash
 `mods import <path>` adds a downloaded mod (`.dazip`, `.zip`, `.7z`, `.rar` or extracted folder) to DAORework's own library
 without installing it, after your antivirus has scanned it (a mod it reports is refused), and `mods library` lists
 the library. Programs inside a mod are named and left out, except in a mod that runs inside the game, which
-`mods activate <id> --allow-programs <id>` puts in your game folder from 0.7.0 (`--yes` doesn't cover it). A download of a mod the catalog knows is compared
+`mods activate <id> --allow-programs <id>` puts in your game folder (`--yes` doesn't cover it). A download of a mod the catalog knows is compared
 with the official downloads it records, and a copy that differs from all of them is pointed back to the mod's page.
 From there, with `-p <profile>` choosing the
 documents folder:
@@ -224,9 +233,9 @@ documents folder:
 ```bash
 dotnet run --project src/DAORework.Cli -- mods activate <mod id> [<mod id> ...] --dry-run --files  # show the plan only
 dotnet run --project src/DAORework.Cli -- mods activate <mod id>      # shows the plan, then asks
-dotnet run --project src/DAORework.Cli -- mods activate <mod id> --option "rules_core=Vanilla"   # a mod that comes with options (from 0.7.0)
+dotnet run --project src/DAORework.Cli -- mods activate <mod id> --option "rules_core=Vanilla"   # a mod that comes with options
 dotnet run --project src/DAORework.Cli -- mods deactivate <mod id>
-dotnet run --project src/DAORework.Cli -- mods remove <mod id>        # out of the library, to the Recycle Bin (from 0.7.0)
+dotnet run --project src/DAORework.Cli -- mods remove <mod id>        # out of the library, to the Recycle Bin
 dotnet run --project src/DAORework.Cli -- mods status                  # what is active, and the backups to roll back to
 dotnet run --project src/DAORework.Cli -- mods rollback                # undo the last change from its backup
 dotnet run --project src/DAORework.Cli -- mods recover --finish        # or --rollback, after a change was cut short

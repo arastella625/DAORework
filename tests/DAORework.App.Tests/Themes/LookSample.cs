@@ -70,7 +70,7 @@ internal static class LookSample
     private static Border AdoptDialog() => Dialog(
         "Adopt Ostagar Night Lighting?",
         string.Empty,
-        Stack(8, Line(Icon("IconShield", "Ok"), Text("Back up everything this plan touches")), Line(Icon("IconMove", "Info"), Text(@"Move 212 files into override\DAORework\"))),
+        Stack(8, Line(Icon("IconLock", "Ok"), Text("Back up everything this plan touches")), Line(Icon("IconMove", "Info"), Text(@"Move 212 files into override\DAORework\"))),
         Callout("Warning", "IconWarning", "Differs from the catalog copy: 2 files. Imported from disk as they are."),
         Line(new Button { Content = "Cancel" }, new Button { Content = "Adopt 212 files", Classes = { "accent" } }));
 

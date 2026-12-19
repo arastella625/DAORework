@@ -1,6 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
 using Avalonia.Headless.XUnit;
+using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
 
@@ -56,6 +57,12 @@ public sealed class NewDownloadsScreenTests : IDisposable
         Assert.Empty(viewModel.Library.Mods);
         ModsTabScenario.Show<NewDownloadsPanel>(window);
         Screenshots.Save(window, "39-new-downloads");
+
+        var step = Assert.Single(viewModel.Home.WorthALook.Steps, s => s.Kind == NextStepKind.SeeNewDownloads); // A step in Worth a look (ADR-0050 §1).
+        Assert.Equal("2 new mods in your downloads", step.Title);
+        viewModel.SelectedPage = MainWindowViewModel.HomePage;
+        await viewModel.Home.WorthALook.TakeCommand.ExecuteAsync(step);
+        Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
     }
 
     [AvaloniaFact]

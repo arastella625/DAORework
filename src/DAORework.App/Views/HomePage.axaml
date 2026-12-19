@@ -3,36 +3,90 @@
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
+             xmlns:mods="using:DAORework.Core.Mods"
              x:Class="DAORework.App.Views.HomePage"
              x:DataType="vm:HomeViewModel">
-  <!-- Home (ADR-0026, P2.5-25): ready or not, the setup at a glance, the last change, and what is worth a look. -->
+  <!-- Home (ADR-0026, P2.5-25, ADR-0050 §1): one card that says whether to play or what to do first, the last change, and what is worth a look. -->
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="12">
-      <!-- First, so a new player sees it: it was below the fold when last in the list. -->
-      <views:NextMovePanel DataContext="{Binding NextMove}" IsVisible="{Binding IsShown, FallbackValue=False}" x:DataType="vm:NextMoveCard" />
+      <!-- One card: a headline, one sentence and one button (ADR-0050 §1, P2.10-02); the last change beside it. -->
+      <TextBlock Name="GuideFinished" Margin="12,0" Classes="Status" Text="{x:Static mods:CozyGuide.Finished}" IsVisible="{Binding Guide.JustFinished}" />
       <Grid ColumnDefinitions="3*,12,2*">
-        <controls:Card>
+        <!-- The cozy guide (ADR-0051): Home's one card while it runs, a step at a time; the window stays usable around it. -->
+        <controls:Card Name="Guide" IsVisible="{Binding ShowsGuide}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" DataContext="{Binding Guide}" x:DataType="vm:CozyGuideViewModel">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="Label" Text="Your first game with mods" />
+              <TextBlock Name="GuideTitle" Classes="PageTitle" Text="{Binding Current.Title, FallbackValue={x:Null}}" />
+              <TextBlock Name="GuideText" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Current.Text, FallbackValue={x:Null}}" />
+              <ItemsControl Name="GuideSteps" ItemsSource="{Binding Steps}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="16" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="mods:GuideStep">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <PathIcon Classes="Ok" Width="12" Height="12" Data="{StaticResource IconOk}" IsVisible="{Binding IsDone}"
+                                AutomationProperties.Name="Done" />
+                      <TextBlock Classes="Secondary" Text="{Binding Title}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Name="GuideButton" Classes="accent" Content="{Binding Current.Button, FallbackValue={x:Null}}" Command="{Binding TakeStepCommand}" />
+                <Button Name="SkipGuideButton" Content="Skip the guide" Command="{Binding SkipCommand}" />
+              </StackPanel>
+            </StackPanel>
+            <!-- Drawn in the theme's colours, so every look recolours it; a screen reader passes over it. -->
+            <Panel Grid.Column="1" VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw">
+              <PathIcon Width="64" Height="64" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource GuideFind}" IsVisible="{Binding ShowsFind}" />
+              <PathIcon Width="64" Height="64" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource GuideAdd}" IsVisible="{Binding ShowsAdd}" />
+              <PathIcon Width="64" Height="64" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource GuideSwitch}" IsVisible="{Binding ShowsSwitch}" />
+              <PathIcon Width="64" Height="64" Foreground="{DynamicResource HeadingBrush}" Data="{StaticResource GuidePlay}" IsVisible="{Binding ShowsPlay}" />
+            </Panel>
+          </Grid>
+        </controls:Card>
+        <controls:Card Name="Headline" IsVisible="{Binding !ShowsGuide}">
           <Panel ClipToBounds="True">
           <!-- A soft burst of gold behind the good news; a plain theme draws none (ADR-0026 §4). -->
           <Canvas Opacity="{DynamicResource OrnamentOpacity}" IsVisible="{Binding IsReady}" IsHitTestVisible="False">
             <controls:Sunburst Width="260" Height="260" Canvas.Right="-90" Canvas.Top="-110"
                                Opacity="0.4" Brush="{DynamicResource HeadingBrush}" />
           </Canvas>
-          <StackPanel Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <PathIcon Classes="Ok" Width="22" Height="22" Data="{StaticResource IconOk}" IsVisible="{Binding IsReady}" />
-              <PathIcon Classes="Warning" Width="22" Height="22" Data="{StaticResource IconWarning}" IsVisible="{Binding HasProblems}" />
-              <TextBlock Name="ReadyTitle" Classes="PageTitle" Text="{Binding ReadyTitle}" />
-            </StackPanel>
-            <TextBlock Name="ReadyBody" Classes="Secondary" TextWrapping="Wrap" Text="{Binding ReadyBody}" />
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Button Name="CheckGameButton" Classes="accent" Content="Check the game" Command="{Binding CheckGameCommand}" IsVisible="{Binding CanCheck}" />
-              <Button Name="SeeProblemsButton" Content="See what's wrong" Command="{Binding OpenCommand}"
-                      CommandParameter="{x:Static vm:HomeTarget.Diagnostics}" IsVisible="{Binding HasProblems}" />
-              <Button Name="GameFoldersButton" Content="Game folders" Command="{Binding OpenCommand}"
-                      CommandParameter="{x:Static vm:HomeTarget.GameFolders}" />
-            </StackPanel>
+          <Grid ColumnDefinitions="Auto,*">
+          <!-- The headline's mark (ADR-0052 §5): our own art, tinted by the theme; the title says the same in words. -->
+          <controls:TintedMask Name="HeadlineMark" Moves="{Binding MarkMoves}" Width="96" Height="96" Margin="0,0,18,0" VerticalAlignment="Top"
+                               Size="{x:Static views:HeadlineMarks.Size}"
+                               Mark="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.Mark}}"
+                               Tint="{Binding Card.Kind, Converter={x:Static views:HeadlineMarks.Tint}}"
+                               IsVisible="{Binding $self.Mark, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBlock Name="HeadlineTitle" Classes="PageTitle" TextWrapping="Wrap" Text="{Binding Card.Title}" />
+            <TextBlock Name="HeadlineSentence" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Card.Sentence}" />
+            <!-- Where a new player is (P2.6-36). It goes once a mod is on, so there is nothing to dismiss. -->
+            <ItemsControl Name="FirstSteps" ItemsSource="{Binding NextMove.FirstSteps, FallbackValue={x:Null}}"
+                          IsVisible="{Binding NextMove.FirstSteps.Count, Converter={x:Static views:CountConverters.IsPositive}, FallbackValue=False}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="16" LineSpacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="mods:FirstStep">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <PathIcon Classes="Ok" Width="12" Height="12" Data="{StaticResource IconOk}" IsVisible="{Binding IsDone}" />
+                    <TextBlock Classes="Secondary" Text="{Binding Name}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Name="HeadlineButton" Classes="accent" HorizontalAlignment="Left" Content="{Binding Card.Button}"
+                    Command="{Binding TakeCardCommand}" IsVisible="{Binding HasButton}" />
           </StackPanel>
+          </Grid>
           </Panel>
         </controls:Card>
         <controls:Card Grid.Column="2">
@@ -48,52 +102,8 @@
         </controls:Card>
       </Grid>
 
-      <controls:Card Classes="framed" DataContext="{Binding Setup}" x:DataType="vm:SetupSummary" IsVisible="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).Setup, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <StackPanel Spacing="10">
-          <TextBlock Name="SetupTitle" Classes="SectionTitle" Text="{Binding Title}" />
-          <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Body}" />
-          <ItemsControl Name="SetupParts" ItemsSource="{Binding Parts}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <UniformGrid Columns="3" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:SetupPart">
-                <Button Margin="0,0,10,0" Padding="14,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}" CommandParameter="{Binding Target}">
-                  <Grid ColumnDefinitions="Auto,12,*">
-                    <controls:Seal VerticalAlignment="Top" Classes.warning="{Binding NeedsALook}">
-                      <Panel>
-                        <PathIcon Classes="Ok" Width="13" Height="13" Data="{StaticResource IconOk}" IsVisible="{Binding IsReady}" />
-                        <PathIcon Classes="Warning" Width="13" Height="13" Data="{StaticResource IconWarning}" IsVisible="{Binding NeedsALook}" />
-                      </Panel>
-                    </controls:Seal>
-                    <StackPanel Grid.Column="2" Spacing="2">
-                      <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
-                      <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Count}" />
-                      <TextBlock Classes="Status" Text="{Binding Status}" IsVisible="{Binding IsReady}" />
-                      <TextBlock Classes="Warning" Text="{Binding Status}" IsVisible="{Binding NeedsALook}" />
-                      <TextBlock Classes="Secondary" Text="{Binding Status}" IsVisible="{Binding IsChecking}" />
-                    </StackPanel>
-                  </Grid>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </controls:Card>
-
-      <controls:Card IsVisible="{Binding Setup.HasModsOn, FallbackValue=False}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <TextBlock Classes="Secondary" VerticalAlignment="Center" TextWrapping="Wrap" Text="Something going wrong in your game? This finds which mod is the cause." />
-          <Button Name="FindProblemButton" Grid.Column="1" Content="Find the problem mod"
-                  Command="{Binding OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsCombined}" />
-        </Grid>
-      </controls:Card>
-
       <views:NewDownloadsHomePanel DataContext="{Binding NewDownloads}" />
-      <views:NextStepsPanel DataContext="{Binding NextSteps}" />
+      <views:NextStepsPanel DataContext="{Binding WorthALook}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

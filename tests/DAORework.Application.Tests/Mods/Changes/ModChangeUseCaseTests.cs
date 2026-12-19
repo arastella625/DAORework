@@ -91,7 +91,7 @@ public sealed class ModChangeUseCaseTests
     public async Task RollBack_RestoresTheNewestChangeAndPutsItsPreviousRecordBack()
     {
         var plan = (await Plan(ModChangeKind.Activate, "hair")).Value;
-        await new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
+        await new ApplyModPlan(new PlanHashesCheck(_scanner), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
         Assert.Equal(["hair"], _stores.Saved!.ActiveModIds);
 
         var report = await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents));
@@ -105,7 +105,7 @@ public sealed class ModChangeUseCaseTests
     public async Task RollBack_IgnoresTheBackupOfAChangeThatDiedBeforeItsJournal()
     {
         var plan = (await Plan(ModChangeKind.Activate, "hair")).Value;
-        await new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
+        await new ApplyModPlan(new PlanHashesCheck(_scanner), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
         await _backups.SaveAsync(Documents, [], _stores.Saved);
 
         var report = await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents));
@@ -119,7 +119,7 @@ public sealed class ModChangeUseCaseTests
     public async Task RollBack_BackAtTheStart_HasNothingMoreToUndo()
     {
         var plan = (await Plan(ModChangeKind.Activate, "hair")).Value;
-        await new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
+        await new ApplyModPlan(new PlanHashesCheck(_scanner), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
         await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents));
 
         Assert.Equal(DiagnosticCodes.ModBackupNotFound, (await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents))).Error!.Code);
@@ -186,7 +186,7 @@ public sealed class ModChangeUseCaseTests
             throw new NotSupportedException();
     }
 
-    private sealed class FakeScanner : IDocumentsScanner
+    private sealed class FakeScanner : IDocumentsScanner, IFreshHashes
     {
         public Dictionary<string, string> Hashes { get; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -201,5 +201,8 @@ public sealed class ModChangeUseCaseTests
                 ? Result.Failure<DocumentsSnapshot>(new Error(DiagnosticCodes.ModScanFailed, "locked"))
                 : Result.Success(new DocumentsSnapshot(Hashes, [], [])));
         }
+
+        public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result.Success<IReadOnlyDictionary<string, string>>(relativePaths.Where(Hashes.ContainsKey).ToDictionary(p => p, p => Hashes[p])));
     }
 }

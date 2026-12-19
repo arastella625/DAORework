@@ -17,12 +17,14 @@ public sealed class ApplyFix
     private readonly IFixLibrary _library;
     private readonly ApplyModPlan _apply;
     private readonly IDeploymentRecordStore _records;
+    private readonly PlanHashesCheck _check;
 
-    public ApplyFix(IFixLibrary library, ApplyModPlan apply, IDeploymentRecordStore records)
+    public ApplyFix(IFixLibrary library, ApplyModPlan apply, IDeploymentRecordStore records, PlanHashesCheck check)
     {
         _library = library;
         _apply = apply;
         _records = records;
+        _check = check;
     }
 
     public async Task<Result<FixApplyOutcome>> ExecuteAsync(ApplyFixRequest request, CancellationToken cancellationToken = default)
@@ -38,6 +40,13 @@ public sealed class ApplyFix
         {
             if (!SameRecord(change.CurrentRecord, change.NextRecord))
             {
+                // Only recorded, never written: so nothing else reads its files again before the record is saved (ADR-0062).
+                var check = await _check.ExecuteAsync(request.InstallDirectory, change, cancellationToken);
+                if (check.IsFailure)
+                {
+                    return Result.Failure<FixApplyOutcome>(check.Error!);
+                }
+
                 await _records.SaveAsync(request.InstallDirectory, change.NextRecord, cancellationToken);
             }
 

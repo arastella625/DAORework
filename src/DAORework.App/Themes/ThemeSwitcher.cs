@@ -47,6 +47,7 @@ public sealed class ThemeSwitcher
     {
         Show(theme.Variant, _dictionaries[theme]);
         ShowPicture(null);
+        _application.Resources[HeaderScene.Key] = HeaderScene.For(theme, _dictionaries[theme]);
         Current = theme;
         CurrentLookId = null;
         Applied?.Invoke(this, theme);
@@ -65,6 +66,7 @@ public sealed class ThemeSwitcher
         _lookVariant = variant;
         Show(variant, dictionary);
         ShowPicture(picture);
+        _application.Resources[HeaderScene.Key] = picture is null ? HeaderScene.For(baseTheme, dictionary) : null; // A look's own picture is its backdrop (ADR-0058 §1).
         Current = baseTheme;
         CurrentLookId = lookId;
     }

@@ -36,10 +36,11 @@ public sealed partial class WorkingLine : ObservableObject
 
     /// <param name="page">The panel.</param>
     /// <param name="what">What it says while it is busy.</param>
-    public void Watch(PageViewModel page, string what)
+    /// <param name="background">Whether the panel also works unasked, so that what the player asked for is said instead of it.</param>
+    public void Watch(PageViewModel page, string what, bool background = false)
     {
         ArgumentNullException.ThrowIfNull(page);
-        _watched.Add((page, what));
+        _watched.Insert(background ? 0 : _watched.Count, (page, what)); // The last one that is busy is the one said.
         page.PropertyChanged += OnPageChanged;
         page.BeforeWorkAsync = PaintFirstAsync;
     }
