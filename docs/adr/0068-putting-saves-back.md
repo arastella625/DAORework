@@ -1,7 +1,7 @@
 # ADR-0068: Putting saves back from a backup
 
-- **Status:** Proposed. It changes a promise kept since Phase 1, that the saves folder is only ever read, so the owner
-  accepts it before P2.11-17 is built.
+- **Status:** Accepted (by the owner, 2026-12-19). It changes a promise kept since Phase 1, that the saves folder is
+  only ever read.
 - **Date:** 2026-12-14
 
 ## Context
