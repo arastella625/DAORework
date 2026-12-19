@@ -22,41 +22,12 @@
               </MultiBinding>
             </TextBlock.IsVisible>
           </TextBlock>
-          <ItemsControl Name="LookTiles" ItemsSource="{Binding Tiles}">
+          <ItemsControl Name="LookTiles" ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource LookTileTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <UniformGrid Columns="3" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:LookTile">
-                <Panel Margin="0,0,10,10">
-                  <Button Name="LookTile" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                          VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}"
-                          Command="{Binding $parent[ItemsControl].((vm:LookListViewModel)DataContext).PickCommand}" CommandParameter="{Binding}">
-                    <StackPanel>
-                      <!-- Its backdrop holds still here: the header's is the one that drifts (ADR-0057 §2). -->
-                      <Panel Height="64" ClipToBounds="True" controls:Motion.IsOn="False" Background="{Binding Base, Converter={x:Static views:LookScenes.BackgroundOf}}">
-                        <controls:HeaderBackdrop Name="LookBackdrop" Scene="{Binding Base, Converter={x:Static views:LookScenes.Of}}" />
-                      </Panel>
-                      <StackPanel Margin="12,8,12,10" Spacing="2">
-                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="Secondary" Text="{Binding Says}" TextWrapping="Wrap" />
-                      </StackPanel>
-                    </StackPanel>
-                  </Button>
-                  <!-- The look that's on. -->
-                  <Border Name="WornTile" IsHitTestVisible="False" CornerRadius="3" BorderThickness="3" BorderBrush="{DynamicResource HeadingBrush}">
-                    <Border.IsVisible>
-                      <MultiBinding Converter="{x:Static views:SameConverter.Instance}">
-                        <Binding Path="Id" />
-                        <Binding Path="$parent[ItemsControl].((vm:LookListViewModel)DataContext).WornId" />
-                      </MultiBinding>
-                    </Border.IsVisible>
-                  </Border>
-                </Panel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Button Name="MakeYourOwnButton" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Padding="14,8" Command="{Binding MakeYourOwnCommand}">
             <StackPanel Spacing="2">

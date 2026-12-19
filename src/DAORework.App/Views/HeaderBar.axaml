@@ -30,7 +30,7 @@
             <Button Name="FirstProfileButton" Content="New profile…" VerticalAlignment="Center" Command="{Binding Profiles.NewProfileCommand}" IsVisible="{Binding Profiles.HasNone}" />
           </StackPanel>
           <Button DockPanel.Dock="Right" Name="LaunchButton" Content="Play" Classes="accent" FontSize="16" Padding="22,9" VerticalAlignment="Center"
-                  Command="{Binding Launch.LaunchCommand}" />
+                  Command="{Binding Launch.LaunchCommand}" IsEnabled="{Binding !Home.First.WaitsForGame}" />
         </DockPanel>
         <TextBlock Name="ProfilesStatus" Classes="Status" Classes.Error="{Binding Profiles.IsError}" Text="{Binding Profiles.StatusMessage}">
           <TextBlock.IsVisible>

@@ -21,7 +21,7 @@ public static class CozyGuide
                 first[0].Name,
                 facts.HasProfile
                     ? "Your profile points DAORework at your game. If it's the wrong copy, Game folders changes it."
-                    : "Create a profile in the header, then show DAORework where your game is.",
+                    : "Make a profile with New profile…, and DAORework looks for your game.",
                 "Game folders",
                 first[0].IsDone),
             new(

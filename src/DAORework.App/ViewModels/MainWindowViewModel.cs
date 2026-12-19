@@ -50,6 +50,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Diagnostics.AfterReportAsync = Home.ShowReportAsync;
         NextSteps.TakeStepAsync = TakeStepAsync;
         Home.Watch(ModsTab, Fixes);
+        Home.First.Watch(Profiles, Profile.Installs, Settings.Looks);
         CheckAfterEachChange();
         ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");

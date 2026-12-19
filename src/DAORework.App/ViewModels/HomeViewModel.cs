@@ -23,6 +23,16 @@ public sealed partial class HomeViewModel : ObservableObject
         Motion = motion;
         Guide.OpenAsync = OpenAsync;
         Guide.PlayAsync = token => PlayAsync?.Invoke(token) ?? Task.FromResult(false);
+        First.OpenAsync = OpenAsync;
+        First.StartGuideAsync = _ => Guide.IsShown ? Task.CompletedTask : Guide.ShowAgainCommand.ExecuteAsync(null);
+        First.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FirstRunViewModel.Stage))
+            {
+                OnPropertyChanged(nameof(ShowsFirst));
+                ShowsChanged();
+            }
+        };
         Moment.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(HomeMomentViewModel.Card))
@@ -34,12 +44,14 @@ public sealed partial class HomeViewModel : ObservableObject
         {
             if (e.PropertyName == nameof(CozyGuideViewModel.IsShown))
             {
-                OnPropertyChanged(nameof(ShowsGuide));
-                OnPropertyChanged(nameof(MarkMoves));
+                ShowsChanged();
             }
         };
         Show(profileName: null);
     }
+
+    /// <summary>Gets the first run's cards: <i>Welcome</i>, the Hall and the compass (ADR-0072).</summary>
+    public FirstRunViewModel First { get; } = new();
 
     /// <summary>Gets the cozy guide, Home's card while it runs (ADR-0051).</summary>
     public CozyGuideViewModel Guide { get; }
@@ -54,13 +66,19 @@ public sealed partial class HomeViewModel : ObservableObject
     public LastChangeViewModel Last { get; } = new();
 
     /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start, a change is unfinished, or Home says something for a moment.</summary>
-    public bool ShowsGuide => Guide.IsShown && Moment.Card is null && Card.Kind is not (HomeHeadlineKind.NotReady or HomeHeadlineKind.ChangeStopped);
+    public bool ShowsGuide => !ShowsFirst && Guide.IsShown && Moment.Card is null && Card.Kind is not (HomeHeadlineKind.NotReady or HomeHeadlineKind.ChangeStopped);
+
+    /// <summary>Gets a value indicating whether a first-run card takes the card's place: not for a moment, nor while a change is stopped.</summary>
+    public bool ShowsFirst => First.Shows && Moment.Card is null && Card.Kind != HomeHeadlineKind.ChangeStopped;
+
+    /// <summary>Gets a value indicating whether the headline shows: neither the first run nor the guide does.</summary>
+    public bool ShowsHeadline => !ShowsFirst && !ShowsGuide;
 
     /// <summary>
     /// Gets a value indicating whether the headline's mark may play its clip (ADR-0057): not behind the guide, nor while
     /// a profile loads.
     /// </summary>
-    public bool MarkMoves => !ShowsGuide && !_isLoading;
+    public bool MarkMoves => ShowsHeadline && !_isLoading;
 
     /// <summary>Gets the steps from the last check of the game (P2.5-07); <see cref="WorthALook"/> shows them first.</summary>
     public NextStepsViewModel NextSteps { get; }
@@ -88,7 +106,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets Home's one card: its headline, sentence and button (P2.10-02).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasButton), nameof(IsChecking), nameof(ShowsFirstSteps), nameof(ShowsGuide), nameof(MarkMoves))]
+    [NotifyPropertyChangedFor(nameof(HasButton), nameof(IsChecking), nameof(ShowsFirstSteps), nameof(ShowsGuide), nameof(ShowsFirst), nameof(ShowsHeadline), nameof(MarkMoves))]
     public partial HomeHeadline Card { get; private set; } = HomeHeadlines.For(NextMoves.For(new NextMoveFacts(false, false, false, 0, 0, 0)), null, 0);
 
     public bool HasButton => Card.Button is not null;
@@ -119,6 +137,9 @@ public sealed partial class HomeViewModel : ObservableObject
             }
         };
         NewDownloads = mods.NewDownloads;
+        Guide.Shelf.Watch(mods.Library.Mods);
+        Guide.Shelf.AddPathsAsync = mods.Library.AddPathsAsync;
+        Guide.Shelf.OpenAddMods = mods.AddMods.OpenCommand;
         WorthALook.Watch(mods.NewDownloads, mods.Setup);
         Moment.Watch(mods.Activation.Change);
         Last.Watch(mods, fixes.Status);
@@ -137,6 +158,7 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _hasProfile = profileName is not null;
         _isLoading = _hasProfile;
+        First.Show(_hasProfile);
         OnPropertyChanged(nameof(MarkMoves));
         OnPropertyChanged(nameof(ShowsFirstSteps));
         _check = null;
@@ -155,6 +177,7 @@ public sealed partial class HomeViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(issues);
         _check = GameCheck.From(issues);
         Setup?.GameReadsElsewhere = _check.ModsElsewhere;
+        _ = First.ShowReportAsync(issues); // Its lanterns light on their own time, not the check's.
         ShowCard();
         return NextSteps.ShowAsync(profileName, issues, cancellationToken);
     }
@@ -169,7 +192,12 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>Ends a check: one that showed no report couldn't run, and the card says so instead of checking for ever.</summary>
     public void ShowCheckEnded()
     {
-        _check ??= GameCheck.CouldNotRun;
+        if (_check is null)
+        {
+            _check = GameCheck.CouldNotRun;
+            _ = First.ShowReportAsync(issues: null);
+        }
+
         ShowCard();
     }
 
@@ -212,6 +240,13 @@ public sealed partial class HomeViewModel : ObservableObject
     [RelayCommand]
     private Task OpenAsync(HomeTarget target, CancellationToken cancellationToken) =>
         NavigateAsync is { } open ? open(target, cancellationToken) : Task.CompletedTask;
+
+    private void ShowsChanged()
+    {
+        OnPropertyChanged(nameof(ShowsGuide));
+        OnPropertyChanged(nameof(ShowsHeadline));
+        OnPropertyChanged(nameof(MarkMoves));
+    }
 
     // Before the Mods tab is watched, only whether there is a profile is known.
     private void ShowCard() =>

@@ -11,7 +11,7 @@ public static class NextMoves
         ArgumentNullException.ThrowIfNull(facts);
         return facts switch
         {
-            { HasProfile: false } => new(NextMoveKind.SetUpTheGame, "Find your game", "Create a profile above, then show DAORework where your game is.", "Game folders"),
+            { HasProfile: false } => new(NextMoveKind.SetUpTheGame, "Find your game", "Make a profile with New profile…, and DAORework looks for your game.", "Game folders"),
             { ChangeUnfinished: true } => new(NextMoveKind.SettleTheLastChange, "Your last change didn't finish", "Finish it or put it back before making another.", "Open History"),
             { VortexMoveUnderway: true } => new(NextMoveKind.FinishVortexMove, "Finish moving from Vortex", "Your mods are part way there. The card below says what's next.", null),
             { FoundInGame: > 0 } => new(NextMoveKind.TakeOverWhatIsInTheGame, TakeOverTitle(facts.FoundInGame), "DAORework can't turn these off or undo them until it looks after them. You'll see a preview first.", "Take them over"),

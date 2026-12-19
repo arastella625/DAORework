@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Styling;
@@ -11,6 +12,8 @@ namespace DAORework.App.Views;
 /// </summary>
 internal static class FocusScrolling
 {
+    private const double Ring = 4; // The keyboard's ring is drawn up to 4 px past a control's edge.
+
     public static void ByKeyboardOnly(Window window)
     {
         window.Styles.Add(new Style(x => x.OfType<ScrollViewer>()) { Setters = { new Setter(ScrollViewer.BringIntoViewOnFocusChangeProperty, false) } });
@@ -18,7 +21,7 @@ internal static class FocusScrolling
         {
             if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional && e.Source is Control control)
             {
-                control.BringIntoView();
+                control.BringIntoView(new Rect(control.Bounds.Size).Inflate(Ring)); // With its ring, past the edge.
             }
         });
     }

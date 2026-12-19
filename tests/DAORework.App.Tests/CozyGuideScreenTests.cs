@@ -7,7 +7,7 @@ using Xunit;
 
 namespace DAORework.App.Tests;
 
-/// <summary>The cozy guide on Home (P2.9-03, ADR-0051): where it starts, where its buttons go, and closing it for good.</summary>
+/// <summary>The cozy guide on Home (P2.9-03, ADR-0051, ADR-0072 §4): where it starts, where its buttons go, its lanterns, and closing it for good.</summary>
 public sealed class CozyGuideScreenTests : IDisposable
 {
     private readonly AppTestHost _host = new();
@@ -21,44 +21,51 @@ public sealed class CozyGuideScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public async Task ANewPlayer_StartsAtFindYourGame_InPlaceOfHomesCard()
+    public async Task APlayerWithAProfile_StartsAtAddMods_ItsFirstLanternLit_AndItsButtonOpensTheSheet()
     {
-        var window = _host.Resolve<MainWindowViewModel>();
-        await window.InitializeAsync(TestContext.Current.CancellationToken);
-        var guide = window.Home.Guide;
+        _host.SeedRealisticInstall();
+        _host.FileSystem.Directory.Delete(GamePaths.OverrideDirectory(_scenario.DocumentsDirectory), recursive: true); // Nothing to take over.
+        var (_, viewModel) = await _scenario.OpenAsync(seedInstall: false);
+        var guide = viewModel.Home.Guide;
 
         Assert.True(guide.IsShown);
-        Assert.Equal(GuideStepKind.FindYourGame, guide.Current!.Kind);
-        Assert.Equal("Game folders", guide.Current.Button);
+        Assert.Equal(GuideStepKind.AddMods, guide.Current!.Kind);
+        Assert.Equal("Step 2 of 4", guide.StepOf);
+        Assert.Equal([true, false, false, false], guide.Lanterns.Select(lantern => lantern.IsDone));
+        Assert.Equal("Not now", guide.NextLabel); // Its own button is the main one until it's done.
 
         await guide.TakeStepCommand.ExecuteAsync(null);
 
-        Assert.Equal(MainWindowViewModel.SettingsPage, window.SelectedPage);
-        Assert.Equal(SettingsPart.GameFolders, window.Settings.Part);
+        Assert.True(viewModel.ModsTab.AddMods.IsOpen); // On Home, over the guide (ADR-0072 §4).
+        Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage); // Where the scenario left it: nothing moved.
     }
 
     [AvaloniaFact]
-    public async Task APlayerWhoAddedModsFirst_StartsAtTurnThemOn_ThenPlayFinishesIt()
+    public async Task AStepDoneElsewhere_LightsItsLantern_TheGuideStaysOnIt_ThenNextAndPlayFinishIt()
     {
         _host.SeedRealisticInstall();
         _host.FileSystem.Directory.Delete(GamePaths.OverrideDirectory(_scenario.DocumentsDirectory), recursive: true); // Nothing to take over.
         var (window, viewModel) = await _scenario.OpenAsync(seedInstall: false);
-        await _scenario.ImportHairPackAsync(viewModel);
         var guide = viewModel.Home.Guide;
+        await _scenario.ImportHairPackAsync(viewModel);
 
-        Assert.Equal(GuideStepKind.TurnThemOn, guide.Current!.Kind);
-        Assert.Equal([true, true, false, false], guide.Steps.Select(s => s.IsDone));
+        Assert.Equal(GuideStepKind.AddMods, guide.Current!.Kind); // It stays on the step shown, done now.
+        Assert.Equal("Next", guide.NextLabel);
+        Assert.True(guide.Lanterns[1].IsDone && guide.Lanterns[1].JustLit);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
         Screenshots.Save(window, "cozy-guide");
 
+        guide.NextCommand.Execute(null);
+        Assert.Equal(GuideStepKind.TurnThemOn, guide.Current!.Kind);
         await guide.TakeStepCommand.ExecuteAsync(null);
         Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
         await _scenario.ActivateHairPackAsync(viewModel);
-
         Assert.True(guide.IsShown); // On to Play, though a mod is on now.
-        Assert.Equal(GuideStepKind.Play, guide.Current!.Kind);
+        Assert.True(guide.Lanterns[2].JustLit && !guide.Lanterns[1].JustLit); // One flame at a time.
 
+        guide.GoToCommand.Execute(guide.Lanterns[3]);
+        Assert.Equal(GuideStepKind.Play, guide.Current!.Kind);
         await guide.TakeStepCommand.ExecuteAsync(null);
 
         Assert.False(guide.IsShown); // The game started, so the guide is finished.

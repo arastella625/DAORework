@@ -7,7 +7,6 @@ using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
-using DAORework.Core.Mods;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -99,8 +98,9 @@ public sealed class RealScaleScreensTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
 
-        // The guide was on Home when the window opened, so with mods on it's at its last step (ADR-0051 §3).
-        Assert.Equal(GuideStepKind.Play, viewModel.Home.Guide.Current!.Kind);
+        // The guide was on Home when the window opened, and stays on its step, done now, with Next to go on (ADR-0072 §4).
+        Assert.True(viewModel.Home.Guide.IsDone);
+        Assert.Equal("Next", viewModel.Home.Guide.NextLabel);
         Assert.Single(VisibleButtons(window, "GuideButton"));
         Assert.Empty(VisibleButtons(window, "HeadlineButton"));
         Screenshots.Save(window, "real-scale-screen-home-guide");
@@ -111,6 +111,7 @@ public sealed class RealScaleScreensTests : IDisposable
         Screenshots.Save(window, "real-scale-screen-home");
     }
 
+    // On screen: a card never shown has its content in the logical tree only, where nothing above it is hidden.
     private static List<Button> VisibleButtons(Window window, string name) =>
-        [.. window.GetLogicalDescendants().OfType<Button>().Where(b => b.Name == name && b.IsEffectivelyVisible).Distinct()];
+        [.. window.GetLogicalDescendants().OfType<Button>().Where(b => b.Name == name && b.IsEffectivelyVisible && TopLevel.GetTopLevel(b) == window).Distinct()];
 }

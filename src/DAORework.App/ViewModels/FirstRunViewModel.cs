@@ -1,0 +1,226 @@
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods;
+
+namespace DAORework.App.ViewModels;
+
+/// <summary>
+/// The first run (ADR-0066 §7, ADR-0072), one card at a time before the guide: <i>Welcome</i> while there's no profile,
+/// then the Hall, whose lanterns light as the first check finds each part of the game, or the compass when it finds no
+/// game yet. <i>Start the guide</i> ends it.
+/// </summary>
+public sealed partial class FirstRunViewModel : ObservableObject
+{
+    /// <summary>How long one lantern waits for the one before it, where motion is on.</summary>
+    public static readonly TimeSpan Lighting = TimeSpan.FromSeconds(1.2);
+
+    private IReadOnlyList<HallCheck>? _checks;
+    private InstallsViewModel? _installs;
+    private bool _hasProfile = true;
+    private bool _inHall;
+    private bool _asked;
+    private bool _failed;
+    private int _lighting;
+
+    /// <summary>Gets which card shows, if any.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Shows), nameof(InWelcome), nameof(InHall), nameof(NoGame), nameof(WaitsForGame))]
+    public partial FirstRunStage Stage { get; private set; }
+
+    /// <summary>Gets how many of the Hall's lanterns are lit.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Lights), nameof(HallTitle), nameof(HallSentence), nameof(HallButton), nameof(WaitsForGame))]
+    public partial int Lit { get; private set; }
+
+    /// <summary>Gets what <i>Look again</i> found, when it found nothing.</summary>
+    [ObservableProperty]
+    public partial string? LookedAgain { get; private set; }
+
+    public bool Shows => Stage != FirstRunStage.None;
+
+    public bool InWelcome => Stage == FirstRunStage.Welcome;
+
+    public bool InHall => Stage == FirstRunStage.Hall;
+
+    public bool NoGame => Stage == FirstRunStage.NoGame;
+
+    /// <summary>Gets a value indicating whether <i>Play</i> waits: until the Hall's first lantern is lit (ADR-0072 §6).</summary>
+    public bool WaitsForGame => InWelcome || NoGame || (InHall && Lit == 0);
+
+    /// <summary>Gets the Hall's checks, each lit or not yet.</summary>
+    public IReadOnlyList<HallLight> Lights =>
+        [.. (_checks ?? HallChecks.For([])).Select((check, i) => new HallLight(check.Name, i < Lit))];
+
+    public string HallTitle => (Lit, Settled) switch
+    {
+        (3, _) => "All set",
+        (_, true) => "Not ready yet",
+        _ => "Finding your game",
+    };
+
+    public string HallSentence => (Lit, Settled) switch
+    {
+        (3, _) => "Everything DAORework needs is here.",
+        (_, true) => "Something needs a look before the game can start. Troubleshooting says what.",
+        _ => "It looks on every drive, so this can take a moment.",
+    };
+
+    /// <summary>Gets the Hall's one button, once the check is in: <i>Start the guide</i>, or <i>See what's wrong</i>.</summary>
+    public string? HallButton => (Lit, Settled) switch
+    {
+        (3, _) => "Start the guide",
+        (_, true) => "See what's wrong",
+        _ => null,
+    };
+
+    /// <summary>Gets the looks <i>Welcome</i> offers: Settings' own, so a press keeps it.</summary>
+    public LookListViewModel? Looks { get; private set; }
+
+    /// <summary>Gets what <i>Find your game</i> opens: <i>New profile…</i>'s sheet.</summary>
+    public ICommand? NewProfile { get; private set; }
+
+    /// <summary>Gets or sets whether the lanterns light one at a time, which the window knows: where pictures move and the look draws them.</summary>
+    public Func<bool> LightsInTurn { get; set; } = () => false;
+
+    /// <summary>Gets or sets how long it waits between lanterns; the tests don't.</summary>
+    public Func<TimeSpan, CancellationToken, Task> WaitAsync { get; set; } = Task.Delay;
+
+    /// <summary>Gets or sets where a button goes, set by Home.</summary>
+    public Func<HomeTarget, CancellationToken, Task>? OpenAsync { get; set; }
+
+    /// <summary>Gets or sets what <i>Start the guide</i> does after the Hall goes, set by Home.</summary>
+    public Func<CancellationToken, Task>? StartGuideAsync { get; set; }
+
+    // Every check is in and nothing more will light without another.
+    private bool Settled => _checks is not null && Lit == HallChecks.Lit(_checks);
+
+    /// <summary>Follows the profile list: the first profile, made from <i>Find your game</i>, opens the Hall.</summary>
+    public void Watch(ProfileListViewModel profiles, InstallsViewModel installs, LookListViewModel looks)
+    {
+        ArgumentNullException.ThrowIfNull(profiles);
+        (_installs, Looks) = (installs, looks);
+        NewProfile = profiles.NewProfileCommand;
+        var hadNone = profiles.HasNone;
+        profiles.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ProfileListViewModel.HasNone))
+            {
+                _inHall |= _asked && hadNone && !profiles.HasNone;
+                hadNone = profiles.HasNone;
+            }
+        };
+    }
+
+    /// <summary>Follows Home: with no profile it's <i>Welcome</i>; with one, the Hall until it's left.</summary>
+    public void Show(bool hasProfile)
+    {
+        _hasProfile = hasProfile;
+        if (hasProfile && _inHall)
+        {
+            (_checks, _failed, Lit, _lighting) = (null, false, 0, _lighting + 1); // A new profile's check is to come.
+            Changed();
+        }
+
+        Pick();
+    }
+
+    /// <summary>Lights the Hall from a check: null for one that couldn't run, which lights nothing.</summary>
+    /// <returns>When the last lantern it lights is lit.</returns>
+    public Task ShowReportAsync(IReadOnlyList<DiagnosticIssue>? issues)
+    {
+        if (!_inHall)
+        {
+            return Task.CompletedTask;
+        }
+
+        _failed = issues is null;
+        _checks = issues is null ? [.. HallChecks.For([]).Select(check => check with { Passed = false })] : HallChecks.For(issues);
+        Pick();
+        Changed();
+        return LightAsync(HallChecks.Lit(_checks));
+    }
+
+    private void Pick() => Stage = (_hasProfile, _inHall) switch
+    {
+        (false, _) => FirstRunStage.Welcome,
+        (true, true) when _checks is { } checks && !checks[0].Passed && !_failed => FirstRunStage.NoGame,
+        (true, true) => FirstRunStage.Hall,
+        _ => FirstRunStage.None,
+    };
+
+    // One after another while motion is on (ADR-0072 §2); a later check that finds less puts them out at once. It isn't
+    // cancelled: a later check, or another profile, stops it by moving the count on.
+    private async Task LightAsync(int lit)
+    {
+        var lighting = ++_lighting;
+        if (lit <= Lit || !LightsInTurn())
+        {
+            Lit = lit;
+            return;
+        }
+
+        while (Lit < lit && lighting == _lighting)
+        {
+            await WaitAsync(Lighting, CancellationToken.None);
+            if (lighting == _lighting)
+            {
+                Lit++;
+            }
+        }
+    }
+
+    private void Changed()
+    {
+        OnPropertyChanged(nameof(Lights));
+        OnPropertyChanged(nameof(HallTitle));
+        OnPropertyChanged(nameof(HallSentence));
+        OnPropertyChanged(nameof(HallButton));
+    }
+
+    [RelayCommand]
+    private void FindYourGame()
+    {
+        _asked = true;
+        NewProfile?.Execute(null);
+    }
+
+    [RelayCommand]
+    private async Task TakeHallButtonAsync(CancellationToken cancellationToken)
+    {
+        if (Lit < 3)
+        {
+            await (OpenAsync?.Invoke(HomeTarget.Diagnostics, cancellationToken) ?? Task.CompletedTask);
+            return;
+        }
+
+        _inHall = false;
+        Pick();
+        await (StartGuideAsync?.Invoke(cancellationToken) ?? Task.CompletedTask);
+    }
+
+    [RelayCommand]
+    private Task ChooseFolderAsync(CancellationToken cancellationToken) =>
+        OpenAsync?.Invoke(HomeTarget.GameFolders, cancellationToken) ?? Task.CompletedTask;
+
+    /// <summary>Looks on every drive again and uses the first copy found, which checks the game again.</summary>
+    [RelayCommand]
+    private async Task LookAgainAsync()
+    {
+        if (_installs is not { } installs)
+        {
+            return;
+        }
+
+        LookedAgain = null;
+        await installs.DetectCommand.ExecuteAsync(null);
+        if (installs.Installs.FirstOrDefault() is { } found)
+        {
+            await installs.UseCommand.ExecuteAsync(found);
+            return;
+        }
+
+        LookedAgain = "Still no game found. Choose the folder, and DAORework will remember it.";
+    }
+}

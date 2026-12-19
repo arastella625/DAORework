@@ -23,20 +23,21 @@ public sealed class HomeScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public async Task NoProfile_SaysWelcome_AndOpensGameFolders()
+    public void NoProfile_SaysWelcome_AndFindYourGameAsksForAProfile()
     {
         var window = _host.Resolve<MainWindowViewModel>();
         var home = window.Home;
 
         Assert.Equal(MainWindowViewModel.HomePage, window.SelectedPage); // Home opens first.
         Assert.Equal("Welcome", home.Card.Title);
-        Assert.Equal("Game folders", home.Card.Button);
+        Assert.Equal("Find your game", home.Card.Button);
+        Assert.True(home.ShowsFirst); // Welcome's own card stands in the headline's place (ADR-0072 §1).
+        Assert.False(home.ShowsHeadline);
         Assert.False(home.Last.HasOne);
 
-        await home.TakeCardCommand.ExecuteAsync(null);
+        home.First.FindYourGameCommand.Execute(null);
 
-        Assert.Equal(MainWindowViewModel.SettingsPage, window.SelectedPage);
-        Assert.Equal(SettingsPart.GameFolders, window.Settings.Part);
+        Assert.True(window.Profiles.IsNaming); // New profile…'s sheet, which looks for the game.
     }
 
     [AvaloniaFact]

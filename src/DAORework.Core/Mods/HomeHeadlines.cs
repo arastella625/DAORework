@@ -7,6 +7,9 @@ namespace DAORework.Core.Mods;
 /// </summary>
 public static class HomeHeadlines
 {
+    /// <summary>What <i>Welcome</i> says (ADR-0072 §1): its button opens <i>New profile…</i>, which looks for the game.</summary>
+    public const string Welcome = "DAORework looks after your Dragon Age: Origins mods. First, it needs to find your game.";
+
     /// <summary>Gets what Home says until the game has been checked, and while a profile loads.</summary>
     public static HomeHeadline Checking { get; } = new(HomeHeadlineKind.Checking, "Checking your game", "It takes a moment. You can carry on meanwhile.", null, HomeButton.None);
 
@@ -18,7 +21,7 @@ public static class HomeHeadlines
         ArgumentNullException.ThrowIfNull(move);
         return (move.Kind, check) switch
         {
-            (NextMoveKind.SetUpTheGame, _) => new(HomeHeadlineKind.Welcome, "Welcome", "Create a profile in the header, then show DAORework where your game is.", move.Button, HomeButton.TakeNextMove),
+            (NextMoveKind.SetUpTheGame, _) => new(HomeHeadlineKind.Welcome, "Welcome", Welcome, "Find your game", HomeButton.TakeNextMove),
             (NextMoveKind.SettleTheLastChange, _) => new(HomeHeadlineKind.ChangeStopped, "A change stopped", "Your last change stopped part way. Finish it or put it back, and you can carry on.", "Finish it", HomeButton.FinishTheChange, "Put it back"),
             (_, { Failed: true }) => new(HomeHeadlineKind.NotReady, "Not ready yet", "The game couldn't be checked. Troubleshooting says why.", "See what's wrong", HomeButton.SeeProblems),
             (_, { Problems: > 0 } found) => new(HomeHeadlineKind.NotReady, "Not ready yet", $"{Problems(found.Problems)} to fix before the game can start.", "See what's wrong", HomeButton.SeeProblems),

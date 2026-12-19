@@ -56,7 +56,7 @@ public sealed partial class OrnamentsTests
         var headlines = HeadlineMarks.All.Values.Select(mark => (mark.Mark, HeadlineMarks.Size)).Distinct() // The nail is on two.
             .Append((HeadlineMarks.Doors, HeadlineMarks.DoorsSize)).Concat(HeadlineMarks.SmallDoors.Select(mark => (mark, HeadlineMarks.SmallDoorSize)));
         var crests = ModCrests.All.Values.SelectMany(mark => new[] { (mark, ModCrests.RowSize), (mark, ModCrests.PageSize) });
-        var drawn = headlines.Concat(crests).SelectMany(mark => new[] { $"{mark.Item1}@{mark.Item2}", $"{mark.Item1}-bare@{mark.Item2}" });
+        var drawn = headlines.Concat(crests).Concat(FirstRunMarks.All).SelectMany(mark => new[] { $"{mark.Item1}@{mark.Item2}", $"{mark.Item1}-bare@{mark.Item2}" });
 
         var backdrops = AppThemes.All.Select(theme => HeaderScene.For(theme, GreyColors())).OfType<HeaderScene>()
             .SelectMany(scene => scene.Layers).Select(layer => $"{layer.Mask}@{HeaderScene.BandHeight}");
