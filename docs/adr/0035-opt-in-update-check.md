@@ -1,6 +1,8 @@
 # ADR-0035: An opt-in check for new releases
 
-- **Status:** Proposed. This would be DAORework's first network access, so it waits for the owner's decision.
+- **Status:** Accepted by the owner on 2026-12-19, for 1.0 (P3-06). She also wants the update offered in the window,
+  "like most apps": that is P2.9-18, whose own ADR will amend §4 and §5 here. Until then, this ADR's check stands as
+  written.
 - **Date:** 2026-11-04
 
 ## Context

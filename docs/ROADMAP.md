@@ -28,7 +28,8 @@ without help. In practice, four promises:
 3. **It explains conflicts from the inside.** Which rows of a game table and which talk-table lines two mods both
    change, not only that they share a file.
 4. **It keeps its word.** What 0.3.0 onward wrote (profiles, the Library, History) is read by every later version,
-   the command line and diagnostic codes stay stable, and a player can hear about new versions.
+   the command line and diagnostic codes stay stable, and a player who says yes hears about new versions in the window
+   and can update from it.
 
 The phases below still run in order, but in this order from here, each a release:
 
@@ -37,7 +38,7 @@ The phases below still run in order, but in this order from here, each a release
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
 | 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
-| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; access and comfort, P2.9-09 to P2.9-17; and new versions in the window, P3-06 ([ADR-0035](adr/0035-opt-in-update-check.md)) and P2.9-18 |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
@@ -58,6 +59,12 @@ check runs on the window players will use.
 **Changed on 2026-12-11 (P2.9-06):** the owner chose to keep moving without waiting for a playtest by players from outside
 the project. Their runs are checked once, at 1.0 (Phase 2.9's exit gate), instead of before and after 0.8.0. Testers
 are still asked for, and what they find is fixed in whichever release is being built.
+
+**Changed on 2026-12-19 (P2.9-09 to P2.9-18):** the owner accepted access beyond the keyboard (bigger text, Windows'
+contrast themes, messages that stay, Narrator hearing what changes) and comfort (the game running, saves backed up at
+*Play*, the window remembering itself, room on the drive) for 0.10.0. She also chose updates in the window, like most
+apps: [ADR-0035](adr/0035-opt-in-update-check.md)'s check (P3-06) is accepted, and installing the update from the window
+(P2.9-18) follows its own ADR. Small comforts after 1.0 joined [Phase 2.12](#phase-212-yours-to-keep-proposed).
 
 **Proposed, for the owner (2026-12-02):** after 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest
 and saved sets.
@@ -941,7 +948,7 @@ anything past 1.0 the mock only makes room for (M9).
 
 **Status: scheduled for 0.10.0** (P2.9-01 and P2.9-02 are done with the road to 1.0), except P2.9-03, which shipped in
 `v0.8.0` with Phase 2.10, and P2.9-06, whose request is out and whose runs are checked at 1.0. Added 2026-11-11; moved
-from 0.9.0 on 2026-12-09.
+from 0.9.0 on 2026-12-09; P2.9-09 to P2.9-18 added on 2026-12-19.
 
 **Goal:** what 1.0 promises that no earlier phase covers: a guide for a first game with mods, a window usable by
 keyboard and screen reader, files that every later version reads, and real players on every Windows copy.
@@ -972,12 +979,13 @@ keyboard and screen reader, files that every later version reads, and real playe
   choice, 2026-12-11).*
 - P2.9-07 Release 1.0.0: the version, the changelog's section, the audit re-run, this roadmap, and the roadmap page.
 
-**Proposed, for the owner (2026-12-19): access beyond the keyboard, and comfort.** P2.9-04 covers the keyboard and
+**Access beyond the keyboard, and comfort** (accepted by the owner, 2026-12-19; a task marked *An ADR first* still
+waits on its ADR). P2.9-04 covers the keyboard and
 Narrator, [ADR-0016](adr/0016-gui-themes.md) covers contrast and never colour alone, ADR-0057's *Motion* follows
 Windows' animation setting, and [ADR-0066](adr/0066-the-window-made.md) §9 holds every page to 24 by 24 targets and
 720 by 480. These cover the rest of what a player with low vision, slow reading or unsteady hands needs,
-and the small things that keep a less technical player out of trouble. Once accepted, they join the exit gate, and the
-road to 1.0 and the roadmap page change with them (ADR-0047).
+and the small things that keep a less technical player out of trouble. They are in the exit gate, and the road to
+1.0 and the roadmap page say so (ADR-0047).
 
 *Access:*
 - P2.9-09 Bigger text: the window follows Windows' *Text size* setting (Accessibility › Text size), and *This window*
@@ -1018,17 +1026,22 @@ road to 1.0 and the roadmap page change with them (ADR-0047).
 - P2.9-17 Enough room: before a change or a backup that copies files, DAORework checks the drive has room and says so
   up front, naming the drive and how much is needed, instead of failing partway and undoing.
 
-*A question, not a task:* the fourth promise says a player can hear about new versions. The website and Nexus already
-announce each release; hearing about one in the window is P3-06, which waits on
-[ADR-0035](adr/0035-opt-in-update-check.md), the opt-in check. The owner either accepts ADR-0035, so P3-06 is in
-1.0, or the promise says *on the website and Nexus*.
+*New versions in the window* (the owner, 2026-12-19: "like most apps … see updates and even offer the update right
+there within the app"). The check is P3-06, now in 1.0, as [ADR-0035](adr/0035-opt-in-update-check.md) decides: off
+until the player says yes, one request to GitHub at most once a day, and a quiet line on Home.
+- P2.9-18 Update from the window: when P3-06 finds a new version, *Update now* sits beside *Open the release*, and
+  nothing is fetched until the player presses it. An ADR first, with its threat model: the download only from this
+  repository's GitHub release over `https`, and checked against the release's SHA-256 and its build attestation
+  before anything runs; what is sent, beyond P3-06's one request; that it is asked each time, never automatic; how the
+  running window replaces itself (it closes, the new files take its place, and it opens again); and the way back,
+  keeping the version before until the new one has started. Profiles, the Library and History are never touched
+  (P2.9-05). It amends ADR-0035 §4 and §5, and `/security-review` runs on its PR.
 
 **Not in this phase:** Linux (Phase 2.7), `nxm://` links, translations, and anything after 1.0.
 
 **Exit gate (1.0):**
 - [ ] The exit gates of Phases 2.6, 2.8 and 2.10 are met, with nothing carried forward again.
-- [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06. P3-06 too, if ADR-0035 is
-  accepted.
+- [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06, P2.9-09 to P2.9-18 and P3-06.
 - [ ] Steam, GOG and EA App copies each have a real run recorded in `docs/testing/`, and at least two players from
   outside the project complete *Manage*, *Add mods*, *Turn on*, *Undo* and *Find the problem mod* on their own installs.
   With no help, each says whether the game is ready, and what a hair mod they turned on added (moved from 0.8.0).
@@ -1096,8 +1109,8 @@ Flatpak, AppImage or distribution packages; macOS; malware scanning on Linux; ch
 **Goal:** understand the game's data through clean-room readers and give the tooling a GUI.
 
 **Scheduled in part (2026-11-11, [the road to 1.0](#the-road-to-10)):** P3-01's GFF and TLK readers, P3-08 and P3-09
-for 0.10.0 (moved from 0.8.0 on 2026-11-15, and from 0.9.0 on 2026-12-09), and P3-06 for 0.10.0 if ADR-0035 is
-accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate is still the real-install round trip.
+for 0.10.0 (moved from 0.8.0 on 2026-11-15, and from 0.9.0 on 2026-12-09), and P3-06 for 0.10.0 (ADR-0035 accepted
+2026-12-19). P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate is still the real-install round trip.
 
 - P3-01 The `DAORework.Formats` library (BCL only). Readers for ERF v2.0/v2.2, GFF v4.0 and TLK are built from public community specifications, which are cited in `docs/formats/`. DAOTools (MIT) may be ported with attribution; xoreos (GPL-3) supplies specifications and observed behavior only ([ADR-0009](adr/0009-third-party-mods-and-tools.md) tier 3). Each reader gets fuzz tests.
   *ERF done (`docs/formats/erf.md`); GFF and TLK to come. The exit gate's run over a real install is the owner's:
@@ -1122,13 +1135,14 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
   keeps its place, MOCK-PASSES M9); then the Steam soundtrack, once its path is checked on a real install.*
 
 - P3-06 Knowing about new releases *(the owner's wish, 2026-10-31;
-  [#19](https://github.com/arastella625/DAORework/issues/19); [ADR-0035](adr/0035-opt-in-update-check.md), proposed)*: an opt-in *Check for updates*, off by default and
-  asked once, that makes one anonymous request to GitHub's public releases API (no account, no key, no profile or
-  path sent), compares versions, and links to the GitHub release and the Nexus page with how to check the download.
+  [#19](https://github.com/arastella625/DAORework/issues/19); [ADR-0035](adr/0035-opt-in-update-check.md), accepted
+  2026-12-19; in 1.0)*: an opt-in *Check for updates*, off by default and asked once, that makes one anonymous
+  request to GitHub's public releases API (no account, no key, no profile or path sent), compares versions,
+  and links to the GitHub release and the Nexus page with how to check the download.
   It is DAORework's first network access, so an ADR comes first (SDD §12): what is sent, where and how often, the
   opt-in, and why GitHub rather than the Nexus API, which needs each player's own key. Installing an update itself
-  (download, verify the SHA-256 and the build attestation, replace the running executables) is not part of this task
-  and would need its own ADR and threat model.
+  (download, verify the SHA-256 and the build attestation, replace the running executables) is not part of this task:
+  it is P2.9-18, with its own ADR and threat model.
 
 - P3-07 Conflicts inside `.erf` archives, over the P3-01 reader: the resource names inside each mod's archives, in
   override and in add-ins, compared with loose override files and with each other, so a shared resource is found however
@@ -1210,7 +1224,7 @@ first; "almost like a build your own Dragon Age character with mods, to see if y
 - P2.12-17 *Try it on*: a character to build, race, body, hair, face, beard, skin and tattoos, from the game and every
   mod in the library, on or off. Each choice names its mod, and *Turn it on* is right there, behind its preview.
 
-**Comfort and access, after 1.0** (proposed 2026-12-19, with Phase 2.9's P2.9-09 to P2.9-17):
+**Comfort and access, after 1.0** (accepted by the owner 2026-12-19, with Phase 2.9's P2.9-09 to P2.9-17):
 - P2.12-18 *Plain letters*: a choice in *This window* that draws headings in the body's plain font instead of the
   display font's small capitals, which some players with dyslexia find hard to read.
 - P2.12-19 When the game closed early, after P2.9-14: if the game ends within a minute of *Play*, Home gently offers
