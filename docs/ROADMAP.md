@@ -972,6 +972,57 @@ keyboard and screen reader, files that every later version reads, and real playe
   choice, 2026-12-11).*
 - P2.9-07 Release 1.0.0: the version, the changelog's section, the audit re-run, this roadmap, and the roadmap page.
 
+**Proposed, for the owner (2026-12-19): access beyond the keyboard, and comfort.** P2.9-04 covers the keyboard and
+Narrator, [ADR-0016](adr/0016-gui-themes.md) covers contrast and never colour alone, ADR-0057's *Motion* follows
+Windows' animation setting, and [ADR-0066](adr/0066-the-window-made.md) §9 holds every page to 24 by 24 targets and
+720 by 480. These cover the rest of what a player with low vision, slow reading or unsteady hands needs,
+and the small things that keep a less technical player out of trouble. Once accepted, they join the exit gate, and the
+road to 1.0 and the roadmap page change with them (ADR-0047).
+
+*Access:*
+- P2.9-09 Bigger text: the window follows Windows' *Text size* setting (Accessibility › Text size), and *This window*
+  in Settings offers a size of its own, up to 150%. An ADR first: whether the two multiply, the largest size every
+  page is checked at (at least 200% in all, the size the mock and the art were checked at), the frames and emblems
+  growing or holding still with the text, and whether Avalonia applies Windows' setting by itself. ADR-0066 §9's 720 by
+  480 still holds at that size.
+- P2.9-10 Windows' contrast themes: when a player turns one on (Aquatic, Desert, Dusk, Night sky), the window takes
+  the player's own colours from Windows and drops backdrops, textures, tints and glows, as Korcari
+  ([ADR-0016](adr/0016-gui-themes.md)) already does in part. An ADR first: which of the kit's parts stay, and how a
+  look's own colours give way.
+- P2.9-11 Messages that stay: a success message fades after 6 seconds today (`PageViewModel.SuccessFadesAfter`), too
+  soon for a slow reader or a magnifier on another part of the screen (WCAG 2.2.1). *This window* offers *Messages:
+  Fade / Stay*, and with *Stay* a message stays until the next action replaces it. An ADR first, amending ADR-0026's
+  messages that fade and [VOICE.md](VOICE.md) rule 4.
+- P2.9-12 Narrator hears what changes: in the 0.9.0 window only Home's headline, the mod list's note and Play's moment
+  tell Narrator when they change. Every status line does too; a sheet takes focus when it opens, so Narrator reads its
+  title; and progress (*Backing up your saves*) says when it starts and when it ends, not every step. It runs with
+  P2.9-04's audit, and the audit's list in `docs/testing/` names each one.
+- P2.9-13 Checks beyond the keyboard, recorded with P2.9-04's audit: it confirms ADR-0066 §7 and §9; whatever lights
+  when pointed at also lights on keyboard focus (*Undo to here*); *Arrange* has a way to move a mod without dragging
+  (WCAG 2.5.7), such as *Move up* and *Move down*, with no numbered positions
+  ([ADR-0038](adr/0038-rows-a-sheet-and-drag.md)); the kit's states read under simulated red-green and blue-yellow
+  colour blindness; and no clip flashes more than three times a second (WCAG 2.3.1).
+
+*Comfort:*
+- P2.9-14 The game is running: nothing looks for the game's process today; only a fix notices a file the game holds
+  (`DAO_FIX_FILE_IN_USE`). While Dragon Age runs, the preview says *Close the game first* and turns nothing on or off,
+  and *Play* doesn't start a second copy. Finding the game's process is one port in Infrastructure, with its own
+  diagnostic code, which P3-05's pause while the game runs and P2.12-19 use too.
+- P2.9-15 Back up saves when you press Play: a switch on Saves, kept per profile, that backs up before the game
+  starts. A player who never backs up by hand still has one when a mod breaks a save. An ADR first, or a part of
+  ADR-0068 once it's accepted: backups made at Play are a kind of their own with their own count, so they never push
+  out one made by hand (the Saves backups keep the newest 10 of every kind today).
+- P2.9-16 The window remembers itself: its size, its place and its screen, kept in the preferences. If that screen
+  is gone, it opens centred on the main one. It still opens on Home (ADR-0026), where *Finish it* waits after a change
+  that stopped part way.
+- P2.9-17 Enough room: before a change or a backup that copies files, DAORework checks the drive has room and says so
+  up front, naming the drive and how much is needed, instead of failing partway and undoing.
+
+*A question, not a task:* the fourth promise says a player can hear about new versions. The website and Nexus already
+announce each release; hearing about one in the window is P3-06, which waits on
+[ADR-0035](adr/0035-opt-in-update-check.md), the opt-in check. The owner either accepts ADR-0035, so P3-06 is in
+1.0, or the promise says *on the website and Nexus*.
+
 **Not in this phase:** Linux (Phase 2.7), `nxm://` links, translations, and anything after 1.0.
 
 **Exit gate (1.0):**
@@ -1065,7 +1116,8 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
   clean-room reader and an ADR that settles the EULA question, and is not part of this task: that ADR is
   [ADR-0019](adr/0019-the-games-own-music.md), proposed and waiting on the owner's decision and a format check. The audio library
   needs an ADR and the ADR-0009 license check first.
-  *Proposed (2026-12-02), in order: the audio library's ADR, shared with sound (Art Pass 34, ADR-0057 §8); shuffle,
+  *Proposed (2026-12-02), in order: the audio library's ADR, shared with sound (Art Pass 34, ADR-0057 §8), with every
+  cue also said in words or a picture (2026-12-19); shuffle,
   volume and pausing while the game runs; a Settings section and a small control in the header (ADR-0026 §2; the mock
   keeps its place, MOCK-PASSES M9); then the Steam soundtrack, once its path is checked on a real install.*
 
@@ -1115,8 +1167,8 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 ## Phase 2.12: Yours to keep (proposed)
 
 **Status: proposed for after 1.0, for the owner (2026-12-02; the companions and *Try it on*,
-2026-12-09).** Wishes that make a setup feel like the player's own. Each needs its ADR before any code; the mock makes
-room for them (MOCK-PASSES M9).
+2026-12-09; comfort and access, 2026-12-19).** Wishes that make a setup feel like the player's own. Each needs its ADR
+before any code; the mock makes room for them (MOCK-PASSES M9).
 
 **Task IDs:** `P2.12-`.
 
@@ -1157,6 +1209,18 @@ first; "almost like a build your own Dragon Age character with mods, to see if y
   (#266).
 - P2.12-17 *Try it on*: a character to build, race, body, hair, face, beard, skin and tattoos, from the game and every
   mod in the library, on or off. Each choice names its mod, and *Turn it on* is right there, behind its preview.
+
+**Comfort and access, after 1.0** (proposed 2026-12-19, with Phase 2.9's P2.9-09 to P2.9-17):
+- P2.12-18 *Plain letters*: a choice in *This window* that draws headings in the body's plain font instead of the
+  display font's small capitals, which some players with dyslexia find hard to read.
+- P2.12-19 When the game closed early, after P2.9-14: if the game ends within a minute of *Play*, Home gently offers
+  *Find the problem mod* and *What changed, if your game last worked* ([ADR-0043](adr/0043-last-known-good.md)).
+  Nothing is changed until the player picks it.
+- P2.12-20 Your own note on a mod (*needs the Qunari fix*, *for my mage run*): kept in the Library with the mod,
+  shown in *About this mod*, and never sent anywhere.
+- P2.12-21 Shortcuts: Ctrl+F finds a mod, F5 presses the page's own *Look again* or *Check again*, and Ctrl+Z
+  opens the preview for undoing the last change, asked first as always. Every shortcut is named in its button's
+  tooltip and to Narrator.
 
 ---
 
