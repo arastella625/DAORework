@@ -1,6 +1,6 @@
 # ADR-0061: The window's thread only shows things
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-08, merging #294; confirmed 2026-12-19)
 - **Date:** 2026-12-08
 
 ## Context
