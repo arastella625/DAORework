@@ -15,10 +15,14 @@ public static class UndoWords
     public static string Each(IEnumerable<BackupRow> newestFirst, string othersStay) =>
         string.Join('\n', newestFirst.Select(row => $"Undoes \u201c{row.Change ?? "a change"}\u201d.").Append(othersStay));
 
-    /// <summary>What History says once it's done, such as <i>Undone: Turned on Blue Hair</i> or <i>Undid 3 changes</i>.</summary>
+    /// <summary>
+    /// What History says once it's done, such as <i>Undone: Turned on Blue Hair</i> or <i>Undid 3 changes</i>, and the
+    /// files it kept as the player changed them, as the Mods tab says them.
+    /// </summary>
     public static string Done(ChangeUndoneEventArgs undone)
     {
         ArgumentNullException.ThrowIfNull(undone);
-        return undone.Count == 1 ? $"Undone: {undone.Change ?? "the change that stopped"}." : $"Undid {undone.Count} changes.";
+        var done = undone.Count == 1 ? $"Undone: {undone.Change ?? "the change that stopped"}." : $"Undid {undone.Count} changes.";
+        return undone.LeftInPlace.Count == 0 ? done : $"{done} Left as they are, since they changed afterwards: {string.Join(", ", undone.LeftInPlace)}.";
     }
 }

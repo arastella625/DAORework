@@ -14,8 +14,9 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// What the window offers for a folder DAORework changes through the plan, backup and journal path (the documents
 /// folder for mods, the install folder for fixes, ADR-0013): the backups to roll back to, each asked for once more
-/// before anything is put back, and the way out of a change that did not finish. As <c>rollback</c> and
-/// <c>recover</c> do in the CLI, with the same use cases.
+/// before anything is put back, and the way out of a change that did not finish. As <c>recover</c> does in the CLI, with
+/// the same use case. An undo takes every change made since too (<see cref="UndoChangesTo"/>), which the CLI's
+/// <c>rollback</c> doesn't yet (#410).
 /// </summary>
 public abstract partial class RecoverableChangesViewModel : PageViewModel
 {
@@ -143,10 +144,10 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                 ClearPending();
                 var chain = pending.Chain;
                 Func<Task>? lift = BeforeUndoAsync is { } before ? () => before(chain) : null;
-                var result = await _change.UndoAsync(new UndoChangesToRequest(pending.Folder, pending.Backup.Id), chain.Count, lift, token);
+                var result = await _change.UndoAsync(new UndoChangesToRequest(pending.Folder, pending.Backup.Id, chain[0].Id), chain.Count, lift, token);
                 if (result.IsSuccess)
                 {
-                    Undone?.Invoke(this, new ChangeUndoneEventArgs(chain.Count == 1 ? pending.Backup.Change ?? "a change" : $"{chain.Count} changes", chain.Count));
+                    Undone?.Invoke(this, new ChangeUndoneEventArgs(chain.Count == 1 ? pending.Backup.Change ?? "a change" : $"{chain.Count} changes", chain.Count, result.Value.LeftInPlace));
                 }
 
                 await AfterAsync(token);

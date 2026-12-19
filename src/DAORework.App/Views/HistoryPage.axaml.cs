@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using DAORework.App.Controls;
@@ -24,6 +25,13 @@ public sealed partial class HistoryPage : UserControl
         {
             history.MayLift = MayLift;
         }
+    }
+
+    /// <summary>Each time it's shown, so that a change made yesterday no longer says <i>Today</i>.</summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        (DataContext as HistoryViewModel)?.Refresh();
     }
 
     private bool MayLift() =>

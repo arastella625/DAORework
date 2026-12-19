@@ -2,6 +2,7 @@ using DAORework.Application.Abstractions;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Backups;
+using DAORework.Core.Mods.Library;
 
 namespace DAORework.Application.Mods.Changes;
 
@@ -16,12 +17,14 @@ public sealed class UndoChangesTo
     private readonly IDeploymentRecordStore _records;
     private readonly IDeploymentBackupStore _backups;
     private readonly RollBackModChange _rollBack;
+    private readonly IModLibrary _library;
 
-    public UndoChangesTo(IDeploymentRecordStore records, IDeploymentBackupStore backups, RollBackModChange rollBack)
+    public UndoChangesTo(IDeploymentRecordStore records, IDeploymentBackupStore backups, RollBackModChange rollBack, IModLibrary library)
     {
         _records = records;
         _backups = backups;
         _rollBack = rollBack;
+        _library = library;
     }
 
     public async Task<Result<RestoreReport>> ExecuteAsync(UndoChangesToRequest request, CancellationToken cancellationToken = default)
@@ -33,8 +36,9 @@ public sealed class UndoChangesTo
         }
 
         var standing = StandingChanges.Of(await _backups.ListAsync(request.Folder, cancellationToken), record);
-        var at = standing.ToList().FindIndex(b => string.Equals(b.Id, request.BackupId, StringComparison.OrdinalIgnoreCase));
-        if (at < 0 || standing.Take(at + 1).Any(b => b.PreviousRecord is null))
+        var at = standing.ToList().FindIndex(b => SameId(b.Id, request.BackupId));
+        var newestMoved = request.NewestId is { } seen && (standing is not [var top, ..] || !SameId(top.Id, seen)); // Made since they were asked.
+        if (at < 0 || newestMoved || standing.Take(at + 1).Any(b => b.PreviousRecord is null))
         {
             return Result.Failure<RestoreReport>(new Error(
                 DiagnosticCodes.ModBackupNotFound,
@@ -42,7 +46,16 @@ public sealed class UndoChangesTo
                 "Look at History again: it shows the changes that can be undone. Nothing was changed."));
         }
 
-        return await UndoEachAsync(standing.Take(at + 1).Select(b => b.Id).ToList(), request.Folder, cancellationToken);
+        // A mod one of them goes back to that's gone from the Library is found before anything is touched.
+        var chain = standing.Take(at + 1).ToList();
+        var library = (await _library.ListAsync(cancellationToken)).Select(e => e.Mod.Id).ToList();
+        var removed = chain.SelectMany(b => RemovedMods.Ids(b.PreviousRecord!.ActiveModIds, library)).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); // ! checked above: none is null.
+        if (removed.Count > 0)
+        {
+            return Result.Failure<RestoreReport>(RollBackModChange.NeedsRemoved(removed));
+        }
+
+        return await UndoEachAsync([.. chain.Select(b => b.Id)], request.Folder, cancellationToken);
     }
 
     // Newest first, so each undo finds the record its own change left. One that fails stops the rest, saying how many went.
@@ -54,7 +67,7 @@ public sealed class UndoChangesTo
             var undone = await _rollBack.ExecuteAsync(new RollBackModChangeRequest(folder, newestFirst[done]), cancellationToken);
             if (!undone.TryGetValue(out var report, out var error))
             {
-                return Result.Failure<RestoreReport>(done == 0 ? error : error with { Message = $"{error.Message} {Undid(done)}" });
+                return Result.Failure<RestoreReport>(done == 0 ? error : Partway(error, done, total.LeftInPlace));
             }
 
             total = new RestoreReport(total.Restored + report.Restored, total.Removed + report.Removed, [.. total.LeftInPlace, .. report.LeftInPlace]);
@@ -63,6 +76,14 @@ public sealed class UndoChangesTo
         return Result.Success(total);
     }
 
-    private static string Undid(int done) =>
-        done == 1 ? "The 1 change made after it was undone first." : $"The {done} changes made after it were undone first.";
+    private static bool SameId(string id, string other) => string.Equals(id, other, StringComparison.OrdinalIgnoreCase);
+
+    // Something was changed by then: the changes made after it are undone, and the files left as the player changed them.
+    private static Error Partway(Error error, int done, IReadOnlyList<string> left)
+    {
+        var undid = done == 1 ? "The 1 change made after it was undone first." : $"The {done} changes made after it were undone first.";
+        var kept = left.Count == 0 ? string.Empty : $" Left as they are, since they changed afterwards: {string.Join(", ", left)}.";
+        var recommendation = error.Recommendation?.Replace("Nothing was changed.", string.Empty, StringComparison.Ordinal).Trim();
+        return error with { Message = $"{error.Message} {undid}{kept}", Recommendation = string.IsNullOrEmpty(recommendation) ? null : recommendation };
+    }
 }

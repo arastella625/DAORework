@@ -22,6 +22,7 @@ public sealed class UndoChangesToTests
 
     private readonly InMemoryDeploymentStores _stores = new();
     private readonly OrderedBackupStore _backups = new();
+    private readonly Mods _library = new();
 
     public UndoChangesToTests()
     {
@@ -46,7 +47,7 @@ public sealed class UndoChangesToTests
     {
         await _stores.SaveAsync(Folder, _third);
 
-        var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "B0")); // Ids are compared as the store names them.
+        var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "B0", "B2")); // Ids are compared as the store names them.
 
         Assert.True(result.IsSuccess, result.Error?.Message);
         Assert.Equal(["b2", "b1", "b0"], _backups.Restored);
@@ -104,15 +105,44 @@ public sealed class UndoChangesToTests
     }
 
     [Fact]
-    public async Task OneThatFails_StopsTheRest_AndSaysHowManyWent()
+    public async Task AChangeMadeSinceTheyWereAsked_StopsIt_ChangingNothing()
+    {
+        await _stores.SaveAsync(Folder, _third); // They were shown b1 as the newest, and b2 was made since.
+
+        var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "b0", "b1"));
+
+        Assert.Equal(DiagnosticCodes.ModBackupNotFound, result.Error!.Code);
+        Assert.EndsWith("Nothing was changed.", result.Error.Recommendation, StringComparison.Ordinal);
+        Assert.Empty(_backups.Restored);
+    }
+
+    [Fact]
+    public async Task AModGoneFromTheLibrary_IsFoundBeforeAnythingIsUndone()
+    {
+        _backups.Backups[1] = Backup("b1", new DeploymentRecord(["x"], [], [])); // Only the older change goes back to x, which is gone.
+        await _stores.SaveAsync(Folder, _third);
+
+        var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "b1")); // b2 could go, but not b1.
+
+        Assert.Equal(DiagnosticCodes.ModUndoNeedsRemovedMod, result.Error!.Code);
+        Assert.StartsWith("X is no longer in your Library", result.Error.Message, StringComparison.Ordinal);
+        Assert.EndsWith("Nothing was changed.", result.Error.Recommendation, StringComparison.Ordinal);
+        Assert.Empty(_backups.Restored);
+        Assert.Same(_third, _stores.Saved);
+    }
+
+    [Fact]
+    public async Task OneThatFails_StopsTheRest_AndSaysHowManyWent_AndWhatWasKept()
     {
         await _stores.SaveAsync(Folder, _third);
+        _backups.Reports["b2"] = new RestoreReport(1, 0, ["one.dds"]);
         _backups.FailOn = "b1";
 
         var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "b0"));
 
         Assert.Equal(DiagnosticCodes.ModRestoreFailed, result.Error!.Code);
-        Assert.Equal("locked The 1 change made after it was undone first.", result.Error.Message);
+        Assert.Equal("locked The 1 change made after it was undone first. Left as they are, since they changed afterwards: one.dds.", result.Error.Message);
+        Assert.Equal("Close the game.", result.Error.Recommendation); // Something was changed by then.
         Assert.Equal(["b2"], _backups.Restored);
         Assert.Equal(_second, _stores.Saved);
     }
@@ -125,7 +155,7 @@ public sealed class UndoChangesToTests
 
         var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "b0"));
 
-        Assert.Equal("locked", result.Error!.Message);
+        Assert.Equal(("locked", "Close the game. Nothing was changed."), (result.Error!.Message, result.Error.Recommendation));
         Assert.Empty(_backups.Restored);
     }
 
@@ -145,7 +175,7 @@ public sealed class UndoChangesToTests
         new(id, DateTimeOffset.UnixEpoch, Folder, []) { PreviousRecord = previous };
 
     private UndoChangesTo Undo() =>
-        new(_stores, _backups, new RollBackModChange(_stores, _backups, new RestoreDeployment(_backups), _stores, new ThreeMods()));
+        new(_stores, _backups, new RollBackModChange(_stores, _backups, new RestoreDeployment(_backups), _stores, _library), _library);
 
     /// <summary>Restores nothing, but says which it was asked for, in order, and can fail one.</summary>
     private sealed class OrderedBackupStore : IDeploymentBackupStore
@@ -168,7 +198,7 @@ public sealed class UndoChangesToTests
         {
             if (backup.Id == FailOn)
             {
-                return Task.FromResult(Result.Failure<RestoreReport>(new Error(DiagnosticCodes.ModRestoreFailed, "locked")));
+                return Task.FromResult(Result.Failure<RestoreReport>(new Error(DiagnosticCodes.ModRestoreFailed, "locked", "Close the game. Nothing was changed.")));
             }
 
             Restored.Add(backup.Id);
@@ -176,12 +206,15 @@ public sealed class UndoChangesToTests
         }
     }
 
-    private sealed class ThreeMods : IModLibrary
+    /// <summary>The Library, with a, b and c in it to begin with.</summary>
+    private sealed class Mods : IModLibrary
     {
+        public List<string> Ids { get; } = ["a", "b", "c"];
+
         public Task<Result<LibraryImport>> ImportAsync(string sourcePath, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<LibraryEntry>> ListAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<LibraryEntry>>([Entry("a"), Entry("b"), Entry("c")]);
+            Task.FromResult<IReadOnlyList<LibraryEntry>>([.. Ids.Select(Entry)]);
 
         public Task<Result<string>> ReadTextAsync(string modId, string relativePath, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

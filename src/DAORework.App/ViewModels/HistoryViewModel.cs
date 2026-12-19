@@ -17,6 +17,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     private RecoverableChangesViewModel? _mods;
     private RecoverableChangesViewModel? _fixes;
     private IReadOnlyList<HistoryRow> _rows = [];
+    private bool _stale;
 
     public HistoryViewModel(TimeProvider clock)
     {
@@ -46,8 +47,9 @@ public sealed partial class HistoryViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsError { get; private set; }
 
-    /// <summary>Gets the changes whose last one stopped part way, with their two ways out, or null.</summary>
+    /// <summary>Gets the changes whose last one stopped part way, with their two ways out, or null. Nothing is undone until it's settled.</summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UndoCommand))]
     public partial RecoverableChangesViewModel? Stopped { get; private set; }
 
     /// <summary>Gets or sets how long after one bar starts to lift the next one does.</summary>
@@ -67,7 +69,7 @@ public sealed partial class HistoryViewModel : ObservableObject
         (_mods, _fixes) = (mods, fixes);
         foreach (var changes in new[] { mods, fixes })
         {
-            changes.Backups.CollectionChanged += (_, _) => Read();
+            changes.Backups.CollectionChanged += (_, _) => Reread(changes);
             changes.PropertyChanged += Follow;
             changes.Undone += (_, e) => (Message, IsError) = (UndoWords.Done(e), false);
             changes.BeforeUndoAsync = LiftAsync;
@@ -75,6 +77,9 @@ public sealed partial class HistoryViewModel : ObservableObject
 
         Read();
     }
+
+    /// <summary>Reads the changes again, so each one's day and time are as of now: the page does when it's shown.</summary>
+    public void Refresh() => Read();
 
     /// <summary>Lights every change an undo back to before <paramref name="row"/>'s goes with, or none for null.</summary>
     public void Light(HistoryRow? row)
@@ -87,14 +92,28 @@ public sealed partial class HistoryViewModel : ObservableObject
     }
 
     // Concurrent, so the button that asked keeps the keyboard's focus and the sheet can give it back.
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanUndo))]
     private Task UndoAsync(HistoryRow row)
     {
         Light(null); // The sheet names them now.
         return row.Where.RollBackToCommand.ExecuteAsync(row.Backup);
     }
 
+    private bool CanUndo(HistoryRow row) => Stopped is null;
+
     partial void OnShowChanged(HistoryShowChoice value) => Group();
+
+    // A re-read clears the list and adds each row: the list is built once, when it's done.
+    private void Reread(RecoverableChangesViewModel changes)
+    {
+        if (changes.IsBusy)
+        {
+            _stale = true;
+            return;
+        }
+
+        Read();
+    }
 
     // The bars lift newest first, one after another, and then it's undone. Unseen, it's undone at once.
     private async Task LiftAsync(IReadOnlyList<BackupRow> chain)
@@ -129,13 +148,23 @@ public sealed partial class HistoryViewModel : ObservableObject
             case nameof(RecoverableChangesViewModel.StatusMessage):
                 Said(changes);
                 break;
+            case nameof(RecoverableChangesViewModel.IsBusy) when !changes.IsBusy && _stale:
+                _stale = false;
+                Read();
+                break;
         }
     }
 
     // Its own success words count files, and a cancel says nothing was changed: History says what was undone instead.
-    // Asking again clears its line, and so History's: what was said is about the last try.
+    // Asking again clears its line, and so History's: what was said is about the last try. An undo that went wrong
+    // puts the bars back, even if nothing was read again.
     private void Said(RecoverableChangesViewModel changes)
     {
+        if (changes.IsError)
+        {
+            _rows.ToList().ForEach(row => row.IsLifting = false);
+        }
+
         if (changes.IsError || string.IsNullOrEmpty(changes.StatusMessage))
         {
             (Message, IsError) = (string.IsNullOrEmpty(changes.StatusMessage) ? null : changes.StatusMessage, changes.IsError);

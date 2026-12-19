@@ -42,6 +42,12 @@ public sealed class HistoryWordsTests
         Assert.Equal(said, UndoWords.Done(new ChangeUndoneEventArgs(change, count)));
 
     [Fact]
+    public void Done_NamesTheFilesKept_AsThePlayerChangedThem() =>
+        Assert.Equal(
+            "Undid 2 changes. Left as they are, since they changed afterwards: boots.dds, hair.dds.",
+            UndoWords.Done(new ChangeUndoneEventArgs("2 changes", 2, ["boots.dds", "hair.dds"])));
+
+    [Fact]
     public void Chain_IsTheChangeAndEveryOneSince_NewestFirst()
     {
         BackupRow[] rows = [new("b2", _now, "c"), new("b1", _now, "b"), new("b0", _now, "a")];

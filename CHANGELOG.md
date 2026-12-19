@@ -33,7 +33,7 @@ All notable changes to DAORework are recorded here. The format follows
 - History is one list for mods and fixes, newest first under each day, with *Show* to see only one kind (P2.11-11, [ADR-0066](docs/adr/0066-the-window-made.md) §5). Each change has its barred door, and *Undo* on the newest of its kind or *Undo to here* on an older one. Pointing at *Undo to here* lights every change that goes with it, and the sheet names each one; once you say yes, their bars lift off one after another, then it's undone. Undoing a mod leaves a fix made since then alone, and the other way round.
 
 ### Fixed
-- *Undo to here* on an older change now undoes every change of its kind made since, newest first (P2.11-11). It used to put back only that change's files, which left the files of the later changes in your game.
+- *Undo to here* in the window on an older change now undoes every change of its kind made since, newest first (P2.11-11). It used to put back only that change's files, which left the files of the later changes in your game. It first checks that each one can be undone, and if one stops part way, it says how many went and which files it kept. The CLI's `rollback --backup` still puts back only the one ([#410](https://github.com/arastella625/DAORework/issues/410)).
 - Picking one of a mod's options from the keyboard no longer takes you out of that option's box (P2.11-09).
 - A new order in *Arrange* that gives the game the same files no longer says that none of the mods share one (P2.11-09). After a move, the keyboard stays on the button you pressed.
 - Tab goes through every mod on Mods, in *List* and in *Cards* (P2.11-09). It skipped the ones out of sight, and scrolling away from the mod you were on lost your place.
