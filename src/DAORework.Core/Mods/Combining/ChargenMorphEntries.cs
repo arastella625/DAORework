@@ -9,6 +9,10 @@ namespace DAORework.Core.Mods.Combining;
 /// </summary>
 public sealed class ChargenMorphEntries
 {
+    // The game's copy is 3 deep. Each entry copies the names above it, so a made-up file thousands deep would take
+    // memory without end; deeper than this, a copy can't be read.
+    private const int MaxDepth = 8;
+
     // The sections of the game's own copy, checked against the owner's game on 2026-12-11. brow_stubble_colors and
     // crew_cut_colors run alongside hair_colors, entry for entry, so a hair colour counts once, from hair_colors.
     private static readonly (string Section, ChargenMorphKind Kind)[] _kinds =
@@ -22,9 +26,9 @@ public sealed class ChargenMorphEntries
         ("crew_cut_colors", ChargenMorphKind.Other),
     ];
 
-    private readonly Dictionary<string, ChargenMorphEntry> _entries;
+    private readonly OrderedDictionary<string, ChargenMorphEntry> _entries;
 
-    private ChargenMorphEntries(Dictionary<string, ChargenMorphEntry> entries) => _entries = entries;
+    private ChargenMorphEntries(OrderedDictionary<string, ChargenMorphEntry> entries) => _entries = entries;
 
     /// <summary>Gets how many entries the copy offers.</summary>
     public int Count => _entries.Count;
@@ -36,12 +40,13 @@ public sealed class ChargenMorphEntries
         try
         {
             var root = ChargenMorphXml.Load(xml);
-            if (root is null || !root.Name.LocalName.Equals(ChargenMorphCombiner.RootName, StringComparison.OrdinalIgnoreCase))
+            if (root is null || !root.Name.LocalName.Equals(ChargenMorphCombiner.RootName, StringComparison.OrdinalIgnoreCase)
+                || root.Descendants().Any(e => e.Ancestors().Skip(MaxDepth).Any()))
             {
                 return null;
             }
 
-            var entries = new Dictionary<string, ChargenMorphEntry>(StringComparer.Ordinal);
+            var entries = new OrderedDictionary<string, ChargenMorphEntry>(StringComparer.Ordinal);
             foreach (var section in root.Elements())
             {
                 var kind = KindOf(section.Name.LocalName);
@@ -66,8 +71,8 @@ public sealed class ChargenMorphEntries
         var shared = copies.Count == 0
             ? []
             : copies.Skip(1).Aggregate(
-                new Dictionary<string, ChargenMorphEntry>(copies.First()._entries, StringComparer.Ordinal),
-                (common, copy) => common.Where(e => copy._entries.ContainsKey(e.Key)).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal));
+                new OrderedDictionary<string, ChargenMorphEntry>(copies.First()._entries, StringComparer.Ordinal),
+                (common, copy) => new OrderedDictionary<string, ChargenMorphEntry>(common.Where(e => copy._entries.ContainsKey(e.Key)), StringComparer.Ordinal));
         return new ChargenMorphEntries(shared);
     }
 
@@ -75,7 +80,7 @@ public sealed class ChargenMorphEntries
     public static ChargenMorphEntries Union(IEnumerable<ChargenMorphEntries> copies)
     {
         ArgumentNullException.ThrowIfNull(copies);
-        var all = new Dictionary<string, ChargenMorphEntry>(StringComparer.Ordinal);
+        var all = new OrderedDictionary<string, ChargenMorphEntry>(StringComparer.Ordinal);
         foreach (var entry in copies.SelectMany(c => c._entries))
         {
             all.TryAdd(entry.Key, entry.Value);
@@ -85,8 +90,11 @@ public sealed class ChargenMorphEntries
     }
 
     /// <summary>How many of each kind this copy offers that <paramref name="baseline"/> doesn't.</summary>
-    public IReadOnlyDictionary<ChargenMorphKind, int> Beyond(ChargenMorphEntries baseline) =>
-        EntriesBeyond(baseline).GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
+    public IReadOnlyDictionary<ChargenMorphKind, int> Beyond(ChargenMorphEntries baseline) => CountByKind(EntriesBeyond(baseline));
+
+    /// <summary>How many of each kind <paramref name="entries"/> holds.</summary>
+    public static IReadOnlyDictionary<ChargenMorphKind, int> CountByKind(IEnumerable<ChargenMorphEntry> entries) =>
+        entries.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
 
     /// <summary>The entries this copy offers that <paramref name="baseline"/> doesn't, in the file's order (ADR-0069).</summary>
     public IReadOnlyList<ChargenMorphEntry> EntriesBeyond(ChargenMorphEntries baseline)

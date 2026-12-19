@@ -178,9 +178,23 @@ public sealed class WhatItAddsScreenTests : IDisposable
 
         var names = Assert.Single(Shown(window, "AddedNames"));
         Assert.StartsWith("hf_har_many_001, hf_har_many_002", names.Text, StringComparison.Ordinal);
-        Assert.EndsWith("hf_har_many_800", names.Text, StringComparison.Ordinal);
+        Assert.EndsWith("hf_har_many_200, and 600 more", names.Text, StringComparison.Ordinal); // The heading keeps the count.
         Assert.True(names.Bounds.Width <= Shown<Control>(window, "AboutSheet").Bounds.Width);
         Screenshots.Save(window, "what-it-adds-hundreds");
+    }
+
+    [AvaloniaFact]
+    public async Task AnOpenFold_StaysOpen_WhenTheLibraryIsReadAgain()
+    {
+        var (window, viewModel) = await OpenWithBraidsAsync();
+        var before = viewModel.Library.About.Mod!.Added;
+        Open(window, [Kinds(window)[0]]);
+
+        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Cloak.zip"), ("cloak.mmh", "made up"));
+        Settle(window);
+
+        Assert.Same(before, viewModel.Library.Mods.Single(m => m.Title == "Braids").Added);
+        Assert.True(Kinds(window)[0].IsExpanded);
     }
 
     private static List<string> Said(IReadOnlyList<ChargenMorphKindNames> kinds) =>

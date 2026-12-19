@@ -109,11 +109,13 @@ public sealed class ChargenMorphNamesTests
     }
 
     [Fact]
-    public void Of_AnEntryWithoutAName_IsUnnamed()
+    public void Of_AnEntryWithoutAName_IsUnnamed_AndSeveralSayHowMany()
     {
-        var names = ChargenMorphNames.Of(AddsOf(Morph("""<skins><human_male><resource tint="3" /><resource name="  " /></human_male></skins>""")));
+        var one = ChargenMorphNames.Of(AddsOf(Morph("""<skins><human_male><resource tint="3" /></human_male></skins>""")));
+        var two = ChargenMorphNames.Of(AddsOf(Morph("""<skins><human_male><resource tint="3" /><resource name="  " /></human_male></skins>""")));
 
-        Assert.Equal(["Unnamed"], Assert.Single(Assert.Single(names).Groups).Names); // The word the player reads.
+        Assert.Equal(["Unnamed"], Assert.Single(Assert.Single(one).Groups).Names); // The word the player reads.
+        Assert.Equal(["Unnamed (2)"], Assert.Single(Assert.Single(two).Groups).Names);
     }
 
     [Fact]
@@ -148,11 +150,11 @@ public sealed class ChargenMorphNamesTests
         Assert.Empty(ChargenMorphNames.Of(null));
     }
 
-    private static ChargenMorphAdds? AddsOf(string mod)
+    internal static ChargenMorphAdds? AddsOf(string mod)
     {
         var copies = new Dictionary<string, ChargenMorphEntries> { ["mod"] = ChargenMorphEntries.Read(mod)! }; // Every sample here is well-formed.
         return new ChargenMorphTally(copies, ChargenMorphEntries.Read(Game)).AddsOf("mod");
     }
 
-    private static string Morph(string sections) => $"<morph_config>{sections}</morph_config>";
+    internal static string Morph(string sections) => $"<morph_config>{sections}</morph_config>";
 }

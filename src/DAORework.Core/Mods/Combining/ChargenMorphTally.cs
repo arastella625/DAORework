@@ -40,10 +40,10 @@ public sealed class ChargenMorphTally
         }
 
         // Against what the copies share, a copy two mods both ship adds nothing in counts, though it adds to the game.
-        var beyond = copy.Beyond(_baseline);
-        return beyond.Count == 0 && !AgainstTheGame
+        var entries = copy.EntriesBeyond(_baseline);
+        return entries.Count == 0 && !AgainstTheGame
             ? ChargenMorphAdds.Uncounted
-            : new ChargenMorphAdds(beyond, Counted: true) { Entries = copy.EntriesBeyond(_baseline) };
+            : new ChargenMorphAdds(ChargenMorphEntries.CountByKind(entries), Counted: true) { Entries = entries };
     }
 
     /// <summary>What the character creator gained going from the mods in <paramref name="before"/> to those in <paramref name="after"/>.</summary>

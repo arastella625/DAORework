@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace DAORework.Core.Mods.Combining;
 
 /// <summary>
@@ -9,7 +11,16 @@ public static class ChargenMorphNames
     /// <summary>Said for an entry with no <c>name</c>.</summary>
     public const string Unnamed = "Unnamed";
 
-    /// <summary>Each kind it adds, in the row's order, or none when it couldn't be counted.</summary>
+    /// <summary>The most names one group shows; the rest are said as <i>and 40 more</i> (ADR-0069 §4).</summary>
+    public const int MaxShown = 200;
+
+    /// <summary>The most characters of a name or a group shown; a longer one is cut with an ellipsis (ADR-0069 §4).</summary>
+    public const int MaxLength = 80;
+
+    /// <summary>
+    /// Each kind it adds, in <see cref="ChargenMorphKind"/>'s order (hairstyles, faces, beards, colours, tattoos,
+    /// skins, others), or none when it couldn't be counted.
+    /// </summary>
     public static IReadOnlyList<ChargenMorphKindNames> Of(ChargenMorphAdds? adds)
     {
         if (adds is not { Counted: true })
@@ -30,11 +41,35 @@ public static class ChargenMorphNames
         return kinds;
     }
 
+    /// <summary>Whether two lists say the same names in the same groups, so a row that says the same keeps its folds.</summary>
+    public static bool Same(IReadOnlyList<ChargenMorphKindNames> a, IReadOnlyList<ChargenMorphKindNames> b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        return a.Count == b.Count && a.Zip(b).All(k => k.First.Kind == k.Second.Kind && k.First.Heading == k.Second.Heading
+            && k.First.Groups.Count == k.Second.Groups.Count
+            && k.First.Groups.Zip(k.Second.Groups).All(g => g.First.For == g.Second.For && g.First.More == g.Second.More && g.First.Names.SequenceEqual(g.Second.Names)));
+    }
+
+    /// <summary>A mod's words made safe to lay out: no invisible format characters, and at most <see cref="MaxLength"/> long.</summary>
+    internal static string Shown(string text)
+    {
+        var plain = string.Concat(text.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format));
+        return plain.Length <= MaxLength ? plain : plain[..(MaxLength - 1)] + "…";
+    }
+
     // One name once, with every group it's under; then the names for the same people together, in the file's order.
+    // Entries with no name are one line that says how many there are.
     private static List<ChargenMorphNameGroup> Groups(List<ChargenMorphEntry> entries)
     {
-        var names = entries.GroupBy(e => (e.Name ?? Unnamed).ToUpperInvariant() + "|" + ChargenMorphFor.ListOf(e), StringComparer.Ordinal)
-            .Select(same => (For: ChargenMorphFor.Of([.. same]), Name: same.First().Name ?? Unnamed));
-        return [.. names.GroupBy(n => n.For, StringComparer.Ordinal).Select(g => new ChargenMorphNameGroup(g.Key, [.. g.Select(n => n.Name)]))];
+        var names = entries.GroupBy(e => (e.Name ?? string.Empty).ToUpperInvariant() + "|" + ChargenMorphFor.ListOf(e), StringComparer.Ordinal)
+            .Select(same => (For: ChargenMorphFor.Of([.. same]), Name: NameOf(same.First().Name, same.Count())));
+        return [.. names.GroupBy(n => n.For, StringComparer.Ordinal).Select(g => GroupOf(g.Key, [.. g.Select(n => n.Name)]))];
     }
+
+    private static string NameOf(string? name, int entries) =>
+        name is not null ? Shown(name) : entries == 1 ? Unnamed : $"{Unnamed} ({entries})";
+
+    private static ChargenMorphNameGroup GroupOf(string people, List<string> names) =>
+        new(Shown(people), [.. names.Take(MaxShown)], Math.Max(0, names.Count - MaxShown));
 }

@@ -18,7 +18,9 @@ internal static class ChargenMorphFor
     {
         var people = new List<(string Race, string Body)>();
         var others = new List<string>();
-        foreach (var group in same.SelectMany(e => e.Groups).Distinct(StringComparer.OrdinalIgnoreCase))
+
+        // An entry's groups are read together, so human above female is a human female, not any human and any female.
+        foreach (var group in same.Select(e => string.Join('_', e.Groups)).Where(g => g.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var words = group.Split('_', StringSplitOptions.RemoveEmptyEntries);
             var races = _races.Where(r => words.Contains(r, StringComparer.OrdinalIgnoreCase)).DefaultIfEmpty(string.Empty);
@@ -56,8 +58,8 @@ internal static class ChargenMorphFor
     private static IEnumerable<string> People(List<(string Race, string Body)> pairs) =>
         _races.Append(string.Empty).Where(r => pairs.Any(p => p.Race == r))
             .Select(r => (Race: r, Bodies: pairs.Contains((r, string.Empty)) ? [] : _bodies.Where(b => pairs.Contains((r, b))).ToList()))
-            .GroupBy(x => (x.Race.Length == 0) + "|" + string.Join("|", x.Bodies), StringComparer.Ordinal)
-            .Select(g => g.Key.StartsWith("True", StringComparison.Ordinal)
+            .GroupBy(x => (NoRace: x.Race.Length == 0, Bodies: string.Join("|", x.Bodies)))
+            .Select(g => g.Key.NoRace
                 ? Capitalised(And(g.First().Bodies))
                 : Capitalised(And([.. g.Select(x => x.Race)]) + (g.First().Bodies.Count > 0 ? ", " + And(g.First().Bodies) : string.Empty)));
 
