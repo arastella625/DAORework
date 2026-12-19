@@ -35,6 +35,8 @@
             <TextBlock FontWeight="SemiBold" Text="Report a bug" />
             <TextBlock Classes="Secondary" TextWrapping="Wrap"
                        Text="Saves one file with the details and DAORework's logs, with your user name taken out. Nothing is sent: you choose who gets it." />
+            <TextBlock Name="BundleStatus" Classes="Status" Classes.Error="{Binding BundleFailed}" Text="{Binding BundleMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding BundleMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <Expander Name="BundleDetails" Header="Details" Margin="0,4,0,0" HorizontalAlignment="Stretch"
                       IsVisible="{Binding BundlePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
               <SelectableTextBlock Name="BundlePath" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"

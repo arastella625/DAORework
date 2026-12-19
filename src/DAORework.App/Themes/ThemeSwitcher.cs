@@ -33,9 +33,6 @@ public sealed class ThemeSwitcher
         Apply(AppThemes.Default);
     }
 
-    /// <summary>Raised after a built-in theme is applied, so a picker can show it.</summary>
-    public event EventHandler<AppTheme>? Applied;
-
     /// <summary>Raised after any theme or custom look is shown, so what names the look that's on can follow it.</summary>
     public event EventHandler? Shown;
 
@@ -53,7 +50,6 @@ public sealed class ThemeSwitcher
         _application.Resources[HeaderScene.Key] = HeaderScene.For(theme, _dictionaries[theme]);
         Current = theme;
         CurrentLookId = null;
-        Applied?.Invoke(this, theme);
         Shown?.Invoke(this, EventArgs.Empty);
     }
 

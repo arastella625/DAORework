@@ -32,7 +32,7 @@ public sealed partial class HelpDetailsViewModel : PageViewModel
                     return;
                 }
 
-                var request = new DescribeForHelpRequest(profileName, [.. check.Issues]); // Read here, on the window's thread.
+                var request = new DescribeForHelpRequest(profileName, check.Outcome is null ? null : [.. check.Issues]); // Read here, on the window's thread.
                 if (!(await Task.Run(() => _describe.ExecuteAsync(request, token), token)).TryGetValue(out var text, out var error))
                 {
                     ReportError(error);

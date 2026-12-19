@@ -59,12 +59,7 @@ public sealed partial class LookDetailsViewModel : PageViewModel
 
     public void Edit(Look? look)
     {
-        _loading = true;
-        Look = look;
-        Name = look?.Name ?? string.Empty;
-        BaseTheme = AppThemes.Find(look?.BaseTheme) ?? AppThemes.Default;
-        Accent = look?.Accent ?? string.Empty;
-        _loading = false;
+        Fill(look);
         ReportSuccess(string.Empty);
     }
 
@@ -77,42 +72,78 @@ public sealed partial class LookDetailsViewModel : PageViewModel
     [RelayCommand]
     private void PickAccent(string accent) => Accent = accent;
 
-    // After the save before it, reading the fields as they are then.
+    // Fills in the fields without saving them: they already are what the look has.
+    private void Fill(Look? look)
+    {
+        _loading = true;
+        Look = look;
+        Name = look?.Name ?? string.Empty;
+        BaseTheme = AppThemes.Find(look?.BaseTheme) ?? AppThemes.Default;
+        Accent = look?.Accent ?? string.Empty;
+        _loading = false;
+    }
+
+    // Takes what's changed now, on the window's thread, so a save that waits for the one before it still writes this
+    // look's change, even if the editor has moved on to another look by then.
     private void SaveSoon(bool show)
     {
         if (!_loading && Look is not null)
         {
-            Saving = SaveAfterAsync(Saving, show);
+            var request = new UpdateLookRequest(Look.Id, Name, BaseTheme.Id, Accent.Length == 0 ? null : Accent);
+            Saving = SaveAfterAsync(Saving, request, show);
         }
     }
 
-    private async Task SaveAfterAsync(Task before, bool show)
+    private async Task SaveAfterAsync(Task before, UpdateLookRequest request, bool show)
     {
         await before;
-        await GuardAsync(token => SaveAsync(show, token), CancellationToken.None);
+        await GuardAsync(token => SaveAsync(request, show, token), CancellationToken.None);
     }
 
-    private async Task SaveAsync(bool show, CancellationToken token)
+    private async Task SaveAsync(UpdateLookRequest request, bool show, CancellationToken token)
     {
-        if (Look is null || Name.Trim().Length == 0)
+        if (request.Name.Trim().Length == 0)
         {
             return; // A name being typed again is kept once it has a letter.
         }
 
-        var request = new UpdateLookRequest(Look.Id, Name, BaseTheme.Id, Accent.Length == 0 ? null : Accent);
-        if (!(await Task.Run(() => _updateLook.ExecuteAsync(request, token), token)).TryGetValue(out var saved, out var error))
+        var result = await Task.Run(() => _updateLook.ExecuteAsync(request, token), token);
+        var stillOn = Look?.Id == request.LookId; // A tile, a profile or Make your own may have moved the editor on.
+        if (!result.TryGetValue(out var saved, out var error))
         {
-            ReportError(error);
+            if (stillOn)
+            {
+                Fill(Look); // Back to what's kept, so a refused colour doesn't hold back every change after it.
+                ReportError(error);
+            }
+
             return;
         }
 
+        Saved?.Invoke(this, saved); // Its tile takes the new name, whichever look the editor is on.
+        if (!stillOn)
+        {
+            return; // Showing it now would put it back on the window over the look that's on.
+        }
+
         Look = saved;
+        Normalize(saved.Accent);
         if (show)
         {
             await _presenter.ShowAsync(saved.Id, token);
         }
 
         ReportSuccess(string.Empty); // Saved as it changes, so there's nothing to say.
-        Saved?.Invoke(this, saved);
+    }
+
+    // A colour is kept as #RRGGBB in capitals, so a typed #3ba3d9 rings its swatch once it's kept.
+    private void Normalize(string? kept)
+    {
+        if (kept is not null && Accent != kept && string.Equals(Accent, kept, StringComparison.OrdinalIgnoreCase))
+        {
+            _loading = true;
+            Accent = kept;
+            _loading = false;
+        }
     }
 }

@@ -21,13 +21,6 @@ public sealed class ThemePreference
         _setLook = setLook;
     }
 
-    /// <summary>Raised after a theme is applied, whether the user picked it or it was the saved one.</summary>
-    public event EventHandler<AppTheme>? Applied
-    {
-        add => _switcher.Applied += value;
-        remove => _switcher.Applied -= value;
-    }
-
     /// <summary>Raised after any theme or custom look is shown, whoever showed it.</summary>
     public event EventHandler? Shown
     {

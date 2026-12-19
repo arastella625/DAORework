@@ -9,19 +9,10 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed record LookTile(string Id, string Name, string Says, AppTheme Base, Look? Own)
 {
-    // A few words for each of the four, as the mock has them.
-    private static readonly Dictionary<AppTheme, string> _says = new()
-    {
-        [AppThemes.WitchOfTheWilds] = "Violet and gold",
-        [AppThemes.BloodAndShadow] = "Iron, leather and bronze",
-        [AppThemes.TheFade] = "Cool lavender mist",
-        [AppThemes.Korcari] = "Plain, with no pictures",
-    };
-
     public static LookTile Of(AppTheme theme)
     {
         ArgumentNullException.ThrowIfNull(theme);
-        return new(theme.Id, theme.Name, _says[theme], theme, null);
+        return new(theme.Id, theme.Name, theme.Description, theme, null);
     }
 
     public static LookTile Of(Look look)

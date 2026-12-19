@@ -115,11 +115,20 @@ public sealed class DescribeForHelpTests
     {
         _profiles.Profiles["Wilds"] = _profiles.Profiles["Wilds"] with { LaunchTarget = LaunchTarget.OfficialLauncher };
 
-        var text = (await Describe(new DescribeForHelpRequest("Wilds", []))).Value;
+        var text = (await Describe(new DescribeForHelpRequest("Wilds", null))).Value;
 
         Assert.Contains("The last check: not run yet.", text, StringComparison.Ordinal);
         Assert.Contains("Play starts: the launcher", text, StringComparison.Ordinal);
         Assert.StartsWith("DAORework ", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ACheckThatFoundNothing_IsntSaidToBeNotRun()
+    {
+        var text = (await Describe(new DescribeForHelpRequest("Wilds", []))).Value;
+
+        Assert.Contains("The last check: found nothing.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("not run yet", text, StringComparison.Ordinal);
     }
 
     private static LibraryEntry Entry(string id, string name) => new(new LibraryMod(id, name, ModKind.Override, []), $"{name}.zip", "sha", DateTimeOffset.UnixEpoch);

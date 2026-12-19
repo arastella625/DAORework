@@ -143,7 +143,8 @@ public sealed class SettingsScreenTests : IDisposable
         await viewModel.Diagnostics.ExportSupportBundleCommand.ExecuteAsync(null);
         Settle(window);
 
-        Assert.False(viewModel.Diagnostics.IsError, viewModel.Diagnostics.StatusMessage);
+        Assert.False(viewModel.Diagnostics.BundleFailed, viewModel.Diagnostics.BundleMessage);
+        Assert.Equal("Saved. Look through it before you share it.", Shown<TextBlock>(window, "BundleStatus").Text);
         Assert.True(Shown<Expander>(window, "BundleDetails").IsEffectivelyVisible); // The path is behind Details.
     }
 

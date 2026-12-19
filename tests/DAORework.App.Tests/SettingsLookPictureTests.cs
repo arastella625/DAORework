@@ -95,6 +95,26 @@ public sealed class SettingsLookPictureTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task AColourPicked_WhileASliderSettles_KeepsTheSlider()
+    {
+        var (window, looks, picture) = await OpenWithLookAsync();
+        var details = ((MainWindowViewModel)window.DataContext!).Settings.Details; // The window is opened with it.
+        _host.Picker.Enqueue(DuskFile());
+        await picture.ChooseCommand.ExecuteAsync(null);
+        var veil = Math.Min(100, Math.Max(picture.Dim, picture.Floor) + 20);
+        Assert.NotEqual(picture.Dim, veil);
+
+        picture.Dim = veil; // It saves once the slider has been still a moment.
+        details.PickAccentCommand.Execute("#4F8A6E");
+        await details.Saving;
+        await picture.Settled;
+
+        Assert.Equal(veil, picture.Dim);
+        Assert.Equal(veil, Worn(looks).Background!.Dim); // A picture was chosen above.
+        Assert.Equal("#4F8A6E", Worn(looks).Accent);
+    }
+
+    [AvaloniaFact]
     public async Task Remove_TakesThePictureAway()
     {
         var (_, looks, picture) = await OpenWithLookAsync();

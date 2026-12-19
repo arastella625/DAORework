@@ -80,11 +80,11 @@ public sealed class DescribeForHelp
         }
     }
 
-    private static void DescribeCheck(StringBuilder text, IReadOnlyList<DiagnosticIssue> issues)
+    private static void DescribeCheck(StringBuilder text, IReadOnlyList<DiagnosticIssue>? issues)
     {
-        if (issues.Count == 0)
+        if (issues is null || issues.Count == 0)
         {
-            text.AppendLine("The last check: not run yet.");
+            text.AppendLine(issues is null ? "The last check: not run yet." : "The last check: found nothing.");
             return;
         }
 

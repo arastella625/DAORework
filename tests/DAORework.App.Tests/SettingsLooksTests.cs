@@ -42,6 +42,7 @@ public sealed class SettingsLooksTests : IDisposable
 
         Assert.Equal(AppThemes.All.Select(theme => theme.Id), looks.Tiles.Select(tile => tile.Id));
         Assert.Equal(AppThemes.Default.Id, looks.WornId);
+        Assert.Equal(["Violet and gold", "Plain, with no pictures", "Cool lavender mist", "Iron, leather and bronze"], looks.Tiles.Select(tile => tile.Says));
         var backdrops = Find<ItemsControl>(window, "LookTiles").GetVisualDescendants().OfType<HeaderBackdrop>().ToList();
         Assert.Equal(4, backdrops.Count);
         Assert.Equal([true, false, true, true], backdrops.Select(backdrop => backdrop.Scene is not null)); // Korcari is plain.
@@ -135,6 +136,7 @@ public sealed class SettingsLooksTests : IDisposable
         Settle(window);
         Assert.Equal(5, looks.Tiles.Count);
         Assert.True(Shown<TextBlock>(window, "DeleteLookStatus").IsEffectivelyVisible);
+        Assert.EndsWith("Profiles that wore it look the same as the rest.", looks.StatusMessage, StringComparison.Ordinal);
         Assert.False(Named<TextBlock>(window, "LooksStatus").IsEffectivelyVisible); // Said once, beside Delete it.
         await looks.DeleteCommand.ExecuteAsync(null);
 

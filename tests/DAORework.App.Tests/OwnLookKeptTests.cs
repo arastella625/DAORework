@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using DAORework.App.Tests.Fakes;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
@@ -164,38 +165,5 @@ public sealed class OwnLookKeptTests : IDisposable
         var (window, viewModel) = await _scenario.OpenAsync();
         ModsTabScenario.Show<LookPart>(window);
         return (window, viewModel.Settings);
-    }
-
-    // The first save waits until released; the rest go straight through.
-    private sealed class HeldLookStore(ILookStore inner) : ILookStore, IDisposable
-    {
-        private readonly ManualResetEventSlim _gate = new();
-        private int _saves;
-        private int _done;
-
-        public int Saves => Volatile.Read(ref _saves);
-
-        public int Done => Volatile.Read(ref _done);
-
-        public void Release() => _gate.Set();
-
-        public void Dispose() => _gate.Dispose();
-
-        public Task<LookListing> ListAsync(CancellationToken cancellationToken = default) => inner.ListAsync(cancellationToken);
-
-        public Task<DAORework.Core.Common.Result<Look>> LoadAsync(string lookId, CancellationToken cancellationToken = default) => inner.LoadAsync(lookId, cancellationToken);
-
-        public async Task SaveAsync(Look look, CancellationToken cancellationToken = default)
-        {
-            if (Interlocked.Increment(ref _saves) == 1)
-            {
-                await Task.Run(() => _gate.Wait(TimeSpan.FromSeconds(10), cancellationToken), cancellationToken);
-            }
-
-            await inner.SaveAsync(look, cancellationToken);
-            Interlocked.Increment(ref _done);
-        }
-
-        public Task DeleteAsync(string lookId, CancellationToken cancellationToken = default) => inner.DeleteAsync(lookId, cancellationToken);
     }
 }

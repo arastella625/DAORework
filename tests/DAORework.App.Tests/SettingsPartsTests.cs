@@ -62,6 +62,34 @@ public sealed class SettingsPartsTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task CopyDetails_BeforeACheck_SaysNoneHasRun()
+    {
+        var (_, viewModel) = await OpenOnSettingsAsync(SettingsPart.Troubleshooting);
+        viewModel.Diagnostics.Load(viewModel.Diagnostics.ProfileName); // As a profile is when it's chosen: not checked yet.
+
+        await viewModel.Settings.Help.CopyCommand.ExecuteAsync(viewModel.Diagnostics);
+
+        Assert.Contains("The last check: not run yet.", _host.Clipboard.Text, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public async Task SavingTheBugReportFile_DoesntSayTheGameIsBeingChecked()
+    {
+        var (window, viewModel) = await OpenOnSettingsAsync(SettingsPart.Troubleshooting);
+        await viewModel.Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+        Settle(window);
+
+        var saving = viewModel.Diagnostics.ExportSupportBundleCommand.ExecuteAsync(null); // Still being written below.
+        window.UpdateLayout();
+
+        Assert.True(viewModel.Diagnostics.IsBusy);
+        Assert.False(Named<ProgressBar>(window, "CheckingProgress").IsVisible);
+        Assert.True(Shown<TextBlock>(window, "CheckHeadline").IsEffectivelyVisible);
+        Assert.True(Shown<ItemsControl>(window, "FineChecks").IsEffectivelyVisible);
+        await saving;
+    }
+
+    [AvaloniaFact]
     public async Task NewDownloads_SaysWhichFolder_InWords()
     {
         var (window, viewModel) = await OpenOnSettingsAsync(SettingsPart.NewDownloads);

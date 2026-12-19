@@ -52,6 +52,13 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? BundlePath { get; set; }
 
+    /// <summary>Gets what saving the bug-report file did, said by its button rather than with the check.</summary>
+    [ObservableProperty]
+    public partial string? BundleMessage { get; private set; }
+
+    [ObservableProperty]
+    public partial bool BundleFailed { get; private set; }
+
     /// <summary>Gets what the last check found, what's wrong first; null until a check has run.</summary>
     [ObservableProperty]
     public partial CheckOutcome? Outcome { get; private set; }
@@ -65,6 +72,7 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
         CanLaunch = false;
         ReportPath = null;
         BundlePath = null;
+        BundleMessage = null;
         ReportSuccess(string.Empty);
     }
 
@@ -80,14 +88,9 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
 
                 var request = new ExportSupportBundleRequest(ProfileName); // Read here, on the window's thread.
                 var result = await Task.Run(() => _exportSupportBundle.ExecuteAsync(request, token), token);
-                if (!result.TryGetValue(out var path, out var error))
-                {
-                    ReportError(error);
-                    return;
-                }
-
+                BundleFailed = !result.TryGetValue(out var path, out var error);
                 BundlePath = path;
-                ReportStatus("Support bundle written. Your user name is replaced with <user>; check the contents before sharing it.");
+                BundleMessage = error is null ? "Saved. Look through it before you share it." : Describe(error);
             },
             cancellationToken);
 

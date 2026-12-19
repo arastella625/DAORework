@@ -132,7 +132,7 @@ public sealed partial class LookListViewModel : PageViewModel
                 if (!ConfirmingDelete)
                 {
                     ConfirmingDelete = true;
-                    ReportStatus($"Press Delete it again to delete {look.Name} and its picture. Profiles that used it go back to the four.");
+                    ReportStatus($"Press Delete it again to delete {look.Name} and its picture. Profiles that wore it look the same as the rest.");
                     return;
                 }
 

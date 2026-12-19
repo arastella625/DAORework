@@ -7,22 +7,23 @@
              x:Class="DAORework.App.Views.DiagnosticsPage"
              x:DataType="vm:DiagnosticsPageViewModel">
   <!-- The check of the game (M7): what's wrong first, each with what to do, then what's fine, with Check again. The code
-       is for a bug report, so it's in the tip (docs/VOICE.md rule 2). -->
+       is for a bug report, so it's in the tip (docs/VOICE.md rule 2). Only the check itself says it's checking: saving the
+       bug-report file is this page's work too, but it isn't a check. -->
   <controls:Card Name="CheckCard">
     <StackPanel Spacing="10">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
         <Panel VerticalAlignment="Center">
-          <TextBlock Name="CheckHeadline" Classes="SectionTitle" TextWrapping="Wrap" IsVisible="{Binding !IsBusy}"
+          <TextBlock Name="CheckHeadline" Classes="SectionTitle" TextWrapping="Wrap" IsVisible="{Binding !RunDiagnosticsCommand.IsRunning}"
                      Text="{Binding Outcome.Headline, FallbackValue='Not checked yet', TargetNullValue='Not checked yet'}" />
-          <TextBlock Classes="SectionTitle" Text="Checking your game" IsVisible="{Binding IsBusy}" />
+          <TextBlock Classes="SectionTitle" Text="Checking your game" IsVisible="{Binding RunDiagnosticsCommand.IsRunning}" />
         </Panel>
         <Button Grid.Column="1" Name="RunButton" VerticalAlignment="Center" Content="Check again" Command="{Binding RunDiagnosticsCommand}" />
       </Grid>
-      <ProgressBar Name="CheckingProgress" IsIndeterminate="True" IsVisible="{Binding IsBusy}" AutomationProperties.Name="Checking your game" />
+      <ProgressBar Name="CheckingProgress" IsIndeterminate="True" IsVisible="{Binding RunDiagnosticsCommand.IsRunning}" AutomationProperties.Name="Checking your game" />
       <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Choose a profile, and its game is checked here."
                  IsVisible="{Binding ProfileName, Converter={x:Static ObjectConverters.IsNull}}" />
       <TextBlock Name="Status" Classes="Status Error" Text="{Binding StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding IsError}" />
-      <ItemsControl Name="Issues" ItemsSource="{Binding Outcome.Wrong, FallbackValue={x:Null}}" IsVisible="{Binding !IsBusy}">
+      <ItemsControl Name="Issues" ItemsSource="{Binding Outcome.Wrong, FallbackValue={x:Null}}" IsVisible="{Binding !RunDiagnosticsCommand.IsRunning}">
         <ItemsControl.ItemTemplate>
           <!-- Each says how bad it is by its icon and its colour, never by colour alone (ADR-0016 rule 4). -->
           <DataTemplate x:DataType="diagnostics:DiagnosticIssue">
@@ -40,7 +41,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <ItemsControl Name="FineChecks" ItemsSource="{Binding Outcome.Fine, FallbackValue={x:Null}}" IsVisible="{Binding !IsBusy}">
+      <ItemsControl Name="FineChecks" ItemsSource="{Binding Outcome.Fine, FallbackValue={x:Null}}" IsVisible="{Binding !RunDiagnosticsCommand.IsRunning}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="diagnostics:DiagnosticIssue">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3" ToolTip.Tip="{Binding Code}">

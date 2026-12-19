@@ -23,7 +23,10 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         details.Saved += (_, look) =>
         {
             looks.Replace(look);
-            picture.Edit(look); // A new start or colour can move the veil's floor.
+            if (picture.Look?.Id == look.Id)
+            {
+                picture.Refloor(look); // A new start or colour can move the veil's floor; a slider still settling stays put.
+            }
         };
         picture.Changed += (_, look) => looks.Replace(look);
     }
@@ -41,8 +44,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     /// <summary>Gets or sets the part shown.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PartIndex), nameof(ShowsLook), nameof(ShowsThisWindow), nameof(ShowsNewDownloads))]
-    [NotifyPropertyChangedFor(nameof(ShowsGameFolders), nameof(ShowsTroubleshooting))]
+    [NotifyPropertyChangedFor(nameof(PartIndex))]
     public partial SettingsPart Part { get; set; }
 
     /// <summary>Gets or sets the part shown as the rail's index; the rail never leaves none picked.</summary>
@@ -65,16 +67,6 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             }
         }
     }
-
-    public bool ShowsLook => Part == SettingsPart.Look;
-
-    public bool ShowsThisWindow => Part == SettingsPart.ThisWindow;
-
-    public bool ShowsNewDownloads => Part == SettingsPart.NewDownloads;
-
-    public bool ShowsGameFolders => Part == SettingsPart.GameFolders;
-
-    public bool ShowsTroubleshooting => Part == SettingsPart.Troubleshooting;
 
     public Task LoadAsync(CancellationToken cancellationToken = default) => Looks.LoadAsync(cancellationToken);
 }

@@ -80,6 +80,17 @@ public sealed partial class LookPictureViewModel : PageViewModel
         ReportSuccess(string.Empty);
     }
 
+    /// <summary>
+    /// Takes the look as saved from its editor (a new start or colour), which can move the veil's floor. The controls
+    /// keep what they show, so a slider moved a moment ago is still saved as it was left.
+    /// </summary>
+    public void Refloor(Look look)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        Look = look;
+        Floor = _editor.FloorOf(look, Tint);
+    }
+
     partial void OnFillWindowChanged(bool value) => Settle();
 
     partial void OnTintChanged(int value)

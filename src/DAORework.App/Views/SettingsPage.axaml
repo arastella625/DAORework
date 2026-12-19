@@ -42,15 +42,15 @@
              ItemsSource="{x:Static vm:SettingsPageViewModel.PartNames}" SelectedIndex="{Binding Settings.PartIndex}" />
     <ScrollViewer Grid.Row="1" Grid.Column="1" Name="SettingsShown" Margin="16,0,0,0">
       <Panel Margin="0,0,4,12">
-        <views:LookPart IsVisible="{Binding Settings.ShowsLook}" />
-        <views:ThisWindowPart IsVisible="{Binding Settings.ShowsThisWindow}" />
-        <Panel IsVisible="{Binding Settings.ShowsNewDownloads}">
+        <views:LookPart IsVisible="{Binding Settings.Part, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:SettingsPart.Look}}" />
+        <views:ThisWindowPart IsVisible="{Binding Settings.Part, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:SettingsPart.ThisWindow}}" />
+        <Panel IsVisible="{Binding Settings.Part, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:SettingsPart.NewDownloads}}">
           <views:NewDownloadsSettingsPanel DataContext="{Binding ModsTab.NewDownloads.Settings}" />
         </Panel>
-        <Panel IsVisible="{Binding Settings.ShowsGameFolders}">
+        <Panel IsVisible="{Binding Settings.Part, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:SettingsPart.GameFolders}}">
           <views:ProfilePage DataContext="{Binding Profile}" />
         </Panel>
-        <views:TroubleshootingPart IsVisible="{Binding Settings.ShowsTroubleshooting}" />
+        <views:TroubleshootingPart IsVisible="{Binding Settings.Part, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:SettingsPart.Troubleshooting}}" />
       </Panel>
     </ScrollViewer>
   </Grid>
