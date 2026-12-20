@@ -1028,6 +1028,8 @@ and the small things that keep a less technical player out of trouble. They are 
   that stopped part way.
 - P2.9-17 Enough room: before a change or a backup that copies files, DAORework checks the drive has room and says so
   up front, naming the drive and how much is needed, instead of failing partway and undoing.
+  When it lands, the first run's Hall changes its third lantern from *Nothing in the way* to *Room for backups*
+  (ADR-0072 §2, accepted 2026-12-20; the owner chose to add this check later).
 
 *New versions in the window* (the owner, 2026-12-19: "like most apps … see updates and even offer the update right
 there within the app"). The check is P3-06, now in 1.0 ([ADR-0035](adr/0035-opt-in-update-check.md)).
