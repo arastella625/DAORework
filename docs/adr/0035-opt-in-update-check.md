@@ -1,6 +1,8 @@
 # ADR-0035: An opt-in check for new releases
 
-- **Status:** Proposed. This would be DAORework's first network access, so it waits for the owner's decision.
+- **Status:** Accepted by the owner on 2026-12-19, for 1.0 (P3-06). She also wants the update offered in the window,
+  "like most apps": that is P2.9-18, whose own ADR will amend §2 to §6 here (a download is a second request, is
+  redirected to another host, and needs a second class online). Until then, this ADR's check stands as written.
 - **Date:** 2026-11-04
 
 ## Context
@@ -11,8 +13,8 @@ README, the website and the Nexus page say so. SDD §12 allows network access on
 Some facts shape the answer:
 - GitHub's public API answers an anonymous `GET /repos/{owner}/{repo}/releases/latest` with no account or key. An
   anonymous caller gets 60 requests an hour per address.
-- Every release so far is marked a pre-release (`v0.3.0` to `v0.4.0`), and `/releases/latest` leaves those out. A check
-  built on it would find nothing today.
+- Every release so far is marked a pre-release (`v0.3.0` to `v0.8.0`, as of 2026-12-19), and `/releases/latest`
+  leaves those out. A check built on it would find nothing today.
 - Nexus's API needs each player's own key, and its [acceptable use policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy)
   bars using one without the player starting the action.
 - A request tells the server the player's address and when they looked. No request is fully anonymous.
