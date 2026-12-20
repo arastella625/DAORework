@@ -65,6 +65,9 @@ contrast themes, messages that stay, Narrator hearing what changes) and comfort 
 *Play*, the window remembering itself, room on the drive) for 0.10.0. She also chose updates in the window, like most
 apps: [ADR-0035](adr/0035-opt-in-update-check.md)'s check (P3-06) is accepted, and installing the update from the window
 (P2.9-18) follows its own ADR. Small comforts after 1.0 joined [Phase 2.12](#phase-212-yours-to-keep-proposed).
+On 2026-12-20 she made bigger text, contrast themes, messages that stay and saves backed up at *Play* (P2.9-09 to
+P2.9-11, P2.9-15) a promise on the roadmap page before their ADRs, which still decide how
+([ADR-0047](adr/0047-a-roadmap-page-for-players.md), amended). Updating from the window stays an *if*.
 
 **Proposed, for the owner (2026-12-02):** after 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest
 and saved sets.

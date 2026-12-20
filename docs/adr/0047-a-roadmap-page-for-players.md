@@ -1,6 +1,6 @@
 # ADR-0047: A roadmap page for players on the website
 
-- **Status:** Accepted (by the owner, 2026-11-11)
+- **Status:** Accepted (by the owner, 2026-11-11); amended by the owner on 2026-12-20 (an accepted task's promise)
 - **Date:** 2026-11-11
 
 ## Context
@@ -21,6 +21,10 @@ limits the website to one page.
 - **ROADMAP.md stays the source.** A PR that changes *The road to 1.0* changes the page in the same PR, and each release
   moves its card to *Out now*. A plan that is only proposed (an ADR not yet accepted) is worded as *where it's safe* or
   *if*, never as a promise.
+- *(Amended by the owner on 2026-12-20, for P2.9-09 to P2.9-11 and P2.9-15.)* A task the owner has accepted for a
+  release may be promised before its ADR is accepted: her acceptance decides *whether*, and the ADR still decides
+  *how*. A task she accepted only if it can be done safely, such as updating from the window (P2.9-18), stays an *if*
+  until its ADR is accepted.
 - The main page and the Nexus description link to it.
 
 ## Consequences
