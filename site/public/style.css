@@ -85,7 +85,9 @@ figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 0.4em; }
 
 footer { margin-top: 48px; padding: 24px 0; border-top: 1px solid var(--line); background: var(--surface); }
 
-/* The roadmap page (ADR-0047): four promises, then the road as seals on a gold line. */
+/* The roadmap page (ADR-0047): its picture, four promises, then the road as seals on a gold line. */
+.road-picture { display: block; width: 100%; height: auto; margin: 8px 0 8px; border: 1px solid var(--line);
+  border-radius: 6px; }
 .hero-small { padding: 40px 0 28px; }
 .crumb { margin: 0 0 0.6em; font-size: 0.95rem; }
 .crumb a { text-decoration: none; }

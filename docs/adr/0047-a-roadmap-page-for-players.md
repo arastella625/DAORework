@@ -22,6 +22,11 @@ limits the website to one page.
   moves its card to *Out now*. A plan that is only proposed (an ADR not yet accepted) is worded as *where it's safe* or
   *if*, never as a promise.
 - The main page and the Nexus description link to it.
+- **A picture of the road** *(added by the owner on 2026-12-08, P2.9-08)*: the road as one 1920 by 1080 picture,
+  banners on a gilt rod made from DAORework's own art, from `docs/release/nexus/roadmap.html`. It sits above the
+  page's words, which stay for screen readers and search, and at the top of the Nexus description, which can show a
+  picture but not a page. A change to the page's road changes the picture in the same PR, and only what the page says
+  is on it: nothing only proposed.
 
 ## Consequences
 - Players can see where DAORework is going without reading the developers' roadmap, and the page asks for the testers
@@ -33,5 +38,5 @@ limits the website to one page.
 - *A section on the main page:* the road needs room, and the main page is about what DAORework does today.
 - *Linking to ROADMAP.md on GitHub:* full of task IDs and exit gates, written for the people building it.
 - *A section in the Nexus description:* it would be pushed with every wording change and repeat the website; a link is
-  enough.
+  enough. The picture (2026-12-08) is one line there, and changes with the page.
 - *GitHub Projects or milestones:* track tasks, not what a player gets, and need a GitHub visit.
