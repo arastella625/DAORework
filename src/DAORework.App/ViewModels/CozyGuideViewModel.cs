@@ -22,9 +22,13 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
     private bool _seen;
     private int _shown;
     private bool? _forProfile;
+    private bool _again;
 
     /// <summary>Gets or sets how a place is opened, set by Home.</summary>
     public Func<HomeTarget, CancellationToken, Task>? OpenAsync { get; set; }
+
+    /// <summary>Gets or sets how mods already in the game are taken over, set by Home: as its next step does.</summary>
+    public Func<CancellationToken, Task>? TakeOverAsync { get; set; }
 
     /// <summary>Gets or sets how the game is started, set by Home; true when it started.</summary>
     public Func<CancellationToken, Task<bool>>? PlayAsync { get; set; }
@@ -41,7 +45,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
 
     /// <summary>Gets the step shown.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsFind), nameof(ShowsAdd), nameof(ShowsSwitch), nameof(ShowsPlay), nameof(StepOf), nameof(NextLabel), nameof(IsDone))]
+    [NotifyPropertyChangedFor(nameof(ShowsFind), nameof(ShowsAdd), nameof(ShowsSwitch), nameof(ShowsPlay), nameof(TakesOver), nameof(StepOf), nameof(NextLabel), nameof(IsDone))]
     public partial GuideStep? Current { get; private set; }
 
     [ObservableProperty]
@@ -58,6 +62,9 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
     public bool ShowsSwitch => Current?.Kind == GuideStepKind.TurnThemOn;
 
     public bool ShowsPlay => Current?.Kind == GuideStepKind.Play;
+
+    /// <summary>Gets a value indicating whether <i>Turn them on</i> takes over the mods in the game, the Library having none.</summary>
+    public bool TakesOver => ShowsSwitch && _facts is { } facts && CozyGuide.TakesOver(facts);
 
     /// <summary>Gets a value indicating whether the step shown is done, which makes <i>Next</i> its main button.</summary>
     public bool IsDone => Current?.IsDone == true;
@@ -102,7 +109,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
                 await Shelf.AddModsCommand.ExecuteAsync(null);
                 break;
             case GuideStepKind.TurnThemOn:
-                await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
+                await TurnThemOnAsync(cancellationToken);
                 break;
             default:
                 break;
@@ -124,6 +131,10 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         Show();
     }
 
+    // To Mods, where the switches are, or, with mods only in the game, taking them over, which shows its preview first.
+    private Task TurnThemOnAsync(CancellationToken cancellationToken) =>
+        TakesOver && TakeOverAsync is { } takeOver ? takeOver(cancellationToken) : OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
+
     private Task OpenTargetAsync(HomeTarget target, CancellationToken cancellationToken) =>
         OpenAsync?.Invoke(target, cancellationToken) ?? Task.CompletedTask;
 
@@ -138,7 +149,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
             {
                 await setGuideClosed.ExecuteAsync(closed: false, token);
                 _closed = false;
-                _seen = true;
+                (_seen, _again) = (true, true);
                 JustFinished = false;
                 Show();
                 ReportSuccess("The guide is back on Home.");
@@ -164,8 +175,8 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         var watched = IsShown;
         IsShown = _loaded && _facts is not null && CozyGuide.Shows(_closed, facts, _seen);
         _seen |= IsShown;
-        var fresh = IsShown && (!watched || _forProfile != facts.HasProfile); // Shown again, or for a new profile.
-        _forProfile = facts.HasProfile;
+        var fresh = IsShown && (!watched || _again || _forProfile != facts.HasProfile); // Shown again, asked for again, or for a new profile.
+        (_forProfile, _again) = (facts.HasProfile, false);
         _shown = fresh ? CozyGuide.Current(steps) : _shown;
         Steps.Clear();
         foreach (var step in steps)

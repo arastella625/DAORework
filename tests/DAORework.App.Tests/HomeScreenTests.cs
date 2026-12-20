@@ -23,14 +23,20 @@ public sealed class HomeScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public void NoProfile_SaysWelcome_AndFindYourGameAsksForAProfile()
+    public async Task NoProfile_SaysWelcome_AndFindYourGameAsksForAProfile()
     {
         var window = _host.Resolve<MainWindowViewModel>();
         var home = window.Home;
 
         Assert.Equal(MainWindowViewModel.HomePage, window.SelectedPage); // Home opens first.
-        Assert.Equal("Welcome", home.Card.Title);
-        Assert.Equal("Find your game", home.Card.Button);
+        Assert.False(home.ShowsFirst); // Not before the list is read: a returning player never sees Welcome flash by.
+        Assert.Equal(("Welcome", "Find your game"), (home.Card.Title, home.Card.Button));
+        await home.TakeCardCommand.ExecuteAsync(null);
+        Assert.True(window.Profiles.IsNaming); // The headline's button opens New profile…, as Welcome's does.
+        window.Profiles.CancelNewProfileCommand.Execute(null);
+
+        await window.InitializeAsync(TestContext.Current.CancellationToken);
+
         Assert.True(home.ShowsFirst); // Welcome's own card stands in the headline's place (ADR-0072 §1).
         Assert.False(home.ShowsHeadline);
         Assert.False(home.Last.HasOne);

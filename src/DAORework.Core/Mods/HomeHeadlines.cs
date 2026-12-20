@@ -21,7 +21,7 @@ public static class HomeHeadlines
         ArgumentNullException.ThrowIfNull(move);
         return (move.Kind, check) switch
         {
-            (NextMoveKind.SetUpTheGame, _) => new(HomeHeadlineKind.Welcome, "Welcome", Welcome, "Find your game", HomeButton.TakeNextMove),
+            (NextMoveKind.SetUpTheGame, _) => new(HomeHeadlineKind.Welcome, "Welcome", Welcome, "Find your game", HomeButton.FindYourGame),
             (NextMoveKind.SettleTheLastChange, _) => new(HomeHeadlineKind.ChangeStopped, "A change stopped", "Your last change stopped part way. Finish it or put it back, and you can carry on.", "Finish it", HomeButton.FinishTheChange, "Put it back"),
             (_, { Failed: true }) => new(HomeHeadlineKind.NotReady, "Not ready yet", "The game couldn't be checked. Troubleshooting says why.", "See what's wrong", HomeButton.SeeProblems),
             (_, { Problems: > 0 } found) => new(HomeHeadlineKind.NotReady, "Not ready yet", $"{Problems(found.Problems)} to fix before the game can start.", "See what's wrong", HomeButton.SeeProblems),

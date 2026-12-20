@@ -114,6 +114,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // The guide waits for the selected profile, so it opens on where the player is and never shows to one with mods on.
     private async Task LoadProfilesThenGuideAsync(CancellationToken cancellationToken)
     {
+        await Home.First.LoadAsync(cancellationToken); // Before the profile's check, which lights the Hall if it's open.
         await Profiles.LoadAsync(cancellationToken);
         await _selecting;
         await Home.Guide.LoadAsync(cancellationToken);

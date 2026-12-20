@@ -15,8 +15,9 @@ public sealed partial class HomeViewModel : ObservableObject
     private bool _hasProfile;
     private bool _isLoading;
 
-    public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide, MotionViewModel motion)
+    public HomeViewModel(NextStepsViewModel nextSteps, CozyGuideViewModel guide, MotionViewModel motion, FirstRunViewModel first)
     {
+        First = first;
         NextSteps = nextSteps;
         WorthALook = new WorthALookViewModel(nextSteps);
         Guide = guide;
@@ -24,7 +25,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Guide.OpenAsync = OpenAsync;
         Guide.PlayAsync = token => PlayAsync?.Invoke(token) ?? Task.FromResult(false);
         First.OpenAsync = OpenAsync;
-        First.StartGuideAsync = _ => Guide.IsShown ? Task.CompletedTask : Guide.ShowAgainCommand.ExecuteAsync(null);
+        First.StartGuideAsync = _ => Guide.ShowAgainCommand.ExecuteAsync(null); // At the first step not done by now.
         First.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(FirstRunViewModel.Stage))
@@ -51,7 +52,7 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     /// <summary>Gets the first run's cards: <i>Welcome</i>, the Hall and the compass (ADR-0072).</summary>
-    public FirstRunViewModel First { get; } = new();
+    public FirstRunViewModel First { get; }
 
     /// <summary>Gets the cozy guide, Home's card while it runs (ADR-0051).</summary>
     public CozyGuideViewModel Guide { get; }
@@ -139,7 +140,9 @@ public sealed partial class HomeViewModel : ObservableObject
         NewDownloads = mods.NewDownloads;
         Guide.Shelf.Watch(mods.Library.Mods);
         Guide.Shelf.AddPathsAsync = mods.Library.AddPathsAsync;
+        Guide.Shelf.AddFailed = () => mods.Library.IsError;
         Guide.Shelf.OpenAddMods = mods.AddMods.OpenCommand;
+        Guide.TakeOverAsync = _ => mods.NextMove.Kind == NextMoveKind.TakeOverWhatIsInTheGame ? mods.NextMove.TakeCommand.ExecuteAsync(null) : Task.CompletedTask;
         WorthALook.Watch(mods.NewDownloads, mods.Setup);
         Moment.Watch(mods.Activation.Change);
         Last.Watch(mods, fixes.Status);
@@ -228,6 +231,9 @@ public sealed partial class HomeViewModel : ObservableObject
                 return OpenAsync(HomeTarget.GameFolders, cancellationToken);
             case HomeButton.SeeMods:
                 return OpenAsync(HomeTarget.ModsLibrary, cancellationToken);
+            case HomeButton.FindYourGame:
+                First.FindYourGameCommand.Execute(null);
+                return Task.CompletedTask;
             default:
                 return Task.CompletedTask;
         }

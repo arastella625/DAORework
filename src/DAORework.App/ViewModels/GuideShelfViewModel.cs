@@ -26,6 +26,13 @@ public sealed partial class GuideShelfViewModel : ObservableObject
 
     public bool IsEmpty => Crests.Count == 0;
 
+    /// <summary>Gets what the bookcase says when a dropped file couldn't be added: Mods says why.</summary>
+    [ObservableProperty]
+    public partial string? Said { get; private set; }
+
+    /// <summary>Gets or sets whether the last add failed, set by Home: the Library says so, on Mods.</summary>
+    public Func<bool> AddFailed { get; set; } = () => false;
+
     /// <summary>Gets or sets how dropped files are added, set by Home: as on Mods, looked at first.</summary>
     public Func<IReadOnlyList<string>, CancellationToken, Task<IReadOnlyList<string>>>? AddPathsAsync { get; set; }
 
@@ -41,10 +48,21 @@ public sealed partial class GuideShelfViewModel : ObservableObject
         Fill();
     }
 
-    /// <summary>Adds the files dropped on the bookcase.</summary>
-    /// <returns>The paths that didn't get in.</returns>
-    public Task<IReadOnlyList<string>> DropAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
-        AddPathsAsync?.Invoke(paths, cancellationToken) ?? Task.FromResult(paths);
+    /// <summary>Adds the files dropped on the bookcase, and says so here when one couldn't be added.</summary>
+    /// <returns>The paths that didn't get in: those that failed, and those held back until the player answers.</returns>
+    public async Task<IReadOnlyList<string>> DropAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        Said = null;
+        var left = await (AddPathsAsync?.Invoke(paths, cancellationToken) ?? Task.FromResult(paths));
+        Said = (left.Count, AddFailed()) switch
+        {
+            (0, _) or (_, false) => null,
+            (1, _) => "That file couldn't be added. Mods says why.",
+            (var count, _) => $"{count} files couldn't be added. Mods says why.",
+        };
+        return left;
+    }
 
     [RelayCommand]
     private Task AddModsAsync() => OpenAddMods?.ExecuteAsync(null) ?? Task.CompletedTask;

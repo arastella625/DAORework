@@ -37,6 +37,19 @@ public sealed class CozyGuideTests
         Assert.True(steps[1].IsDone);
     }
 
+    [Fact]
+    public void For_ModsOnlyInTheGame_TurnThemOnTakesThemOver()
+    {
+        var found = CozyGuide.For(new NextMoveFacts(true, false, false, 4, 0, 0))[2];
+        var added = CozyGuide.For(new NextMoveFacts(true, false, false, 4, 2, 0))[2];
+
+        Assert.Equal("Take them over", found.Button);
+        Assert.Contains("preview first", found.Text, StringComparison.Ordinal);
+        Assert.True(CozyGuide.TakesOver(new NextMoveFacts(true, false, false, 4, 0, 0)));
+        Assert.Equal("Go to your mods", added.Button); // Some on the bookcase already: their switches are the way.
+        Assert.False(CozyGuide.TakesOver(new NextMoveFacts(true, false, false, 4, 2, 0)));
+    }
+
     [Theory]
     [InlineData(false, 0, false, true)]
     [InlineData(true, 0, false, false)] // Skipped or finished: for good.

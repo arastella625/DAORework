@@ -173,8 +173,9 @@ public sealed class FirstRunScreenTests : IDisposable
         Assert.Empty(Small(window));
         Screenshots.Save(window, "p2.11-13-no-game");
 
-        await PressAsync(window, "LookAgainButton", () => first.LookedAgain is not null);
-        Assert.StartsWith("Still no game found.", first.LookedAgain, StringComparison.Ordinal);
+        await PressAsync(window, "LookAgainButton", () => first.StatusMessage.Length > 0);
+        Assert.StartsWith("Still no game found.", first.StatusMessage, StringComparison.Ordinal);
+        Assert.True(Shown<TextBlock>(window, "LookedAgain").IsEffectivelyVisible);
 
         _scenario.SeedGame();
         await PressAsync(window, "LookAgainButton", () => first.Lit == 3);

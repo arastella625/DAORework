@@ -9,6 +9,7 @@ using DAORework.App.Views;
 using DAORework.Application.Abstractions;
 using DAORework.Application.Mods.Backups;
 using DAORework.Application.Mods.Changes;
+using DAORework.Application.Profiles;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.Apply;
 using DAORework.Core.Mods.Planning;
@@ -26,7 +27,10 @@ internal sealed class ModsTabScenario(AppTestHost host)
 
     public string DocumentsDirectory { get; } = GamePaths.DefaultDocumentsDirectory(host.KnownFolders.MyDocuments);
 
-    /// <summary>A new profile is pointed at the recommended documents folder, as when the user creates one.</summary>
+    /// <summary>
+    /// A profile pointed at the recommended documents folder, as when the user creates one, made before the window opens:
+    /// a player who's been here before, so Home has no first run (ADR-0072 §2), which has its own tests.
+    /// </summary>
     public async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenAsync(bool seedInstall = true)
     {
         if (seedInstall)
@@ -34,13 +38,12 @@ internal sealed class ModsTabScenario(AppTestHost host)
             host.SeedRealisticInstall();
         }
 
+        Assert.True((await host.Resolve<CreateProfile>().ExecuteAsync(new CreateProfileRequest("Default", KeepsExisting: true), TestContext.Current.CancellationToken)).IsSuccess);
         var viewModel = host.Resolve<MainWindowViewModel>();
         viewModel.Home.Moment.CardStays = TimeSpan.Zero; // The moments have their own tests; elsewhere the headline is what's asked.
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
-        viewModel.Profiles.NewProfileName = "Default";
-        await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
         await viewModel.SelectProfileAsync("Default", TestContext.Current.CancellationToken);
         var tabs = window.FindControl<TabControl>("Pages") ?? throw new InvalidOperationException("No tab control named Pages.");
         tabs.SelectedIndex = MainWindowViewModel.ModsPage;

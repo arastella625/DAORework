@@ -30,12 +30,7 @@ public static class CozyGuide
                 "Mods come as .dazip, .zip, .7z or .rar files, from sites such as Nexus Mods. Adding one keeps it in your Library and doesn't change your game yet.",
                 "Add mods",
                 first[1].IsDone),
-            new(
-                GuideStepKind.TurnThemOn,
-                first[2].Name,
-                "Turning a mod on shows a preview first. Every change can be undone in History.",
-                "Go to your mods",
-                first[2].IsDone),
+            TurnThemOn(facts, first[2]),
             new(
                 GuideStepKind.Play,
                 "Play",
@@ -43,6 +38,16 @@ public static class CozyGuide
                 "Play",
                 IsDone: false),
         ];
+    }
+
+    /// <summary>
+    /// Whether the mods are in the game but none are in the Library, as hand-installed or Vortex's are: <i>Turn them on</i>
+    /// then takes them over, which shows its preview first (ADR-0072 §4).
+    /// </summary>
+    public static bool TakesOver(NextMoveFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        return facts is { InLibrary: 0, FoundInGame: > 0 };
     }
 
     /// <summary>The step to show: the first one not done.</summary>
@@ -62,4 +67,8 @@ public static class CozyGuide
         ArgumentNullException.ThrowIfNull(facts);
         return !closed && (facts.On == 0 || seenThisSession);
     }
+
+    private static GuideStep TurnThemOn(NextMoveFacts facts, FirstStep step) => TakesOver(facts)
+        ? new(GuideStepKind.TurnThemOn, step.Name, "Your mods are in the game, but DAORework can't turn them off or undo them yet. Taking them over shows a preview first.", "Take them over", step.IsDone)
+        : new(GuideStepKind.TurnThemOn, step.Name, "Turning a mod on shows a preview first. Every change can be undone in History.", "Go to your mods", step.IsDone);
 }

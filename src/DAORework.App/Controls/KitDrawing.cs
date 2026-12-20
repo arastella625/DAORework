@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -9,7 +10,8 @@ namespace DAORework.App.Controls;
 /// <summary>
 /// A page's emblem or a small icon (ADR-0067 §9), such as <c>emblem-mods@20</c> or <c>icon-warning@16</c>, as big as its
 /// name says, or larger where it is given a size, and in the colour of the words it stands with, unless it is given its own. A plain look draws the same
-/// drawing as crisp lines. It has no name of its own, so a screen reader reads the word beside it alone.
+/// drawing as crisp lines. Unless it is given a name, as a check mark that says <i>found</i> is, a screen reader reads the
+/// word beside it alone.
 /// </summary>
 public sealed class KitDrawing : KitPiece
 {
@@ -43,6 +45,8 @@ public sealed class KitDrawing : KitPiece
     private double Enlarged => Size > 0 ? Math.Max(1, Bounds.Width / Size) : 1;
 
     private int Size => Mask?.Split('@') is [_, var size] ? int.Parse(size, CultureInfo.InvariantCulture) : 0;
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new KitDrawingAutomationPeer(this);
 
     protected override Size MeasureOverride(Size availableSize) => new(Size, Size);
 

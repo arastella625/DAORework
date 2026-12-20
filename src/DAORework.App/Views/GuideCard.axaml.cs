@@ -11,17 +11,19 @@ public sealed partial class GuideCard : UserControl
     public GuideCard()
     {
         InitializeComponent();
-        Bookcase.AddHandler(DragDrop.DragOverEvent, OnDragOver);
-        Bookcase.AddHandler(DragDrop.DropEvent, OnDrop);
+        GuidePicture.AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        GuidePicture.AddHandler(DragDrop.DropEvent, OnDrop);
     }
 
-    private static void OnDragOver(object? sender, DragEventArgs e) =>
-        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+    private bool ShowsBookcase => DataContext is CozyGuideViewModel { ShowsAdd: true };
+
+    private void OnDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = ShowsBookcase && e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         var paths = (e.DataTransfer.TryGetFiles() ?? []).Select(item => item.TryGetLocalPath()).OfType<string>().ToList();
-        if (paths.Count > 0 && DataContext is CozyGuideViewModel guide)
+        if (paths.Count > 0 && ShowsBookcase && DataContext is CozyGuideViewModel guide)
         {
             await guide.Shelf.DropAsync(paths);
         }

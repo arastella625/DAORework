@@ -46,6 +46,7 @@ public sealed class GuideCardScreenTests : IDisposable
         _host.Animations.AreOn = true;
         var (window, viewModel) = await StartTheGuideAsync();
         var guide = viewModel.Home.Guide;
+        Assert.Equal(GuideStepKind.AddMods, guide.Current!.Kind);
         Assert.True(Shown<TintedMask>(window, "GuideBookcase").IsEffectivelyVisible);
         Assert.Empty(guide.Shelf.Crests);
         Assert.Single(Accents(window));
@@ -58,10 +59,10 @@ public sealed class GuideCardScreenTests : IDisposable
         var crest = Assert.Single(guide.Shelf.Crests);
         Assert.Equal("Hair Pack", crest.Title);
         Assert.True(guide.Lanterns[1].IsDone);
-        Assert.Single(Shown<ItemsControl>(window, "ShelfCrests").GetVisualDescendants().OfType<TintedMask>());
+        Assert.Equal(40, Assert.Single(Shown<ItemsControl>(window, "Crests").GetVisualDescendants().OfType<TintedMask>()).Bounds.Width);
 
         await PressAsync(window, "GuideNextButton", () => guide.Current!.Kind == GuideStepKind.TurnThemOn);
-        Assert.True(Shown<ItemsControl>(window, "HungCrests").IsEffectivelyVisible);
+        Assert.Equal(56, Assert.Single(Shown<ItemsControl>(window, "Crests").GetVisualDescendants().OfType<TintedMask>()).Bounds.Width); // Hung, larger.
         var turnOn = Named(window, "Turn on Hair Pack");
         Assert.Empty(KeyboardRing.CutOff(window, turnOn));
         await PressAsync(window, turnOn, () => viewModel.ModsTab.Activation.Preview.Title == "Turn on Hair Pack"); // Its preview, as on Mods.
@@ -139,6 +140,40 @@ public sealed class GuideCardScreenTests : IDisposable
         Assert.Equal(viewModel.ModsTab.Library.Mods.Take(GuideShelfViewModel.Holds).Select(mod => mod.Title), viewModel.Home.Guide.Shelf.Crests.Select(crest => crest.Title));
     }
 
+    [AvaloniaFact]
+    public async Task AFileTheBookcaseCantAdd_SaysSoUnderIt()
+    {
+        var (window, viewModel) = await StartTheGuideAsync();
+        var shelf = viewModel.Home.Guide.Shelf;
+        var broken = MockUnixSupport.Path(@"C:\Users\Me\Downloads\Broken.zip");
+        _host.FileSystem.AddFile(broken, new MockFileData("not a zip"));
+
+        await shelf.DropAsync([broken], TestContext.Current.CancellationToken);
+        Settle(window);
+
+        Assert.Equal("That file couldn't be added. Mods says why.", shelf.Said);
+        Assert.True(Shown<TextBlock>(window, "ShelfSaid").IsEffectivelyVisible);
+        Assert.Empty(shelf.Crests);
+    }
+
+    [AvaloniaFact]
+    public async Task ModsAlreadyInTheGame_TurnThemOnTakesThemOver()
+    {
+        _host.SeedRealisticInstall(); // Its override folder holds mods put there by hand.
+        var (window, viewModel) = await _first.OpenAsync(withGame: false);
+        await FindYourGameAsync(window, viewModel);
+        await UntilAsync(() => viewModel.ModsTab.NextMove.Facts?.FoundInGame > 0); // Found by the time the Hall is lit.
+        await PressAsync(window, "HallButton", () => viewModel.Home.Guide.IsShown);
+        var guide = viewModel.Home.Guide;
+
+        Assert.Equal(GuideStepKind.TurnThemOn, guide.Current!.Kind); // Added: they're in the game.
+        Assert.True(guide.TakesOver);
+        Assert.Equal("Take them over", Shown<Button>(window, "GuideButton").Content);
+        Assert.False(Find<TextBlock>(window, "ShelfEmpty").IsEffectivelyVisible); // Not "your bookcase is empty".
+
+        await PressAsync(window, "GuideButton", () => viewModel.SelectedPage == MainWindowViewModel.ModsPage);
+    }
+
     private static Button Named(Window window, string name) =>
         window.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == name);
 
@@ -148,7 +183,6 @@ public sealed class GuideCardScreenTests : IDisposable
         var (window, viewModel) = await _first.OpenAsync();
         await FindYourGameAsync(window, viewModel);
         await PressAsync(window, "HallButton", () => viewModel.Home.Guide.IsShown);
-        Assert.Equal(GuideStepKind.AddMods, viewModel.Home.Guide.Current!.Kind);
         return (window, viewModel);
     }
 }
