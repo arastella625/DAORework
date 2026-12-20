@@ -41,6 +41,7 @@ internal sealed class ModsTabScenario(AppTestHost host)
         Assert.True((await host.Resolve<CreateProfile>().ExecuteAsync(new CreateProfileRequest("Default", KeepsExisting: true), TestContext.Current.CancellationToken)).IsSuccess);
         var viewModel = host.Resolve<MainWindowViewModel>();
         viewModel.Home.Moment.CardStays = TimeSpan.Zero; // The moments have their own tests; elsewhere the headline is what's asked.
+        viewModel.SelectedPage = MainWindowViewModel.ModsPage; // Where it ends: Home's mark keeps its one swing for a test that opens Home.
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);

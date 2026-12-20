@@ -39,6 +39,7 @@ public sealed class ShellScreenTests : IDisposable
     public async Task TheHeader_ShowsItsWholeBackdrop_AndFitsTheSmallestWindow()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
+        viewModel.Profiles.StatusMessage = "Created profile 'Default'."; // As a profile just made says, under the picker.
         Settle(window);
         var play = Named<Button>(window, "LaunchButton");
         Assert.True(Named<TextBlock>(window, "ProfilesStatus").IsVisible);
