@@ -11,20 +11,25 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// Settings › <i>Look</i> (MOCK-PASSES M7, ADR-0017): the four looks and the player's own, each a tile. Pressing one
 /// changes the window at once and keeps it: for the profile alone while it has a look of its own, for every profile
-/// otherwise. <i>Make your own</i> starts from the look that's on. The look that's on follows the window, whoever
-/// changed it, so switching profiles shows theirs.
+/// otherwise. <i>Make your own</i> starts from the look that's on, and makes one look however often it's pressed while
+/// it does. <i>Delete it</i> asks on a sheet first. The look that's on follows the window, whoever changed it, so
+/// switching profiles shows theirs.
 /// </summary>
 public sealed partial class LookListViewModel : PageViewModel
 {
-    private readonly ListLooks _listLooks;
+    private readonly LookTiles _lookTiles;
     private readonly CreateLook _createLook;
     private readonly DeleteLook _deleteLook;
     private readonly ThemePreference _themes;
 
-    public LookListViewModel(ListLooks listLooks, CreateLook createLook, DeleteLook deleteLook, ThemePreference themes, ILogger<LookListViewModel> logger)
+    private Look? _deleting;
+    private Task? _making;
+    private int _repictures;
+
+    public LookListViewModel(LookTiles lookTiles, CreateLook createLook, DeleteLook deleteLook, ThemePreference themes, ILogger<LookListViewModel> logger)
         : base(logger)
     {
-        _listLooks = listLooks;
+        _lookTiles = lookTiles;
         _createLook = createLook;
         _deleteLook = deleteLook;
         _themes = themes;
@@ -44,9 +49,12 @@ public sealed partial class LookListViewModel : PageViewModel
     [NotifyPropertyChangedFor(nameof(WornLook), nameof(WearsOwnLook))]
     public partial string? WornId { get; private set; }
 
-    /// <summary>Gets or sets whether <i>Delete it</i> was pressed once: the second press deletes.</summary>
+    /// <summary>Gets what the sheet asks before a look is deleted, or null while it asks nothing.</summary>
     [ObservableProperty]
-    public partial bool ConfirmingDelete { get; set; }
+    public partial ChangeQuestion? Question { get; private set; }
+
+    /// <summary>Gets the picture the latest <see cref="Replace"/> started reading, so a test can wait for it.</summary>
+    public Task Repictured { get; private set; } = Task.CompletedTask;
 
     /// <summary>Gets or sets the selected profile's own look, which a tile changes while the profile has one.</summary>
     public ProfileLookViewModel? ForProfile { get; set; }
@@ -60,82 +68,108 @@ public sealed partial class LookListViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                var listing = (await Task.Run(() => _listLooks.ExecuteAsync(new ListLooksRequest(), token), token)).Value; // Listing never fails: bad looks are reported in it.
+                var (tiles, unreadable) = await _lookTiles.ListAsync(token);
                 Tiles.Clear();
-                foreach (var tile in AppThemes.All.Select(LookTile.Of).Concat(listing.Looks.Select(LookTile.Of)))
+                foreach (var tile in tiles)
                 {
                     Tiles.Add(tile);
                 }
 
                 WornId = null; // The tiles are new, so the editor is told which look is on even if its id is the same.
                 Follow();
-                if (listing.Unreadable.Count > 0)
+                if (unreadable.Count > 0)
                 {
-                    ReportError(listing.Unreadable[0]);
+                    ReportError(unreadable[0]);
                 }
             },
             cancellationToken);
 
-    /// <summary>Puts a saved look back in its tile, so the tile shows its new name.</summary>
+    /// <summary>
+    /// Puts a saved look back in its tile, so the tile shows its new name, and its new picture once that's read: a
+    /// picture whose settings alone changed isn't read again.
+    /// </summary>
     public void Replace(Look look)
     {
         ArgumentNullException.ThrowIfNull(look);
-        var index = Tiles.ToList().FindIndex(tile => tile.Id == look.Id);
-        if (index >= 0)
+        if (Tiles.FirstOrDefault(tile => tile.Id == look.Id) is not { } old)
         {
-            Tiles[index] = LookTile.Of(look);
-            OnPropertyChanged(nameof(WornLook));
-            ListChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        Put(LookTile.Of(look, old.Picture));
+        if (look.Background?.FileName != old.Own?.Background?.FileName)
+        {
+            Repictured = GuardAsync(token => RepictureAsync(look, token), CancellationToken.None);
         }
     }
 
-    partial void OnWornIdChanged(string? value)
-    {
-        ConfirmingDelete = false;
-        WornChanged?.Invoke(this, WornLook);
-    }
+    partial void OnWornIdChanged(string? value) => WornChanged?.Invoke(this, WornLook);
 
     [RelayCommand]
     private Task PickAsync(LookTile tile, CancellationToken cancellationToken) =>
         GuardAsync(token => WearAsync(tile, token), cancellationToken);
 
+    // One press makes one look: a press while it's being made, from wherever (the button is off meanwhile, but a key or
+    // another caller can still reach the command), is given the making already under way, so the button stays off too.
+    // It takes no token: the toolkit cancels a running command's token each time it's started again, which would cut
+    // the look being made short.
     [RelayCommand]
-    private Task MakeYourOwnAsync(CancellationToken cancellationToken) =>
+    private Task MakeYourOwnAsync() =>
+        _making is { IsCompleted: false } making ? making : _making = GuardAsync(MakeAsync, CancellationToken.None);
+
+    private async Task MakeAsync(CancellationToken token)
+    {
+        var from = WornLook?.BaseTheme ?? _themes.Current.Id; // Read here, on the window's thread.
+        var request = new CreateLookRequest(FreeName(), from);
+        if (!(await Task.Run(() => _createLook.ExecuteAsync(request, token), token)).TryGetValue(out var look, out var error))
+        {
+            ReportError(error);
+            return;
+        }
+
+        var tile = LookTile.Of(look);
+        Tiles.Add(tile);
+        ListChanged?.Invoke(this, EventArgs.Empty);
+        await WearAsync(tile, token);
+    }
+
+    // Asks first, on a sheet (ADR-0066 §4), about the look that's on now: the sheet keeps that one whatever happens next.
+    [RelayCommand]
+    private void Delete()
+    {
+        if (WornLook is not { } look)
+        {
+            return;
+        }
+
+        _deleting = look;
+        Question = new ChangeQuestion(
+            $"Delete {look.Name}?",
+            "Profiles that wore it look the same as the rest. The picture you chose stays where it was.",
+            "Delete it",
+            "Keep it",
+            ConfirmDeleteCommand);
+    }
+
+    [RelayCommand]
+    private void KeepIt()
+    {
+        Question = null;
+        _deleting = null;
+    }
+
+    [RelayCommand]
+    private Task ConfirmDeleteAsync(CancellationToken cancellationToken) =>
         GuardAsync(
             async token =>
             {
-                var from = WornLook?.BaseTheme ?? _themes.Current.Id; // Read here, on the window's thread.
-                var request = new CreateLookRequest(FreeName(), from);
-                if (!(await Task.Run(() => _createLook.ExecuteAsync(request, token), token)).TryGetValue(out var look, out var error))
-                {
-                    ReportError(error);
-                    return;
-                }
-
-                var tile = LookTile.Of(look);
-                Tiles.Add(tile);
-                ListChanged?.Invoke(this, EventArgs.Empty);
-                await WearAsync(tile, token);
-            },
-            cancellationToken);
-
-    [RelayCommand]
-    private Task DeleteAsync(CancellationToken cancellationToken) =>
-        GuardAsync(
-            async token =>
-            {
-                if (WornLook is not { } look)
+                Question = null;
+                if (_deleting is not { } look)
                 {
                     return;
                 }
 
-                if (!ConfirmingDelete)
-                {
-                    ConfirmingDelete = true;
-                    ReportStatus($"Press Delete it again to delete {look.Name} and its picture. Profiles that wore it look the same as the rest.");
-                    return;
-                }
-
+                _deleting = null;
                 if (!(await Task.Run(() => _deleteLook.ExecuteAsync(new DeleteLookRequest(look.Id), token), token)).TryGetValue(out var preferences, out var error))
                 {
                     ReportError(error);
@@ -174,6 +208,30 @@ public sealed partial class LookListViewModel : PageViewModel
     }
 
     private void Follow() => WornId = _themes.CurrentLookId ?? _themes.Current.Id;
+
+    private void Put(LookTile tile)
+    {
+        var index = Tiles.ToList().FindIndex(each => each.Id == tile.Id);
+        if (index < 0)
+        {
+            return; // Deleted meanwhile.
+        }
+
+        Tiles[index] = tile;
+        OnPropertyChanged(nameof(WornLook));
+        ListChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // Only the latest picture is put in: one read a moment before it can finish after it.
+    private async Task RepictureAsync(Look look, CancellationToken token)
+    {
+        var mine = ++_repictures;
+        var picture = await _lookTiles.PictureOfAsync(look, token);
+        if (mine == _repictures && Tiles.FirstOrDefault(tile => tile.Id == look.Id) is { } now)
+        {
+            Put(now with { Picture = picture });
+        }
+    }
 
     private string FreeName()
     {

@@ -72,7 +72,7 @@ public sealed class PersistenceFileSystemTests
             new Error(DiagnosticCodes.ModFolderUnreadable, "no mod folders in a mock"),
             PathRedactor.ForUserProfile(MockUnixSupport.Path(@"C:\Users\someone")));
 
-        var path = await new ZipSupportBundleWriter(_fileSystem, Options.Create(Paths), new FakeTimeProvider(_now)).WriteAsync(bundle);
+        var path = (await new ZipSupportBundleWriter(_fileSystem, Options.Create(Paths), new FakeTimeProvider(_now)).WriteAsync(bundle)).Path;
 
         await using var stream = _fileSystem.File.OpenRead(path);
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);

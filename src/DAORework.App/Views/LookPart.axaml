@@ -13,15 +13,8 @@
       <StackPanel Spacing="10">
         <TextBlock Classes="SectionTitle" Text="Look" />
         <StackPanel Spacing="10" DataContext="{Binding Settings.Looks}" x:DataType="vm:LookListViewModel">
-          <!-- Asking again before a look is deleted is said beside Delete it, on the look's own card. -->
-          <TextBlock Name="LooksStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap">
-            <TextBlock.IsVisible>
-              <MultiBinding Converter="{x:Static BoolConverters.And}">
-                <Binding Path="StatusMessage" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
-                <Binding Path="!ConfirmingDelete" />
-              </MultiBinding>
-            </TextBlock.IsVisible>
-          </TextBlock>
+          <TextBlock Name="LooksStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <ItemsControl Name="LookTiles" ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource LookTileTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>

@@ -11,7 +11,6 @@ using DAORework.Core.Diagnostics;
 using DAORework.Core.Looks;
 using DAORework.Core.Preferences;
 using Xunit;
-using static DAORework.App.Tests.ArrangeScenario;
 using static DAORework.App.Tests.HomeScenario;
 
 namespace DAORework.App.Tests;
@@ -127,20 +126,24 @@ public sealed class SettingsLooksTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task DeleteIt_AsksOnce_ThenGoesBackToTheFour()
+    public async Task DeleteIt_AsksOnASheet_KeepItKeepsIt_DeleteItGoesBackToTheFour()
     {
         var (window, looks) = await OpenOnLookAsync();
         await looks.MakeYourOwnCommand.ExecuteAsync(null);
-
-        await looks.DeleteCommand.ExecuteAsync(null);
         Settle(window);
-        Assert.Equal(5, looks.Tiles.Count);
-        Assert.True(Shown<TextBlock>(window, "DeleteLookStatus").IsEffectivelyVisible);
-        Assert.EndsWith("Profiles that wore it look the same as the rest.", looks.StatusMessage, StringComparison.Ordinal);
-        Assert.False(Named<TextBlock>(window, "LooksStatus").IsEffectivelyVisible); // Said once, beside Delete it.
-        await looks.DeleteCommand.ExecuteAsync(null);
 
-        Assert.Equal(4, looks.Tiles.Count);
+        await PressAsync(window, "DeleteLookButton");
+        Assert.Equal("Delete My look?", looks.Question?.Title);
+        Assert.Equal("Profiles that wore it look the same as the rest. The picture you chose stays where it was.", Shown<TextBlock>(window, "LookQuestionText").Text);
+        Screenshots.Save(window, "settings-delete-look");
+        await PressAsync(window, "KeepLookButton");
+        Assert.Null(looks.Question);
+        Assert.Equal(5, looks.Tiles.Count);
+
+        await PressAsync(window, "DeleteLookButton");
+        await PressAsync(window, "ConfirmDeleteLookButton", () => looks.Tiles.Count == 4);
+
+        Assert.Null(looks.Question);
         Assert.Null(Switcher.CurrentLookId);
         Assert.Same(AppThemes.Default, Switcher.Current);
         Assert.Equal(AppThemes.Default.Id, looks.WornId);

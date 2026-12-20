@@ -12,13 +12,10 @@
       <StackPanel Spacing="10" DataContext="{Binding Details}" x:DataType="vm:LookDetailsViewModel">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Classes="SectionTitle" VerticalAlignment="Center" Text="Your look" />
+          <!-- Asks on a sheet first (LookQuestionSheet). -->
           <Button Grid.Column="1" Name="DeleteLookButton" Content="Delete it"
-                  Command="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.DeleteCommand}"
-                  Classes.danger="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.ConfirmingDelete}" />
+                  Command="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.DeleteCommand}" />
         </Grid>
-        <TextBlock Name="DeleteLookStatus" Classes="Status" TextWrapping="Wrap"
-                   Text="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.StatusMessage}"
-                   IsVisible="{Binding $parent[views:OwnLookCard].((vm:SettingsPageViewModel)DataContext).Looks.ConfirmingDelete}" />
         <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,4,Auto">
           <TextBlock Classes="Label" Text="Name" />
           <TextBox Grid.Row="2" Name="LookName" MaxLength="30" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Name" />
@@ -76,7 +73,10 @@
             <TextBlock Name="ChoosePictureStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <Button Grid.Column="1" Name="ChoosePictureButton" VerticalAlignment="Center" Content="Choose a picture" Command="{Binding ChooseCommand}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Name="TryOurPictureButton" Content="Try ours" Command="{Binding TryOursCommand}" />
+            <Button Name="ChoosePictureButton" Content="Choose a picture" Command="{Binding ChooseCommand}" />
+          </StackPanel>
         </Grid>
       </StackPanel>
     </controls:Card>

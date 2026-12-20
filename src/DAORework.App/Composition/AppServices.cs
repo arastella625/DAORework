@@ -18,6 +18,7 @@ public static class AppServices
         services.AddSingleton<LookPresenter>();
         services.AddSingleton<ThemePreference>();
         services.AddTransient<LookPictureEditor>();
+        services.AddTransient<LookTiles>();
         services.AddTransient<ProfileListViewModel>();
         services.AddTransient<ProfilePathsViewModel>();
         services.AddTransient<InstallsViewModel>();

@@ -14,9 +14,10 @@ using Microsoft.Extensions.Options;
 namespace DAORework.Infrastructure.Support;
 
 /// <summary>
-/// Writes <c>dao-support-bundle-{timestamp}-{random}.zip</c> into the reports folder: a manifest, the profile, the
-/// diagnostics, the inventory (or why it failed) and the newest logs, every entry passed through the redactor.
-/// Built in a temp file and moved into place, like every other write (SDD §8.4).
+/// Writes <c>dao-support-bundle-{timestamp}-{random}.zip</c> into the folder asked for, or the reports folder: a
+/// manifest, the profile, the diagnostics, the inventory (or why it failed) and the newest logs, every entry passed
+/// through the redactor. Built in a temp file and moved into place, like every other write (SDD §8.4). A folder asked
+/// for that isn't there, or can't be written, is never made: the zip goes in the reports folder instead.
 /// </summary>
 public sealed class ZipSupportBundleWriter : ISupportBundleWriter
 {
@@ -36,14 +37,30 @@ public sealed class ZipSupportBundleWriter : ISupportBundleWriter
         _clock = clock;
     }
 
-    public async Task<string> WriteAsync(SupportBundle bundle, CancellationToken cancellationToken = default)
+    public async Task<SavedSupportBundle> WriteAsync(SupportBundle bundle, string? folder = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(bundle);
-        _fileSystem.Directory.CreateDirectory(_options.ReportsDirectory);
+        if (!string.IsNullOrEmpty(folder) && _fileSystem.Directory.Exists(folder))
+        {
+            try
+            {
+                return new SavedSupportBundle(await WriteIntoAsync(bundle, folder, cancellationToken), InFolderAsked: true);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Not ours to fix (a full or read-only desktop): the reports folder takes it, and the result says so.
+            }
+        }
 
+        _fileSystem.Directory.CreateDirectory(_options.ReportsDirectory);
+        return new SavedSupportBundle(await WriteIntoAsync(bundle, _options.ReportsDirectory, cancellationToken), InFolderAsked: false);
+    }
+
+    private async Task<string> WriteIntoAsync(SupportBundle bundle, string folder, CancellationToken cancellationToken)
+    {
         var now = _clock.GetUtcNow();
         var name = $"dao-support-bundle-{now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetHexString(4, lowercase: true)}.zip";
-        var path = _fileSystem.Path.Combine(_options.ReportsDirectory, name);
+        var path = _fileSystem.Path.Combine(folder, name);
         var tempPath = path + ".tmp";
 
         try

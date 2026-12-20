@@ -13,6 +13,9 @@ public sealed class EnvironmentKnownFolders : IKnownFolders
 
     public string Downloads => ShellDownloadsFolder.Path();
 
+    // The shell's own record of it (CLAUDE.md: never assume where a folder is), so a desktop moved to OneDrive or another drive is found.
+    public string Desktop => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
     public string UserProfile => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify);
 
     public string? OneDrive => Environment.GetEnvironmentVariable("OneDrive") is { Length: > 0 } root ? root : null;
