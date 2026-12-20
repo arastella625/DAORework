@@ -3,11 +3,11 @@
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
-             xmlns:diagnostics="using:DAORework.Core.Diagnostics"
              x:Class="DAORework.App.Views.DiagnosticsPage"
              x:DataType="vm:DiagnosticsPageViewModel">
-  <!-- The check of the game (M7): what's wrong first, each with what to do, then what's fine, with Check again. The code
-       is for a bug report, so it's in the tip (docs/VOICE.md rule 2). Only the check itself says it's checking: saving the
+  <!-- The check of the game (M7): what's wrong first, each with what to do, then what's fine, with Check again, all in
+       the window's own words (CheckWords). The check's own words, paths and codes are for a bug report, so they're under
+       the one Details, or in the tip of what's fine (docs/VOICE.md rule 2). Only the check itself says it's checking: saving the
        bug-report file is this page's work too, but it isn't a check. -->
   <controls:Card Name="CheckCard">
     <StackPanel Spacing="10">
@@ -26,28 +26,32 @@
       <ItemsControl Name="Issues" ItemsSource="{Binding Outcome.Wrong, FallbackValue={x:Null}}" IsVisible="{Binding !RunDiagnosticsCommand.IsRunning}">
         <ItemsControl.ItemTemplate>
           <!-- Each says how bad it is by its icon and its colour, never by colour alone (ADR-0016 rule 4). -->
-          <DataTemplate x:DataType="diagnostics:DiagnosticIssue">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4" ToolTip.Tip="{Binding Code}">
+          <DataTemplate x:DataType="vm:CheckLine">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4">
               <Panel VerticalAlignment="Top" Margin="0,2,0,0">
                 <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsWarning}}" />
                 <controls:KitDrawing Classes="Error" Mask="icon-error@16" IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsError}}" />
               </Panel>
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Message}" />
-                <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Recommendation}"
-                           IsVisible="{Binding Recommendation, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Name="CheckSays" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Says}" />
+                <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Advice}"
+                           IsVisible="{Binding Advice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
             </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <!-- One Details for all that's wrong, as a preview has one Show details for all its files. -->
+      <Expander Name="CheckDetails" Header="Details" HorizontalAlignment="Stretch" IsVisible="{Binding Outcome.HasWrong, FallbackValue=False}">
+        <SelectableTextBlock Name="CheckDetailsText" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Outcome.WrongDetails, FallbackValue={x:Null}}" />
+      </Expander>
       <ItemsControl Name="FineChecks" ItemsSource="{Binding Outcome.Fine, FallbackValue={x:Null}}" IsVisible="{Binding !RunDiagnosticsCommand.IsRunning}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="diagnostics:DiagnosticIssue">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3" ToolTip.Tip="{Binding Code}">
+          <DataTemplate x:DataType="vm:CheckLine">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3" ToolTip.Tip="{Binding Details}">
               <controls:KitDrawing Classes="Info" Mask="icon-info@16" VerticalAlignment="Top" Margin="0,2,0,0"
                                    IsVisible="{Binding Severity, Converter={x:Static views:SeverityConverters.IsInfo}}" />
-              <TextBlock Grid.Column="1" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Message}" />
+              <TextBlock Grid.Column="1" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Says}" />
             </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

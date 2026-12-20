@@ -13,15 +13,8 @@
       <StackPanel Spacing="10">
         <TextBlock Classes="SectionTitle" Text="Look" />
         <StackPanel Spacing="10" DataContext="{Binding Settings.Looks}" x:DataType="vm:LookListViewModel">
-          <!-- Asking again before a look is deleted is said beside Delete it, on the look's own card. -->
-          <TextBlock Name="LooksStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap">
-            <TextBlock.IsVisible>
-              <MultiBinding Converter="{x:Static BoolConverters.And}">
-                <Binding Path="StatusMessage" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
-                <Binding Path="!ConfirmingDelete" />
-              </MultiBinding>
-            </TextBlock.IsVisible>
-          </TextBlock>
+          <TextBlock Name="LooksStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <ItemsControl Name="LookTiles" ItemsSource="{Binding Tiles}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -35,9 +28,11 @@
                           VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}"
                           Command="{Binding $parent[ItemsControl].((vm:LookListViewModel)DataContext).PickCommand}" CommandParameter="{Binding}">
                     <StackPanel>
-                      <!-- Its backdrop holds still here: the header's is the one that drifts (ADR-0057 §2). -->
+                      <!-- Its backdrop holds still here: the header's is the one that drifts (ADR-0057 §2). A look of the player's
+                           own shows its own picture instead, once it has one. -->
                       <Panel Height="64" ClipToBounds="True" controls:Motion.IsOn="False" Background="{Binding Base, Converter={x:Static views:LookScenes.BackgroundOf}}">
-                        <controls:HeaderBackdrop Name="LookBackdrop" Scene="{Binding Base, Converter={x:Static views:LookScenes.Of}}" />
+                        <controls:HeaderBackdrop Name="LookBackdrop" Scene="{Binding Base, Converter={x:Static views:LookScenes.Of}}" IsVisible="{Binding !HasPicture}" />
+                        <Image Name="LookPicture" Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" />
                       </Panel>
                       <StackPanel Margin="12,8,12,10" Spacing="2">
                         <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />

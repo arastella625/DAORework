@@ -118,6 +118,7 @@
     <views:FixPlanSheet DataContext="{Binding Fixes.Change}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ProblemStartSheet DataContext="{Binding Fixes.Trouble}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
+    <views:LookQuestionSheet DataContext="{Binding Settings.Looks}" />
     <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                     IsVisible="{Binding Home.Moment.Filling, Converter={x:Static ObjectConverters.IsNotNull}}">
       <ContentControl.ContentTemplate>

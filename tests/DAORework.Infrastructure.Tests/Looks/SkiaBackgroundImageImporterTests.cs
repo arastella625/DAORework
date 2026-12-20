@@ -40,6 +40,21 @@ public sealed class SkiaBackgroundImageImporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_FromBytes_CopiesThePictureTheSameWay_AndNamesItInARefusal()
+    {
+        var bytes = File.ReadAllBytes(Draw("ours.png", 8, 4, SKEncodedImageFormat.Png, (_, _) => SKColors.White));
+
+        var imported = await CreateImporter().ImportAsync(bytes, "DAORework's picture", LookId);
+        var refused = await CreateImporter().ImportAsync("not a picture"u8.ToArray(), "DAORework's picture", LookId);
+
+        Assert.Equal((8, 4, new LookColor(255, 255, 255)), (imported.Value.Width, imported.Value.Height, imported.Value.Brightest));
+        using var copy = SKBitmap.Decode(Copy);
+        Assert.Equal(8, copy.Width);
+        Assert.Equal(DiagnosticCodes.LookImageUnreadable, refused.Error!.Code);
+        Assert.StartsWith("DAORework's picture cannot be used", refused.Error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Import_ScalesALargePictureTo3840OnItsLongEdge()
     {
         var source = Draw("wide.jpg", 5000, 100, SKEncodedImageFormat.Jpeg, (x, _) => new SKColor((byte)(x * 255 / 4999), 64, 32));

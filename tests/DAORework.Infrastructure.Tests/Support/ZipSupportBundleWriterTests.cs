@@ -7,6 +7,7 @@ using DAORework.Core.Mods;
 using DAORework.Core.Profiles;
 using DAORework.Core.Support;
 using DAORework.Infrastructure.Support;
+using DAORework.Infrastructure.Tests.Fakes;
 using DAORework.Infrastructure.Tests.Persistence;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -33,7 +34,7 @@ public sealed class ZipSupportBundleWriterTests : IDisposable
     [Fact]
     public async Task WriteAsync_WritesEveryEntryRedactedWithNoTempFileLeft()
     {
-        var path = await CreateWriter().WriteAsync(Bundle(new ModInventory
+        var (path, inFolderAsked) = await CreateWriter().WriteAsync(Bundle(new ModInventory
         {
             CreatedAtUtc = _now,
             ProfileName = "Default",
@@ -41,6 +42,8 @@ public sealed class ZipSupportBundleWriterTests : IDisposable
             IncludesHashes = false,
             Items = [],
         }));
+
+        Assert.False(inFolderAsked); // None was: the reports folder.
 
         Assert.StartsWith("dao-support-bundle-20260929-200000-000-", Path.GetFileName(path), StringComparison.Ordinal);
         Assert.Equal([Path.GetFileName(path)], Directory.GetFiles(_options.ReportsDirectory).Select(Path.GetFileName));
@@ -54,7 +57,7 @@ public sealed class ZipSupportBundleWriterTests : IDisposable
     [Fact]
     public async Task WriteAsync_FailedInventory_WritesTheReasonInstead()
     {
-        var path = await CreateWriter().WriteAsync(Bundle(inventory: null, new Error(DiagnosticCodes.ModFolderUnreadable, $@"Cannot read {UserDocuments}")));
+        var path = (await CreateWriter().WriteAsync(Bundle(inventory: null, new Error(DiagnosticCodes.ModFolderUnreadable, $@"Cannot read {UserDocuments}")))).Path;
 
         var entries = ReadEntries(path);
         Assert.False(entries.ContainsKey("mod-inventory.json"));
@@ -75,12 +78,50 @@ public sealed class ZipSupportBundleWriterTests : IDisposable
         string path;
         await using (new FileStream(recent, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
         {
-            path = await CreateWriter().WriteAsync(Bundle(inventory: null, new Error("X", "y")));
+            path = (await CreateWriter().WriteAsync(Bundle(inventory: null, new Error("X", "y")))).Path;
         }
 
         var entries = ReadEntries(path);
         Assert.Equal(@"launch from C:\Users\<user>\Documents\BioWare\Dragon Age as <user>", entries["logs/daorework-20260929.log"]);
         Assert.False(entries.ContainsKey("logs/daorework-20260901.log"));
+    }
+
+    [Fact]
+    public async Task WriteAsync_ToAFolderThatsThere_PutsItThere_AndNotInTheReports()
+    {
+        var desktop = Directory.CreateDirectory(Path.Combine(_temp.Path, "Elsewhere", "Desktop")).FullName;
+
+        var saved = await CreateWriter().WriteAsync(Bundle(inventory: null, new Error("X", "y")), desktop);
+
+        Assert.True(saved.InFolderAsked);
+        Assert.Equal(desktop, Path.GetDirectoryName(saved.Path));
+        Assert.Equal([Path.GetFileName(saved.Path)], Directory.GetFiles(desktop).Select(Path.GetFileName));
+        Assert.False(Directory.Exists(_options.ReportsDirectory));
+    }
+
+    [Fact]
+    public async Task WriteAsync_ToAFolderThatsGone_PutsItInTheReports_AndMakesNoFolder()
+    {
+        var gone = Path.Combine(_temp.Path, "Gone", "Desktop");
+
+        var saved = await CreateWriter().WriteAsync(Bundle(inventory: null, new Error("X", "y")), gone);
+
+        Assert.False(saved.InFolderAsked);
+        Assert.Equal(_options.ReportsDirectory, Path.GetDirectoryName(saved.Path));
+        Assert.False(Directory.Exists(gone));
+    }
+
+    [Fact]
+    public async Task WriteAsync_ToAFolderThatCantBeWritten_PutsItInTheReports()
+    {
+        var desktop = Directory.CreateDirectory(Path.Combine(_temp.Path, "Locked", "Desktop")).FullName;
+        var writer = new ZipSupportBundleWriter(new LockedFolderFileSystem(desktop), Options.Create(_options), new FakeTimeProvider(_now));
+
+        var saved = await writer.WriteAsync(Bundle(inventory: null, new Error("X", "y")), desktop);
+
+        Assert.False(saved.InFolderAsked);
+        Assert.Equal(_options.ReportsDirectory, Path.GetDirectoryName(saved.Path));
+        Assert.Empty(Directory.GetFiles(desktop));
     }
 
     private static SupportBundle Bundle(ModInventory? inventory, Error? inventoryError = null) => new(

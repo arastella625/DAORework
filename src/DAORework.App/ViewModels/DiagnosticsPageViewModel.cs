@@ -86,11 +86,16 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var request = new ExportSupportBundleRequest(ProfileName); // Read here, on the window's thread.
+                var request = new ExportSupportBundleRequest(ProfileName, ToDesktop: true); // Read here, on the window's thread.
                 var result = await Task.Run(() => _exportSupportBundle.ExecuteAsync(request, token), token);
-                BundleFailed = !result.TryGetValue(out var path, out var error);
-                BundlePath = path;
-                BundleMessage = error is null ? "Saved. Look through it before you share it." : Describe(error);
+                BundleFailed = !result.TryGetValue(out var saved, out var error);
+                BundlePath = saved?.Path;
+                BundleMessage = (saved, error) switch
+                {
+                    ({ InFolderAsked: true }, _) => "Saved to your desktop. Look through it before you share it.",
+                    (not null, _) => "Your desktop couldn't take it, so it's in DAORework's own folder: Details says where. Look through it before you share it.",
+                    _ => Describe(error!), // Not saved, so there's an error.
+                };
             },
             cancellationToken);
 

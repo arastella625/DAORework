@@ -91,6 +91,7 @@ public static class DependencyInjection
         services.AddSingleton<DeleteLook>();
         services.AddSingleton<SetProfileLook>();
         services.AddSingleton<SetLookBackground>();
+        services.AddSingleton<UseOurLookPicture>();
         services.AddSingleton<RemoveLookBackground>();
         services.AddSingleton<AdjustLookBackground>();
         services.AddSingleton<LoadLook>();

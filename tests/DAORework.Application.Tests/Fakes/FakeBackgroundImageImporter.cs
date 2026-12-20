@@ -14,8 +14,17 @@ internal sealed class FakeBackgroundImageImporter : IBackgroundImageImporter
 
     public List<(string LookId, string FileName)> Removed { get; } = [];
 
+    /// <summary>Gets the bytes of the last picture given as bytes.</summary>
+    public byte[]? Given { get; private set; }
+
     public Task<Result<ImportedPicture>> ImportAsync(string sourcePath, string lookId, CancellationToken cancellationToken = default) =>
         Task.FromResult(Next);
+
+    public Task<Result<ImportedPicture>> ImportAsync(byte[] picture, string name, string lookId, CancellationToken cancellationToken = default)
+    {
+        Given = picture;
+        return Task.FromResult(Next);
+    }
 
     public Task<Result<byte[]>> ReadAsync(string lookId, string fileName, CancellationToken cancellationToken = default) =>
         Task.FromResult(Picture);

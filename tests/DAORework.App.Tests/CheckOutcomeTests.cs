@@ -22,8 +22,8 @@ public sealed class CheckOutcomeTests
 
         var outcome = CheckOutcome.From(issues);
 
-        Assert.Equal(["ERR_1", "ERR_2", "WARN_1", "WARN_2"], outcome.Wrong.Select(issue => issue.Code));
-        Assert.Equal(["FINE_1", "FINE_2"], outcome.Fine.Select(issue => issue.Code));
+        Assert.Equal(["ERR_1", "ERR_2", "WARN_1", "WARN_2"], outcome.Wrong.SelectMany(line => line.Codes));
+        Assert.Equal(["FINE_1", "FINE_2"], outcome.Fine.SelectMany(line => line.Codes));
     }
 
     [Theory]

@@ -23,7 +23,8 @@ internal sealed class AppTestHost : IDisposable
     private readonly string _appData = Path.Combine(Path.GetTempPath(), "DAORework.Tests", Guid.NewGuid().ToString("N"));
     private readonly ServiceProvider _services;
 
-    public AppTestHost()
+    /// <param name="replace">Puts a test's own services in, such as a store that holds its first save.</param>
+    public AppTestHost(Action<IServiceCollection>? replace = null)
     {
         RecycleBin = new FakeRecycleBin(FileSystem);
         var services = new ServiceCollection()
@@ -43,6 +44,7 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
         services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
+        replace?.Invoke(services);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
     }
 
@@ -78,6 +80,8 @@ internal sealed class AppTestHost : IDisposable
     public string PreferencesFile => Path.Combine(_appData, "preferences.json");
 
     public string LibraryDirectory => Path.Combine(_appData, "library");
+
+    public string LooksDirectory => Path.Combine(_appData, "looks");
 
     public T Resolve<T>()
         where T : notnull

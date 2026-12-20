@@ -2,13 +2,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.App.Services;
 using DAORework.App.Themes;
+using DAORework.Application.Looks;
 using DAORework.Core.Looks;
 using Microsoft.Extensions.Logging;
 
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// A look's picture (ADR-0017): choose one, take it away, and blend it in with fit, tint, veil and blur. Each change
+/// A look's picture (ADR-0017): choose one or try ours, take it away, and blend it in with fit, tint, veil and blur. Each change
 /// shows and saves once the controls settle, and the veil cannot go below the floor that keeps text readable.
 /// </summary>
 public sealed partial class LookPictureViewModel : PageViewModel
@@ -18,14 +19,18 @@ public sealed partial class LookPictureViewModel : PageViewModel
 
     private readonly LookPictureEditor _editor;
     private readonly IPathPicker _picker;
+    private readonly UseOurLookPicture _useOurs;
+    private readonly LookPresenter _presenter;
     private bool _loading;
     private int _changes;
 
-    public LookPictureViewModel(LookPictureEditor editor, IPathPicker picker, ILogger<LookPictureViewModel> logger)
+    public LookPictureViewModel(LookPictureEditor editor, IPathPicker picker, UseOurLookPicture useOurs, LookPresenter presenter, ILogger<LookPictureViewModel> logger)
         : base(logger)
     {
         _editor = editor;
         _picker = picker;
+        _useOurs = useOurs;
+        _presenter = presenter;
     }
 
     /// <summary>Raised after the picture or its settings are saved, so the list holds the saved look.</summary>
@@ -126,6 +131,30 @@ public sealed partial class LookPictureViewModel : PageViewModel
                 Accept(look);
                 Edit(look);
                 ReportSuccess("Added your picture. DAORework keeps its own copy; your file is not changed.");
+            },
+            cancellationToken);
+
+    [RelayCommand]
+    private Task TryOursAsync(CancellationToken cancellationToken) =>
+        GuardAsync(
+            async token =>
+            {
+                if (Look is null)
+                {
+                    return;
+                }
+
+                var request = new UseOurLookPictureRequest(Look.Id, OurLookPicture.Read());
+                if (!(await Task.Run(() => _useOurs.ExecuteAsync(request, token), token)).TryGetValue(out var look, out var error))
+                {
+                    ReportError(error);
+                    return;
+                }
+
+                await _presenter.ShowAsync(look.Id, token);
+                Accept(look);
+                Edit(look);
+                ReportSuccess("Put our picture behind the pages. Change it or take it away whenever you like.");
             },
             cancellationToken);
 

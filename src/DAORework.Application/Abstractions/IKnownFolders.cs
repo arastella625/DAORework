@@ -9,6 +9,9 @@ public interface IKnownFolders
     /// <summary>Gets the Downloads folder the shell reports, wherever it was moved to, or an empty string when it reports none.</summary>
     string Downloads { get; }
 
+    /// <summary>Gets the desktop folder the shell reports, wherever it was moved to, or an empty string when it reports none.</summary>
+    string Desktop { get; }
+
     /// <summary>Gets the user's profile folder, whose classic <c>Documents</c> child may hold pre-redirection saves.</summary>
     string UserProfile { get; }
 

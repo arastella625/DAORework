@@ -85,12 +85,15 @@ public sealed class SettingsScreenTests : IDisposable
 
         var outcome = Assert.IsType<CheckOutcome>(check.Outcome);
         Assert.NotEmpty(check.Issues);
-        Assert.Equal(check.Issues.Count, outcome.Wrong.Count + outcome.Fine.Count); // This check's, every one of them.
-        Assert.All(outcome.Wrong, issue => Assert.NotEqual(DiagnosticSeverity.Info, issue.Severity));
-        Assert.All(outcome.Fine, issue => Assert.Equal(DiagnosticSeverity.Info, issue.Severity));
+        Assert.Equal(check.Issues.Count, outcome.Wrong.Concat(outcome.Fine).Sum(line => line.Found.Count)); // This check's, every one of them.
+        Assert.All(outcome.Wrong, line => Assert.NotEqual(DiagnosticSeverity.Info, line.Severity));
+        Assert.All(outcome.Fine, line => Assert.Equal(DiagnosticSeverity.Info, line.Severity));
         Assert.Equal(outcome.Wrong.Count, Named<ItemsControl>(window, "Issues").ItemCount);
         Assert.Equal(outcome.Fine.Count, Shown<ItemsControl>(window, "FineChecks").ItemCount);
         Assert.Equal(outcome.Headline, Shown<TextBlock>(window, "CheckHeadline").Text);
+        Assert.All(window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "CheckSays"), text => Assert.DoesNotContain("DAO_", text.Text, StringComparison.Ordinal)); // Codes are under Details.
+        Assert.Equal(outcome.HasWrong, Named<Expander>(window, "CheckDetails").IsVisible);
+        Assert.All(outcome.Wrong.SelectMany(line => line.Codes), code => Assert.Contains(code, outcome.WrongDetails, StringComparison.Ordinal));
         var wrong = Named<ItemsControl>(window, "Issues");
         Assert.True(wrong.TranslatePoint(default, window)!.Value.Y < Shown<ItemsControl>(window, "FineChecks").TranslatePoint(default, window)!.Value.Y); // Both are on the page.
         Screenshots.Save(window, "settings-troubleshooting-checked");
@@ -144,7 +147,7 @@ public sealed class SettingsScreenTests : IDisposable
         Settle(window);
 
         Assert.False(viewModel.Diagnostics.BundleFailed, viewModel.Diagnostics.BundleMessage);
-        Assert.Equal("Saved. Look through it before you share it.", Shown<TextBlock>(window, "BundleStatus").Text);
+        Assert.EndsWith("Look through it before you share it.", Shown<TextBlock>(window, "BundleStatus").Text, StringComparison.Ordinal); // Where: SettingsAnswersTests.
         Assert.True(Shown<Expander>(window, "BundleDetails").IsEffectivelyVisible); // The path is behind Details.
     }
 

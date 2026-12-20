@@ -1,24 +1,28 @@
+using Avalonia.Media;
 using DAORework.App.Themes;
 using DAORework.Core.Looks;
 
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// A look on Settings › <i>Look</i> (MOCK-PASSES M7), shown by its own backdrop: one of the four, or one of the
-/// player's own (<see cref="Own"/>), which shows the backdrop of the look it starts from.
+/// A look on Settings › <i>Look</i> (MOCK-PASSES M7): one of the four, shown by its own backdrop, or one of the player's
+/// own (<see cref="Own"/>), shown by its own <see cref="Picture"/>, or by the backdrop of the look it starts from while
+/// it has none.
 /// </summary>
-public sealed record LookTile(string Id, string Name, string Says, AppTheme Base, Look? Own)
+public sealed record LookTile(string Id, string Name, string Says, AppTheme Base, Look? Own, IImage? Picture = null)
 {
+    public bool HasPicture => Picture is not null;
+
     public static LookTile Of(AppTheme theme)
     {
         ArgumentNullException.ThrowIfNull(theme);
         return new(theme.Id, theme.Name, theme.Description, theme, null);
     }
 
-    public static LookTile Of(Look look)
+    public static LookTile Of(Look look, IImage? picture = null)
     {
         ArgumentNullException.ThrowIfNull(look);
         var from = AppThemes.Find(look.BaseTheme) ?? AppThemes.Default; // A theme this build doesn't have shows as the default.
-        return new(look.Id, look.Name, $"From {from.Name}", from, look);
+        return new(look.Id, look.Name, $"From {from.Name}", from, look, picture);
     }
 }
