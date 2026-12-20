@@ -1,9 +1,9 @@
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Application.Preferences;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods;
+using DAORework.Core.Profiles;
 using Microsoft.Extensions.Logging;
 
 namespace DAORework.App.ViewModels;
@@ -17,10 +17,11 @@ public sealed partial class FirstRunViewModel(GetPreferences getPreferences, Set
     : PageViewModel(logger)
 {
     /// <summary>How long one lantern waits for the one before it, where motion is on.</summary>
-    public static readonly TimeSpan Lighting = TimeSpan.FromSeconds(1.2);
+    public static readonly TimeSpan Lighting = TimeSpan.FromSeconds(1.7);
 
     private IReadOnlyList<HallCheck>? _checks;
     private InstallsViewModel? _installs;
+    private ProfileListViewModel? _profiles;
     private bool _hasProfile = true;
     private bool _inHall;
     private bool _noneRead;
@@ -78,9 +79,6 @@ public sealed partial class FirstRunViewModel(GetPreferences getPreferences, Set
     /// <summary>Gets the looks <i>Welcome</i> offers: Settings' own, so a press keeps it.</summary>
     public LookListViewModel? Looks { get; private set; }
 
-    /// <summary>Gets what <i>Find your game</i> opens: <i>New profile…</i>'s sheet.</summary>
-    public ICommand? NewProfile { get; private set; }
-
     /// <summary>Gets or sets whether the lanterns light one at a time, which the window knows: where pictures move and the look draws them.</summary>
     public Func<bool> LightsInTurn { get; set; } = () => false;
 
@@ -103,8 +101,7 @@ public sealed partial class FirstRunViewModel(GetPreferences getPreferences, Set
     public void Watch(ProfileListViewModel profiles, InstallsViewModel installs, LookListViewModel looks)
     {
         ArgumentNullException.ThrowIfNull(profiles);
-        (_installs, Looks) = (installs, looks);
-        NewProfile = profiles.NewProfileCommand;
+        (_installs, _profiles, Looks) = (installs, profiles, looks);
         _noneRead = profiles.HasNone;
         profiles.PropertyChanged += (_, e) =>
         {
@@ -212,8 +209,27 @@ public sealed partial class FirstRunViewModel(GetPreferences getPreferences, Set
         OnPropertyChanged(nameof(HallButton));
     }
 
+    /// <summary>
+    /// Makes the first profile, named for the player as the mock's is (ADR-0072 §1), which looks for the game. Before the
+    /// list is read the name might be taken, so it asks, as <i>New profile…</i> does.
+    /// </summary>
     [RelayCommand]
-    private void FindYourGame() => NewProfile?.Execute(null);
+    private Task FindYourGameAsync()
+    {
+        if (_profiles is not { } profiles)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (!_noneRead)
+        {
+            profiles.NewProfileCommand.Execute(null);
+            return Task.CompletedTask;
+        }
+
+        profiles.NewProfileName = ProfileName.Default.Value;
+        return profiles.CreateProfileCommand.ExecuteAsync(null);
+    }
 
     [RelayCommand]
     private async Task TakeHallButtonAsync(CancellationToken cancellationToken)

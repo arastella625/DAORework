@@ -10,12 +10,13 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// The cozy guide (ADR-0051, P2.9-03), done by hand (ADR-0066 §7, ADR-0072 §4): Home's one card while it runs, a step at
 /// a time, each with its picture and one button that does the step there or goes where it's done. It opens at the first
-/// step not done and stays on the one shown until a lantern or <i>Next</i> moves it. Skipping or finishing it is
-/// remembered; Settings brings it back.
+/// step not done, and goes on by itself to the next one not done as the step it shows is done, on any page; a lantern
+/// or <i>Next</i> moves it too. Skipping or finishing it is remembered; Settings brings it back.
 /// </summary>
-public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, SetGuideClosed setGuideClosed, ILogger<CozyGuideViewModel> logger)
-    : PageViewModel(logger)
+public sealed partial class CozyGuideViewModel : PageViewModel
 {
+    private readonly GetPreferences _getPreferences;
+    private readonly SetGuideClosed _setGuideClosed;
     private NextMoveFacts? _facts;
     private bool _loaded;
     private bool _closed;
@@ -23,6 +24,19 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
     private int _shown;
     private bool? _forProfile;
     private bool _again;
+
+    public CozyGuideViewModel(GetPreferences getPreferences, SetGuideClosed setGuideClosed, ILogger<CozyGuideViewModel> logger)
+        : base(logger)
+    {
+        (_getPreferences, _setGuideClosed) = (getPreferences, setGuideClosed);
+        Downloads.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GuideDownloadsViewModel.Any))
+            {
+                OnPropertyChanged(nameof(ListsDownloads));
+            }
+        };
+    }
 
     /// <summary>Gets or sets how a place is opened, set by Home.</summary>
     public Func<HomeTarget, CancellationToken, Task>? OpenAsync { get; set; }
@@ -43,9 +57,12 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
     /// <summary>Gets the bookcase that <i>Add mods</i> and <i>Turn them on</i> show.</summary>
     public GuideShelfViewModel Shelf { get; } = new();
 
+    /// <summary>Gets the downloads <i>Add mods</i> lists as cards.</summary>
+    public GuideDownloadsViewModel Downloads { get; } = new();
+
     /// <summary>Gets the step shown.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsFind), nameof(ShowsAdd), nameof(ShowsSwitch), nameof(ShowsPlay), nameof(TakesOver), nameof(StepOf), nameof(NextLabel), nameof(IsDone))]
+    [NotifyPropertyChangedFor(nameof(ShowsFind), nameof(ShowsAdd), nameof(ListsDownloads), nameof(ShowsSwitch), nameof(ShowsPlay), nameof(TakesOver), nameof(StepOf), nameof(NextLabel), nameof(IsDone))]
     public partial GuideStep? Current { get; private set; }
 
     [ObservableProperty]
@@ -58,6 +75,9 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
     public bool ShowsFind => Current?.Kind == GuideStepKind.FindYourGame;
 
     public bool ShowsAdd => Current?.Kind == GuideStepKind.AddMods;
+
+    /// <summary>Gets a value indicating whether <i>Add mods</i> lists the new downloads as cards, in place of its button.</summary>
+    public bool ListsDownloads => ShowsAdd && Downloads.Any;
 
     public bool ShowsSwitch => Current?.Kind == GuideStepKind.TurnThemOn;
 
@@ -79,7 +99,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         GuardAsync(
             async token =>
             {
-                _closed = (await getPreferences.ExecuteAsync(new GetPreferencesRequest(), token)).TryGetValue(out var preferences, out _) && preferences.GuideClosed;
+                _closed = (await _getPreferences.ExecuteAsync(new GetPreferencesRequest(), token)).TryGetValue(out var preferences, out _) && preferences.GuideClosed;
                 _loaded = true;
                 Show();
             },
@@ -124,6 +144,10 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         Show();
     }
 
+    /// <summary><i>See them all on Mods</i>: the mods the bookcase hasn't room for.</summary>
+    [RelayCommand]
+    private Task SeeThemAllAsync(CancellationToken cancellationToken) => OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
+
     [RelayCommand]
     private void Next()
     {
@@ -147,7 +171,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         GuardAsync(
             async token =>
             {
-                await setGuideClosed.ExecuteAsync(closed: false, token);
+                await _setGuideClosed.ExecuteAsync(closed: false, token);
                 _closed = false;
                 (_seen, _again) = (true, true);
                 JustFinished = false;
@@ -160,7 +184,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         GuardAsync(
             async token =>
             {
-                await setGuideClosed.ExecuteAsync(closed: true, token);
+                await _setGuideClosed.ExecuteAsync(closed: true, token);
                 _closed = true;
                 JustFinished = finished;
                 Show();
@@ -177,7 +201,7 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         _seen |= IsShown;
         var fresh = IsShown && (!watched || _again || _forProfile != facts.HasProfile); // Shown again, asked for again, or for a new profile.
         (_forProfile, _again) = (facts.HasProfile, false);
-        _shown = fresh ? CozyGuide.Current(steps) : _shown;
+        _shown = fresh ? CozyGuide.Current(steps) : NextShown(steps, watched);
         Steps.Clear();
         foreach (var step in steps)
         {
@@ -187,6 +211,12 @@ public sealed partial class CozyGuideViewModel(GetPreferences getPreferences, Se
         Light(steps, watched && IsShown);
         Current = steps[_shown];
     }
+
+    // The step shown, unless it was done just now, here or on another page, which takes the guide on (ADR-0072 §4).
+    private int NextShown(IReadOnlyList<GuideStep> steps, bool watched) =>
+        watched && Current is { IsDone: false } shown && shown.Kind == steps[_shown].Kind && steps[_shown].IsDone
+            ? CozyGuide.After(steps, _shown)
+            : _shown;
 
     // A step done while the guide shows lights its lantern; the one lit last is the one that burns (ADR-0057 §2).
     private void Light(IReadOnlyList<GuideStep> steps, bool watched)

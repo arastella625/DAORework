@@ -63,11 +63,11 @@ public sealed class FirstRunAgainTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task AFirstProfileFromTheHeader_OpensTheHallToo()
+    public async Task AFirstProfileMadeAnotherWay_OpensTheHallToo()
     {
         var (window, viewModel) = await _scenario.OpenAsync(withGame: false);
 
-        await PressAsync(window, "FirstProfileButton", () => viewModel.Profiles.IsNaming);
+        viewModel.Profiles.NewProfileCommand.Execute(null); // As the header's New profile… would, were it shown.
         viewModel.Profiles.NewProfileName = "Mine";
         await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
         await UntilAsync(() => viewModel.Home.First.NoGame);
@@ -112,10 +112,4 @@ public sealed class FirstRunAgainTests : IDisposable
         window.GetVisualDescendants().OfType<Grid>().Where(check => check.Name == "HallCheck" && check.IsEffectivelyVisible).Select(check => string.Join(
             ", ",
             check.Children.Where(part => part.IsVisible).Select(ControlAutomationPeer.CreatePeerForElement).Where(peer => peer.IsControlElement()).Select(peer => peer.GetName())));
-
-    private static string? Focused(MainWindow window)
-    {
-        Settle(window);
-        return (window.FocusManager?.GetFocusedElement() as Control)?.Name;
-    }
 }

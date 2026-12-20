@@ -7,7 +7,7 @@ namespace DAORework.Core.Mods;
 /// </summary>
 public static class HomeHeadlines
 {
-    /// <summary>What <i>Welcome</i> says (ADR-0072 §1): its button opens <i>New profile…</i>, which looks for the game.</summary>
+    /// <summary>What <i>Welcome</i> says (ADR-0072 §1): its button makes the first profile, which looks for the game.</summary>
     public const string Welcome = "DAORework looks after your Dragon Age: Origins mods. First, it needs to find your game.";
 
     /// <summary>Gets what Home says until the game has been checked, and while a profile loads.</summary>

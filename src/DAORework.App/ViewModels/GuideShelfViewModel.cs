@@ -5,17 +5,17 @@ using CommunityToolkit.Mvvm.Input;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The guide's bookcase (ADR-0072 §4): the first mods in the Library, each as its kind's crest with its switch.
-/// Downloads dropped on it are added as on Mods, and <i>Add mods</i> opens that sheet. A crest lifts once, as its mod is
-/// turned on.
+/// The guide's bookcase (ADR-0072 §4): the first mods in the Library, as many as fit the smallest window, each as its
+/// kind's crest with its switch, and the rest on Mods. Downloads dropped on it are added as on Mods, and <i>Add mods</i>
+/// opens that sheet. A crest lifts once, as its mod is turned on.
 /// </summary>
 public sealed partial class GuideShelfViewModel : ObservableObject
 {
-    /// <summary>How many mods the bookcase holds; the rest are on Mods.</summary>
-    public const int Holds = 3;
+    /// <summary>How many mods the bookcase holds: two shelves of three, which fit the smallest window. The rest are on Mods.</summary>
+    public const int Holds = 6;
 
     private IReadOnlyList<LibraryModRow> _watched = [];
-    private IReadOnlyList<LibraryModRow>? _mods;
+    private RowList<LibraryModRow>? _mods;
     private HashSet<string> _off = [];
     private IReadOnlyList<(string Id, string Title, bool IsOn)> _shown = [];
 
@@ -25,6 +25,10 @@ public sealed partial class GuideShelfViewModel : ObservableObject
     public partial IReadOnlyList<ShelfCrest> Crests { get; private set; } = [];
 
     public bool IsEmpty => Crests.Count == 0;
+
+    /// <summary>Gets a value indicating whether the Library holds more than the bookcase, which <i>See them all on Mods</i> shows.</summary>
+    [ObservableProperty]
+    public partial bool HasMore { get; private set; }
 
     /// <summary>Gets what the bookcase says when a dropped file couldn't be added: Mods says why.</summary>
     [ObservableProperty]
@@ -86,6 +90,7 @@ public sealed partial class GuideShelfViewModel : ObservableObject
         }
 
         _watched = [.. (_mods ?? []).Take(Holds)];
+        HasMore = (_mods?.Count ?? 0) > Holds;
         foreach (var row in _watched)
         {
             row.PropertyChanged += OnRowChanged;

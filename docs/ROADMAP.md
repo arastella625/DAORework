@@ -950,15 +950,16 @@ anything is built.
   first, *Find the problem mod* pointing to Fixes, and the details to copy when asking for help. Its *Header* card
   waits for P2.11-15.*
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8). *Done
-  (2026-12-19), with [ADR-0072](adr/0072-the-first-run-made.md) proposed: with no profile, Home is *Welcome*, the open
-  door at 128 playing its clip, *Find your game* (which opens *New profile…*'s sheet) and the four looks, each worn as
-  it's pressed. The first profile, made from it or the header, opens the Hall, whose three lanterns light one at a time
-  as the first check finds the game, the saves and mods folders and nothing in the way (at once with motion off or in
-  *Korcari*), then *Start the guide*; it's still there after a restart. With no game found yet it's the compass,
-  *Choose the folder* and *Look again*, and *Play* waits. The guide is a card of its own: the bookcase takes dropped
-  downloads and shows their crests, a crest lifts as its switch turns its mod on (or, with mods only in the game,
-  *Take them over*), the doors play, and four lanterns go to their steps. *Room for backups* isn't checked yet, so the
-  Hall doesn't say it.*
+  (2026-12-19), with [ADR-0072](adr/0072-the-first-run-made.md) accepted by the owner (2026-12-20): with no profile,
+  Home is *Welcome*, the open door at 128 playing its clip, *Find your game* (which makes the first profile, named
+  *Default*) and the four looks, each worn as it's pressed. Any first profile opens the Hall, whose three lanterns
+  light 1.7 seconds apart as the first check finds the game, the saves and mods folders and nothing in the way (at
+  once with motion off or in *Korcari*), then *Start the guide*; it's still there after a restart. With no game found
+  yet it's the compass, *Choose the folder* and *Look again*, and *Play* waits. The guide is a card of its own that
+  goes on by itself as each step is done: new downloads are cards to press or drag onto the bookcase, the bookcase
+  shows six crests and *See them all on Mods*, a crest lifts as its switch turns its mod on (or, with mods only in the
+  game, *Take them over*), the doors play, and four lanterns go to their steps. *Room for backups* isn't checked yet,
+  so the Hall says *Nothing in the way* until P2.9-17 checks the room on the drive. Renaming a profile is #421.*
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.

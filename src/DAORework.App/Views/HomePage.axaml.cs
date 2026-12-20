@@ -15,7 +15,7 @@ public sealed partial class HomePage : UserControl
     private static readonly HashSet<string> _moves =
     [
         nameof(HomeViewModel.ShowsFirst), nameof(HomeViewModel.ShowsGuide), nameof(FirstRunViewModel.Stage),
-        nameof(FirstRunViewModel.HallButton), nameof(CozyGuideViewModel.Current),
+        nameof(FirstRunViewModel.HallButton), nameof(CozyGuideViewModel.Current), nameof(GuideDownloadsViewModel.Cards),
     ];
 
     private HomeViewModel? _home;
@@ -49,6 +49,7 @@ public sealed partial class HomePage : UserControl
             old.PropertyChanged -= OnMoved;
             old.First.PropertyChanged -= OnMoved;
             old.Guide.PropertyChanged -= OnMoved;
+            old.Guide.Downloads.PropertyChanged -= OnMoved;
         }
 
         _home = home;
@@ -57,6 +58,7 @@ public sealed partial class HomePage : UserControl
             home.PropertyChanged += OnMoved;
             home.First.PropertyChanged += OnMoved;
             home.Guide.PropertyChanged += OnMoved;
+            home.Guide.Downloads.PropertyChanged += OnMoved;
         }
     }
 
@@ -96,7 +98,12 @@ public sealed partial class HomePage : UserControl
         }
 
         // A card never shown holds its buttons in the logical tree alone, where they count as visible: only those on screen.
-        Button[] main = [FirstRun.FindYourGameButton, FirstRun.HallButton, FirstRun.ChooseFolderButton, Guide.GuideButton];
+        // On Add mods with downloads the cards stand in for the step's button, and the first left takes it.
+        IEnumerable<Button> main =
+        [
+            FirstRun.FindYourGameButton, FirstRun.HallButton, FirstRun.ChooseFolderButton, Guide.GuideButton,
+            .. Guide.GuideDownloads.GetVisualDescendants().OfType<Button>(), Guide.GuideNextButton,
+        ];
         main.FirstOrDefault(button => button.IsEffectivelyVisible && this.IsVisualAncestorOf(button))?.Focus(how);
     }
 }

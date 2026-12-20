@@ -1,4 +1,5 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -59,12 +60,12 @@ public sealed class GuideCardScreenTests : IDisposable
         var crest = Assert.Single(guide.Shelf.Crests);
         Assert.Equal("Hair Pack", crest.Title);
         Assert.True(guide.Lanterns[1].IsDone);
-        Assert.Equal(40, Assert.Single(Shown<ItemsControl>(window, "Crests").GetVisualDescendants().OfType<TintedMask>()).Bounds.Width);
-
-        await PressAsync(window, "GuideNextButton", () => guide.Current!.Kind == GuideStepKind.TurnThemOn);
+        Assert.Equal(GuideStepKind.TurnThemOn, guide.Current!.Kind); // Done, so it goes on by itself.
+        Assert.Equal("GuideButton", Focused(window)); // The keyboard stays on the step's button.
         Assert.Equal(56, Assert.Single(Shown<ItemsControl>(window, "Crests").GetVisualDescendants().OfType<TintedMask>()).Bounds.Width); // Hung, larger.
         var turnOn = Named(window, "Turn on Hair Pack");
         Assert.Empty(KeyboardRing.CutOff(window, turnOn));
+        Screenshots.Save(window, "p2.11-13-guide-turn-them-on");
         await PressAsync(window, turnOn, () => viewModel.ModsTab.Activation.Preview.Title == "Turn on Hair Pack"); // Its preview, as on Mods.
         await viewModel.ModsTab.Activation.ApplyCommand.ExecuteAsync(null);
         Settle(window);
@@ -73,10 +74,14 @@ public sealed class GuideCardScreenTests : IDisposable
         Assert.True(crest.IsOn);
         Assert.True(crest.Lifts); // The one just turned on lifts, once.
         Assert.True(guide.Lanterns[2].IsDone);
-        Assert.True(Named(window, "Turn off Hair Pack").IsEffectivelyVisible);
-        Screenshots.Save(window, "p2.11-13-guide-turn-them-on");
+        await UntilAsync(() => guide.Current!.Kind == GuideStepKind.Play); // On by itself again.
+        Assert.Equal("GuideButton", Focused(window)); // Its step's button, now Play.
+        guide.GoToCommand.Execute(guide.Lanterns[2]);
+        Settle(window);
+        Assert.True(Named(window, "Turn off Hair Pack").IsEffectivelyVisible); // Gone back to, it shows the switch on.
+        guide.GoToCommand.Execute(guide.Lanterns[3]);
+        Settle(window);
 
-        await PressAsync(window, "GuideNextButton", () => guide.Current!.Kind == GuideStepKind.Play);
         var doors = Shown<Button>(window, "GuideDoors");
         Assert.Equal("Play", AutomationProperties.GetName(doors));
         Assert.Equal(FirstRunMarks.Doors, doors.GetVisualDescendants().OfType<TintedMask>().Single().Mark);
@@ -128,16 +133,36 @@ public sealed class GuideCardScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task TheBookcase_HoldsTheFirstThreeMods_AndTheRestAreOnMods()
+    public async Task TheBookcase_HoldsWhatFitsTheSmallestWindow_AndSeeThemAllOpensMods()
     {
-        var (_, viewModel) = await StartTheGuideAsync();
-        foreach (var name in new[] { "Alpha", "Bravo", "Charlie", "Delta" })
+        var (window, viewModel) = await StartTheGuideAsync();
+        (window.Width, window.Height) = (720, 480);
+        var guide = viewModel.Home.Guide;
+        foreach (var name in new[] { "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot" })
         {
             await _mods.ImportAsync(viewModel, MockUnixSupport.Path($@"C:\Users\Me\Downloads\{name}.zip"), ($"{name}.dds", name));
         }
 
-        Assert.Equal(4, viewModel.ModsTab.Library.Mods.Count);
-        Assert.Equal(viewModel.ModsTab.Library.Mods.Take(GuideShelfViewModel.Holds).Select(mod => mod.Title), viewModel.Home.Guide.Shelf.Crests.Select(crest => crest.Title));
+        viewModel.SelectedPage = MainWindowViewModel.HomePage;
+        Settle(window);
+        Assert.Equal(6, guide.Shelf.Crests.Count); // Two shelves of three.
+        Assert.False(Find<Button>(window, "SeeThemAllButton").IsVisible); // All six are on it.
+        Assert.Equal([3, 3], Rows(window)); // Hung, three to a row…
+        Assert.All(
+            Shown<ItemsControl>(window, "GuideSwitches").GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible),
+            button => Assert.Empty(KeyboardRing.CutOff(window, button)));
+        Screenshots.Save(window, "p2.11-13-guide-six-smallest");
+        guide.GoToCommand.Execute(guide.Lanterns[1]);
+        Settle(window);
+        Assert.Equal([3, 3], Rows(window)); // …and on the bookcase's shelves.
+        guide.GoToCommand.Execute(guide.Lanterns[2]);
+
+        await _mods.ImportAsync(viewModel, MockUnixSupport.Path(@"C:\Users\Me\Downloads\Golf.zip"), ("Golf.dds", "Golf"));
+        viewModel.SelectedPage = MainWindowViewModel.HomePage;
+        Settle(window);
+
+        Assert.Equal(viewModel.ModsTab.Library.Mods.Take(GuideShelfViewModel.Holds).Select(mod => mod.Title), guide.Shelf.Crests.Select(crest => crest.Title));
+        await PressAsync(window, "SeeThemAllButton", () => viewModel.SelectedPage == MainWindowViewModel.ModsPage); // The rest are on Mods.
     }
 
     [AvaloniaFact]
@@ -178,6 +203,13 @@ public sealed class GuideCardScreenTests : IDisposable
         window.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == name);
 
     // The real way in: Welcome's Find your game, then the Hall's Start the guide.
+    // How many crests each row of the picture holds, top to bottom.
+    private static List<int> Rows(Window window)
+    {
+        var crests = Shown<ItemsControl>(window, "Crests");
+        return [.. crests.GetVisualDescendants().OfType<TintedMask>().GroupBy(crest => crest.TranslatePoint(default, crests)!.Value.Y).Select(row => row.Count())];
+    }
+
     private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> StartTheGuideAsync()
     {
         var (window, viewModel) = await _first.OpenAsync();

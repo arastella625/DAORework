@@ -85,7 +85,7 @@ public sealed class FirstRunScreenTests : IDisposable
         var first = viewModel.Home.First;
         Assert.Equal(FirstRunStage.Hall, first.Stage);
         Assert.Equal([1, 2, 3], _scenario.Lit); // One after another…
-        Assert.Equal([FirstRunViewModel.Lighting, FirstRunViewModel.Lighting, FirstRunViewModel.Lighting], _scenario.Waits); // …each in its time.
+        Assert.Equal(Enumerable.Repeat(TimeSpan.FromSeconds(1.7), 3), _scenario.Waits); // …each in its time, the mock's.
         Assert.Equal(("All set", "Start the guide"), (first.HallTitle, first.HallButton));
         Assert.Equal(["Your game, found", "Your saves and mods, found", "Nothing in the way, found"], first.Lights.Select(light => light.Said));
         Assert.Equal("mark-hall-three-lit", Shown<TintedMask>(window, "HallMark").Mark);

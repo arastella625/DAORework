@@ -142,6 +142,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Guide.Shelf.AddPathsAsync = mods.Library.AddPathsAsync;
         Guide.Shelf.AddFailed = () => mods.Library.IsError;
         Guide.Shelf.OpenAddMods = mods.AddMods.OpenCommand;
+        Guide.Downloads.Watch(mods.NewDownloads, Guide.Shelf);
         Guide.TakeOverAsync = _ => mods.NextMove.Kind == NextMoveKind.TakeOverWhatIsInTheGame ? mods.NextMove.TakeCommand.ExecuteAsync(null) : Task.CompletedTask;
         WorthALook.Watch(mods.NewDownloads, mods.Setup);
         Moment.Watch(mods.Activation.Change);

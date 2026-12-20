@@ -43,7 +43,7 @@ public sealed class CozyGuideScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task AStepDoneElsewhere_LightsItsLantern_TheGuideStaysOnIt_ThenNextAndPlayFinishIt()
+    public async Task AStepDoneElsewhere_LightsItsLantern_AndTheGuideGoesOn_ThenPlayFinishesIt()
     {
         _host.SeedRealisticInstall();
         _host.FileSystem.Directory.Delete(GamePaths.OverrideDirectory(_scenario.DocumentsDirectory), recursive: true); // Nothing to take over.
@@ -51,23 +51,24 @@ public sealed class CozyGuideScreenTests : IDisposable
         var guide = viewModel.Home.Guide;
         await _scenario.ImportHairPackAsync(viewModel);
 
-        Assert.Equal(GuideStepKind.AddMods, guide.Current!.Kind); // It stays on the step shown, done now.
-        Assert.Equal("Next", guide.NextLabel);
+        Assert.Equal(GuideStepKind.TurnThemOn, guide.Current!.Kind); // Add mods is done, on Mods, so it went on by itself.
         Assert.True(guide.Lanterns[1].IsDone && guide.Lanterns[1].JustLit);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
         Screenshots.Save(window, "cozy-guide");
 
+        guide.GoToCommand.Execute(guide.Lanterns[1]);
+        Assert.Equal(("Next", GuideStepKind.AddMods), (guide.NextLabel, guide.Current!.Kind)); // A step done stays when gone back to…
+        guide.Follow(viewModel.ModsTab.NextMove.Facts!);
+        Assert.Equal(GuideStepKind.AddMods, guide.Current!.Kind); // …however often the window looks again.
         guide.NextCommand.Execute(null);
-        Assert.Equal(GuideStepKind.TurnThemOn, guide.Current!.Kind);
         await guide.TakeStepCommand.ExecuteAsync(null);
         Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
         await _scenario.ActivateHairPackAsync(viewModel);
         Assert.True(guide.IsShown); // On to Play, though a mod is on now.
+        Assert.Equal(GuideStepKind.Play, guide.Current!.Kind);
         Assert.True(guide.Lanterns[2].JustLit && !guide.Lanterns[1].JustLit); // One flame at a time.
 
-        guide.GoToCommand.Execute(guide.Lanterns[3]);
-        Assert.Equal(GuideStepKind.Play, guide.Current!.Kind);
         await guide.TakeStepCommand.ExecuteAsync(null);
 
         Assert.False(guide.IsShown); // The game started, so the guide is finished.

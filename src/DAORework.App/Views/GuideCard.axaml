@@ -18,7 +18,13 @@
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- The bookcase's crests: small on its shelves, larger and hung on their own on Turn them on, where a mod that's off
-         is dim. -->
+         is dim. Three to a row either way, so the six fit the smallest window: the hung ones by the picture's own width. -->
+    <Style Selector="ItemsControl#Crests">
+      <Setter Property="MaxWidth" Value="150" />
+    </Style>
+    <Style Selector="ItemsControl#Crests.hung">
+      <Setter Property="MaxWidth" Value="NaN" />
+    </Style>
     <Style Selector="ItemsControl#Crests controls|TintedMask">
       <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="40" />
@@ -49,7 +55,7 @@
           </ItemsControl.IsVisible>
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" Spacing="10" />
+              <WrapPanel ItemSpacing="10" LineSpacing="10" HorizontalAlignment="Center" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
@@ -67,7 +73,29 @@
       <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" MinHeight="200">
         <TextBlock Name="GuideStepOf" Classes="Label" Text="{Binding StepOf}" />
         <TextBlock Name="GuideTitle" Classes="PageTitle" AutomationProperties.LiveSetting="Polite" Text="{Binding Current.Title, FallbackValue={x:Null}}" />
-        <TextBlock Name="GuideText" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Current.Text, FallbackValue={x:Null}}" />
+        <TextBlock Name="GuideText" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Current.Text, FallbackValue={x:Null}}" IsVisible="{Binding !ListsDownloads}" />
+        <!-- Add mods, with new downloads: each as a card, as M8 has it. Pressing one, or dragging it onto the bookcase,
+             adds it as a file dropped there is. -->
+        <TextBlock Name="DownloadsText" Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding ListsDownloads}"
+                   Text="These are new in your downloads. Drag one onto the bookcase, or press it. Your game doesn't change yet." />
+        <ItemsControl Name="GuideDownloads" ItemsSource="{Binding Downloads.Cards}" IsVisible="{Binding ListsDownloads}" AutomationProperties.Name="Your new downloads">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="10" LineSpacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NewDownloadRow">
+              <Button Name="DownloadCard" Width="180" HorizontalContentAlignment="Left" AutomationProperties.Name="{Binding Title, StringFormat='Add {0}'}"
+                      Command="{Binding $parent[ItemsControl].((vm:CozyGuideViewModel)DataContext).Downloads.AddCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                <StackPanel Spacing="2">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="Secondary" Text="{Binding Download.File.FileName}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <!-- Turn them on: each mod on the bookcase with its switch, which shows its preview as on Mods. -->
         <ItemsControl Name="GuideSwitches" ItemsSource="{Binding Shelf.Crests}" IsVisible="{Binding ShowsSwitch}" MaxWidth="360" HorizontalAlignment="Left">
           <ItemsControl.ItemTemplate>
@@ -103,8 +131,29 @@
           </TextBlock.IsVisible>
         </TextBlock>
         <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,6,0,0">
-          <Button Name="GuideButton" Classes.accent="{Binding !IsDone}" Content="{Binding Current.Button, FallbackValue={x:Null}}" Command="{Binding TakeStepCommand}" />
+          <!-- With the downloads as cards, they are the step's button, and the sheet is for the rest. -->
+          <Button Name="GuideButton" Classes.accent="{Binding !IsDone}" Content="{Binding Current.Button, FallbackValue={x:Null}}" Command="{Binding TakeStepCommand}"
+                  IsVisible="{Binding !ListsDownloads}" />
+          <Button Name="AllDownloadsButton" Content="{Binding Downloads.More}" Command="{Binding Shelf.AddModsCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ListsDownloads" />
+                <Binding Path="Downloads.More" Converter="{x:Static ObjectConverters.IsNotNull}" />
+              </MultiBinding>
+            </Button.IsVisible>
+          </Button>
           <Button Name="GuideNextButton" Classes.accent="{Binding IsDone}" Content="{Binding NextLabel}" Command="{Binding NextCommand}" IsVisible="{Binding !ShowsPlay}" />
+          <Button Name="SeeThemAllButton" Content="See them all on Mods" Command="{Binding SeeThemAllCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="Shelf.HasMore" />
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="ShowsAdd" />
+                  <Binding Path="ShowsSwitch" />
+                </MultiBinding>
+              </MultiBinding>
+            </Button.IsVisible>
+          </Button>
           <Button Name="SkipGuideButton" Content="Skip the guide" Command="{Binding SkipCommand}" />
         </WrapPanel>
       </StackPanel>

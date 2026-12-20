@@ -23,7 +23,7 @@ public sealed class HomeScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public async Task NoProfile_SaysWelcome_AndFindYourGameAsksForAProfile()
+    public async Task NoProfile_SaysWelcome_AndFindYourGameMakesOne()
     {
         var window = _host.Resolve<MainWindowViewModel>();
         var home = window.Home;
@@ -32,7 +32,7 @@ public sealed class HomeScreenTests : IDisposable
         Assert.False(home.ShowsFirst); // Not before the list is read: a returning player never sees Welcome flash by.
         Assert.Equal(("Welcome", "Find your game"), (home.Card.Title, home.Card.Button));
         await home.TakeCardCommand.ExecuteAsync(null);
-        Assert.True(window.Profiles.IsNaming); // The headline's button opens New profile…, as Welcome's does.
+        Assert.True(window.Profiles.IsNaming); // Before the list is read a name might be taken, so it asks.
         window.Profiles.CancelNewProfileCommand.Execute(null);
 
         await window.InitializeAsync(TestContext.Current.CancellationToken);
@@ -41,9 +41,11 @@ public sealed class HomeScreenTests : IDisposable
         Assert.False(home.ShowsHeadline);
         Assert.False(home.Last.HasOne);
 
-        home.First.FindYourGameCommand.Execute(null);
+        await home.First.FindYourGameCommand.ExecuteAsync(null);
 
-        Assert.True(window.Profiles.IsNaming); // New profile…'s sheet, which looks for the game.
+        Assert.False(window.Profiles.IsNaming); // Named for the player (ADR-0072 §1), and it looks for the game.
+        Assert.Equal("Default", window.Profiles.SelectedProfile);
+        Assert.Equal(FirstRunStage.Hall, home.First.Stage);
     }
 
     [AvaloniaFact]

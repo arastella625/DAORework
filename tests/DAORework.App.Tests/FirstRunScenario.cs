@@ -57,15 +57,20 @@ internal sealed class FirstRunScenario(AppTestHost host)
         host.FileSystem.Directory.Delete(overrides, recursive: true);
     }
 
-    /// <summary>Presses <i>Find your game</i> with the keyboard, names the profile, and waits for the Hall to settle.</summary>
+    /// <summary>Presses <i>Find your game</i> with the keyboard, which makes the profile, and waits for the Hall to settle.</summary>
     public static async Task FindYourGameAsync(MainWindow window, MainWindowViewModel viewModel)
     {
-        await HomeScenario.PressAsync(window, "FindYourGameButton", () => viewModel.Profiles.IsNaming);
-        viewModel.Profiles.NewProfileName = "Mine";
-        await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
+        await HomeScenario.PressAsync(window, "FindYourGameButton", () => viewModel.Profiles.SelectedProfile is not null);
         var first = viewModel.Home.First;
         await HomeScenario.UntilAsync(() => first.NoGame || first.HallButton is not null); // The new profile's own check.
         Settle(window);
+    }
+
+    /// <summary>The name of what has the keyboard, once the window has settled.</summary>
+    public static string? Focused(Window window)
+    {
+        Settle(window);
+        return (window.FocusManager?.GetFocusedElement() as Control)?.Name;
     }
 
     public static void Settle(Window window)

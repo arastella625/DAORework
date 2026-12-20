@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
+using DAORework.Core.Mods;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -98,9 +99,8 @@ public sealed class RealScaleScreensTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
 
-        // The guide was on Home when the window opened, and stays on its step, done now, with Next to go on (ADR-0072 §4).
-        Assert.True(viewModel.Home.Guide.IsDone);
-        Assert.Equal("Next", viewModel.Home.Guide.NextLabel);
+        // The guide was on Home when the window opened, and went on by itself as its steps were done (ADR-0072 §4).
+        Assert.Equal(GuideStepKind.Play, viewModel.Home.Guide.Current!.Kind);
         Assert.Single(VisibleButtons(window, "GuideButton"));
         Assert.Empty(VisibleButtons(window, "HeadlineButton"));
         Screenshots.Save(window, "real-scale-screen-home-guide");

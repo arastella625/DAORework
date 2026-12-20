@@ -58,6 +58,14 @@ public static class CozyGuide
         return next < 0 ? steps.Count - 1 : next;
     }
 
+    /// <summary>Where the guide goes once the step it shows is done (ADR-0072 §4): the next one not done, else the first.</summary>
+    public static int After(IReadOnlyList<GuideStep> steps, int done)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+        var next = steps.ToList().FindIndex(done + 1, s => !s.IsDone);
+        return next < 0 ? Current(steps) : next;
+    }
+
     /// <summary>
     /// Whether Home shows it (ADR-0051 §3): until it is skipped or finished, while no mod is on, and on to <i>Play</i>
     /// once a player who saw it turns a mod on.
