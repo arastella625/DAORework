@@ -126,6 +126,19 @@ public sealed class GuideCardScreenTests : IDisposable
         Screenshots.Save(window, korcari ? "p2.11-13-guide-korcari" : "p2.11-13-guide-still");
     }
 
+    [AvaloniaFact]
+    public async Task TheBookcase_HoldsTheFirstThreeMods_AndTheRestAreOnMods()
+    {
+        var (_, viewModel) = await StartTheGuideAsync();
+        foreach (var name in new[] { "Alpha", "Bravo", "Charlie", "Delta" })
+        {
+            await _mods.ImportAsync(viewModel, MockUnixSupport.Path($@"C:\Users\Me\Downloads\{name}.zip"), ($"{name}.dds", name));
+        }
+
+        Assert.Equal(4, viewModel.ModsTab.Library.Mods.Count);
+        Assert.Equal(viewModel.ModsTab.Library.Mods.Take(GuideShelfViewModel.Holds).Select(mod => mod.Title), viewModel.Home.Guide.Shelf.Crests.Select(crest => crest.Title));
+    }
+
     private static Button Named(Window window, string name) =>
         window.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == name);
 

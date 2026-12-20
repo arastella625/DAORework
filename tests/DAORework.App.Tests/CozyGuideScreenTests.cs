@@ -29,6 +29,8 @@ public sealed class CozyGuideScreenTests : IDisposable
         var guide = viewModel.Home.Guide;
 
         Assert.True(guide.IsShown);
+        Assert.True(viewModel.Home.ShowsGuide); // A profile from the header's New profile… has no Hall (ADR-0072 §2).
+        Assert.False(viewModel.Home.ShowsFirst);
         Assert.Equal(GuideStepKind.AddMods, guide.Current!.Kind);
         Assert.Equal("Step 2 of 4", guide.StepOf);
         Assert.Equal([true, false, false, false], guide.Lanterns.Select(lantern => lantern.IsDone));

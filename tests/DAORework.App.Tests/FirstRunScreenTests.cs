@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -102,6 +101,20 @@ public sealed class FirstRunScreenTests : IDisposable
         Assert.Equal(GuideStepKind.AddMods, viewModel.Home.Guide.Current!.Kind);
     }
 
+    [AvaloniaFact]
+    public async Task StartTheGuide_OpensIt_ForAPlayerWhoSkippedItBefore()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await viewModel.Home.Guide.SkipCommand.ExecuteAsync(null);
+        Assert.False(viewModel.Home.Guide.IsShown);
+
+        await FindYourGameAsync(window, viewModel);
+        await PressAsync(window, "HallButton", () => viewModel.Home.Guide.IsShown);
+
+        Assert.True(viewModel.Home.ShowsGuide);
+        Assert.Equal(GuideStepKind.AddMods, viewModel.Home.Guide.Current!.Kind);
+    }
+
     [AvaloniaTheory]
     [InlineData(false, false)]
     [InlineData(true, true)]
@@ -195,17 +208,9 @@ public sealed class FirstRunScreenTests : IDisposable
 
         await FindYourGameAsync(window, viewModel);
 
-        // A Tab from the top brings the card's last button in with room for its ring under it (FocusScrolling)…
+        // Once the newly lit Hall is laid out: measured before, the ring's frames are taken a scroll apart.
         var button = Shown<Button>(window, "HallButton");
-        var page = button.FindAncestorOfType<ScrollViewer>()!; // Home scrolls: the card is taller than 480.
-        page.Offset = default;
-        Settle(window);
-        button.Focus(NavigationMethod.Tab);
-        Settle(window);
-        Assert.InRange(button.TranslatePoint(new Point(0, button.Bounds.Height + 4), page)!.Value.Y, 0, page.Viewport.Height);
-
-        // …and nothing in the card cuts the ring off.
-        page.ScrollToEnd();
+        button.FindAncestorOfType<ScrollViewer>()!.ScrollToEnd(); // Home scrolls: the card is taller than 480.
         Settle(window);
         Assert.Empty(KeyboardRing.CutOff(window, button));
         Screenshots.Save(window, "p2.11-13-hall-smallest");

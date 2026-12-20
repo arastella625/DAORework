@@ -25,9 +25,10 @@ give, as the mock's game is made up and the App's is real:
    - *Nothing in the way*: nothing else stops the game. (The mock's *Room for backups* isn't something DAORework
      checks, so it isn't said.)
 
-   They light one after another, 1.2 seconds apart, once the check is in; at once where motion is off. All three lit
-   says *All set*, with *Start the guide*. One that doesn't light says *Not ready yet* and *See what's wrong*, and the
-   Hall lights the rest when a later check passes.
+   They light one after another, 1.2 seconds apart, once the check is in; at once with motion off or in *Korcari*,
+   which the window decides as it does for *Play*'s moment (ADR-0066 §2). All three lit says *All set*, with *Start
+   the guide*. One that doesn't light says *Not ready yet* and *See what's wrong*, and the Hall lights the rest when a
+   later check passes.
 3. **No game found yet** is the Hall when its first lantern can't light: the compass, how to find the folder in
    Steam, *Choose the folder* (Settings › *Game folders*) and *Look again*, which looks on every drive again and uses
    the first copy found.
