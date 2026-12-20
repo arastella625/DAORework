@@ -1,9 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DAORework.Application.Abstractions;
 using DAORework.Application.Diagnostics;
-using DAORework.Application.Profiles;
 using DAORework.Application.Support;
 using DAORework.Core.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -13,22 +11,13 @@ namespace DAORework.App.ViewModels;
 /// <summary>The diagnostics page: runs the rules for the selected profile and lists the issues; the report goes to disk as in the CLI.</summary>
 public sealed partial class DiagnosticsPageViewModel : PageViewModel
 {
-    private readonly GetProfile _getProfile;
-    private readonly RunDiagnostics _runDiagnostics;
-    private readonly IDiagnosticReportWriter _reportWriter;
+    private readonly CheckGame _checkGame;
     private readonly ExportSupportBundle _exportSupportBundle;
 
-    public DiagnosticsPageViewModel(
-        GetProfile getProfile,
-        RunDiagnostics runDiagnostics,
-        IDiagnosticReportWriter reportWriter,
-        ExportSupportBundle exportSupportBundle,
-        ILogger<DiagnosticsPageViewModel> logger)
+    public DiagnosticsPageViewModel(CheckGame checkGame, ExportSupportBundle exportSupportBundle, ILogger<DiagnosticsPageViewModel> logger)
         : base(logger)
     {
-        _getProfile = getProfile;
-        _runDiagnostics = runDiagnostics;
-        _reportWriter = reportWriter;
+        _checkGame = checkGame;
         _exportSupportBundle = exportSupportBundle;
     }
 
@@ -109,15 +98,14 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var profileResult = await Task.Run(() => _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token), token);
-                if (!profileResult.TryGetValue(out var profile, out var error))
+                if (!(await Task.Run(() => _checkGame.ExecuteAsync(new CheckGameRequest(profileName), token), token)).TryGetValue(out var check, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
-                var report = (await Task.Run(() => _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), token), token)).Value;
-                ReportPath = await Task.Run(() => _reportWriter.WriteAsync(report, token), token);
+                var report = check.Report;
+                ReportPath = check.ReportPath;
                 if (profileName != ProfileName)
                 {
                     return; // Another profile was chosen while this one was checked; its own check follows.
@@ -130,7 +118,7 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                 }
 
                 CanLaunch = report.CanLaunch;
-                Outcome = CheckOutcome.From(report.Issues);
+                Outcome = CheckOutcome.From(check.Shown); // On the player's screen, where a path can be selected and pasted.
                 HasReport = true;
                 ReportStatus(report.CanLaunch ? "The profile can launch." : "The profile cannot launch until the errors are fixed.");
                 if (AfterReportAsync is not null)

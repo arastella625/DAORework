@@ -33,8 +33,8 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DataContext="{Binding Diagnostics}" x:DataType="vm:DiagnosticsPageViewModel">
           <StackPanel Spacing="2">
             <TextBlock FontWeight="SemiBold" Text="Report a bug" />
-            <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                       Text="Saves one file on your desktop with the details and DAORework's logs, with your user name taken out. Nothing is sent: you choose who gets it." />
+            <TextBlock Name="BundleWords" Classes="Secondary" TextWrapping="Wrap"
+                       Text="Saves one file on your desktop with the details and DAORework's logs, with your user name taken out. DAORework sends it nowhere: you choose who gets it." />
             <TextBlock Name="BundleStatus" Classes="Status" Classes.Error="{Binding BundleFailed}" Text="{Binding BundleMessage}" TextWrapping="Wrap"
                        IsVisible="{Binding BundleMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <Expander Name="BundleDetails" Header="Details" Margin="0,4,0,0" HorizontalAlignment="Stretch"

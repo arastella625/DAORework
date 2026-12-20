@@ -134,7 +134,7 @@ public sealed class SettingsLooksTests : IDisposable
 
         await PressAsync(window, "DeleteLookButton");
         Assert.Equal("Delete My look?", looks.Question?.Title);
-        Assert.Equal("Profiles that wore it look the same as the rest. The picture you chose stays where it was.", Shown<TextBlock>(window, "LookQuestionText").Text);
+        Assert.Equal("Profiles that wore it look the same as the rest.", Shown<TextBlock>(window, "LookQuestionText").Text); // It has no picture.
         Screenshots.Save(window, "settings-delete-look");
         await PressAsync(window, "KeepLookButton");
         Assert.Null(looks.Question);

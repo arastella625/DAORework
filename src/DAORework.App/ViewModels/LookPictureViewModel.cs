@@ -36,6 +36,9 @@ public sealed partial class LookPictureViewModel : PageViewModel
     /// <summary>Raised after the picture or its settings are saved, so the list holds the saved look.</summary>
     public event EventHandler<Look>? Changed;
 
+    /// <summary>Raised after the picture itself is put in or taken away, after <see cref="Changed"/>, so its tile shows it.</summary>
+    public event EventHandler<Look>? PictureChanged;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLook), nameof(HasPicture))]
     public partial Look? Look { get; set; }
@@ -128,7 +131,7 @@ public sealed partial class LookPictureViewModel : PageViewModel
                     return;
                 }
 
-                Accept(look);
+                Accept(look, newPicture: true);
                 Edit(look);
                 ReportSuccess("Added your picture. DAORework keeps its own copy; your file is not changed.");
             },
@@ -152,7 +155,7 @@ public sealed partial class LookPictureViewModel : PageViewModel
                 }
 
                 await _presenter.ShowAsync(look.Id, token);
-                Accept(look);
+                Accept(look, newPicture: true);
                 Edit(look);
                 ReportSuccess("Put our picture behind the pages. Change it or take it away whenever you like.");
             },
@@ -174,7 +177,7 @@ public sealed partial class LookPictureViewModel : PageViewModel
                     return;
                 }
 
-                Accept(look);
+                Accept(look, newPicture: true);
                 Edit(look);
                 ReportSuccess("Took the picture away. Your own file is untouched.");
             },
@@ -202,10 +205,15 @@ public sealed partial class LookPictureViewModel : PageViewModel
             },
             cancellationToken);
 
-    private void Accept(Look look)
+    // Every copy has the same file name, so only what saved it knows whether the picture itself is new.
+    private void Accept(Look look, bool newPicture = false)
     {
         Look = look;
         Changed?.Invoke(this, look);
+        if (newPicture)
+        {
+            PictureChanged?.Invoke(this, look);
+        }
     }
 
     // Saves once the controls have been still for a moment, so dragging a slider saves once, not at every step.

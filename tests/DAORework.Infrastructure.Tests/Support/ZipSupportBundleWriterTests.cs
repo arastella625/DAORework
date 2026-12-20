@@ -9,6 +9,8 @@ using DAORework.Core.Support;
 using DAORework.Infrastructure.Support;
 using DAORework.Infrastructure.Tests.Fakes;
 using DAORework.Infrastructure.Tests.Persistence;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -112,16 +114,20 @@ public sealed class ZipSupportBundleWriterTests : IDisposable
     }
 
     [Fact]
-    public async Task WriteAsync_ToAFolderThatCantBeWritten_PutsItInTheReports()
+    public async Task WriteAsync_ToAFolderThatCantBeWritten_PutsItInTheReports_AndLogsWhy()
     {
         var desktop = Directory.CreateDirectory(Path.Combine(_temp.Path, "Locked", "Desktop")).FullName;
-        var writer = new ZipSupportBundleWriter(new LockedFolderFileSystem(desktop), Options.Create(_options), new FakeTimeProvider(_now));
+        var logger = new KeptLogger<ZipSupportBundleWriter>();
+        var writer = new ZipSupportBundleWriter(new LockedFolderFileSystem(desktop), Options.Create(_options), new FakeTimeProvider(_now), logger);
 
         var saved = await writer.WriteAsync(Bundle(inventory: null, new Error("X", "y")), desktop);
 
         Assert.False(saved.InFolderAsked);
         Assert.Equal(_options.ReportsDirectory, Path.GetDirectoryName(saved.Path));
         Assert.Empty(Directory.GetFiles(desktop));
+        var (level, message, exception) = Assert.Single(logger.Entries);
+        Assert.Equal((LogLevel.Warning, typeof(UnauthorizedAccessException)), (level, exception?.GetType()));
+        Assert.Contains(desktop, message, StringComparison.Ordinal);
     }
 
     private static SupportBundle Bundle(ModInventory? inventory, Error? inventoryError = null) => new(
@@ -141,5 +147,5 @@ public sealed class ZipSupportBundleWriterTests : IDisposable
         });
     }
 
-    private ZipSupportBundleWriter CreateWriter() => new(new FileSystem(), Options.Create(_options), new FakeTimeProvider(_now));
+    private ZipSupportBundleWriter CreateWriter() => new(new FileSystem(), Options.Create(_options), new FakeTimeProvider(_now), NullLogger<ZipSupportBundleWriter>.Instance);
 }

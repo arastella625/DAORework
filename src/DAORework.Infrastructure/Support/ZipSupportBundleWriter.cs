@@ -9,6 +9,7 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Common;
 using DAORework.Core.Support;
 using DAORework.Infrastructure.Persistence;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DAORework.Infrastructure.Support;
@@ -17,7 +18,8 @@ namespace DAORework.Infrastructure.Support;
 /// Writes <c>dao-support-bundle-{timestamp}-{random}.zip</c> into the folder asked for, or the reports folder: a
 /// manifest, the profile, the diagnostics, the inventory (or why it failed) and the newest logs, every entry passed
 /// through the redactor. Built in a temp file and moved into place, like every other write (SDD §8.4). A folder asked
-/// for that isn't there, or can't be written, is never made: the zip goes in the reports folder instead.
+/// for that isn't there, or can't be written, is never made: the zip goes in the reports folder instead, and why a
+/// folder refused it is logged.
 /// </summary>
 public sealed class ZipSupportBundleWriter : ISupportBundleWriter
 {
@@ -28,13 +30,15 @@ public sealed class ZipSupportBundleWriter : ISupportBundleWriter
     private readonly IFileSystem _fileSystem;
     private readonly DaoReworkOptions _options;
     private readonly TimeProvider _clock;
+    private readonly ILogger<ZipSupportBundleWriter> _logger;
 
-    public ZipSupportBundleWriter(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock)
+    public ZipSupportBundleWriter(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock, ILogger<ZipSupportBundleWriter> logger)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
         _options = options.Value;
         _clock = clock;
+        _logger = logger;
     }
 
     public async Task<SavedSupportBundle> WriteAsync(SupportBundle bundle, string? folder = null, CancellationToken cancellationToken = default)
@@ -48,7 +52,9 @@ public sealed class ZipSupportBundleWriter : ISupportBundleWriter
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                // Not ours to fix (a full or read-only desktop): the reports folder takes it, and the result says so.
+                // Not ours to fix (a full or read-only desktop, or Windows' folder protection): the reports folder takes
+                // it, the result says so, and the log says why.
+                _logger.LogWarning(exception, "Could not save the bug-report file in {Folder}, so it goes in the reports folder.", folder);
             }
         }
 
