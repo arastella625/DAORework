@@ -29,7 +29,7 @@ without help. In practice, four promises:
    change, not only that they share a file.
 4. **It keeps its word.** What 0.3.0 onward wrote (profiles, the Library, History) is read by every later version,
    the command line and diagnostic codes stay stable, and a player who says yes hears about new versions in the window
-   and can update from it.
+   and, once its ADR is accepted, can update from it.
 
 The phases below still run in order, but in this order from here, each a release:
 
@@ -42,8 +42,8 @@ The phases below still run in order, but in this order from here, each a release
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
-P3-12 (`nxm://` links, once Nexus answers); P3-05 (the music player); P3-02 and P3-03 (browsing the game's data); and
-the remaster track.
+P3-12 (`nxm://` links, once Nexus answers); P3-05 (the music player); P3-02 and P3-03 (browsing the game's data);
+Phase 2.12's small comforts (P2.12-18 to P2.12-21); and the remaster track.
 
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
 became *Makes sense*: a calmer window that shows what a player got, with pictures, and the guide. Conflicts from the
@@ -1027,15 +1027,19 @@ and the small things that keep a less technical player out of trouble. They are 
   up front, naming the drive and how much is needed, instead of failing partway and undoing.
 
 *New versions in the window* (the owner, 2026-12-19: "like most apps … see updates and even offer the update right
-there within the app"). The check is P3-06, now in 1.0, as [ADR-0035](adr/0035-opt-in-update-check.md) decides: off
-until the player says yes, one request to GitHub at most once a day, and a quiet line on Home.
+there within the app"). The check is P3-06, now in 1.0 ([ADR-0035](adr/0035-opt-in-update-check.md)).
 - P2.9-18 Update from the window: when P3-06 finds a new version, *Update now* sits beside *Open the release*, and
-  nothing is fetched until the player presses it. An ADR first, with its threat model: the download only from this
-  repository's GitHub release over `https`, and checked against the release's SHA-256 and its build attestation
-  before anything runs; what is sent, beyond P3-06's one request; that it is asked each time, never automatic; how the
-  running window replaces itself (it closes, the new files take its place, and it opens again); and the way back,
-  keeping the version before until the new one has started. Profiles, the Library and History are never touched
-  (P2.9-05). It amends ADR-0035 §4 and §5, and `/security-review` runs on its PR.
+  nothing is fetched until the player presses it. An ADR first, with its threat model:
+  - the download only from this repository's GitHub release over `https`, and which host it may be redirected to
+    (GitHub sends release files from another host);
+  - what the check trusts: the build attestation's signer and this repository's release workflow, and how it is
+    checked without a new package, or with one the ADR names. The release's SHA-256 only catches a broken download,
+    since anyone who can change the release can change its checksum too;
+  - what is sent, beyond P3-06's one request, and that it is asked each time, never automatic;
+  - how the running window replaces itself (it closes, the new files take its place, and it opens again), and the way
+    back, keeping the version before until the new one has started.
+  Profiles, the Library and History are never touched (P2.9-05). It amends ADR-0035 §2 to §6, and the README's and
+  the website's *Nothing is downloaded* change with it. `/security-review` runs on its PR.
 
 **Not in this phase:** Linux (Phase 2.7), `nxm://` links, translations, and anything after 1.0.
 
@@ -1138,7 +1142,7 @@ for 0.10.0 (moved from 0.8.0 on 2026-11-15, and from 0.9.0 on 2026-12-09), and P
   [#19](https://github.com/arastella625/DAORework/issues/19); [ADR-0035](adr/0035-opt-in-update-check.md), accepted
   2026-12-19; in 1.0)*: an opt-in *Check for updates*, off by default and asked once, that makes one anonymous
   request to GitHub's public releases API (no account, no key, no profile or path sent), compares versions,
-  and links to the GitHub release and the Nexus page with how to check the download.
+  and links to the GitHub release with how to check the download.
   It is DAORework's first network access, so an ADR comes first (SDD §12): what is sent, where and how often, the
   opt-in, and why GitHub rather than the Nexus API, which needs each player's own key. Installing an update itself
   (download, verify the SHA-256 and the build attestation, replace the running executables) is not part of this task:
