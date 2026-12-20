@@ -21,10 +21,10 @@ public sealed partial class LookListViewModel : PageViewModel
     private readonly CreateLook _createLook;
     private readonly DeleteLook _deleteLook;
     private readonly ThemePreference _themes;
+    private readonly Dictionary<string, int> _repictures = new(StringComparer.Ordinal);
 
     private Look? _deleting;
     private Task? _making;
-    private int _repictures;
 
     public LookListViewModel(LookTiles lookTiles, CreateLook createLook, DeleteLook deleteLook, ThemePreference themes, ILogger<LookListViewModel> logger)
         : base(logger)
@@ -53,7 +53,7 @@ public sealed partial class LookListViewModel : PageViewModel
     [ObservableProperty]
     public partial ChangeQuestion? Question { get; private set; }
 
-    /// <summary>Gets the picture the latest <see cref="Replace"/> started reading, so a test can wait for it.</summary>
+    /// <summary>Gets the picture the latest <see cref="Repicture"/> started reading, so a test can wait for it.</summary>
     public Task Repictured { get; private set; } = Task.CompletedTask;
 
     /// <summary>Gets or sets the selected profile's own look, which a tile changes while the profile has one.</summary>
@@ -69,11 +69,14 @@ public sealed partial class LookListViewModel : PageViewModel
             async token =>
             {
                 var (tiles, unreadable) = await _lookTiles.ListAsync(token);
+                var old = Tiles.ToList();
                 Tiles.Clear();
                 foreach (var tile in tiles)
                 {
                     Tiles.Add(tile);
                 }
+
+                old.ForEach(Free);
 
                 WornId = null; // The tiles are new, so the editor is told which look is on even if its id is the same.
                 Follow();
@@ -84,23 +87,21 @@ public sealed partial class LookListViewModel : PageViewModel
             },
             cancellationToken);
 
-    /// <summary>
-    /// Puts a saved look back in its tile, so the tile shows its new name, and its new picture once that's read: a
-    /// picture whose settings alone changed isn't read again.
-    /// </summary>
+    /// <summary>Puts a saved look back in its tile, so the tile shows its new name, with the picture it has.</summary>
     public void Replace(Look look)
     {
         ArgumentNullException.ThrowIfNull(look);
-        if (Tiles.FirstOrDefault(tile => tile.Id == look.Id) is not { } old)
+        if (Tiles.FirstOrDefault(tile => tile.Id == look.Id) is { } old)
         {
-            return;
+            Put(LookTile.Of(look, old.Picture));
         }
+    }
 
-        Put(LookTile.Of(look, old.Picture));
-        if (look.Background?.FileName != old.Own?.Background?.FileName)
-        {
-            Repictured = GuardAsync(token => RepictureAsync(look, token), CancellationToken.None);
-        }
+    /// <summary>Reads a look's new picture, or its lack of one, into its tile.</summary>
+    public void Repicture(Look look)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        Repictured = GuardAsync(token => RepictureAsync(look, token), CancellationToken.None);
     }
 
     partial void OnWornIdChanged(string? value) => WornChanged?.Invoke(this, WornLook);
@@ -145,7 +146,9 @@ public sealed partial class LookListViewModel : PageViewModel
         _deleting = look;
         Question = new ChangeQuestion(
             $"Delete {look.Name}?",
-            "Profiles that wore it look the same as the rest. The picture you chose stays where it was.",
+            look.Background is null
+                ? "Profiles that wore it look the same as the rest."
+                : "Profiles that wore it look the same as the rest. Your own picture files aren't touched.",
             "Delete it",
             "Keep it",
             ConfirmDeleteCommand);
@@ -176,7 +179,9 @@ public sealed partial class LookListViewModel : PageViewModel
                     return;
                 }
 
-                Tiles.Remove(Tiles.Single(tile => tile.Id == look.Id));
+                var gone = Tiles.Single(tile => tile.Id == look.Id);
+                Tiles.Remove(gone);
+                Free(gone);
                 ListChanged?.Invoke(this, EventArgs.Empty);
                 await _themes.ShowAppWideAsync(preferences.Look, token);
                 ReportSuccess($"Deleted {look.Name}.");
@@ -217,19 +222,34 @@ public sealed partial class LookListViewModel : PageViewModel
             return; // Deleted meanwhile.
         }
 
+        var old = Tiles[index];
         Tiles[index] = tile;
+        if (!ReferenceEquals(old.Picture, tile.Picture))
+        {
+            Free(old);
+        }
+
         OnPropertyChanged(nameof(WornLook));
         ListChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // Only the latest picture is put in: one read a moment before it can finish after it.
+    // The window lets go of a tile's picture as another replaces it, so it's freed now rather than when collected, as a
+    // mod page's pictures are.
+    private static void Free(LookTile tile) => (tile.Picture as IDisposable)?.Dispose();
+
+    // Only each look's latest picture is put in: one read a moment before it can finish after it. Looks count apart, so
+    // reading one look's picture never drops another's.
     private async Task RepictureAsync(Look look, CancellationToken token)
     {
-        var mine = ++_repictures;
+        var mine = _repictures[look.Id] = _repictures.GetValueOrDefault(look.Id) + 1;
         var picture = await _lookTiles.PictureOfAsync(look, token);
-        if (mine == _repictures && Tiles.FirstOrDefault(tile => tile.Id == look.Id) is { } now)
+        if (mine == _repictures[look.Id] && Tiles.FirstOrDefault(tile => tile.Id == look.Id) is { } now)
         {
             Put(now with { Picture = picture });
+        }
+        else
+        {
+            (picture as IDisposable)?.Dispose(); // A later one is coming, or the look is gone.
         }
     }
 

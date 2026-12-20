@@ -6,8 +6,8 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// What the window says for each thing the check finds (MOCK-PASSES M7, docs/VOICE.md): plain words about the player's
 /// game, with no paths, file names or codes, which stay in the check's own words under <i>Details</i>. The command line
-/// keeps those own words (VOICE: <i>The command line</i>). A code missing here is said in its own words, which is right
-/// for those already written for players, such as add-ins sharing a file or a catalog entry naming two mods.
+/// keeps those own words (VOICE: <i>The command line</i>). Only the codes in <see cref="InTheirOwnWords"/>, already
+/// written for players, are said in their own words; a test holds every code the check can find to one or the other.
 /// </summary>
 public static class CheckWords
 {
@@ -32,6 +32,12 @@ public static class CheckWords
         [LargeAddressAwareDisabled] = ("Your game can use only 2 GB of memory, so it can crash with big mods or long sessions.", "Turn on the 4 GB patch on Fixes. It can be undone."),
         [LargeAddressAwareUnreadable] = ("DAORework couldn't check the 4 GB patch.", CheckAgain),
         [KnownItemUnreadable] = ("DAORework couldn't tell whether a fix it knows about is installed.", CheckAgain),
+        [KnownItemWrongArchitecture] = ("A fix in your game folder is the wrong build for the game, so the game won't start.", "Replace it with the 32-bit build of the same fix."),
+        [CatalogInvalid] = ("DAORework's list of the fixes it knows about couldn't be read.", "Download DAORework again. If it still says so, report a bug."),
+        [AddInsListUnreadable] = ("DAORework couldn't look through your add-ins to compare them.", CheckAgain),
+        [AddInsArchiveUnreadable] = ("Some add-ins couldn't be opened, so they weren't compared with the others.", "They may be damaged: download them again and reinstall them."),
+        [InstallOverrideUnreadable] = ("DAORework couldn't look in your game folder's own mods folder.", CheckAgain),
+        [ModRecordUnreadable] = ("DAORework couldn't read its list of what it put in your game folder.", CheckAgain),
         [LauncherExecutableNotFound] = ("The game's launcher isn't where DAORework last found it.", "It matters only if Play starts the launcher. Choose it again in Game folders."),
         [LauncherExecutableMissing] = ("Play is set to start the launcher, but DAORework doesn't know where it is.", "Choose what Play starts in Game folders."),
         [OverrideDirectoryNotFound] = ("There's no folder for override mods yet.", "That's as it should be until you turn one on."),
@@ -52,6 +58,7 @@ public static class CheckWords
         [InstallOverrideFiles] = ("Your game folder has mods of its own, which DAORework leaves alone.", null),
         [KnownItemsNone] = ("None of the fixes DAORework knows about are installed.", null),
         [KnownItemsFound] = ("Fixes and mods DAORework knows about are installed.", null),
+        [KnownItemUnrecognized] = ("A file in your game folder has the name of a fix DAORework knows, but it's another file.", null),
         [LargeAddressAwareEnabled] = ("Your game can use 4 GB of memory.", null),
         [OverrideDirectoryFound] = ("The folder for override mods is there.", null),
         [AddInsDirectoryFound] = ("The folder for add-ins is there.", null),
@@ -61,6 +68,12 @@ public static class CheckWords
         [SavesNone] = ("No saves yet.", null),
         [SavesFound] = ("Your saves are where the game keeps them.", null),
         [SteamExecutableProtected] = ("Steam's copy of the game is protected, so the 4 GB patch stays off it.", null),
+    };
+
+    /// <summary>Gets the codes whose own words are written for players and name only mods, so they're said as they are.</summary>
+    public static IReadOnlySet<string> InTheirOwnWords { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        AddInsShareFile, KnownItemConflict, KnownItemSuggested,
     };
 
     /// <returns>The window's words for <paramref name="issue"/>, or null to say it in its own.</returns>

@@ -94,6 +94,8 @@ public sealed class SettingsScreenTests : IDisposable
         Assert.All(window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "CheckSays"), text => Assert.DoesNotContain("DAO_", text.Text, StringComparison.Ordinal)); // Codes are under Details.
         Assert.Equal(outcome.HasWrong, Named<Expander>(window, "CheckDetails").IsVisible);
         Assert.All(outcome.Wrong.SelectMany(line => line.Codes), code => Assert.Contains(code, outcome.WrongDetails, StringComparison.Ordinal));
+        Assert.Contains(check.Issues, issue => issue.Message.Contains(_host.KnownFolders.UserProfile, StringComparison.Ordinal)); // The check's own words name it.
+        Assert.All(outcome.Wrong.Concat(outcome.Fine), line => Assert.DoesNotContain(_host.KnownFolders.UserProfile, line.Details, StringComparison.Ordinal)); // Selectable on screen (#415).
         var wrong = Named<ItemsControl>(window, "Issues");
         Assert.True(wrong.TranslatePoint(default, window)!.Value.Y < Shown<ItemsControl>(window, "FineChecks").TranslatePoint(default, window)!.Value.Y); // Both are on the page.
         Screenshots.Save(window, "settings-troubleshooting-checked");
@@ -149,6 +151,25 @@ public sealed class SettingsScreenTests : IDisposable
         Assert.False(viewModel.Diagnostics.BundleFailed, viewModel.Diagnostics.BundleMessage);
         Assert.EndsWith("Look through it before you share it.", Shown<TextBlock>(window, "BundleStatus").Text, StringComparison.Ordinal); // Where: SettingsAnswersTests.
         Assert.True(Shown<Expander>(window, "BundleDetails").IsEffectivelyVisible); // The path is behind Details.
+        Assert.EndsWith("DAORework sends it nowhere: you choose who gets it.", Shown<TextBlock>(window, "BundleWords").Text, StringComparison.Ordinal); // A desktop OneDrive keeps is sent on.
+    }
+
+    [AvaloniaFact]
+    public async Task CheckAgain_HidesTheLastChecksDetails_WhileItChecks()
+    {
+        var (window, viewModel) = await OpenOnSettingsAsync(SettingsPart.Troubleshooting);
+        var check = viewModel.Diagnostics;
+        await check.RunDiagnosticsCommand.ExecuteAsync(null);
+        Settle(window);
+        Assert.True(check.Outcome?.HasWrong);
+        Assert.True(Named<Expander>(window, "CheckDetails").IsVisible);
+
+        var again = check.RunDiagnosticsCommand.ExecuteAsync(null);
+        Assert.True(check.RunDiagnosticsCommand.IsRunning);
+        Assert.False(Named<Expander>(window, "CheckDetails").IsVisible); // As what's wrong and what's fine are.
+        await again;
+        Settle(window);
+        Assert.True(Named<Expander>(window, "CheckDetails").IsVisible);
     }
 
     [AvaloniaFact]

@@ -29,6 +29,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             }
         };
         picture.Changed += (_, look) => looks.Replace(look);
+        picture.PictureChanged += (_, look) => looks.Repicture(look);
     }
 
     /// <summary>Gets the rail's words, in <see cref="SettingsPart"/>'s order.</summary>

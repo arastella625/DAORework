@@ -71,6 +71,7 @@ public static class DependencyInjection
         services.AddSingleton<RecordPlay>();
         services.AddSingleton<ReadPlayChanges>();
         services.AddSingleton<RunDiagnostics>();
+        services.AddSingleton<CheckGame>();
         services.AddSingleton<InstallationProbe>();
         services.AddSingleton<DetectInstallations>();
         services.AddSingleton<ApplyInstallation>();

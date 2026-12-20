@@ -42,7 +42,13 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <!-- One Details for all that's wrong, as a preview has one Show details for all its files. -->
-      <Expander Name="CheckDetails" Header="Details" HorizontalAlignment="Stretch" IsVisible="{Binding Outcome.HasWrong, FallbackValue=False}">
+      <Expander Name="CheckDetails" Header="Details" HorizontalAlignment="Stretch">
+        <Expander.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="Outcome.HasWrong" FallbackValue="False" />
+            <Binding Path="!RunDiagnosticsCommand.IsRunning" />
+          </MultiBinding>
+        </Expander.IsVisible>
         <SelectableTextBlock Name="CheckDetailsText" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Outcome.WrongDetails, FallbackValue={x:Null}}" />
       </Expander>
       <ItemsControl Name="FineChecks" ItemsSource="{Binding Outcome.Fine, FallbackValue={x:Null}}" IsVisible="{Binding !RunDiagnosticsCommand.IsRunning}">
