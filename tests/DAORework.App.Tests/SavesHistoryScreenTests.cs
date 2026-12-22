@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
@@ -41,6 +42,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         window.Height = 800; // All three cards in sight.
         Settle(window);
+        Assert.StartsWith("Put back your saves from Today, ", Assert.Single(HistoryLines(window)), StringComparison.Ordinal);
         Screenshots.Save(window, "history-saves-put-back");
 
         await PressAsync(window, Assert.Single(RowButtons(window, "Undo")), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
@@ -54,7 +56,17 @@ public sealed class SavesHistoryScreenTests : IDisposable
 
         Assert.Equal(Before, _scenario.Saves);
         Assert.StartsWith("Your saves are as they were before.", viewModel.Saves.PutBack.StatusMessage, StringComparison.Ordinal);
-        Assert.Equal(2, viewModel.Saves.History.Changes.Count);
+        Settle(window);
+        Assert.Equal(["Put back the saves you had before"], HistoryLines(window));
+        Assert.Single(RowButtons(window, "Undo"));
+        Assert.Equal(3, viewModel.Saves.Backups.Count); // The two taken first are still backups.
+        Screenshots.Save(window, "history-saves-undone");
+
+        // The line left is the undo's own, and undoing that brings the backup's saves back.
+        await PressAsync(window, Assert.Single(RowButtons(window, "Undo")), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+        await AgreeAsync(window, viewModel);
+        Assert.Equal(After, _scenario.Saves);
+        Assert.Single(viewModel.Saves.History.Changes);
     }
 
     [AvaloniaFact]
@@ -113,4 +125,8 @@ public sealed class SavesHistoryScreenTests : IDisposable
 
         Assert.True(Shown<Button>(window, "FinishPutBackButton").IsEffectivelyEnabled);
     }
+
+    // Each line's own words, as they show.
+    private static List<string?> HistoryLines(Window window) =>
+        [.. Named<ItemsControl>(window, "SavesPutBacks").GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Put back", StringComparison.Ordinal) == true).Select(t => t.Text)];
 }

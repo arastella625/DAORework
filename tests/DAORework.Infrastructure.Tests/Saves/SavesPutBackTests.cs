@@ -40,9 +40,14 @@ public sealed class SavesPutBackTests : IDisposable
         Assert.Equal(before, _rig.Saves);
         Assert.False(_rig.FileSystem.Directory.Exists(Path.GetDirectoryName(_rig.PathOf(Slot2))));
 
-        var undone = (await _rig.HistoryAsync()).Changes[0];
-        Assert.True((await _rig.PutBackAsync(undone.BeforeFile, isUndo: true)).IsSuccess);
+        var undo = Assert.Single((await _rig.HistoryAsync()).Changes);
+        Assert.True(undo.CanUndo);
+        Assert.NotEqual(change.BeforeFile, undo.BeforeFile);
+        Assert.True((await _rig.PutBackAsync(undo.BeforeFile, isUndo: true)).IsSuccess);
         Assert.Equal(after, _rig.Saves);
+        Assert.Equal(3, _rig.FileSystem.Directory.GetFiles(_rig.BackupsFolder, "*-before.zip").Length); // Backups still lists each.
+        var again = Assert.Single((await _rig.HistoryAsync()).Changes);
+        Assert.NotEqual(undo.BeforeFile, again.BeforeFile);
     }
 
     [Fact]

@@ -5,10 +5,11 @@ using DAORework.Core.Saves;
 namespace DAORework.Application.Saves;
 
 /// <summary>
-/// Every time saves were put back, for History (ADR-0068 §4): each backup taken before one is an entry. It can be undone
-/// while the backup its saves came from is there too, as that says which of the files it added are still its own.
+/// Every time saves were put back, for History (ADR-0068 §4): each backup taken before one is an entry, until it's undone.
+/// It can be undone while the backup its saves came from is there too, as that says which of the files it added are still
+/// its own. The undo is an entry too, so it can be undone.
 /// </summary>
-public sealed class ListSavesPutBacks(FindSavesFolder find, ISaveBackupStore store, ISaveBackupReader reader)
+public sealed class ListSavesPutBacks(FindSavesFolder find, ISaveBackupStore store, ISaveBackupReader reader, ISavesPutBackJournalStore journals)
 {
     public async Task<Result<SavesPutBacks>> ExecuteAsync(ListSaveBackupsRequest request, CancellationToken cancellationToken = default)
     {
@@ -21,11 +22,15 @@ public sealed class ListSavesPutBacks(FindSavesFolder find, ISaveBackupStore sto
         var profile = folder.Profile.Name;
         var backups = await store.ListAsync(profile, cancellationToken);
         var there = Readable(backups);
+        var undone = await journals.ListUndoneAsync(profile, cancellationToken);
         var changes = new List<SavesPutBackChange>();
-        foreach (var before in backups.Where(b => b.Kind == SaveBackupKind.BeforePutBack))
+        foreach (var before in backups.Where(b => b.Kind == SaveBackupKind.BeforePutBack && !undone.Contains(b.FileName)))
         {
             var from = await PutBackFromAsync(profile, before, cancellationToken);
-            changes.Add(new SavesPutBackChange(before.FileName, before.CreatedAtUtc, SaveBackupNames.MadeAt(from), from is not null && there.Contains(from)));
+            changes.Add(new SavesPutBackChange(before.FileName, before.CreatedAtUtc, SaveBackupNames.MadeAt(from), from is not null && there.Contains(from))
+            {
+                IsBackToBefore = from is not null && SaveBackupNames.KindOf(from) == SaveBackupKind.BeforePutBack,
+            });
         }
 
         return Result.Success(await WithUnfinishedAsync(changes, folder.Unfinished, cancellationToken));

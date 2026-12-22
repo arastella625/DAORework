@@ -103,6 +103,7 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         }
 
         _fileSystem.File.Delete(full);
+        _fileSystem.File.Delete(SaveBackupNames.UndoneMark(full)); // It says nothing without its backup. Most have none.
         return Task.CompletedTask;
     }
 

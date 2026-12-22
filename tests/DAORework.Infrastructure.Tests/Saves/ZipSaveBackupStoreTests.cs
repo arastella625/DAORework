@@ -150,9 +150,12 @@ public sealed class ZipSaveBackupStoreTests
     {
         var backup = (await _store.CreateAsync("Default", [Save(@"A\Saves\Slot_1\Slot_1.das", "x")])).Value;
 
+        _fileSystem.AddFile(SaveBackupNames.UndoneMark(backup.Path), new MockFileData("{}"));
+
         await _store.DeleteAsync(backup);
 
         Assert.Empty(await _store.ListAsync("Default"));
+        Assert.Empty(_fileSystem.Directory.GetFiles(_store.FolderOf("Default"))); // Nor what said its put-back was undone.
     }
 
     private SaveFile Save(string relative, string content)

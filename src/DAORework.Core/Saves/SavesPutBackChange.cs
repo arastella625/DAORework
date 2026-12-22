@@ -5,4 +5,8 @@ namespace DAORework.Core.Saves;
 /// <param name="At">When it was made.</param>
 /// <param name="SavesFrom">When the saves put back had been backed up, or null when the backup no longer says.</param>
 /// <param name="CanUndo">Whether both backups are still there.</param>
-public sealed record SavesPutBackChange(string BeforeFile, DateTimeOffset At, DateTimeOffset? SavesFrom, bool CanUndo);
+public sealed record SavesPutBackChange(string BeforeFile, DateTimeOffset At, DateTimeOffset? SavesFrom, bool CanUndo)
+{
+    /// <summary>Gets a value indicating whether what it put back were the saves from before another put-back, as undoing one does.</summary>
+    public bool IsBackToBefore { get; init; }
+}

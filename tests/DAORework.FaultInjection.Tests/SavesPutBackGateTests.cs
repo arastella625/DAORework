@@ -71,6 +71,7 @@ public sealed class SavesPutBackGateTests
         Assert.True(outcome.ExitCode == 0, $"{killed.KilledBefore}: {outcome.Output}");
         Assert.True(expected.SequenceEqual(gate.State()), $"{killed.KilledBefore}: {FolderState.Diff(expected, gate.State())}");
         Assert.False(gate.IsUnfinished, killed.KilledBefore);
+        Assert.True(gate.IsUndone == !finished, $"{killed.KilledBefore}: History {(finished ? "lost" : "still shows")} the put-back.");
         Assert.True(gate.Leftovers().Count == 0, $"{killed.KilledBefore}: {string.Join(", ", gate.Leftovers())}");
     }
 

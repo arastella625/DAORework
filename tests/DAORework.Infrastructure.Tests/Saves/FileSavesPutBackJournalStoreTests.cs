@@ -21,16 +21,30 @@ public sealed class FileSavesPutBackJournalStoreTests : IDisposable
     public void Dispose() => _rig.Dispose();
 
     [Fact]
-    public async Task Start_Load_Delete_RoundTrip_AndLeaveNothing()
+    public async Task Start_Load_End_RoundTrip_AndLeaveNothing()
     {
         Assert.Null(await LoadAsync());
         Assert.True(await _store.TryStartAsync(Profile, _journal));
         Assert.Equal(_journal, await LoadAsync());
 
-        await _store.DeleteAsync(Profile);
+        await _store.EndAsync(Profile, undone: null);
 
         Assert.Null(await LoadAsync());
         Assert.Empty(_rig.FileSystem.Directory.GetFiles(_rig.BackupsFolder));
+        Assert.Empty(await _store.ListUndoneAsync(Profile));
+    }
+
+    [Fact]
+    public async Task End_OfAnUndo_SaysWhichPutBackWasUndone_AndAnotherCanStart()
+    {
+        await _store.TryStartAsync(Profile, _journal);
+
+        await _store.EndAsync(Profile, _journal.BackupFile);
+
+        Assert.Equal([_journal.BackupFile], await _store.ListUndoneAsync(Profile));
+        Assert.Empty(await _store.ListUndoneAsync("Another"));
+        Assert.Null(await LoadAsync());
+        Assert.True(await _store.TryStartAsync(Profile, _journal));
     }
 
     [Fact]

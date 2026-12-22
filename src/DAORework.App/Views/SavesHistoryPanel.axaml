@@ -20,9 +20,10 @@
             <Border Padding="0,8" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel Spacing="2">
-                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding !SaysNoTime}"
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding SaysTime}"
                              Text="{Binding SavesFrom, Converter={x:Static views:FriendlyTimeConverter.ByTheClock}, StringFormat='Put back your saves from {0}'}" />
                   <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding SaysNoTime}" Text="Put back your saves" />
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding IsBackToBefore}" Text="Put back the saves you had before" />
                   <TextBlock Classes="Secondary" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}" />
                   <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Its backup was removed." IsVisible="{Binding BackupRemoved}" />
                 </StackPanel>

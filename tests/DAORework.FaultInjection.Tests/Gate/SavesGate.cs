@@ -38,6 +38,9 @@ internal sealed class SavesGate : IDisposable
 
     public bool IsUnfinished => File.Exists(Path.Combine(BackupsFolder, "put-back.json"));
 
+    /// <summary>Gets a value indicating whether History leaves the put-back out, as it was taken back.</summary>
+    public bool IsUndone => Directory.EnumerateFiles(BackupsFolder, "*-before.zip.undone").Any();
+
     public string Characters => Path.Combine(_folders.Documents, "Characters");
 
     private string BackupsFolder => Path.Combine(_folders.AppData, "save-backups", Profile);

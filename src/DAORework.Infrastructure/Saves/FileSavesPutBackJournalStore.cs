@@ -70,10 +70,31 @@ public sealed class FileSavesPutBackJournalStore(
         return notes;
     }
 
-    public Task DeleteAsync(string profileName, CancellationToken cancellationToken = default)
+    // One move, so a stop can't leave a put-back undone that History still shows, or the other way round.
+    public Task EndAsync(string profileName, string? undone, CancellationToken cancellationToken = default)
     {
-        fileSystem.File.Delete(PathOf(profileName));
+        var path = PathOf(profileName);
+        if (undone is null)
+        {
+            fileSystem.File.Delete(path);
+        }
+        else
+        {
+            fileSystem.File.Move(path, fileSystem.Path.Combine(store.FolderOf(profileName), SaveBackupNames.UndoneMark(undone)), overwrite: true);
+        }
+
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlySet<string>> ListUndoneAsync(string profileName, CancellationToken cancellationToken = default)
+    {
+        var folder = store.FolderOf(profileName);
+        IReadOnlySet<string> undone = !fileSystem.Directory.Exists(folder)
+            ? new HashSet<string>()
+            : fileSystem.Directory.EnumerateFiles(folder, SaveBackupNames.UndoneMark("*"))
+                .Select(path => fileSystem.Path.GetFileNameWithoutExtension(path))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return Task.FromResult(undone);
     }
 
     public Task SetAsideAsync(string profileName, CancellationToken cancellationToken = default)

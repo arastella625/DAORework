@@ -21,6 +21,10 @@ public static class SaveBackupNames
         return fileName.EndsWith(BeforeEnding, StringComparison.OrdinalIgnoreCase) ? SaveBackupKind.BeforePutBack : SaveBackupKind.Ordinary;
     }
 
+    /// <summary>The file beside a backup that says its put-back was undone, so History no longer shows it (ADR-0068 §4).</summary>
+    /// <param name="beforeFile">The backup taken before that put-back.</param>
+    public static string UndoneMark(string beforeFile) => beforeFile + ".undone";
+
     /// <summary>When the backup of this name was made, or null when it isn't a backup's plain file name.</summary>
     public static DateTimeOffset? MadeAt(string? fileName) =>
         fileName?.Length > TimestampFormat.Length

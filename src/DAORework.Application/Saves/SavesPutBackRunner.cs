@@ -47,7 +47,7 @@ public sealed class SavesPutBackRunner(ISavesFolderWriter writer, ISavesPutBackJ
         return cleared.IsFailure ? cleared : await RunAsync(work, cancellationToken: cancellationToken);
     }
 
-    /// <summary>Puts every file in place, takes away what goes, then deletes the note.</summary>
+    /// <summary>Puts every file in place, takes away what goes, then ends the note.</summary>
     public async Task<Result> RunAsync(OpenPutBack work, IProgress<ChangeSteps>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(work);
@@ -68,7 +68,7 @@ public sealed class SavesPutBackRunner(ISavesFolderWriter writer, ISavesPutBackJ
 
         try
         {
-            await journals.DeleteAsync(work.Folder.BackupsProfile, cancellationToken);
+            await journals.EndAsync(work.Folder.BackupsProfile, plan.IsUndo ? plan.BackupFile : null, cancellationToken);
             return Result.Success();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

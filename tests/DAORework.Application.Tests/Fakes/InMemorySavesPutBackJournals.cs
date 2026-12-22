@@ -24,14 +24,17 @@ internal sealed class InMemorySavesPutBackJournals : ISavesPutBackJournalStore
     public Task<IReadOnlyList<SavesPutBackNote>> ListAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<SavesPutBackNote>>(Journal is null ? [] : [new SavesPutBackNote(ProfileName, Journal)]);
 
-    public Task SetAsideAsync(string profileName, CancellationToken cancellationToken = default) => DeleteAsync(profileName, cancellationToken);
+    public Task SetAsideAsync(string profileName, CancellationToken cancellationToken = default) => EndAsync(profileName, null, cancellationToken);
 
-    public Task DeleteAsync(string profileName, CancellationToken cancellationToken = default)
+    public Task EndAsync(string profileName, string? undone, CancellationToken cancellationToken = default)
     {
         ThrowIfItFails();
         Journal = null;
         return Task.CompletedTask;
     }
+
+    public Task<IReadOnlySet<string>> ListUndoneAsync(string profileName, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
 
     private void ThrowIfItFails()
     {

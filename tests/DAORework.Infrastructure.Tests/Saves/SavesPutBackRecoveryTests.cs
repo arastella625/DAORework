@@ -42,7 +42,9 @@ public sealed class SavesPutBackRecoveryTests : IDisposable
         Assert.True((await _rig.RecoverAsync(choice)).IsSuccess);
 
         Assert.Equal(choice == RecoveryChoice.Finish ? _after : _before, _rig.Saves);
-        Assert.False((await _rig.HistoryAsync()).IsUnfinished);
+        var history = await _rig.HistoryAsync();
+        Assert.False(history.IsUnfinished);
+        Assert.Equal(choice == RecoveryChoice.Finish ? 1 : 0, history.Changes.Count); // Taken back, so there's nothing to undo.
     }
 
     [Theory]
@@ -50,7 +52,8 @@ public sealed class SavesPutBackRecoveryTests : IDisposable
     public async Task AnUndoThatStopped_SettlesBothWaysToo(int files, RecoveryChoice choice)
     {
         await PlayedOnAndPutBackAsync();
-        var undo = (await _rig.PlanAsync((await _rig.HistoryAsync()).Changes[0].BeforeFile, isUndo: true)).Value;
+        var putBack = (await _rig.HistoryAsync()).Changes[0].BeforeFile;
+        var undo = (await _rig.PlanAsync(putBack, isUndo: true)).Value;
         _rig.Game.ClosedFor = AsksBeforeTheFirstFile + files;
         Assert.False((await _rig.RunAsync(undo)).IsSuccess);
         _rig.Game.ClosedFor = null;
@@ -58,6 +61,9 @@ public sealed class SavesPutBackRecoveryTests : IDisposable
         Assert.True((await _rig.RecoverAsync(choice)).IsSuccess);
 
         Assert.Equal(choice == RecoveryChoice.Finish ? _before : _after, _rig.Saves);
+        var left = Assert.Single((await _rig.HistoryAsync()).Changes); // The undo's own line, or the one it didn't undo after all.
+        Assert.Equal(choice == RecoveryChoice.RollBack, left.BeforeFile == putBack);
+        Assert.True(left.CanUndo);
     }
 
     [Fact]
