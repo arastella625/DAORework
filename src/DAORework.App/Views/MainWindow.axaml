@@ -67,7 +67,7 @@
             </ScrollViewer>
           </TabItem>
           <TabItem Header="History" Icon="emblem-history@20">
-            <!-- Every change DAORework made, from Mods and Fixes, each undoable (ADR-0026, P2.5-27). -->
+            <!-- Every change DAORework made, from Mods, Fixes and Saves, each undoable (ADR-0026, ADR-0068). -->
             <ScrollViewer>
               <StackPanel Spacing="12">
                 <StackPanel Margin="12,12,12,0" Spacing="6">
@@ -81,6 +81,7 @@
                 </StackPanel>
                 <views:ChangesPanel DataContext="{Binding ModsTab.Changes}" />
                 <views:FixHistoryPanel DataContext="{Binding Fixes.Status}" />
+                <views:SavesHistoryPanel DataContext="{Binding Saves.History}" />
               </StackPanel>
             </ScrollViewer>
           </TabItem>
@@ -139,6 +140,7 @@
     <views:AddModsSheet DataContext="{Binding ModsTab.AddMods}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ModsTab.Activation.Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />
     <views:FixPlanSheet DataContext="{Binding Fixes.Change}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
+    <views:PutBackSheet DataContext="{Binding Saves.PutBack}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ProblemStartSheet DataContext="{Binding Fixes.Trouble}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
     <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"

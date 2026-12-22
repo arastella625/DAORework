@@ -53,6 +53,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");
         ModsTab.Working.Watch(Saves, "Working on your saves");
+        ModsTab.Working.Watch(Saves.PutBack, "Working out the preview");
         AfterTheCheck.Hold(GameCheckedAsync, Change, Fixes.Change, ModsTab.Programs);
         Home.PlayAsync = async _ =>
         {

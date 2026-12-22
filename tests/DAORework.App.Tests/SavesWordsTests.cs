@@ -28,6 +28,16 @@ public sealed class SavesWordsTests
         Assert.Equal(words, SavesWords.Words(backingUp: false, count, justNow));
     }
 
+    [Theory]
+    [InlineData(17, "All 17 of them are in your backups.")]
+    [InlineData(1, "Your one save is in your backups.")]
+    public void AfterAPutBack_TheyreInAnOlderBackup_SoItDoesntSayTheNewest(int saves, string words)
+    {
+        var count = new SavesNotBackedUp(saves, 0, HasBackups: true) { NewestIsBeforePutBack = true };
+
+        Assert.Equal(words, SavesWords.Words(backingUp: false, count, justNow: false));
+    }
+
     [Fact]
     public void WhileBackingUp_ItSaysSo_WhateverWasCounted()
     {

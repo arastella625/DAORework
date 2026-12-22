@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.SavesHistoryPanel"
+             x:DataType="vm:SavesHistoryViewModel">
+  <!-- The times saves were put back, in History (ADR-0068 §4): each with Undo, asked on a sheet first. -->
+  <controls:Card Margin="12,0,12,12">
+    <StackPanel Spacing="10">
+      <TextBlock Classes="SectionTitle" Text="Saves" />
+      <TextBlock Name="NoSavesPutBack" Classes="Secondary" Text="No saves put back yet." IsVisible="{Binding !Changes.Count}" />
+      <TextBlock Classes="Status" Classes.Error="{Binding PutBack.IsError}" Text="{Binding PutBack.StatusMessage}" TextWrapping="Wrap"
+                 IsVisible="{Binding PutBack.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Name="SettleOnSaves" Classes="Warning" TextWrapping="Wrap" Text="Putting saves back didn't finish. Choose what to do on Saves." IsVisible="{Binding IsUnfinished}" />
+      <TextBlock Classes="Label" Text="Newest first" IsVisible="{Binding Changes.Count, Converter={x:Static views:CountConverters.IsPositive}}" />
+      <ItemsControl Name="SavesPutBacks" ItemsSource="{Binding Changes}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SavesPutBackRow">
+            <Border Padding="0,8" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2">
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding !SaysNoTime}"
+                             Text="{Binding SavesFrom, Converter={x:Static views:FriendlyTimeConverter.ByTheClock}, StringFormat='Put back your saves from {0}'}" />
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding SaysNoTime}" Text="Put back your saves" />
+                  <TextBlock Classes="Secondary" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}" />
+                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Its backup was removed." IsVisible="{Binding BackupRemoved}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="Undo" VerticalAlignment="Top" Content="Undo" CommandParameter="{Binding}" IsVisible="{Binding OffersUndo}"
+                        Command="{Binding $parent[views:SavesHistoryPanel].((vm:SavesHistoryViewModel)DataContext).PutBack.AskToUndoCommand}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </controls:Card>
+</UserControl>

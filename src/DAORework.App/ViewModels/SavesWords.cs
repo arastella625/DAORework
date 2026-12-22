@@ -28,6 +28,8 @@ public static class SavesWords
         (_, { Saves: 0 }, _) => "There are no saves in your game's folder now. Your backups still have them.",
         (_, { NotBackedUp: > 0 }, _) => "You've played since your newest backup.",
         (_, { Saves: 1 }, true) => "Your one save, just now.",
+        (_, { NewestIsBeforePutBack: true, Saves: 1 }, _) => "Your one save is in your backups.",
+        (_, { NewestIsBeforePutBack: true, Saves: var n }, _) => $"All {n} of them are in your backups.", // The ones put back are in an older one.
         (_, { Saves: 1 }, false) => "Your one save is in your newest backup.",
         (_, { Saves: var n }, true) => $"All {n} of them, just now.",
         (_, { Saves: var n }, false) => $"All {n} of them are in your newest backup.",

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.PutBackSheet"
+             x:DataType="vm:SavesPutBackViewModel">
+  <!-- Putting saves back, undoing that, and the ways out of one that stopped, asked first (ADR-0068 §2, ADR-0066 §4).
+       What it does in words, and the files on request. All but its title and buttons scrolls. -->
+  <controls:AskSheet Name="Sheet" IsVisible="{Binding Question, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding CancelCommand}">
+    <controls:Card Name="PutBackCard" Classes="sheet preview" AutomationProperties.Name="{Binding Question.Title, FallbackValue={x:Null}}">
+      <StackPanel Spacing="10">
+        <TextBlock Name="PutBackTitle" Classes="SectionTitle" TextWrapping="Wrap" Text="{Binding Question.Title, FallbackValue={x:Null}}" />
+        <TextBlock Name="PutBackWhen" Classes="Secondary" TextWrapping="Wrap"
+                   IsVisible="{Binding Question.BackedUp, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                   Text="{Binding Question.BackedUp, Converter={x:Static views:FriendlyTimeConverter.ByTheClock}, StringFormat='Backed up {0}', FallbackValue={x:Null}}" />
+        <TextBlock Name="PutBackSheetError" Classes="Status Error" TextWrapping="Wrap" Text="{Binding StatusMessage}" IsVisible="{Binding IsError}" />
+        <ScrollViewer Name="PutBackBody" MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+          <StackPanel Spacing="8">
+            <ItemsControl Name="PutBackLines" ItemsSource="{Binding Question.Lines, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ToggleButton Name="PutBackDetailsButton" Content="Show details" IsChecked="{Binding ShowDetails}" IsVisible="{Binding Question.HasDetails, FallbackValue=False}" />
+            <ItemsControl Name="PutBackDetails" ItemsSource="{Binding Question.Details, FallbackValue={x:Null}}" IsVisible="{Binding ShowDetails}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <Button Name="ConfirmPutBackButton" Classes="accent" Content="{Binding Question.Button, FallbackValue={x:Null}}" Command="{Binding ConfirmCommand}"
+                  IsVisible="{Binding Question.HasSomethingToDo, FallbackValue=False}" />
+          <Button Name="CancelPutBackButton" Content="{Binding Question.CloseButton, FallbackValue={x:Null}}" Command="{Binding CancelCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </controls:Card>
+  </controls:AskSheet>
+</UserControl>
