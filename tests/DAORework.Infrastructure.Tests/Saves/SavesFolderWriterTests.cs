@@ -94,7 +94,7 @@ public sealed class SavesFolderWriterTests
 
         var failed = await WriteAsync(Old, () => throw new IOException("The disk is full."));
 
-        Assert.Equal((DiagnosticCodes.SavePutBackFailed, "The disk is full."), (failed.Error?.Code, failed.Error?.Cause));
+        Assert.Equal((DiagnosticCodes.SavePutBackFailed, "Lyra's Slot 1 couldn't be written.", $"{Slot}: The disk is full."), (failed.Error?.Code, failed.Error?.Message, failed.Error?.Cause));
         Assert.Equal(Old, Read(Slot));
         AssertNoLeftover();
     }

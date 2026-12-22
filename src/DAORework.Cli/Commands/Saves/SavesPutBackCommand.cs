@@ -64,9 +64,9 @@ public sealed class SavesPutBackCommand : AsyncCommand<PutBackSettings>
     private async Task<int> FailAsync(PutBackSettings settings, Error error, CancellationToken cancellationToken)
     {
         _errors.Render(error);
-        if ((await _list.ExecuteAsync(new ListSaveBackupsRequest(settings.Profile), cancellationToken)).TryGetValue(out var done, out _) && done.IsUnfinished)
+        if ((await _list.ExecuteAsync(new ListSaveBackupsRequest(settings.Profile), cancellationToken)).TryGetValue(out var done, out _))
         {
-            _renderer.RenderUnfinished();
+            _renderer.RenderUnfinished(done);
         }
 
         return ExitCodes.Failure;

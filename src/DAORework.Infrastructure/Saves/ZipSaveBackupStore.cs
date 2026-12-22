@@ -9,6 +9,7 @@ using DAORework.Core.Diagnostics;
 using DAORework.Core.Profiles;
 using DAORework.Core.Saves;
 using DAORework.Infrastructure.Persistence;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DAORework.Infrastructure.Saves;
@@ -16,7 +17,7 @@ namespace DAORework.Infrastructure.Saves;
 /// <summary>
 /// Save backups as zips in <c>save-backups/{profile}</c>, named by <see cref="SaveBackupNames"/>, each with a
 /// <c>manifest.json</c> listing what went in and every save's own time. Sources are opened read-only and shareable (the game may hold one);
-/// the zip is built as a <c>.tmp</c> and moved into place. Deletes are refused outside the store's own folder.
+/// the zip is built as a <c>.tmp</c>, written through to the disk itself and moved into place. Deletes are refused outside the store's own folder.
 /// </summary>
 public sealed class ZipSaveBackupStore : ISaveBackupStore
 {
@@ -29,12 +30,14 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
     private readonly TimeProvider _clock;
+    private readonly ILogger<ZipSaveBackupStore> _logger;
 
-    public ZipSaveBackupStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock)
+    public ZipSaveBackupStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock, ILogger<ZipSaveBackupStore> logger)
     {
         _fileSystem = fileSystem;
         _root = options.Value.SaveBackupsDirectory;
         _clock = clock;
+        _logger = logger;
     }
 
     public async Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, SaveBackupManifest? putBack = null, CancellationToken cancellationToken = default)
@@ -125,7 +128,8 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                continue; // It does no harm there, and the next backup tries again.
+                // It does no harm there, and the next backup tries again.
+                _logger.LogWarning(exception, "An unfinished backup couldn't be removed.");
             }
         }
     }
@@ -153,7 +157,16 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
     private async Task WriteZipAsync<T>(string tempPath, T manifest, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken)
     {
         await using var stream = _fileSystem.FileStream.New(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        using var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+        await using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            await FillAsync(zip, manifest, files, cancellationToken);
+        }
+
+        stream.Flush(flushToDisk: true); // After the zip is closed, as that writes its list of what's in it.
+    }
+
+    private async Task FillAsync<T>(ZipArchive zip, T manifest, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken)
+    {
         foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();

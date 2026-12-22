@@ -57,6 +57,7 @@ public static class AppServices
         services.AddTransient<ModsLayoutViewModel>();
         services.AddTransient<ModsTabViewModel>();
         services.AddTransient<SavesReading>();
+        services.AddTransient<SavesSettling>();
         services.AddTransient<SavesPutBackViewModel>();
         services.AddTransient<SavesHistoryViewModel>();
         services.AddTransient<SavesPageViewModel>();

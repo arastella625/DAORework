@@ -1,15 +1,16 @@
 using DAORework.Application.Abstractions;
 using DAORework.Core.Common;
 using DAORework.Core.Saves;
+using Microsoft.Extensions.Logging;
 
 namespace DAORework.Application.Saves;
 
 /// <summary>
 /// Backs up the saves there are before others are put back (ADR-0068 §3), and reads it back in full: a put-back whose
-/// <i>Undo</i> would be refused, as when a program is among the saves, never starts. With no saves yet it holds only its
+/// <i>Undo</i> would be refused never starts. With no saves yet it holds only its
 /// manifest, so <i>Undo</i> works all the same. It never runs retention.
 /// </summary>
-public sealed class BackUpBeforePutBack(ISaveBackupStore store, ISaveBackupReader reader)
+public sealed class BackUpBeforePutBack(ISaveBackupStore store, ISaveBackupReader reader, ILogger<BackUpBeforePutBack> logger)
 {
     public async Task<Result<SaveBackup>> ExecuteAsync(OpenPutBack work, CancellationToken cancellationToken = default)
     {
@@ -27,7 +28,7 @@ public sealed class BackUpBeforePutBack(ISaveBackupStore store, ISaveBackupReade
 
         if (await CheckAsync(profile, before, work, cancellationToken) is { } wrong)
         {
-            await store.DeleteAsync(before, cancellationToken);
+            await DiscardAsync(before, cancellationToken);
             return Result.Failure<SaveBackup>(PutBackErrors.BackupFirst(wrong));
         }
 
@@ -35,7 +36,19 @@ public sealed class BackUpBeforePutBack(ISaveBackupStore store, ISaveBackupReade
     }
 
     /// <summary>Deletes the backup again when the put-back never started, so History doesn't tell of one.</summary>
-    public Task DiscardAsync(SaveBackup before, CancellationToken cancellationToken = default) => store.DeleteAsync(before, cancellationToken);
+    public async Task DiscardAsync(SaveBackup before, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        try
+        {
+            await store.DeleteAsync(before, cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // A virus scanner may be reading it. It's a whole backup of the saves there are, and why nothing was put back matters more.
+            logger.LogWarning(exception, "The backup {Backup} couldn't be removed again.", before.FileName);
+        }
+    }
 
     // What is replaced has to be in it exactly as the plan found it, or undoing would bring back something else.
     private async Task<Error?> CheckAsync(string profile, SaveBackup before, OpenPutBack work, CancellationToken cancellationToken)

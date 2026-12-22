@@ -114,7 +114,7 @@ public sealed partial class SavesPageViewModel : PageViewModel
 
                 await ReloadAsync(token);
                 JustBackedUp = true;
-                ReportSuccess(result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {KeepLatest}.");
+                ReportBackedUp(result);
             },
             cancellationToken);
 
@@ -139,6 +139,19 @@ public sealed partial class SavesPageViewModel : PageViewModel
                 }
             },
             cancellationToken);
+
+    private void ReportBackedUp(SaveBackupResult result)
+    {
+        var removed = result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {KeepLatest}.";
+        if (SavesWords.LeftOut(result.LeftOut) is { } leftOut)
+        {
+            ReportStatus($"{leftOut} {removed}".TrimEnd()); // It stays, as it names files.
+        }
+        else
+        {
+            ReportSuccess(removed);
+        }
+    }
 
     private async Task ReloadAsync(CancellationToken cancellationToken)
     {

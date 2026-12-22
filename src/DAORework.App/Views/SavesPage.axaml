@@ -24,14 +24,28 @@
     <TextBlock Name="PutBackStatus" Classes="Status" Classes.Error="{Binding PutBack.IsError}" Text="{Binding PutBack.StatusMessage}" TextWrapping="Wrap"
                IsVisible="{Binding PutBack.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-    <controls:Card Name="PutBackUnfinished" IsVisible="{Binding History.IsUnfinished}">
+    <controls:Card Name="PutBackUnfinished" IsVisible="{Binding History.CanSettle}">
       <StackPanel Spacing="8">
         <TextBlock Classes="SectionTitle" TextWrapping="Wrap" Text="Putting saves back didn't finish" />
-        <TextBlock TextWrapping="Wrap" Text="Nothing is lost: DAORework has both sets of saves. Choose which ones you want before you play." />
+        <TextBlock TextWrapping="Wrap" Text="{Binding History.SettleWords}" />
         <WrapPanel ItemSpacing="12" LineSpacing="8">
           <Button Name="FinishPutBackButton" Classes="accent" Content="Finish putting them back" Command="{Binding PutBack.AskToFinishCommand}" />
           <Button Name="GoBackButton" Content="Put back the saves you had before" Command="{Binding PutBack.AskToGoBackCommand}" />
         </WrapPanel>
+      </StackPanel>
+    </controls:Card>
+
+    <!-- One that can be neither finished nor taken back (ADR-0068, amended): the saves stay as they are, and Saves works again. -->
+    <controls:Card Name="PutBackStuck" IsVisible="{Binding History.Stuck, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="SectionTitle" TextWrapping="Wrap" Text="Putting saves back didn't finish" />
+        <TextBlock Name="PutBackStuckWords" TextWrapping="Wrap" Text="{Binding History.Stuck.Words, FallbackValue={x:Null}}" />
+        <TextBlock Name="PutBackStuckBackup" TextWrapping="Wrap" IsVisible="{Binding History.Stuck.BackedUp, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                   Text="{Binding History.Stuck.BackedUp, Converter={x:Static views:FriendlyTimeConverter.ByTheClock}, StringFormat='The saves you had before are in your backup from {0}.', FallbackValue={x:Null}}" />
+        <TextBlock Name="PutBackStuckProfile" TextWrapping="Wrap" IsVisible="{Binding History.Stuck.BackupIsUnder, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                   Text="{Binding History.Stuck.BackupIsUnder, StringFormat='To find it, choose the profile {0}.', FallbackValue={x:Null}}" />
+        <Button Name="KeepSavesButton" Classes="accent" HorizontalAlignment="Left" Content="Keep my saves as they are"
+                Command="{Binding PutBack.AskToKeepCommand}" CommandParameter="{Binding History.Stuck}" />
       </StackPanel>
     </controls:Card>
 
@@ -54,7 +68,13 @@
     </controls:Card>
 
     <!-- A blank ledger (Art Pass 27), quiet behind the words. A plain look has the words alone. -->
-    <controls:Card Name="NoBackupsYet" IsVisible="{Binding NoBackupsYet}">
+    <controls:Card Name="NoBackupsYet">
+      <controls:Card.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="NoBackupsYet" />
+          <Binding Path="!History.IsUnfinished" />
+        </MultiBinding>
+      </controls:Card.IsVisible>
       <StackPanel Spacing="8">
         <controls:TintedMask Name="NoBackupsYetPicture" Mark="place-no-backups-yet-blank-ledger" Size="120" Tint="TextSecondary"
                              HorizontalAlignment="Left" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -31,9 +31,9 @@ public sealed class SavesListCommand : AsyncCommand<ProfileNameSettings>
         }
 
         _renderer.RenderList(settings.Profile, backups);
-        if ((await _putBacks.ExecuteAsync(request, cancellationToken)).TryGetValue(out var putBacks, out _) && putBacks.IsUnfinished)
+        if ((await _putBacks.ExecuteAsync(request, cancellationToken)).TryGetValue(out var putBacks, out _))
         {
-            _renderer.RenderUnfinished();
+            _renderer.RenderUnfinished(putBacks);
         }
 
         return ExitCodes.Success;

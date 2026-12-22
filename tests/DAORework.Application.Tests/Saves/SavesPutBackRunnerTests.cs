@@ -5,6 +5,7 @@ using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Profiles;
 using DAORework.Core.Saves;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace DAORework.Application.Tests.Saves;
@@ -12,7 +13,7 @@ namespace DAORework.Application.Tests.Saves;
 /// <summary>The order a put-back works in (ADR-0068 §3): the note, each file with the game asked about first, then the note goes.</summary>
 public sealed class SavesPutBackRunnerTests
 {
-    private static readonly SavesPutBackJournal _journal = new("a.zip", "b.zip", IsUndo: false);
+    private static readonly SavesPutBackJournal _journal = new("a.zip", "b.zip", IsUndo: false) { SavesFolder = TestPaths.Root("Characters") };
     private static readonly RuntimeProfile _profile = new() { Name = "A" };
 
     private readonly InMemorySavesPutBackJournals _journals = new();
@@ -22,7 +23,7 @@ public sealed class SavesPutBackRunnerTests
     public SavesPutBackRunnerTests()
     {
         _recorder = new Recorder(_journals);
-        _runner = new SavesPutBackRunner(_recorder, _journals, _recorder);
+        _runner = new SavesPutBackRunner(_recorder, _journals, _recorder, NullLogger<SavesPutBackRunner>.Instance);
     }
 
     [Fact]
@@ -44,7 +45,7 @@ public sealed class SavesPutBackRunnerTests
         var stopped = await _runner.RunAsync(Work());
 
         Assert.Equal(DiagnosticCodes.SavePutBackFailed, stopped.Error?.Code);
-        Assert.StartsWith("Putting saves back didn't finish.", stopped.Error!.Message, StringComparison.Ordinal); // A failure has an error.
+        Assert.Equal("The disk is full.", stopped.Error?.Message); // Saves has a card that says it didn't finish.
         Assert.DoesNotContain("remove 3.das, noted", _recorder.Did);
         Assert.Equal(_journal, _journals.Journal);
     }
@@ -73,6 +74,22 @@ public sealed class SavesPutBackRunnerTests
         Assert.Equal(["game?", "game?", "clear leftovers"], _recorder.Did);
     }
 
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(false, "leftovers")]
+    [InlineData(true, null)]
+    public async Task SetAside_MovesTheNote_WhateverIsHalfWritten_AndTouchesNothingWhileTheGameIsOpen(bool open, string? fails)
+    {
+        await _runner.StartAsync(_profile, _journal);
+        _recorder.Did.Clear();
+        (_recorder.IsOpen, _recorder.Fails) = (open, fails);
+
+        Assert.True((await _runner.SetAsideAsync(Work().Folder, TestPaths.Root("Characters"), ["1.das"])).IsSuccess);
+
+        Assert.Null(_journals.Journal);
+        Assert.Equal(open ? ["game?"] : ["game?", "clear leftovers"], _recorder.Did);
+    }
+
     [Fact]
     public async Task TheNoteCantBeWrittenOrDeleted_IsAFailure_NotAnException()
     {
@@ -88,7 +105,7 @@ public sealed class SavesPutBackRunnerTests
     {
         static PutBackFile File(string path) => new(new SaveBackupEntry(path, 1, DateTimeOffset.UnixEpoch), "x", null);
         var plan = new SavesPutBackPlan { BackupFile = "a.zip", MadeAtUtc = DateTimeOffset.UnixEpoch, Writes = [File("1.das"), File("2.das")], Removals = [new PutBackRemoval("3.das", "x")] };
-        return new OpenPutBack(new SavesFolder(_profile, TestPaths.Root("Characters"), null), new FakeOpenBackup(), plan, [], []);
+        return new OpenPutBack(new SavesFolder(_profile, TestPaths.Root("Characters"), TestPaths.Root("Characters"), null), new FakeOpenBackup(), plan, [], []);
     }
 
     private sealed class Recorder(InMemorySavesPutBackJournals journals) : ISavesFolderWriter, IGameProcesses

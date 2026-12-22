@@ -6,6 +6,7 @@ using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Profiles;
 using DAORework.Core.Saves;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace DAORework.Application.Tests.Saves;
@@ -99,14 +100,19 @@ public sealed class BackupSavesTests
     public async Task ExecuteAsync_WhileAPutBackIsUnfinished_IsRefused_AsTheSavesAreAMix()
     {
         AddSave("Aeducan", "Slot_1", "Slot_1.das");
-        _journals.Journal = new SavesPutBackJournal("a.zip", "b.zip", IsUndo: false);
+        _journals.Journal = new SavesPutBackJournal("a.zip", "b.zip", IsUndo: false) { SavesFolder = GamePaths.CharactersDirectory(_documents) };
 
         Assert.Equal(DiagnosticCodes.SavePutBackUnfinished, (await Execute("A")).Error?.Code);
         Assert.Empty(_store.Created);
     }
 
-    private Task<Result<SaveBackupResult>> Execute(string profile, int keep = SaveBackupRetention.DefaultKeepLatest) =>
-        new BackupSaves(new GetProfile(_repository), _store, _fileSystem, new FakeKnownFolders(), _journals).ExecuteAsync(new BackupSavesRequest(profile, keep));
+    private Task<Result<SaveBackupResult>> Execute(string profile, int keep = SaveBackupRetention.DefaultKeepLatest)
+    {
+        var (getProfile, knownFolders) = (new GetProfile(_repository), new FakeKnownFolders());
+        var find = new FindSavesFolder(getProfile, knownFolders, _fileSystem, new FindUnfinishedPutBack(_journals, getProfile, knownFolders, _fileSystem));
+        var expire = new ExpireSaveBackups(_store, new FakeOpenBackup(), NullLogger<ExpireSaveBackups>.Instance);
+        return new BackupSaves(new HoldSavesFolder(find, new FreeSavesFolder()), _fileSystem, _store, expire).ExecuteAsync(new BackupSavesRequest(profile, keep));
+    }
 
     private void AddSave(string character, string slot, string file, int bytes = 1) =>
         _fileSystem.AddFile(Path.Combine(GamePaths.CharactersDirectory(_documents), character, "Saves", slot, file), new MockFileData(new byte[bytes]));

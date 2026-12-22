@@ -24,15 +24,29 @@ public sealed partial class SavesHistoryViewModel : PageViewModel
     /// <summary>Gets the put-backs, newest first.</summary>
     public ObservableCollection<SavesPutBackRow> Changes { get; } = [];
 
+    /// <summary>Gets a value indicating whether one stopped part way, so nothing else can be done with the saves yet.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSettle))]
     public partial bool IsUnfinished { get; private set; }
+
+    /// <summary>Gets the one that stopped when it can be neither finished nor taken back, or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSettle))]
+    public partial SavesStuck? Stuck { get; private set; }
+
+    /// <summary>Gets what Saves says about the choice between the two ways out.</summary>
+    [ObservableProperty]
+    public partial string? SettleWords { get; private set; }
+
+    /// <summary>Gets a value indicating whether the one that stopped has its two ways out.</summary>
+    public bool CanSettle => IsUnfinished && Stuck is null;
 
     public void Load(string? profileName)
     {
         _reads++;
         PutBack.Load(profileName);
         Changes.Clear();
-        IsUnfinished = false;
+        (Stuck, IsUnfinished) = (null, false);
         ReportSuccess(string.Empty);
     }
 
@@ -59,7 +73,10 @@ public sealed partial class SavesHistoryViewModel : PageViewModel
             return;
         }
 
-        IsUnfinished = putBacks.IsUnfinished;
+        (Stuck, IsUnfinished) = (SavesStuck.Of(putBacks, profile), putBacks.IsUnfinished);
+        SettleWords = putBacks.HasBothSets
+            ? "Nothing is lost: DAORework has both sets of saves. Choose which ones you want before you play."
+            : "One of the two backups is gone. A save that's in no backup stays as it is, whichever you choose.";
         Changes.Clear();
         foreach (var change in putBacks.Changes)
         {

@@ -70,7 +70,7 @@ public static class CliConfiguration
             saves.AddCommand<SavesBackupCommand>("backup").WithDescription("Copy the profile's saves into a new backup and keep the newest ones");
             saves.AddCommand<SavesListCommand>("list").WithDescription("List the profile's save backups, newest first");
             saves.AddCommand<SavesPutBackCommand>("put-back").WithDescription("Put a backup's saves back in the game, after backing up the ones there now");
-            saves.AddCommand<SavesRecoverCommand>("recover").WithDescription("Finish or undo putting saves back when it stopped part way");
+            saves.AddCommand<SavesRecoverCommand>("recover").WithDescription("Settle putting saves back when it stopped part way: --finish, --rollback or --keep");
         });
 
         // Parse errors happen before the type resolver exists, so fall back to the console the app was configured with.

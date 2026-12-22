@@ -4,6 +4,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Saves;
 using DAORework.Infrastructure.Saves;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -21,7 +22,7 @@ public sealed class ZipSaveBackupStoreTests
 
     public ZipSaveBackupStoreTests()
     {
-        _store = new ZipSaveBackupStore(_fileSystem, Options.Create(new DaoReworkOptions { AppDataDirectory = _appData }), _clock);
+        _store = new ZipSaveBackupStore(_fileSystem, Options.Create(new DaoReworkOptions { AppDataDirectory = _appData }), _clock, NullLogger<ZipSaveBackupStore>.Instance);
     }
 
     [Fact]

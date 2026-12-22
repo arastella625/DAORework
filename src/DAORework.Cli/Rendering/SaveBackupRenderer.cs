@@ -35,23 +35,52 @@ public sealed class SaveBackupRenderer
         }
     }
 
-    /// <summary>The saves a recovery left alone because they were made since.</summary>
+    /// <summary>The saves a recovery left alone because no backup has them, such as one made since it stopped.</summary>
     public void RenderKept(SavesPutBackPlan done)
     {
         ArgumentNullException.ThrowIfNull(done);
         foreach (var file in done.SavedSince)
         {
-            _console.WriteLine($"Saved since, so it stays: {file.Path}");
+            _console.WriteLine($"In no backup, so it stays: {file.Path}");
         }
     }
 
-    public void RenderUnfinished() =>
-        _console.WriteLine("Putting saves back didn't finish. Run: saves recover --finish, or saves recover --rollback");
+    /// <summary>The put-back that didn't finish and what can be run about it, or nothing.</summary>
+    public void RenderUnfinished(SavesPutBacks putBacks)
+    {
+        ArgumentNullException.ThrowIfNull(putBacks);
+        switch (putBacks.Unfinished)
+        {
+            case null:
+                return;
+            case { CanSettle: true }:
+                _console.WriteLine("Putting saves back didn't finish. Run: saves recover --finish, or saves recover --rollback");
+                return;
+            case { Journal: { } journal }:
+                _console.WriteLine($"Putting saves back didn't finish in {journal.SavesFolder}, and your saves are in another folder now.");
+                _console.WriteLine("Set that documents folder again to finish it, or keep your saves as they are: saves recover --keep");
+                break;
+            default:
+                _console.WriteLine("Putting saves back didn't finish, and DAORework can't tell how far it got: your saves may be a mix of old and new.");
+                _console.WriteLine("Keep them as they are, and any backup can be put back again: saves recover --keep");
+                break;
+        }
+
+        if (putBacks.NewestBefore is { } before)
+        {
+            _console.WriteLine($"The newest backup from before saves were put back: {before.Path}");
+        }
+    }
 
     public void RenderCreated(SaveBackupResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
         _console.WriteLine($"Backed up {result.FileCount} file(s), {new ByteSize(result.SourceBytes)}, to: {result.Backup.Path}");
+        foreach (var program in result.LeftOut)
+        {
+            _console.WriteLine($"Left out, as it's a program or a shortcut and not a save: {program}");
+        }
+
         foreach (var deleted in result.Deleted)
         {
             _console.WriteLine($"Removed old backup: {deleted.Path}");

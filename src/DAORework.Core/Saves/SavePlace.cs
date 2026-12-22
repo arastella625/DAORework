@@ -15,6 +15,14 @@ public sealed record SavePlace(string? Character, string? Save)
     /// <summary>Gets a value indicating whether the game writes this save again by itself, rather than the player choosing its slot.</summary>
     public bool IsReused => Save == QuickSave || Save == AutoSave;
 
+    /// <summary>Gets what a player calls it: <i>Lyra's Slot 4</i>.</summary>
+    public string Said => (Character, Save) switch
+    {
+        (null, _) => "A file beside your characters",
+        (_, null) => $"A file of {Character}'s",
+        _ => $"{Character}'s {Save}",
+    };
+
     public static SavePlace Of(string path)
     {
         ArgumentNullException.ThrowIfNull(path);

@@ -19,6 +19,10 @@ public sealed record PutBackSources(string Restore, bool IsUndo, string? Known =
         var sources = choice == RecoveryChoice.Finish
             ? new PutBackSources(journal.BackupFile, journal.IsUndo, journal.BeforeFile)
             : new PutBackSources(journal.BeforeFile, IsUndo: true, journal.BackupFile);
-        return sources with { StartedAtUtc = SaveBackupNames.MadeAt(journal.BeforeFile) ?? DateTimeOffset.MinValue }; // Unknown: nothing is written over.
+
+        // Only going back may go by the time: what it writes over has a copy in the backup it came from. Finishing writes
+        // over the saves from before, so with the backup of them gone those stay.
+        var started = choice == RecoveryChoice.Finish ? null : SaveBackupNames.MadeAt(journal.BeforeFile);
+        return sources with { StartedAtUtc = started ?? DateTimeOffset.MinValue }; // Unknown: nothing is written over.
     }
 }

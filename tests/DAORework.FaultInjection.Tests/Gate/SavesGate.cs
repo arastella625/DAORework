@@ -38,9 +38,11 @@ internal sealed class SavesGate : IDisposable
 
     public bool IsUnfinished => File.Exists(Path.Combine(BackupsFolder, "put-back.json"));
 
-    private string Characters => Path.Combine(_folders.Documents, "Characters");
+    public string Characters => Path.Combine(_folders.Documents, "Characters");
 
     private string BackupsFolder => Path.Combine(_folders.AppData, "save-backups", Profile);
+
+    public string AppData => _folders.AppData;
 
     public Task<KilledRun> PutBackAsync(int killAt) => ChildCli.RunAsync(_folders.AppData, killAt, ["saves", "put-back", Backup, "-p", Profile, "--yes"]);
 
@@ -49,6 +51,8 @@ internal sealed class SavesGate : IDisposable
     public CliOutcome PutBack() => InProcessCli.Run(_folders.AppData, ["saves", "put-back", Backup, "-p", Profile, "--yes"]);
 
     public CliOutcome Recover(bool finish) => InProcessCli.Run(_folders.AppData, Recovery(finish));
+
+    public CliOutcome Run(string[] command) => InProcessCli.Run(_folders.AppData, command);
 
     public IReadOnlyList<string> State() => FolderState.FilesIn(Characters);
 

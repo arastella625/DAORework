@@ -166,18 +166,6 @@ public sealed class SavesPutBackTests : IDisposable
     }
 
     [Fact]
-    public async Task PutBack_TodaysSavesHoldAProgram_NeverStarts_AsUndoWouldBeRefused()
-    {
-        var (backup, _) = await PlayedOnAsync();
-        _rig.Play(("Lyra/helper.exe", "MZ"));
-        var before = _rig.Saves;
-
-        Assert.Equal(DiagnosticCodes.SaveBackupUnsafeEntry, (await _rig.PutBackAsync(backup)).Error?.Code);
-
-        await AssertNothingHappenedAsync(before);
-    }
-
-    [Fact]
     public async Task Plan_AProfileThatDoesntLeadToAFullPath_IsRefused()
     {
         var (backup, _) = await PlayedOnAsync();

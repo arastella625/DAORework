@@ -90,6 +90,7 @@ public static class DiagnosticCodes
     public const string SavePutBackFailed = "DAO_SAVE_PUT_BACK_FAILED";
     public const string SavePutBackUnfinished = "DAO_SAVE_PUT_BACK_UNFINISHED";
     public const string SavePutBackChanged = "DAO_SAVE_PUT_BACK_CHANGED";
+    public const string SavesBusy = "DAO_SAVES_BUSY";
     public const string SaveBackupUnsafeEntry = "DAO_SAVE_BACKUP_UNSAFE_ENTRY";
 
     // P2-02: the mod library and conflict scanner (ADR-0012).

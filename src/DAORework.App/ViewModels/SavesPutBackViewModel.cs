@@ -18,17 +18,17 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
 {
     private readonly PlanSavesPutBack _plan;
     private readonly PutSavesBack _putBack;
-    private readonly RecoverSavesPutBack _recover;
+    private readonly SavesSettling _settling;
     private readonly ChangeInProgress _change;
     private Func<CancellationToken, Task>? _agreed; // What the sheet's main button does.
     private int _asked; // One more each time the sheet closes, so a preview still being worked out then is dropped.
 
-    public SavesPutBackViewModel(PlanSavesPutBack plan, PutSavesBack putBack, RecoverSavesPutBack recover, ChangeInProgress change, ILogger<SavesPutBackViewModel> logger)
+    public SavesPutBackViewModel(PlanSavesPutBack plan, PutSavesBack putBack, SavesSettling settling, ChangeInProgress change, ILogger<SavesPutBackViewModel> logger)
         : base(logger)
     {
         _plan = plan;
         _putBack = putBack;
-        _recover = recover;
+        _settling = settling;
         _change = change;
     }
 
@@ -66,6 +66,16 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
 
     [RelayCommand]
     private void AskToGoBack() => AskToSettle(RecoveryChoice.RollBack);
+
+    [RelayCommand]
+    private void AskToKeep(SavesStuck stuck)
+    {
+        if (ProfileName is { } profile)
+        {
+            ReportSuccess(string.Empty);
+            (Question, _agreed) = (SavesPutBackWords.Question(stuck), token => KeepAsync(profile, token));
+        }
+    }
 
     [RelayCommand]
     private Task ConfirmAsync(CancellationToken cancellationToken)
@@ -155,7 +165,7 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
         await WaitAsync();
         var result = await _change.RunAsync(
             SavesPutBackWords.Running(choice == RecoveryChoice.RollBack),
-            _ => _recover.ExecuteAsync(new RecoverSavesPutBackRequest(profile, choice), cancellationToken));
+            _ => _settling.SettleAsync(profile, choice, cancellationToken));
         await AfterAsync(cancellationToken);
         if (result.TryGetValue(out var done, out var error))
         {
@@ -164,6 +174,20 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
         else
         {
             ReportError(error);
+        }
+    }
+
+    private async Task KeepAsync(string profile, CancellationToken cancellationToken)
+    {
+        var kept = await Task.Run(() => _settling.KeepAsync(profile, cancellationToken), cancellationToken);
+        await AfterAsync(cancellationToken);
+        if (kept.Error is { } error)
+        {
+            ReportError(error);
+        }
+        else
+        {
+            ReportSuccess(SavesPutBackWords.Kept);
         }
     }
 

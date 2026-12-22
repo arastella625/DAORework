@@ -10,6 +10,8 @@ internal static class SavesPutBackWords
     private const string BeforeTitle = "Put back the saves you had before";
     private const string MadeSince = "A save you've made since it stopped stays as it is.";
 
+    public const string Kept = "Your saves stay as they are. You can back them up, and put any backup back.";
+
     public static SavesQuestion Question(SavesPutBackPlan plan) => new(
         plan.IsUndo ? BeforeTitle : "Put these saves back",
         plan.MadeAtUtc,
@@ -21,15 +23,24 @@ internal static class SavesPutBackWords
         ? new("Finish putting them back", null, ["The saves that hadn't gone back yet go back now.", MadeSince], [], "Finish it")
         : new(BeforeTitle, null, ["Your saves go back to how they were before you started.", MadeSince], [], PutThemBack);
 
+    public static SavesQuestion Question(SavesStuck stuck) => new(
+        "Keep your saves as they are",
+        null,
+        ["None of your saves change.", "After that, you can back them up and put any backup back, as before."],
+        stuck.Details,
+        "Keep them");
+
     /// <summary>What the banner says while it runs.</summary>
     public static string Running(bool isUndo) => isUndo ? "Putting back the saves you had before" : "Putting your saves back";
 
     public static string Done(SavesPutBackPlan done) =>
-        $"{(done.IsUndo ? "Your saves are as they were before." : "Your saves are back.")}{Kept(done)} You can undo it in History.";
+        $"{(done.IsUndo ? "Your saves are as they were before." : "Your saves are back.")}{Since(done)} You can undo it in History.";
 
     public static string Settled(RecoveryChoice choice, SavesPutBackPlan done) =>
-        $"{(choice == RecoveryChoice.Finish ? "Your saves are all back." : "Your saves are as they were before.")}{Kept(done)}";
+        done.SavedSince.Count(file => SaveGames.IsSave(file.Path)) is > 0 and var left
+            ? $"{(choice == RecoveryChoice.Finish ? "The rest of your saves are back." : "The rest of your saves are as they were before.")} {Counted.Of(left, "save")} in no backup {(left == 1 ? "was" : "were")} left as {(left == 1 ? "it is" : "they are")}."
+            : choice == RecoveryChoice.Finish ? "Your saves are all back." : "Your saves are as they were before.";
 
-    private static string Kept(SavesPutBackPlan done) =>
+    private static string Since(SavesPutBackPlan done) =>
         done.SavedSince.Count(file => SaveGames.IsSave(file.Path)) is > 0 and var kept ? $" {Counted.Of(kept, "save")} you've made since then {(kept == 1 ? "was" : "were")} left as {(kept == 1 ? "it is" : "they are")}." : string.Empty;
 }

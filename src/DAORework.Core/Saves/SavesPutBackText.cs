@@ -27,14 +27,14 @@ public static class SavesPutBackText
             .Where(place => place.Save is not null).Distinct()
             .GroupBy(place => place.Character, StringComparer.OrdinalIgnoreCase)
             .SelectMany(character => Replaced([.. character], oneCharacter, plan.IsUndo)));
-        if (Saves(plan.Removals.Select(file => file.Path)) is > 0 and var gone)
+        if (Counted(plan.Removals.Select(file => file.Path)) is { } gone)
         {
-            lines.Add($"{Count(gone, "save")} that came back {(gone == 1 ? "goes" : "go")} away again.");
+            lines.Add($"{gone.Said} that came back {(gone.IsOne ? "goes" : "go")} away again.");
         }
 
-        if (Saves(plan.SavedSince.Select(file => file.Path)) is > 0 and var since)
+        if (Counted(plan.SavedSince.Select(file => file.Path)) is { } since)
         {
-            lines.Add($"{Count(since, "save")} you've made since then {(since == 1 ? "stays as it is" : "stay as they are")}.");
+            lines.Add($"{since.Said} you've made since then {(since.IsOne ? "stays as it is" : "stay as they are")}.");
         }
 
         if (Stays(plan) is { } stays)
@@ -107,7 +107,14 @@ public static class SavesPutBackText
         return $"{Count(saves.Count, "save")} {why} and {(saves.Count == 1 ? "stays as it is" : "stay as they are")}.";
     }
 
-    private static int Saves(IEnumerable<string> paths) => paths.Select(SavePlace.Of).Distinct().Count();
+    // In saves, or in files when all of them are beside the saves, such as a character's portrait. Null for none.
+    private static (string Said, bool IsOne)? Counted(IEnumerable<string> paths)
+    {
+        var places = paths.Select(SavePlace.Of).ToList();
+        var saves = places.Where(place => place.Save is not null).Distinct().Count();
+        var count = saves > 0 ? saves : places.Count;
+        return count == 0 ? null : (Count(count, saves > 0 ? "save" : "file"), count == 1);
+    }
 
     private static string Count(int count, string one) => count == 1 ? $"1 {one}" : $"{count} {one}s";
 

@@ -1,7 +1,5 @@
 using System.IO.Abstractions;
 using DAORework.Application.Abstractions;
-using DAORework.Application.Mods;
-using DAORework.Application.Profiles;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Saves;
@@ -9,67 +7,61 @@ using DAORework.Core.Saves;
 namespace DAORework.Application.Saves;
 
 /// <summary>
-/// Copies every file under the profile's <c>Characters</c> folder into a new backup, then applies retention.
-/// The saves folder is only read here, and only a put-back writes it (ADR-0068), so none is made while one is unfinished:
-/// it would hold a mix of two sets of saves. Retention only deletes DAORework's own older backups, and only after the new one exists.
+/// Copies every save under the profile's <c>Characters</c> folder into a new backup, then removes older ones. The saves
+/// folder is only read here, and only a put-back writes it (ADR-0068), so none is made while one is running or unfinished:
+/// it would hold a mix of two sets of saves. A program or a shortcut among the saves is left out and named, as a backup
+/// holding one could never be put back.
 /// </summary>
-public sealed class BackupSaves
+public sealed class BackupSaves(HoldSavesFolder hold, IFileSystem fileSystem, ISaveBackupStore store, ExpireSaveBackups expire)
 {
-    private readonly GetProfile _getProfile;
-    private readonly ISaveBackupStore _store;
-    private readonly IFileSystem _fileSystem;
-    private readonly IKnownFolders _knownFolders;
-    private readonly ISavesPutBackJournalStore _journals;
-
-    public BackupSaves(GetProfile getProfile, ISaveBackupStore store, IFileSystem fileSystem, IKnownFolders knownFolders, ISavesPutBackJournalStore journals)
-    {
-        _getProfile = getProfile;
-        _store = store;
-        _fileSystem = fileSystem;
-        _knownFolders = knownFolders;
-        _journals = journals;
-    }
-
     public async Task<Result<SaveBackupResult>> ExecuteAsync(BackupSavesRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-
-        if (!SaveBackupRetention.Create(request.KeepLatest).TryGetValue(out var retention, out var retentionError))
+        if (!SaveBackupRetention.Create(request.KeepLatest).TryGetValue(out var retention, out var error))
         {
-            return Result.Failure<SaveBackupResult>(retentionError);
+            return Result.Failure<SaveBackupResult>(error);
         }
 
-        if (!(await _getProfile.ExecuteAsync(new GetProfileRequest(request.ProfileName), cancellationToken)).TryGetValue(out var profile, out var profileError))
+        if (!(await hold.ExecuteAsync(request.ProfileName, cancellationToken)).TryGetValue(out var held, out error))
         {
-            return Result.Failure<SaveBackupResult>(profileError);
+            return Result.Failure<SaveBackupResult>(error);
         }
 
-        if (await _journals.LoadAsync(profile.Name, cancellationToken) is not null)
+        using (held)
         {
-            return Result.Failure<SaveBackupResult>(PutBackErrors.Unfinished);
-        }
+            if (held.Folder.Unfinished is { } unfinished)
+            {
+                return Result.Failure<SaveBackupResult>(PutBackErrors.StoppedBy(unfinished));
+            }
 
-        var characters = GamePaths.CharactersDirectory(DocumentsDirectoryResolver.Resolve(profile, _knownFolders));
-        var files = SaveFolderFiles.In(_fileSystem, characters);
+            try
+            {
+                return await BackUpAsync(held.Folder, retention, cancellationToken);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                return Result.Failure<SaveBackupResult>(PutBackErrors.CantLook(exception.Message));
+            }
+        }
+    }
+
+    private async Task<Result<SaveBackupResult>> BackUpAsync(SavesFolder folder, SaveBackupRetention retention, CancellationToken cancellationToken)
+    {
+        var (files, programs) = await SavesAndPrograms.SplitAsync(fileSystem, SaveFolderFiles.In(fileSystem, folder.Characters), cancellationToken);
         if (files.Count == 0)
         {
             return Result.Failure<SaveBackupResult>(new Error(
                 DiagnosticCodes.SaveBackupNothingToBackUp,
-                $"There are no saves to back up in {characters}.",
+                $"There are no saves to back up in {folder.Characters}.",
                 "Saves appear there once you have played and saved; check the profile's documents folder if you have."));
         }
 
-        if (!(await _store.CreateAsync(profile.Name, files, cancellationToken: cancellationToken)).TryGetValue(out var backup, out var backupError))
+        if (!(await store.CreateAsync(folder.Profile.Name, files, cancellationToken: cancellationToken)).TryGetValue(out var backup, out var error))
         {
-            return Result.Failure<SaveBackupResult>(backupError);
+            return Result.Failure<SaveBackupResult>(error);
         }
 
-        var expired = retention.Expired(await _store.ListAsync(profile.Name, cancellationToken));
-        foreach (var old in expired)
-        {
-            await _store.DeleteAsync(old, cancellationToken);
-        }
-
-        return Result.Success(new SaveBackupResult(backup, files.Count, files.Sum(f => f.SizeBytes), expired));
+        var expired = await expire.ExecuteAsync(folder.Profile.Name, retention, cancellationToken);
+        return Result.Success(new SaveBackupResult(backup, files.Count, files.Sum(f => f.SizeBytes), expired) { LeftOut = [.. programs.Select(file => file.RelativePath)] });
     }
 }

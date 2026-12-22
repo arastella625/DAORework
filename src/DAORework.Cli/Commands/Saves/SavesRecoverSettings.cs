@@ -18,6 +18,10 @@ public sealed class SavesRecoverSettings : CommandSettings
     [Description("Put back the saves you had before.")]
     public bool RollBack { get; init; }
 
+    [CommandOption("--keep")]
+    [Description("Keep your saves as they are now, for when it can't be finished or taken back.")]
+    public bool Keep { get; init; }
+
     public override ValidationResult Validate() =>
-        Finish == RollBack ? ValidationResult.Error("Choose exactly one of --finish or --rollback.") : ValidationResult.Success();
+        new[] { Finish, RollBack, Keep }.Count(chosen => chosen) == 1 ? ValidationResult.Success() : ValidationResult.Error("Choose exactly one of --finish, --rollback or --keep.");
 }

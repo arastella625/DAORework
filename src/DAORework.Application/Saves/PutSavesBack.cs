@@ -5,27 +5,37 @@ using DAORework.Core.Saves;
 namespace DAORework.Application.Saves;
 
 /// <summary>
-/// Puts a backup's saves back, or undoes that (ADR-0068 §3): everything is read again and has to be as agreed, the saves
+/// Puts a backup's saves back, or undoes that (ADR-0068 §3), with the saves folder held throughout: everything is read again and has to be as agreed, the saves
 /// there now are backed up, and only then is the saves folder written.
 /// </summary>
-public sealed class PutSavesBack(FindSavesFolder find, ReadSavesPutBack read, BackUpBeforePutBack backUp, SavesPutBackRunner runner, IGameProcesses game)
+public sealed class PutSavesBack(HoldSavesFolder hold, ReadSavesPutBack read, BackUpBeforePutBack backUp, SavesPutBackRunner runner, IGameProcesses game)
 {
     /// <returns>What was done, or why nothing was, or that it stopped part way.</returns>
     public async Task<Result<SavesPutBackPlan>> ExecuteAsync(PutSavesBackRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!(await find.ExecuteAsync(request.ProfileName, cancellationToken)).TryGetValue(out var folder, out var error))
+        if (!(await hold.ExecuteAsync(request.ProfileName, cancellationToken)).TryGetValue(out var held, out var error))
         {
             return Result.Failure<SavesPutBackPlan>(error);
         }
 
-        if (folder.Unfinished is not null || game.IsGameRunning(folder.Profile))
+        using (held)
         {
-            return Result.Failure<SavesPutBackPlan>(folder.Unfinished is not null ? PutBackErrors.Unfinished : PutBackErrors.GameRunning);
+            return held.Folder.Unfinished is { } unfinished
+                ? Result.Failure<SavesPutBackPlan>(PutBackErrors.StoppedBy(unfinished))
+                : await PutBackAsync(held.Folder, request, cancellationToken);
+        }
+    }
+
+    private async Task<Result<SavesPutBackPlan>> PutBackAsync(SavesFolder folder, PutSavesBackRequest request, CancellationToken cancellationToken)
+    {
+        if (game.IsGameRunning(folder.Profile))
+        {
+            return Result.Failure<SavesPutBackPlan>(PutBackErrors.GameRunning);
         }
 
         var agreed = request.Agreed;
-        if (!(await read.ExecuteAsync(folder, new PutBackSources(agreed.BackupFile, agreed.IsUndo), cancellationToken)).TryGetValue(out var work, out error))
+        if (!(await read.ExecuteAsync(folder, new PutBackSources(agreed.BackupFile, agreed.IsUndo), cancellationToken)).TryGetValue(out var work, out var error))
         {
             return Result.Failure<SavesPutBackPlan>(error);
         }
@@ -49,7 +59,7 @@ public sealed class PutSavesBack(FindSavesFolder find, ReadSavesPutBack read, Ba
             return Result.Failure(error);
         }
 
-        var journal = new SavesPutBackJournal(work.Backup.FileName, before.FileName, work.Plan.IsUndo);
+        var journal = new SavesPutBackJournal(work.Backup.FileName, before.FileName, work.Plan.IsUndo) { SavesFolder = work.Folder.RealPath };
         var started = await runner.StartAsync(work.Folder.Profile, journal, cancellationToken);
         if (started.IsFailure)
         {

@@ -7,7 +7,7 @@ namespace DAORework.Application.Saves;
 /// <param name="Folder">Where the saves are.</param>
 /// <param name="Backup">The backup whose saves go in.</param>
 /// <param name="Plan">What it does.</param>
-/// <param name="Today">Every file in the saves folder now, for the backup taken first.</param>
+/// <param name="Today">Every file in the saves folder now but programs, for the backup taken first: a put-back never replaces or removes a program.</param>
 /// <param name="Touched">Every path a put-back of this kind could have been writing when it stopped.</param>
 public sealed record OpenPutBack(SavesFolder Folder, IOpenSaveBackup Backup, SavesPutBackPlan Plan, IReadOnlyList<SaveFile> Today, IReadOnlyCollection<string> Touched) : IDisposable
 {

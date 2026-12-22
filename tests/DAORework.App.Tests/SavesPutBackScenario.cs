@@ -93,8 +93,8 @@ internal sealed class SavesPutBackScenario(AppTestHost host)
         }
     }
 
-    // Showing the page reads the saves in the background: a test starts once that is over, so no read but its own is running.
-    private static async Task PageReadAsync(Window window, MainWindowViewModel viewModel)
+    /// <summary>Waits for the read of the saves that showing the page starts in the background, so no read but the test's own is running.</summary>
+    public static async Task PageReadAsync(Window window, MainWindowViewModel viewModel)
     {
         Settle(window);
         await UntilAsync(() => !viewModel.Saves.RefreshCommand.IsRunning);

@@ -6,6 +6,7 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Profiles;
 using DAORework.Application.Saves;
 using DAORework.Core.Common;
+using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Apply;
 using DAORework.Core.Profiles;
 using DAORework.Core.Saves;
@@ -13,6 +14,7 @@ using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using Xunit;
 
 namespace DAORework.Infrastructure.Tests.Saves;
 
@@ -29,7 +31,8 @@ internal sealed class PutBackRig : IDisposable
 
     private readonly ServiceProvider _services;
 
-    public PutBackRig()
+    /// <param name="more">Replaces some of it, for a test that needs its own.</param>
+    public PutBackRig(Action<IServiceCollection>? more = null)
     {
         FileSystem.MockTime(() => Clock.GetUtcNow().UtcDateTime);
         var services = new ServiceCollection()
@@ -41,6 +44,8 @@ internal sealed class PutBackRig : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IKnownFolders>(new FakeKnownFolders()));
         services.Replace(ServiceDescriptor.Singleton<IGameProcesses>(Game));
         services.Replace(ServiceDescriptor.Singleton<IDiskSpace>(Space));
+        services.Replace(ServiceDescriptor.Singleton<ISavesFolderLock>(Lock));
+        more?.Invoke(services);
         _services = services.BuildServiceProvider();
         SaveProfile(_documents);
     }
@@ -55,6 +60,9 @@ internal sealed class PutBackRig : IDisposable
 
     public FakeDiskSpace Space { get; } = new();
 
+    /// <summary>Gets the lock on the saves folder: the made-up disk lets a file be opened twice, so it can't be the real one.</summary>
+    public FakeSavesFolderLock Lock { get; } = new();
+
     public string BackupsFolder => Get<ISaveBackupStore>().FolderOf(Profile);
 
     /// <summary>Gets every file in the saves folder with what's in it, by its place there.</summary>
@@ -65,8 +73,8 @@ internal sealed class PutBackRig : IDisposable
     public T Get<T>()
         where T : notnull => _services.GetRequiredService<T>();
 
-    public void SaveProfile(string documents) =>
-        Get<IProfileRepository>().SaveAsync(new RuntimeProfile { Name = Profile, UserDocumentsDirectory = documents }).GetAwaiter().GetResult();
+    public void SaveProfile(string documents, string name = Profile) =>
+        Get<IProfileRepository>().SaveAsync(new RuntimeProfile { Name = name, UserDocumentsDirectory = documents }).GetAwaiter().GetResult();
 
     /// <summary>The player saves: a minute later each time.</summary>
     public void Play(params (string Path, string Content)[] saves)
@@ -123,10 +131,37 @@ internal sealed class PutBackRig : IDisposable
     public async Task<Result<SavesPutBackPlan>> PutBackAsync(string backup, bool isUndo = false) =>
         (await PlanAsync(backup, isUndo)) is { IsSuccess: true } planned ? await RunAsync(planned.Value) : await PlanAsync(backup, isUndo);
 
-    public Task<Result<SavesPutBackPlan>> RecoverAsync(RecoveryChoice choice) =>
-        Get<RecoverSavesPutBack>().ExecuteAsync(new RecoverSavesPutBackRequest(Profile, choice));
+    /// <summary>Backs up three saves, then plays on: two are saved over, one is deleted and one is new. Returns the backup.</summary>
+    public async Task<string> PlayedOnAsync()
+    {
+        Play((Quick, "quick 1"), (Slot1, "slot 1"), (Slot2, "slot 2"));
+        var backup = await BackUpAsync();
+        FileSystem.Directory.Delete(Path.GetDirectoryName(PathOf(Slot2))!, recursive: true); // A save is in a folder.
+        Play((Quick, "quick 2"), (Slot1, "slot 1 b"), (Slot9, "slot 9"));
+        return backup;
+    }
 
-    public async Task<SavesPutBacks> HistoryAsync() => (await Get<ListSavesPutBacks>().ExecuteAsync(new ListSaveBackupsRequest(Profile))).Value;
+    /// <summary>Plays on, then puts that backup back, stopped after this many of its three files by the game opening.</summary>
+    public async Task<(string Backup, string Before)> StopAfterAsync(int files)
+    {
+        const int AsksBeforeTheFirstFile = 2; // At the click, and before the note.
+        var backup = await PlayedOnAsync();
+        var plan = (await PlanAsync(backup)).Value;
+        Game.ClosedFor = AsksBeforeTheFirstFile + files;
+        Assert.Equal(DiagnosticCodes.SavePutBackGameRunning, (await RunAsync(plan)).Error?.Code);
+        Game.ClosedFor = null;
+        return (backup, (await HistoryAsync()).Changes[0].BeforeFile);
+    }
+
+    public Task<Result<SavesPutBackPlan>> RecoverAsync(RecoveryChoice choice, string profile = Profile) =>
+        Get<RecoverSavesPutBack>().ExecuteAsync(new RecoverSavesPutBackRequest(profile, choice));
+
+    public Task<Result> KeepAsync(string profile = Profile) => Get<KeepSavesAsTheyAre>().ExecuteAsync(new KeepSavesAsTheyAreRequest(profile));
+
+    public Task<Result<SaveBackupResult>> TryBackUpAsync(string profile = Profile) =>
+        Get<BackupSaves>().ExecuteAsync(new BackupSavesRequest(profile, SaveBackupRetention.DefaultKeepLatest));
+
+    public async Task<SavesPutBacks> HistoryAsync(string profile = Profile) => (await Get<ListSavesPutBacks>().ExecuteAsync(new ListSaveBackupsRequest(profile))).Value;
 
     public void Dispose() => _services.Dispose();
 }

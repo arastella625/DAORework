@@ -15,7 +15,7 @@ public sealed class ReadSavesPutBack(ISaveBackupReader reader, IFileSystem fileS
     {
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(sources);
-        if (!(await reader.OpenAsync(folder.Profile.Name, sources.Restore, cancellationToken)).TryGetValue(out var backup, out var error))
+        if (!(await reader.OpenAsync(folder.BackupsProfile, sources.Restore, cancellationToken)).TryGetValue(out var backup, out var error))
         {
             return Result.Failure<OpenPutBack>(error);
         }
@@ -48,18 +48,30 @@ public sealed class ReadSavesPutBack(ISaveBackupReader reader, IFileSystem fileS
             return Result.Failure<OpenPutBack>(PutBackErrors.NoRoom);
         }
 
-        if (!(await SourceAsync(folder.Profile.Name, backup, sources, cancellationToken)).TryGetValue(out var source, out var error))
+        if (!(await SourceAsync(folder.BackupsProfile, backup, sources, cancellationToken)).TryGetValue(out var source, out var error))
         {
             return Result.Failure<OpenPutBack>(error);
         }
 
-        var known = await HashesAsync(folder.Profile.Name, sources.Known, cancellationToken);
+        var (saves, programs) = await SplitAsync(today, sources, cancellationToken);
+        var known = await HashesAsync(folder.BackupsProfile, sources.Known, cancellationToken);
         var guard = sources.Known is null ? null : new PutBackGuard(known, sources.StartedAtUtc);
         var touched = source.Hashes.Keys.Concat(source.Added).Concat(source.Copies.Keys).Concat(known?.Keys ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return (await TodayAsync(today, touched, cancellationToken)).TryGetValue(out var now, out error)
-            ? Result.Success(new OpenPutBack(folder, backup, SavesPutBackPlanner.Plan(source, now, guard), today, touched))
-            : Result.Failure<OpenPutBack>(error);
+        if (!(await TodayAsync(today, touched, cancellationToken)).TryGetValue(out var now, out error))
+        {
+            return Result.Failure<OpenPutBack>(error);
+        }
+
+        // One that stopped has begun already, so it goes as far as it can.
+        var plan = SavesPutBackPlanner.Plan(source, now, guard);
+        return guard is null && PutBackObstacles.In(fileSystem, folder.Characters, plan, programs) is { } inTheWay
+            ? Result.Failure<OpenPutBack>(inTheWay)
+            : Result.Success(new OpenPutBack(folder, backup, plan, saves, touched));
     }
+
+    // Only a put-back that takes a backup first needs to know: settling one that stopped takes none.
+    private async Task<(List<SaveFile> Saves, List<SaveFile> Programs)> SplitAsync(List<SaveFile> today, PutBackSources sources, CancellationToken cancellationToken) =>
+        sources.Known is null ? await SavesAndPrograms.SplitAsync(fileSystem, today, cancellationToken) : (today, []);
 
     private async Task<Result<PutBackSource>> SourceAsync(string profile, IOpenSaveBackup backup, PutBackSources sources, CancellationToken cancellationToken)
     {
@@ -85,7 +97,7 @@ public sealed class ReadSavesPutBack(ISaveBackupReader reader, IFileSystem fileS
     private bool HasRoom(SavesFolder folder, IOpenSaveBackup backup, List<SaveFile> today)
     {
         var needed = backup.Entries.Select(e => e.SizeBytes).Concat(today.Select(f => f.SizeBytes)).Aggregate(Int128.Zero, (sum, size) => sum + size);
-        return new[] { folder.Characters, store.FolderOf(folder.Profile.Name) }.All(place => space.FreeAt(place) is not { } free || free >= needed);
+        return new[] { folder.Characters, store.FolderOf(folder.BackupsProfile) }.All(place => space.FreeAt(place) is not { } free || free >= needed);
     }
 
     private async Task<IReadOnlyDictionary<string, string>?> HashesAsync(string profile, string? fileName, CancellationToken cancellationToken)

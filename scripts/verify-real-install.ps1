@@ -144,32 +144,39 @@ $before = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullNa
 $savesProfile = 'VerifySaves'
 Dao @('init', $savesProfile) | Out-Null
 Dao @('profile', 'set-path', $savesProfile, 'documents', $fakeDocs) | Out-Null
-1..3 | ForEach-Object { Dao @('saves', 'backup', $savesProfile, '--keep', '2') | Out-Null }
-$backupDir = Join-Path $env:LOCALAPPDATA "DAORework\save-backups\$savesProfile"
-$zips = @(Get-ChildItem $backupDir -Filter '*.zip' -ErrorAction SilentlyContinue)
-Check 'three backups with --keep 2 leave two' ($zips.Count -eq 2) "$($zips.Count) in $backupDir"
-$after = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
-Check 'the saves folder is byte-for-byte unchanged' ($null -eq (Compare-Object @($before) @($after)))
-if ($zips.Count -gt 0) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $z = [System.IO.Compression.ZipFile]::OpenRead($zips[0].FullName)
-    try { $names = $z.Entries | ForEach-Object { $_.FullName } } finally { $z.Dispose() }
-    Check 'a backup holds the saves and a manifest' (($names -contains 'Characters/Verify/Saves/Slot_1/Slot_1.das') -and ($names -contains 'manifest.json')) ($names -join ', ')
-}
-$listed = Dao @('saves', 'list', $savesProfile)
-Check 'saves list shows the two backups' (([regex]::Matches($listed, '\.zip')).Count -eq 2)
+# What follows writes saves, so it only runs on a profile that says it uses the throwaway folder. A profile with no folder
+# set would mean the real saves. Long paths wrap in the output, so they're compared without spaces.
+$shown = (Dao @('profile', 'show', $savesProfile)) -replace '\s', ''
+$isThrowaway = $shown.Contains(("Documents:$fakeDocs" -replace '\s', ''))
+Check 'the throwaway profile uses the throwaway saves folder' $isThrowaway
+if ($isThrowaway) {
+    1..3 | ForEach-Object { Dao @('saves', 'backup', $savesProfile, '--keep', '2') | Out-Null }
+    $backupDir = Join-Path $env:LOCALAPPDATA "DAORework\save-backups\$savesProfile"
+    $zips = @(Get-ChildItem $backupDir -Filter '*.zip' -ErrorAction SilentlyContinue)
+    Check 'three backups with --keep 2 leave two' ($zips.Count -eq 2) "$($zips.Count) in $backupDir"
+    $after = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+    Check 'the saves folder is byte-for-byte unchanged' ($null -eq (Compare-Object @($before) @($after)))
+    if ($zips.Count -gt 0) {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $z = [System.IO.Compression.ZipFile]::OpenRead($zips[0].FullName)
+        try { $names = $z.Entries | ForEach-Object { $_.FullName } } finally { $z.Dispose() }
+        Check 'a backup holds the saves and a manifest' (($names -contains 'Characters/Verify/Saves/Slot_1/Slot_1.das') -and ($names -contains 'manifest.json')) ($names -join ', ')
+    }
+    $listed = Dao @('saves', 'list', $savesProfile)
+    Check 'saves list shows the two backups' (([regex]::Matches($listed, '\.zip')).Count -eq 2)
 
-# Put the throwaway saves back (ADR-0068): never the profile's own. It needs the game closed, as a player would.
-if ($zips.Count -gt 0) {
-    Set-Content (Join-Path $fakeSlot 'Slot_1.das') ('z' * 2048) -NoNewline
-    $played = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
-    $dry = Dao @('saves', 'put-back', $zips[0].Name, '--profile', $savesProfile, '--dry-run')
-    $same = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
-    Check 'saves put-back --dry-run changes nothing' (($dry -match 'Dry run') -and ($null -eq (Compare-Object @($played) @($same))))
-    $put = Dao @('saves', 'put-back', $zips[0].Name, '--profile', $savesProfile, '--yes')
-    $back = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
-    Check 'saves put-back gives the backed-up saves, byte for byte' ($null -eq (Compare-Object @($before) @($back))) ((($put -split "\r?\n") | Where-Object { $_.Trim() } | Select-Object -Last 1))
-    Check 'it backed up the saves from before first' (@(Get-ChildItem $backupDir -Filter '*-before.zip').Count -eq 1)
+    # Put the throwaway saves back (ADR-0068): never the profile's own. It needs the game closed, as a player would.
+    if ($zips.Count -gt 0) {
+        Set-Content (Join-Path $fakeSlot 'Slot_1.das') ('z' * 2048) -NoNewline
+        $played = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+        $dry = Dao @('saves', 'put-back', $zips[0].Name, '--profile', $savesProfile, '--dry-run')
+        $same = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+        Check 'saves put-back --dry-run changes nothing' (($dry -match 'Dry run') -and ($null -eq (Compare-Object @($played) @($same))))
+        $put = Dao @('saves', 'put-back', $zips[0].Name, '--profile', $savesProfile, '--yes')
+        $back = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+        Check 'saves put-back gives the backed-up saves, byte for byte' ($null -eq (Compare-Object @($before) @($back))) ((($put -split "\r?\n") | Where-Object { $_.Trim() } | Select-Object -Last 1))
+        Check 'it backed up the saves from before first' (@(Get-ChildItem $backupDir -Filter '*-before.zip').Count -eq 1)
+    }
 }
 Remove-Item $fakeDocs -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $backupDir -Recurse -Force -ErrorAction SilentlyContinue

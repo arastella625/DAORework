@@ -89,6 +89,9 @@ public sealed class ZipSaveBackupReader(IFileSystem fileSystem, ISaveBackupStore
         var document = await JsonNode.ParseAsync(bytes, _nodes, _document, cancellationToken) as JsonObject ?? throw new InvalidDataException("The backup's list of files isn't one.");
         MigrationChains.SaveBackupManifests.Upgrade(document, entry.Name);
         var manifest = document.Deserialize<SaveBackupManifest>(JsonDefaults.Options)!; // Not null: an object never is.
-        return manifest with { Created = [.. (manifest.Created ?? []).OfType<string>()] }; // JSON can say null for either.
+        IReadOnlyList<string> created = [.. (manifest.Created ?? []).OfType<string>()]; // JSON can say null for either.
+        return created.All(SaveBackupEntryRules.IsPlace)
+            ? manifest with { Created = created }
+            : throw new InvalidDataException("The backup names a file that isn't in your saves folder.");
     }
 }

@@ -38,6 +38,16 @@ public sealed class SavesWordsTests
         Assert.Equal(words, SavesWords.Words(backingUp: false, count, justNow: false));
     }
 
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("Lyra/guide.url", "Left out guide.url: it's a program or a shortcut, not a save.")]
+    [InlineData("a.lnk|b.lnk", "Left out a.lnk and b.lnk: they're programs or shortcuts, not saves.")]
+    [InlineData("a.lnk|b.lnk|c.lnk|d.lnk|e.lnk", "Left out a.lnk, b.lnk, c.lnk and 2 more: they're programs or shortcuts, not saves.")]
+    public void WhatABackupLeftOut_IsNamed(string programs, string? words)
+    {
+        Assert.Equal(words, SavesWords.LeftOut(programs.Split('|', StringSplitOptions.RemoveEmptyEntries)));
+    }
+
     [Fact]
     public void WhileBackingUp_ItSaysSo_WhateverWasCounted()
     {

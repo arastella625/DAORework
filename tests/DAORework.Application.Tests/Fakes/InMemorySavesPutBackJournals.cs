@@ -7,6 +7,9 @@ internal sealed class InMemorySavesPutBackJournals : ISavesPutBackJournalStore
 {
     public SavesPutBackJournal? Journal { get; set; }
 
+    /// <summary>Gets or sets the profile whose note it is.</summary>
+    public string ProfileName { get; set; } = "A";
+
     /// <summary>Gets or sets what goes wrong when the note is written or deleted, or null.</summary>
     public Exception? Fails { get; set; }
 
@@ -18,7 +21,10 @@ internal sealed class InMemorySavesPutBackJournals : ISavesPutBackJournalStore
         return Task.FromResult(started);
     }
 
-    public Task<SavesPutBackJournal?> LoadAsync(string profileName, CancellationToken cancellationToken = default) => Task.FromResult(Journal);
+    public Task<IReadOnlyList<SavesPutBackNote>> ListAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<SavesPutBackNote>>(Journal is null ? [] : [new SavesPutBackNote(ProfileName, Journal)]);
+
+    public Task SetAsideAsync(string profileName, CancellationToken cancellationToken = default) => DeleteAsync(profileName, cancellationToken);
 
     public Task DeleteAsync(string profileName, CancellationToken cancellationToken = default)
     {

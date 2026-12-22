@@ -1,5 +1,4 @@
 using DAORework.Application.Abstractions;
-using DAORework.Application.Profiles;
 using DAORework.Core.Common;
 using DAORework.Core.Saves;
 
@@ -9,26 +8,46 @@ namespace DAORework.Application.Saves;
 /// Every time saves were put back, for History (ADR-0068 §4): each backup taken before one is an entry. It can be undone
 /// while the backup its saves came from is there too, as that says which of the files it added are still its own.
 /// </summary>
-public sealed class ListSavesPutBacks(GetProfile getProfile, ISaveBackupStore store, ISaveBackupReader reader, ISavesPutBackJournalStore journals)
+public sealed class ListSavesPutBacks(FindSavesFolder find, ISaveBackupStore store, ISaveBackupReader reader)
 {
     public async Task<Result<SavesPutBacks>> ExecuteAsync(ListSaveBackupsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!(await getProfile.ExecuteAsync(new GetProfileRequest(request.ProfileName), cancellationToken)).TryGetValue(out var profile, out var error))
+        if (!(await find.ExecuteAsync(request.ProfileName, cancellationToken)).TryGetValue(out var folder, out var error))
         {
             return Result.Failure<SavesPutBacks>(error);
         }
 
-        var backups = await store.ListAsync(profile.Name, cancellationToken);
-        var there = backups.Where(b => b.Saves is not null).Select(b => b.FileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var profile = folder.Profile.Name;
+        var backups = await store.ListAsync(profile, cancellationToken);
+        var there = Readable(backups);
         var changes = new List<SavesPutBackChange>();
         foreach (var before in backups.Where(b => b.Kind == SaveBackupKind.BeforePutBack))
         {
-            var from = await PutBackFromAsync(profile.Name, before, cancellationToken);
+            var from = await PutBackFromAsync(profile, before, cancellationToken);
             changes.Add(new SavesPutBackChange(before.FileName, before.CreatedAtUtc, SaveBackupNames.MadeAt(from), from is not null && there.Contains(from)));
         }
 
-        return Result.Success(new SavesPutBacks(changes, await journals.LoadAsync(profile.Name, cancellationToken) is not null));
+        return Result.Success(await WithUnfinishedAsync(changes, folder.Unfinished, cancellationToken));
+    }
+
+    private static HashSet<string> Readable(IEnumerable<SaveBackup> backups) =>
+        backups.Where(b => b.Saves is not null).Select(b => b.FileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    // Its backups are those of the profile that started it, which may be another one.
+    private async Task<SavesPutBacks> WithUnfinishedAsync(List<SavesPutBackChange> changes, UnfinishedPutBack? unfinished, CancellationToken cancellationToken)
+    {
+        if (unfinished is null)
+        {
+            return new SavesPutBacks(changes, null);
+        }
+
+        var backups = await store.ListAsync(unfinished.ProfileName, cancellationToken);
+        return new SavesPutBacks(changes, unfinished)
+        {
+            HasBothSets = unfinished.Journal is { } journal && Readable(backups).IsSupersetOf([journal.BackupFile, journal.BeforeFile]),
+            NewestBefore = backups.FirstOrDefault(b => b.Kind == SaveBackupKind.BeforePutBack),
+        };
     }
 
     // Null when the backup can't be read any more, so there's nothing to undo it from.

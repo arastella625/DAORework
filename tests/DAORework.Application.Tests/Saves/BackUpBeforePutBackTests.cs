@@ -1,7 +1,9 @@
 using DAORework.Application.Saves;
 using DAORework.Application.Tests.Fakes;
+using DAORework.Core.Diagnostics;
 using DAORework.Core.Profiles;
 using DAORework.Core.Saves;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace DAORework.Application.Tests.Saves;
@@ -17,7 +19,7 @@ public sealed class BackUpBeforePutBackTests
     [Fact]
     public async Task Execute_ItHoldsWhatIsReplacedAndRemoved_IsKept()
     {
-        Assert.True((await new BackUpBeforePutBack(_store, new FakeOpenBackup((Quick, "today"), (Slot, "copy"))).ExecuteAsync(Work())).IsSuccess);
+        Assert.True((await new BackUpBeforePutBack(_store, new FakeOpenBackup((Quick, "today"), (Slot, "copy")), NullLogger<BackUpBeforePutBack>.Instance).ExecuteAsync(Work())).IsSuccess);
 
         Assert.Single(_store.Backups);
     }
@@ -27,7 +29,7 @@ public sealed class BackUpBeforePutBackTests
     [InlineData("today", "saved meanwhile")]
     public async Task Execute_ASaveWasWrittenWhileItWasMade_Fails_AndLeavesNoBackup(string quick, string slot)
     {
-        var made = await new BackUpBeforePutBack(_store, new FakeOpenBackup((Quick, quick), (Slot, slot))).ExecuteAsync(Work());
+        var made = await new BackUpBeforePutBack(_store, new FakeOpenBackup((Quick, quick), (Slot, slot)), NullLogger<BackUpBeforePutBack>.Instance).ExecuteAsync(Work());
 
         Assert.False(made.IsSuccess);
         Assert.Empty(_store.Backups);
@@ -36,7 +38,17 @@ public sealed class BackUpBeforePutBackTests
     [Fact]
     public async Task Execute_ASaveIsMissingFromIt_Fails()
     {
-        Assert.False((await new BackUpBeforePutBack(_store, new FakeOpenBackup((Quick, "today"))).ExecuteAsync(Work())).IsSuccess);
+        Assert.False((await new BackUpBeforePutBack(_store, new FakeOpenBackup((Quick, "today")), NullLogger<BackUpBeforePutBack>.Instance).ExecuteAsync(Work())).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Execute_ItCantBeUsed_AndCantBeRemovedAgain_StillSaysWhy()
+    {
+        _store.CantDelete = true;
+
+        var made = await new BackUpBeforePutBack(_store, new FakeOpenBackup(), NullLogger<BackUpBeforePutBack>.Instance).ExecuteAsync(Work());
+
+        Assert.Equal(DiagnosticCodes.SavePutBackChanged, made.Error?.Code);
     }
 
     private static OpenPutBack Work()
@@ -48,6 +60,6 @@ public sealed class BackUpBeforePutBackTests
             Writes = [new PutBackFile(new SaveBackupEntry(Quick, 1, DateTimeOffset.UnixEpoch), "backup", "today")],
             Removals = [new PutBackRemoval(Slot, "copy")],
         };
-        return new OpenPutBack(new SavesFolder(new RuntimeProfile { Name = "A" }, TestPaths.Root("Characters"), null), new FakeOpenBackup(), plan, [], []);
+        return new OpenPutBack(new SavesFolder(new RuntimeProfile { Name = "A" }, TestPaths.Root("Characters"), TestPaths.Root("Characters"), null), new FakeOpenBackup(), plan, [], []);
     }
 }

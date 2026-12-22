@@ -7,22 +7,30 @@ namespace DAORework.Application.Saves;
 /// Settles a put-back that stopped part way (ADR-0068 §3): finishes it, or puts back the saves there were before it. A
 /// save made since it stopped is in no backup, so it stays, and <see cref="SavesPutBackPlan.SavedSince"/> names it.
 /// </summary>
-public sealed class RecoverSavesPutBack(FindSavesFolder find, ReadSavesPutBack read, SavesPutBackRunner runner)
+public sealed class RecoverSavesPutBack(HoldSavesFolder hold, ReadSavesPutBack read, SavesPutBackRunner runner)
 {
     public async Task<Result<SavesPutBackPlan>> ExecuteAsync(RecoverSavesPutBackRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!(await find.ExecuteAsync(request.ProfileName, cancellationToken)).TryGetValue(out var folder, out var error))
+        if (!(await hold.ExecuteAsync(request.ProfileName, cancellationToken)).TryGetValue(out var held, out var error))
         {
             return Result.Failure<SavesPutBackPlan>(error);
         }
 
-        if (folder.Unfinished is not { } journal)
+        using (held)
         {
-            return Result.Failure<SavesPutBackPlan>(PutBackErrors.NothingUnfinished);
+            return held.Folder.Unfinished switch
+            {
+                null => Result.Failure<SavesPutBackPlan>(PutBackErrors.NothingUnfinished),
+                { CanSettle: true, Journal: { } journal } => await SettleAsync(held.Folder, PutBackSources.Settling(journal, request.Choice), cancellationToken),
+                var stuck => Result.Failure<SavesPutBackPlan>(PutBackErrors.StoppedBy(stuck)),
+            };
         }
+    }
 
-        if (!(await read.ExecuteAsync(folder, PutBackSources.Settling(journal, request.Choice), cancellationToken)).TryGetValue(out var work, out error))
+    private async Task<Result<SavesPutBackPlan>> SettleAsync(SavesFolder folder, PutBackSources sources, CancellationToken cancellationToken)
+    {
+        if (!(await read.ExecuteAsync(folder, sources, cancellationToken)).TryGetValue(out var work, out var error))
         {
             return Result.Failure<SavesPutBackPlan>(error);
         }

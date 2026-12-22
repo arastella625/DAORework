@@ -8,8 +8,11 @@ public interface ISavesPutBackJournalStore
     /// <summary>Writes the note, or returns false when there already is one, such as another window's.</summary>
     Task<bool> TryStartAsync(string profileName, SavesPutBackJournal journal, CancellationToken cancellationToken = default);
 
-    /// <summary>The put-back that didn't finish, or null when there is none.</summary>
-    Task<SavesPutBackJournal?> LoadAsync(string profileName, CancellationToken cancellationToken = default);
+    /// <summary>Every profile's note of a put-back that didn't finish. One that can't be made out is there too, and says nothing more.</summary>
+    Task<IReadOnlyList<SavesPutBackNote>> ListAsync(CancellationToken cancellationToken = default);
 
     Task DeleteAsync(string profileName, CancellationToken cancellationToken = default);
+
+    /// <summary>Moves the note out of the way, kept under another name, so it no longer counts.</summary>
+    Task SetAsideAsync(string profileName, CancellationToken cancellationToken = default);
 }

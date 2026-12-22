@@ -133,6 +133,50 @@ public sealed class CliSavesPutBackTests : IDisposable
         Assert.NotEqual(ExitCodes.Success, _host.Run("saves", "recover", "-p", Profile).ExitCode);
     }
 
+    [Fact]
+    public void Recover_WhenItCantTellHowFarItGot_NamesTheBackup_AndKeepLetsSavesWorkAgain()
+    {
+        var backup = BackUpThenPlay();
+        _host.Game.ClosedFor = 3; // At the click, before the note, and before the first file.
+        PutBack(backup, "--yes");
+        _host.Game.ClosedFor = null;
+        var note = Assert.Single(_host.FileSystem.AllFiles, path => path.EndsWith("put-back.json", StringComparison.Ordinal));
+        _host.FileSystem.File.WriteAllText(note, string.Empty);
+
+        var finish = _host.Run("saves", "recover", "--finish", "-p", Profile);
+        Assert.Equal(ExitCodes.Failure, finish.ExitCode);
+        Assert.Contains("can't tell how far", finish.Output, StringComparison.Ordinal);
+        Assert.Contains("-before.zip", finish.Output, StringComparison.Ordinal);
+        Assert.Contains("saves recover --keep", _host.Run("saves", "list", Profile).Output, StringComparison.Ordinal);
+        Assert.Equal(ExitCodes.Failure, _host.Run("saves", "backup", Profile).ExitCode);
+
+        var kept = _host.Run("saves", "recover", "--keep", "-p", Profile);
+
+        Assert.Equal(ExitCodes.Success, kept.ExitCode);
+        Assert.Contains("Done: your saves stay as they are now.", kept.Output, StringComparison.Ordinal);
+        Assert.Equal(New, Read(_slot));
+        Assert.DoesNotContain("saves recover", _host.Run("saves", "list", Profile).Output, StringComparison.Ordinal);
+        Assert.Equal(ExitCodes.Success, _host.Run("saves", "backup", Profile).ExitCode);
+    }
+
+    [Fact]
+    public void Recover_WithTwoChoices_Fails()
+    {
+        Assert.NotEqual(ExitCodes.Success, _host.Run("saves", "recover", "--finish", "--keep", "-p", Profile).ExitCode);
+    }
+
+    [Fact]
+    public void Backup_WithAShortcutAmongTheSaves_NamesWhatItLeftOut()
+    {
+        _host.FileSystem.AddFile(_slot, new MockFileData(Old));
+        _host.FileSystem.AddFile(Path.Combine(Path.GetDirectoryName(_slot)!, "guide.url"), new MockFileData("x")); // A save is in a folder.
+
+        var backup = _host.Run("saves", "backup", Profile);
+
+        Assert.Equal(ExitCodes.Success, backup.ExitCode);
+        Assert.Contains("guide.url", backup.Output, StringComparison.Ordinal);
+    }
+
     // A backup of two saves, then one is saved over and the other deleted.
     private string BackUpThenPlay()
     {

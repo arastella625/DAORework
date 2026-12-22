@@ -21,6 +21,9 @@ public sealed class DaoReworkOptions
 
     public string SaveBackupsDirectory => Path.Combine(AppDataDirectory, "save-backups");
 
+    /// <summary>Gets the files held open while DAORework works on something no other copy of it may (ADR-0068): empty, and never in the game's folders.</summary>
+    public string LocksDirectory => Path.Combine(AppDataDirectory, "locks");
+
     /// <summary>Gets where the backups of mod changes go, one folder per documents folder (ADR-0012, P2-04).</summary>
     public string DeploymentBackupsDirectory => Path.Combine(AppDataDirectory, "deployment-backups");
 

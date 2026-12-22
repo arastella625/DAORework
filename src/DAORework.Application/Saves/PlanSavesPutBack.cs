@@ -14,9 +14,9 @@ public sealed class PlanSavesPutBack(FindSavesFolder find, ReadSavesPutBack read
             return Result.Failure<SavesPutBackPlan>(error);
         }
 
-        if (folder.Unfinished is not null)
+        if (folder.Unfinished is { } unfinished)
         {
-            return Result.Failure<SavesPutBackPlan>(PutBackErrors.Unfinished);
+            return Result.Failure<SavesPutBackPlan>(PutBackErrors.StoppedBy(unfinished));
         }
 
         if (!(await read.ExecuteAsync(folder, new PutBackSources(request.BackupFile, request.IsUndo), cancellationToken)).TryGetValue(out var work, out error))

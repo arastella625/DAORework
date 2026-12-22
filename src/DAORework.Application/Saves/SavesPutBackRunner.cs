@@ -4,6 +4,7 @@ using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Apply;
 using DAORework.Core.Profiles;
 using DAORework.Core.Saves;
+using Microsoft.Extensions.Logging;
 
 namespace DAORework.Application.Saves;
 
@@ -12,7 +13,7 @@ namespace DAORework.Application.Saves;
 /// the first file and goes after the last, and every step is safe to repeat, so finishing one that stopped is the same as
 /// running it. The game is asked about before the note and before each file, as it writes saves while it runs.
 /// </summary>
-public sealed class SavesPutBackRunner(ISavesFolderWriter writer, ISavesPutBackJournalStore journals, IGameProcesses game)
+public sealed class SavesPutBackRunner(ISavesFolderWriter writer, ISavesPutBackJournalStore journals, IGameProcesses game, ILogger<SavesPutBackRunner> logger)
 {
     /// <summary>Notes that a put-back starts. Nothing has been written to the saves folder when this fails.</summary>
     public async Task<Result> StartAsync(RuntimeProfile profile, SavesPutBackJournal journal, CancellationToken cancellationToken = default)
@@ -59,7 +60,7 @@ public sealed class SavesPutBackRunner(ISavesFolderWriter writer, ISavesPutBackJ
             var step = game.IsGameRunning(work.Folder.Profile) ? Result.Failure(PutBackErrors.GameRunning) : await steps[done]();
             if (step.Error is { } error)
             {
-                return Result.Failure(PutBackErrors.StoppedPartWay(error));
+                return Result.Failure(error);
             }
 
             progress?.Report(new ChangeSteps(done + 1, steps.Count));
@@ -67,13 +68,41 @@ public sealed class SavesPutBackRunner(ISavesFolderWriter writer, ISavesPutBackJ
 
         try
         {
-            await journals.DeleteAsync(work.Folder.Profile.Name, cancellationToken);
+            await journals.DeleteAsync(work.Folder.BackupsProfile, cancellationToken);
             return Result.Success();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return Failed("Your saves are all in place, but DAORework couldn't note that it's done. Finish putting them back.", exception);
         }
+    }
+
+    /// <summary>
+    /// Moves the note of one that can't be settled out of the way. No save changes. What it left half written goes too, if it
+    /// can: such a file does no harm, and no backup takes it.
+    /// </summary>
+    /// <param name="folder">The profile's saves, and the put-back in their way.</param>
+    /// <param name="characters">The folder that put-back was writing.</param>
+    /// <param name="halfWritten">The saves it left half written there.</param>
+    /// <param name="cancellationToken">Stops it.</param>
+    public async Task<Result> SetAsideAsync(SavesFolder folder, string characters, IReadOnlyList<string> halfWritten, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        try
+        {
+            await journals.SetAsideAsync(folder.BackupsProfile, cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return Failed("DAORework's own folder couldn't be written, so nothing was changed. Try again.", exception);
+        }
+
+        if (!game.IsGameRunning(folder.Profile) && writer.RemoveLeftovers(characters, halfWritten).Error is { } error)
+        {
+            logger.LogWarning("A half-written save couldn't be removed: {Message} {Cause}", error.Message, error.Cause);
+        }
+
+        return Result.Success();
     }
 
     private static Result Failed(string message, Exception exception) =>

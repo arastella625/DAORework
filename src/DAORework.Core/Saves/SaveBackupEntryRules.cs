@@ -48,6 +48,9 @@ public static class SaveBackupEntryRules
             : Result.Success<IReadOnlyList<SaveBackupEntry>>(saves);
     }
 
+    /// <summary>Whether <paramref name="path"/> names a place under <c>Characters</c>, by the same rules as a file in the backup.</summary>
+    public static bool IsPlace(string path) => IsUnderCharacters(new SaveBackupEntry(FolderPrefix + path, 0, default));
+
     /// <summary>Why a backup with a program in it is refused. <paramref name="path"/> has passed the other rules, so it can be shown.</summary>
     public static Result<IReadOnlyList<SaveBackupEntry>> HasProgram(string path) => Refused($"it has a program in it, {path}, and a save never does.");
 

@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddSingleton<ISaveBackupReader, ZipSaveBackupReader>();
         services.AddSingleton<ISavesFolderWriter, SavesFolderWriter>();
         services.AddSingleton<ISavesPutBackJournalStore, FileSavesPutBackJournalStore>();
+        services.AddSingleton<ISavesFolderLock, FileSavesFolderLock>();
         services.AddSingleton<IKnownItemsCatalogSource, EmbeddedKnownItemsCatalogSource>();
         services.AddSingleton<IDeploymentBackupStore, FolderDeploymentBackupStore>();
         services.AddSingleton<IDeploymentRecordStore, JsonDeploymentRecordStore>();

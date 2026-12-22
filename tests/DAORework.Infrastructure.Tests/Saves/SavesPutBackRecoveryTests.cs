@@ -1,3 +1,4 @@
+using DAORework.Application.Abstractions;
 using DAORework.Application.Saves;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Apply;
@@ -123,36 +124,20 @@ public sealed class SavesPutBackRecoveryTests : IDisposable
         Assert.Equal(_after, _rig.Saves);
     }
 
-    private async Task<string> PlayedOnAsync()
-    {
-        _rig.Play((Quick, "quick 1"), (Slot1, "slot 1"), (Slot2, "slot 2"));
-        var backup = await _rig.BackUpAsync();
-        _rig.FileSystem.Directory.Delete(Path.GetDirectoryName(_rig.PathOf(Slot2))!, recursive: true); // A save is in a folder.
-        _rig.Play((Quick, "quick 2"), (Slot1, "slot 1 b"), (Slot9, "slot 9"));
-        return backup;
-    }
-
-    private async Task PlayedOnAndPutBackAsync() => Assert.True((await _rig.PutBackAsync(await PlayedOnAsync())).IsSuccess);
+    private async Task PlayedOnAndPutBackAsync() => Assert.True((await _rig.PutBackAsync(await _rig.PlayedOnAsync())).IsSuccess);
 
     // With all three files in place, it is the note that couldn't be deleted: written again here, as if it hadn't been.
     private async Task<string> StopAfterAsync(int files)
     {
-        var backup = await PlayedOnAsync();
-        var plan = (await _rig.PlanAsync(backup)).Value;
-        Assert.Equal(3, plan.Writes.Count);
-        _rig.Game.ClosedFor = files < 3 ? AsksBeforeTheFirstFile + files : null;
-        var result = await _rig.RunAsync(plan);
-        _rig.Game.ClosedFor = null;
         if (files < 3)
         {
-            Assert.Equal(DiagnosticCodes.SavePutBackGameRunning, result.Error?.Code);
-        }
-        else
-        {
-            var before = (await _rig.HistoryAsync()).Changes[0].BeforeFile;
-            await _rig.Get<Application.Abstractions.ISavesPutBackJournalStore>().TryStartAsync(Profile, new SavesPutBackJournal(backup, before, IsUndo: false));
+            return (await _rig.StopAfterAsync(files)).Backup;
         }
 
+        var backup = await _rig.PlayedOnAsync();
+        Assert.True((await _rig.PutBackAsync(backup)).IsSuccess);
+        var before = (await _rig.HistoryAsync()).Changes[0].BeforeFile;
+        await _rig.Get<ISavesPutBackJournalStore>().TryStartAsync(Profile, new SavesPutBackJournal(backup, before, IsUndo: false) { SavesFolder = Characters });
         return backup;
     }
 

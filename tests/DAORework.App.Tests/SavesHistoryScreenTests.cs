@@ -35,7 +35,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         Settle(window);
         Assert.True(Shown<TextBlock>(window, "NoSavesPutBack").IsEffectivelyVisible);
         viewModel.SelectedPage = MainWindowViewModel.SavesPage;
-        await UntilAsync(() => !viewModel.Saves.IsBusy); // Showing the page reads its rows again.
+        await PageReadAsync(window, viewModel);
         await AskAsync(window, viewModel);
         await AgreeAsync(window, viewModel);
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
@@ -90,7 +90,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         Assert.True(Shown<TextBlock>(window, "SettleOnSaves").IsEffectivelyVisible);
         Assert.Empty(RowButtons(window, "Undo"));
         viewModel.SelectedPage = MainWindowViewModel.SavesPage;
-        await UntilAsync(() => !viewModel.Saves.IsBusy);
+        await PageReadAsync(window, viewModel);
 
         await PressAsync(window, button, () => viewModel.Saves.PutBack.Question is not null);
         Settle(window);
