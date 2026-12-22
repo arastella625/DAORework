@@ -14,6 +14,18 @@ public static class GamePaths
     /// <summary>The character creator's list of heads, hairs, beards and colours (ADR-0025); the game reads one copy.</summary>
     public const string ChargenMorphFileName = "chargenmorphcfg.xml";
 
+    /// <summary>The folder of a character's saves, in the character's own folder.</summary>
+    public const string SavesDirectoryName = "Saves";
+
+    /// <summary>The save folder the game writes again at each quick save.</summary>
+    public const string QuickSaveDirectoryName = "QuickSave";
+
+    /// <summary>The save folder the game writes again each time it saves by itself.</summary>
+    public const string AutoSaveDirectoryName = "AutoSave";
+
+    /// <summary>What the folder of a save in a slot starts with, before its number.</summary>
+    public const string SlotDirectoryPrefix = "Slot_";
+
     /// <summary>Where the game keeps user data, relative to the user's Documents folder.</summary>
     public static readonly string DocumentsRelativePath = Path.Combine("BioWare", "Dragon Age");
 

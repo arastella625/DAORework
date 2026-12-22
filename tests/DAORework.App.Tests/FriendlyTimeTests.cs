@@ -28,4 +28,11 @@ public sealed class FriendlyTimeTests
     [Fact]
     public void ALaterTime_FromAClockThatMoved_ReadsAsToday() =>
         Assert.Equal("Today, 18:45", FriendlyTime.Of(_now.AddMinutes(15), _now));
+
+    [Fact]
+    public void ByTheClock_ATimeThatNamesSomething_IsNeverJustNow()
+    {
+        Assert.Equal("Today, 18:30", FriendlyTime.At(_now, _now));
+        Assert.Equal("Yesterday, 21:40", FriendlyTime.At(new DateTimeOffset(2026, 10, 31, 21, 40, 0, _now.Offset), _now));
+    }
 }

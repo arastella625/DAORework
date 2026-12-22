@@ -6,7 +6,8 @@
              x:Class="DAORework.App.Views.SavesPage"
              x:DataType="vm:SavesPageViewModel">
   <!-- How many saves aren't backed up comes first, with Back up now; then the backups, each a sealed scroll (M5). With
-       none yet, the blank ledger asks for the first. Putting saves back comes later, after its ADR (P2.11-17). -->
+       none yet, the blank ledger asks for the first. Each backup's saves can be put back, once its sheet is agreed to
+       (ADR-0068); while that hasn't finished, its two ways out are all there is to press. -->
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
       <StackPanel Orientation="Horizontal" Spacing="10">
@@ -20,25 +21,66 @@
     <TextBlock Name="Status" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-    <controls:Card Name="SavesStateCard" IsVisible="{Binding ShowsState}">
+    <TextBlock Name="PutBackStatus" Classes="Status" Classes.Error="{Binding PutBack.IsError}" Text="{Binding PutBack.StatusMessage}" TextWrapping="Wrap"
+               IsVisible="{Binding PutBack.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <controls:Card Name="PutBackUnfinished" IsVisible="{Binding History.CanSettle}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="SectionTitle" TextWrapping="Wrap" Text="Putting saves back didn't finish" />
+        <TextBlock TextWrapping="Wrap" Text="{Binding History.SettleWords}" />
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <Button Name="FinishPutBackButton" Classes="accent" Content="Finish putting them back" Command="{Binding PutBack.AskToFinishCommand}" />
+          <Button Name="GoBackButton" Content="Put back the saves you had before" Command="{Binding PutBack.AskToGoBackCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </controls:Card>
+
+    <!-- One that can be neither finished nor taken back (ADR-0068, amended): the saves stay as they are, and Saves works again. -->
+    <controls:Card Name="PutBackStuck" IsVisible="{Binding History.Stuck, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="SectionTitle" TextWrapping="Wrap" Text="Putting saves back didn't finish" />
+        <TextBlock Name="PutBackStuckWords" TextWrapping="Wrap" Text="{Binding History.Stuck.Words, FallbackValue={x:Null}}" />
+        <TextBlock Name="PutBackStuckBackup" TextWrapping="Wrap" IsVisible="{Binding History.Stuck.BackedUp, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                   Text="{Binding History.Stuck.BackedUp, Converter={x:Static views:FriendlyTimeConverter.ByTheClock}, StringFormat='The saves you had before are in your backup from {0}.', FallbackValue={x:Null}}" />
+        <TextBlock Name="PutBackStuckProfile" TextWrapping="Wrap" IsVisible="{Binding History.Stuck.BackupIsUnder, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                   Text="{Binding History.Stuck.BackupIsUnder, StringFormat='To find it, choose the profile {0}.', FallbackValue={x:Null}}" />
+        <Button Name="KeepSavesButton" Classes="accent" HorizontalAlignment="Left" Content="Keep my saves as they are"
+                Command="{Binding PutBack.AskToKeepCommand}" CommandParameter="{Binding History.Stuck}" />
+      </StackPanel>
+    </controls:Card>
+
+    <controls:Card Name="SavesStateCard">
+      <controls:Card.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="ShowsState" />
+          <Binding Path="!History.IsUnfinished" />
+        </MultiBinding>
+      </controls:Card.IsVisible>
       <StackPanel Spacing="8">
         <TextBlock Name="SavesHeadline" Classes="SectionTitle" TextWrapping="Wrap" Text="{Binding Headline}" />
         <TextBlock Name="SavesWords" TextWrapping="Wrap" Text="{Binding Words}" />
         <ProgressBar Name="BackingUpProgress" IsIndeterminate="True" IsVisible="{Binding IsBackingUp}" HorizontalAlignment="Left" Width="320"
                      AutomationProperties.Name="Backing up your saves" />
         <Button Name="BackUpButton" Classes="accent" HorizontalAlignment="Left" Content="Back up now" Command="{Binding BackUpCommand}"
-                IsVisible="{Binding !IsBackingUp}" ToolTip.Tip="Copies your saves into DAORework's own folder. Your saves folder is only ever read." />
+                IsVisible="{Binding !IsBackingUp}" IsEnabled="{Binding !PutBack.IsBusy}"
+                ToolTip.Tip="Copies your saves into DAORework's own folder. Your saves stay as they are." />
       </StackPanel>
     </controls:Card>
 
     <!-- A blank ledger (Art Pass 27), quiet behind the words. A plain look has the words alone. -->
-    <controls:Card Name="NoBackupsYet" IsVisible="{Binding NoBackupsYet}">
+    <controls:Card Name="NoBackupsYet">
+      <controls:Card.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="NoBackupsYet" />
+          <Binding Path="!History.IsUnfinished" />
+        </MultiBinding>
+      </controls:Card.IsVisible>
       <StackPanel Spacing="8">
         <controls:TintedMask Name="NoBackupsYetPicture" Mark="place-no-backups-yet-blank-ledger" Size="120" Tint="TextSecondary"
                              HorizontalAlignment="Left" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock Classes="SectionTitle" Text="No backups yet" />
         <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                   Text="Back up your saves before you change your mods. They're copied into DAORework's own folder; your saves folder is only ever read." />
+                   Text="Back up your saves before you change your mods. They're copied into DAORework's own folder, and you can put them back from here." />
         <Button Name="FirstBackUpButton" Classes="accent" HorizontalAlignment="Left" Content="Back up now" Command="{Binding BackUpCommand}" />
       </StackPanel>
     </controls:Card>
@@ -63,14 +105,25 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SaveBackupRow">
-              <Grid ColumnDefinitions="Auto,*">
+              <Grid ColumnDefinitions="Auto,*,Auto">
                 <!-- A sealed scroll (Art Pass 32); a plain look has the words alone, with no gap before them. -->
                 <controls:TintedMask Mark="picture-a-backup-sealed-scroll" Size="24" Tint="TextSecondary" VerticalAlignment="Center" Margin="0,0,12,0"
                                      IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Grid.Column="1">
                   <TextBlock FontWeight="SemiBold" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}" />
                   <TextBlock Classes="Secondary" Text="{Binding Says}" />
+                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="The saves you had before you put others back" IsVisible="{Binding IsBeforePutBack}" />
                 </StackPanel>
+                <Button Grid.Column="2" Classes="PutBack" VerticalAlignment="Center" Content="Put these saves back" CommandParameter="{Binding}"
+                        Command="{Binding $parent[views:SavesPage].((vm:SavesPageViewModel)DataContext).PutBack.AskToPutBackCommand}"
+                        IsVisible="{Binding HasSaves}">
+                  <Button.IsEnabled>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="!$parent[views:SavesPage].((vm:SavesPageViewModel)DataContext).IsBackingUp" />
+                      <Binding Path="!$parent[views:SavesPage].((vm:SavesPageViewModel)DataContext).History.IsUnfinished" />
+                    </MultiBinding>
+                  </Button.IsEnabled>
+                </Button>
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

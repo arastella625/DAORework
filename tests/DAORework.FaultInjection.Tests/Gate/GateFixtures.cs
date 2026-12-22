@@ -106,7 +106,7 @@ internal static partial class GateFixtures
     }
 
     /// <summary>The same made-up bytes for the same seed, so ids and hashes never change between runs.</summary>
-    private static byte[] Content(int seed, int length)
+    public static byte[] Content(int seed, int length)
     {
         var bytes = new byte[length];
         new Random(seed).NextBytes(bytes);

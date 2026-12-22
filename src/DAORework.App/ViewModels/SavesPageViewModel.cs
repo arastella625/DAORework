@@ -10,29 +10,37 @@ namespace DAORework.App.ViewModels;
 
 /// <summary>
 /// Saves (M5): how many saves aren't backed up, with <i>Back up now</i>, then the backups, newest first, with how many
-/// to keep. With none yet, the blank ledger asks for the first. The saves folder is only ever read.
+/// to keep. With none yet, the blank ledger asks for the first. Each backup's saves can be put back (ADR-0068), and while
+/// one of those hasn't finished, nothing else here can start.
 /// </summary>
 public sealed partial class SavesPageViewModel : PageViewModel
 {
     private readonly BackupSaves _backupSaves;
-    private readonly ListSaveBackups _listSaveBackups;
-    private readonly CountSavesNotBackedUp _count;
+    private readonly SavesReading _reading;
     private readonly OpenSaveBackupsFolder _openFolder;
     private int _reads;
 
-    public SavesPageViewModel(BackupSaves backupSaves, ListSaveBackups listSaveBackups, CountSavesNotBackedUp count, OpenSaveBackupsFolder openFolder, ILogger<SavesPageViewModel> logger)
+    public SavesPageViewModel(BackupSaves backupSaves, SavesReading reading, OpenSaveBackupsFolder openFolder, SavesHistoryViewModel history, ILogger<SavesPageViewModel> logger)
         : base(logger)
     {
         _backupSaves = backupSaves;
-        _listSaveBackups = listSaveBackups;
-        _count = count;
+        _reading = reading;
         _openFolder = openFolder;
+        History = history;
+        history.PutBack.AfterChangeAsync = token => GuardAsync(ReloadAsync, token);
+        history.PutBack.WaitForAsync = () => Task.WhenAny(BackUpCommand.ExecutionTask ?? Task.CompletedTask); // WhenAny: one that failed has still ended.
     }
 
     /// <summary>Gets how many backups can be kept, as the mock offers them.</summary>
     public static IReadOnlyList<int> KeepChoices { get; } = [5, SaveBackupRetention.DefaultKeepLatest, 25, 100];
 
     public ObservableCollection<SaveBackupRow> Backups { get; } = [];
+
+    /// <summary>Gets the times saves were put back, which History shows, and whether the last one stopped.</summary>
+    public SavesHistoryViewModel History { get; }
+
+    /// <summary>Gets what puts a backup's saves back, once its sheet is agreed to.</summary>
+    public SavesPutBackViewModel PutBack => History.PutBack;
 
     [ObservableProperty]
     public partial string? ProfileName { get; set; }
@@ -69,6 +77,7 @@ public sealed partial class SavesPageViewModel : PageViewModel
     public Task LoadAsync(string? profileName, CancellationToken cancellationToken = default)
     {
         ProfileName = profileName;
+        History.Load(profileName);
         Backups.Clear();
         (Count, JustBackedUp) = (null, false);
         ReportSuccess(string.Empty);
@@ -105,7 +114,7 @@ public sealed partial class SavesPageViewModel : PageViewModel
 
                 await ReloadAsync(token);
                 JustBackedUp = true;
-                ReportSuccess(result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {KeepLatest}.");
+                ReportBackedUp(result);
             },
             cancellationToken);
 
@@ -131,6 +140,19 @@ public sealed partial class SavesPageViewModel : PageViewModel
             },
             cancellationToken);
 
+    private void ReportBackedUp(SaveBackupResult result)
+    {
+        var removed = result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {KeepLatest}.";
+        if (SavesWords.LeftOut(result.LeftOut) is { } leftOut)
+        {
+            ReportStatus($"{leftOut} {removed}".TrimEnd()); // It stays, as it names files.
+        }
+        else
+        {
+            ReportSuccess(removed);
+        }
+    }
+
     private async Task ReloadAsync(CancellationToken cancellationToken)
     {
         if (ProfileName is null)
@@ -140,8 +162,8 @@ public sealed partial class SavesPageViewModel : PageViewModel
 
         var request = new ListSaveBackupsRequest(ProfileName); // Read here, on the window's thread.
         var read = ++_reads;
-        var listed = await Task.Run(() => _listSaveBackups.ExecuteAsync(request, cancellationToken), cancellationToken);
-        var counted = await Task.Run(() => _count.ExecuteAsync(request, cancellationToken), cancellationToken);
+        await History.RefreshAsync(cancellationToken);
+        var (listed, counted) = await _reading.ReadAsync(request, cancellationToken);
         if (read != _reads)
         {
             return; // A later read, such as a backup's own, has started: what this one saw is older.

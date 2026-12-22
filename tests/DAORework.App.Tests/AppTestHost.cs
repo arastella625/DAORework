@@ -41,6 +41,8 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<ISystemAnimations>(Animations));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
+        services.Replace(ServiceDescriptor.Singleton<IGameProcesses>(Game));
+        services.Replace(ServiceDescriptor.Singleton<IDiskSpace>(new RoomyDisk()));
         services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
     }
@@ -69,6 +71,9 @@ internal sealed class AppTestHost : IDisposable
 
     /// <summary>Gets the system's animations, off unless a test turns them on, so a screenshot is always the still.</summary>
     public FakeSystemAnimations Animations { get; } = new();
+
+    /// <summary>Gets the game, closed unless a test opens it: never this machine's own.</summary>
+    public FakeGameProcesses Game { get; } = new();
 
     public string ProfilesDirectory => Path.Combine(_appData, "profiles");
 
