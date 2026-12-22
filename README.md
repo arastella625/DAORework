@@ -74,7 +74,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   copy alone and tells you if it was patched before. It notices when Steam's Verify integrity has undone a fix.
 - **Diagnoses your install** and suggests next steps, each with its button, including when your mods are in a
   documents folder the game doesn't read.
-- **Backs up your saves**, and launches the game.
+- **Backs up your saves**, puts them back when you ask, with *Undo*, and launches the game.
 
 Nothing is downloaded and nothing is sent anywhere: DAORework only works with files already on your computer.
 
@@ -139,7 +139,7 @@ dotnet run --project src/DAORework.App
 Create a profile in the header: DAORework finds your install and documents folder, checks them, and **Home** says
 in one card whether you can play and what to do next, with *Last change* and what is worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
 the load order and the files mods share, and *Move from Vortex* and *New downloads* when they apply; **Fixes** installs DXVK, and the 4 GB patch where the copy allows it;
-**Saves** says how many saves aren't backed up, and backs them up; **History** lists every change, each with *Undo*; and **Settings** holds your theme or
+**Saves** says how many saves aren't backed up, backs them up, and puts a backup's saves back; **History** lists every change, each with *Undo*; and **Settings** holds your theme or
 look, the game folders and Troubleshooting. Every change shows a preview before anything is written, and **Play**
 starts the game. The window and the CLI below use the same use cases and app-data folders, so the two can be mixed
 freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
@@ -171,7 +171,7 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
   ([ADR-0022](docs/adr/0022-launching-steam-installs-through-steam.md))
 - Summarizes the `override` and `AddIns` mod folders and writes a JSON inventory, optionally with SHA-256 hashes
 - Recognizes known community fixes and mods from a [catalog](catalog/README.md) kept in the repository: DXVK with its version (and a 64-bit DLL the game cannot load), the 4 GB patch, and known-incompatible combinations
-- Manages mods (`mods import`, `library`, `downloads`, `activate`, `deactivate`, `remove`, `adopt`, `vortex`, `status`, `rollback`, `recover`), fixes (`fixes apply`, `remove`, `status`, `rollback`, `recover`) and save backups (`saves backup`, `list`), each change behind a plan, a backup and rollback
+- Manages mods (`mods import`, `library`, `downloads`, `activate`, `deactivate`, `remove`, `adopt`, `vortex`, `status`, `rollback`, `recover`), fixes (`fixes apply`, `remove`, `status`, `rollback`, `recover`) and save backups (`saves backup`, `list`, `put-back`, `recover`), each change behind a plan, a backup and rollback
 - Keeps the experimental runtime behind an explicit placeholder that fails on purpose
 
 The CLI is the scripting surface; the window above does the same things with buttons and pickers.
@@ -206,7 +206,7 @@ COMMANDS:
     support-bundle    Write one zip with the profile, diagnostics, mod inventory and logs, for a bug report
     mods              Inspect the mod folders, import mods into the library, and activate them
     fixes             Apply managed fixes to the game install folder, with a backup: the 4 GB patch and DXVK
-    saves             Back up saved games (copied out of the saves folder, never changed)
+    saves             Back up saved games, and put them back
 ```
 
 A typical first session, with the profile name defaulting to `Default` where it is omitted:
@@ -272,7 +272,10 @@ Close the game first. DAORework never asks for administrator rights, so an insta
 `Program Files` needs DAORework itself run as administrator (a Steam library elsewhere does not).
 
 `saves backup Default` copies your saves into DAORework's own folder (keeping the newest 10 by
-default, `--keep N` to change it) and `saves list Default` shows them; the saves folder is never changed.
+default, `--keep N` to change it) and `saves list Default` shows them. A backup never changes your saves folder.
+`saves put-back <backup-file> -p Default` puts a backup's saves back (close the game first): it shows what
+changes, asks, and backs up today's saves before it starts. `--dry-run` only shows it. If it stops part way,
+`saves recover --finish` or `saves recover --rollback` settles it.
 
 For a bug report, `dotnet run --project src/DAORework.Cli -- support-bundle Default` writes one zip
 with the profile, diagnostics, mod inventory and recent logs, with your user name replaced by `<user>`.

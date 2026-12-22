@@ -38,6 +38,8 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Found in your game | Installed by hand, unmanaged | A tag on the mod, and a filter. |
 | Undo, Undo to here | Roll back, Roll back to before this | *Undo* is always confirmed first. |
 | History | Changes, backups | The list of changes. A save backup stays a *backup*. |
+| Put these saves back, Put them back, The saves you had before | Restore, overwrite, revert | A backup's saves, back in the game ([ADR-0068](adr/0068-putting-saves-back.md)). It *goes back to this backup's* for the quick save and autosave, as the game writes those again and again. *Put everything back* stays *Find the problem mod*'s. |
+| Putting saves back didn't finish; Finish putting them back | Interrupted restore, recovery | One that stopped part way ([ADR-0068](adr/0068-putting-saves-back.md) §3). Both ways out are asked first. |
 | Preview | Plan | What a change will do, shown before *Apply*. |
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |

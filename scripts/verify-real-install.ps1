@@ -158,6 +158,19 @@ if ($zips.Count -gt 0) {
 }
 $listed = Dao @('saves', 'list', $savesProfile)
 Check 'saves list shows the two backups' (([regex]::Matches($listed, '\.zip')).Count -eq 2)
+
+# Put the throwaway saves back (ADR-0068): never the profile's own. It needs the game closed, as a player would.
+if ($zips.Count -gt 0) {
+    Set-Content (Join-Path $fakeSlot 'Slot_1.das') ('z' * 2048) -NoNewline
+    $played = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+    $dry = Dao @('saves', 'put-back', $zips[0].Name, '--profile', $savesProfile, '--dry-run')
+    $same = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+    Check 'saves put-back --dry-run changes nothing' (($dry -match 'Dry run') -and ($null -eq (Compare-Object @($played) @($same))))
+    $put = Dao @('saves', 'put-back', $zips[0].Name, '--profile', $savesProfile, '--yes')
+    $back = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }
+    Check 'saves put-back gives the backed-up saves, byte for byte' ($null -eq (Compare-Object @($before) @($back))) ((($put -split "\r?\n") | Where-Object { $_.Trim() } | Select-Object -Last 1))
+    Check 'it backed up the saves from before first' (@(Get-ChildItem $backupDir -Filter '*-before.zip').Count -eq 1)
+}
 Remove-Item $fakeDocs -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $backupDir -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $env:LOCALAPPDATA "DAORework\profiles\$savesProfile.json") -ErrorAction SilentlyContinue
