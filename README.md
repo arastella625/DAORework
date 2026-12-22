@@ -139,7 +139,7 @@ dotnet run --project src/DAORework.App
 Create a profile in the header: DAORework finds your install and documents folder, checks them, and **Home** says
 in one card whether you can play and what to do next, with *Last change* and what is worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
 the load order and the files mods share, and *Move from Vortex* and *New downloads* when they apply; **Fixes** installs DXVK, and the 4 GB patch where the copy allows it;
-**Saves** says how many saves aren't backed up, and backs them up; **History** lists every change, each with *Undo*; and **Settings** holds your theme or
+**Saves** says how many saves aren't backed up, and backs them up; **History** lists every change to mods and fixes in one list, each with *Undo*; and **Settings** holds your theme or
 look, the game folders and Troubleshooting. Every change shows a preview before anything is written, and **Play**
 starts the game. The window and the CLI below use the same use cases and app-data folders, so the two can be mixed
 freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).

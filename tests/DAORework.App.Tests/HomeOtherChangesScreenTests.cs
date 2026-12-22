@@ -91,7 +91,7 @@ public sealed class HomeOtherChangesScreenTests : IDisposable
         var (window, viewModel) = await _home.OpenAsync();
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         window.UpdateLayout();
-        var undo = Shown<ItemsControl>(window, "Backups").GetVisualDescendants().OfType<Button>().First();
+        var undo = Shown<ItemsControl>(window, "HistoryDays").GetVisualDescendants().OfType<Button>().First();
 
         await PressAsync(window, undo, () => viewModel.ModsTab.Changes.Question is not null);
         await PressAsync(window, "CancelQuestionButton");

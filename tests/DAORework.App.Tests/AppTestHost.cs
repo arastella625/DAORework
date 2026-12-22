@@ -39,6 +39,7 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IRegistry>(new EmptyRegistry()));
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
         services.Replace(ServiceDescriptor.Singleton<ISystemAnimations>(Animations));
+        services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
         services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
@@ -69,6 +70,9 @@ internal sealed class AppTestHost : IDisposable
 
     /// <summary>Gets the system's animations, off unless a test turns them on, so a screenshot is always the still.</summary>
     public FakeSystemAnimations Animations { get; } = new();
+
+    /// <summary>Gets the clock, the system's unless a test moves it on.</summary>
+    public ShiftedClock Clock { get; } = new();
 
     public string ProfilesDirectory => Path.Combine(_appData, "profiles");
 

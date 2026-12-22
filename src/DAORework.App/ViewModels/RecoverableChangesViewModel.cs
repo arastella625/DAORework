@@ -14,15 +14,16 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// What the window offers for a folder DAORework changes through the plan, backup and journal path (the documents
 /// folder for mods, the install folder for fixes, ADR-0013): the backups to roll back to, each asked for once more
-/// before anything is put back, and the way out of a change that did not finish. As <c>rollback</c> and
-/// <c>recover</c> do in the CLI, with the same use cases.
+/// before anything is put back, and the way out of a change that did not finish. As <c>recover</c> does in the CLI, with
+/// the same use case. An undo takes every change made since too (<see cref="UndoChangesTo"/>), which the CLI's
+/// <c>rollback</c> doesn't yet (#410).
 /// </summary>
 public abstract partial class RecoverableChangesViewModel : PageViewModel
 {
     private const int MaxBackups = 10;
 
     private readonly ChangeInProgress _change;
-    private (string Folder, BackupRow Backup)? _pending;
+    private (string Folder, BackupRow Backup, IReadOnlyList<BackupRow> Chain)? _pending;
 
     protected RecoverableChangesViewModel(ChangeInProgress change, ILogger logger)
         : base(logger)
@@ -33,8 +34,19 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     /// <summary>Raised once a change has been undone, or one that stopped has been put back.</summary>
     public event EventHandler<ChangeUndoneEventArgs>? Undone;
 
+    /// <summary>
+    /// Raised once the changes are read again after a rollback or a recovery, before anything else is: its list is whole.
+    /// </summary>
+    public event EventHandler? Reread;
+
     /// <summary>Gets or sets what runs after a rollback or a recovery, such as reading another panel again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
+
+    /// <summary>
+    /// Gets or sets what happens once an undo is confirmed and before it starts, on the window's thread, given the
+    /// changes it takes, newest first: History lifts the bars off their doors (ADR-0066 §5).
+    /// </summary>
+    public Func<IReadOnlyList<BackupRow>, Task>? BeforeUndoAsync { get; set; }
 
     /// <summary>Gets the backups, most recent first.</summary>
     public ObservableCollection<BackupRow> Backups { get; } = [];
@@ -51,6 +63,9 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
 
     /// <summary>Gets what a rollback brings back, said before it is confirmed.</summary>
     protected abstract string RollbackConsequence { get; }
+
+    /// <summary>Gets what an undo of more than one change leaves alone, such as <i>Your fixes and saves don't change</i>.</summary>
+    protected abstract string OthersStay { get; }
 
     public Task LoadAsync(string? profileName, CancellationToken cancellationToken = default)
     {
@@ -110,14 +125,13 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                     return;
                 }
 
-                _pending = (folder, backup);
+                // It takes every change made here since, newest first (P2.11-11), and names each.
+                var chain = UndoChain.Of(Backups, backup);
+                _pending = (folder, backup, chain);
                 var what = backup.Change is null ? $"the change backed up as {backup.Id}" : $"\u201c{backup.Change}\u201d";
-                Question = new ChangeQuestion(
-                    "Undo",
-                    $"Undo back to before {what}? The files it changed are put back as they were, and {RollbackConsequence}",
-                    "Undo",
-                    "Keep it",
-                    ConfirmRollbackCommand);
+                Question = chain.Count == 1
+                    ? new ChangeQuestion("Undo", $"Undo back to before {what}? The files it changed are put back as they were, and {RollbackConsequence}", "Undo", "Keep it", ConfirmRollbackCommand)
+                    : new ChangeQuestion(UndoWords.Title(chain.Count), UndoWords.Each(chain, OthersStay), "Undo", "Keep it", ConfirmRollbackCommand);
                 ReportSuccess(string.Empty);
             },
             cancellationToken);
@@ -133,10 +147,12 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                 }
 
                 ClearPending();
-                var result = await _change.UndoAsync(new RollBackModChangeRequest(pending.Folder, pending.Backup.Id), token);
+                var chain = pending.Chain;
+                Func<Task>? lift = BeforeUndoAsync is { } before ? () => before(chain) : null;
+                var result = await _change.UndoAsync(new UndoChangesToRequest(pending.Folder, pending.Backup.Id, chain[0].Id), chain.Count, lift, token);
                 if (result.IsSuccess)
                 {
-                    Undone?.Invoke(this, new ChangeUndoneEventArgs(pending.Backup.Change ?? "a change"));
+                    Undone?.Invoke(this, new ChangeUndoneEventArgs(chain.Count == 1 ? pending.Backup.Change ?? "a change" : $"{chain.Count} changes", chain.Count, result.Value.LeftInPlace));
                 }
 
                 await AfterAsync(token);
@@ -205,6 +221,7 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     private async Task AfterAsync(CancellationToken cancellationToken)
     {
         await ReadAsync(cancellationToken);
+        Reread?.Invoke(this, EventArgs.Empty);
         if (AfterChangeAsync is not null)
         {
             await AfterChangeAsync(cancellationToken);
