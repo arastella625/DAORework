@@ -162,7 +162,10 @@ public sealed class CliSavesPutBackTests : IDisposable
     [Fact]
     public void Recover_WithTwoChoices_Fails()
     {
-        Assert.NotEqual(ExitCodes.Success, _host.Run("saves", "recover", "--finish", "--keep", "-p", Profile).ExitCode);
+        var both = _host.Run("saves", "recover", "--finish", "--keep", "-p", Profile);
+
+        Assert.NotEqual(ExitCodes.Success, both.ExitCode);
+        Assert.Contains("Choose exactly one", both.Output, StringComparison.Ordinal);
     }
 
     [Fact]

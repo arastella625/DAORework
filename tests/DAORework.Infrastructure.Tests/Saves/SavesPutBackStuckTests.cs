@@ -75,7 +75,7 @@ public sealed class SavesPutBackStuckTests : IDisposable
 
         await _rig.StopAfterAsync(1);
 
-        Assert.False((await _rig.KeepAsync()).IsSuccess);
+        Assert.Equal(DiagnosticCodes.SavePutBackUnfinished, (await _rig.KeepAsync()).Error?.Code);
         Assert.True((await _rig.HistoryAsync()).Unfinished?.CanSettle);
     }
 

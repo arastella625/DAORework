@@ -46,6 +46,20 @@ public sealed class SavesFolderBusyTests
     }
 
     [Fact]
+    public async Task OneThatStopsJustBeforeTheFolderIsTaken_IsStillSeen_AndNoMixIsBackedUp()
+    {
+        using var rig = new PutBackRig();
+        await rig.StopAfterAsync(1);
+        var note = Path.Combine(rig.BackupsFolder, "put-back.json");
+        var content = rig.FileSystem.File.ReadAllText(note);
+        rig.FileSystem.File.Delete(note);
+        rig.Lock.JustBefore = () => rig.FileSystem.File.WriteAllText(note, content);
+
+        Assert.Equal(DiagnosticCodes.SavePutBackUnfinished, (await rig.TryBackUpAsync()).Error?.Code);
+        Assert.Empty(rig.Lock.Taken);
+    }
+
+    [Fact]
     public async Task WhileOneThatStoppedIsSettled_ItCantBeSettledAgain()
     {
         using var rig = new PutBackRig();
