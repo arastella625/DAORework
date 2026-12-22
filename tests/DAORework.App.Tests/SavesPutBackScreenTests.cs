@@ -169,7 +169,7 @@ public sealed class SavesPutBackScreenTests : IDisposable
             }
         };
         var backingUp = saves.BackUpCommand.ExecuteAsync(null);
-        await UntilAsync(() => Volatile.Read(ref listings) == 1);
+        await UntilAsync(() => Volatile.Read(ref listings) >= 1);
 
         var asking = saves.PutBack.AskToPutBackCommand.ExecuteAsync(saves.Backups[0]);
         await Task.WhenAny(asking, Task.Delay(1000, TestContext.Current.CancellationToken));
@@ -209,7 +209,7 @@ public sealed class SavesPutBackScreenTests : IDisposable
             gate.Wait(TimeSpan.FromSeconds(10));
         };
         var asking = saves.PutBack.AskToPutBackCommand.ExecuteAsync(saves.Backups[0]);
-        await UntilAsync(() => Volatile.Read(ref listings) == 1);
+        await UntilAsync(() => Volatile.Read(ref listings) >= 1);
 
         await saves.LoadAsync(null, TestContext.Current.CancellationToken);
         gate.Set();

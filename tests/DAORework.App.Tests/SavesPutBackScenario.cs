@@ -41,6 +41,7 @@ internal sealed class SavesPutBackScenario(AppTestHost host)
         Save("Slot_2", Old);
         Play(alsoPlayed, Old);
         viewModel.SelectedPage = MainWindowViewModel.SavesPage;
+        await PageReadAsync(window, viewModel);
         await viewModel.Saves.RefreshCommand.ExecuteAsync(null);
         await viewModel.Saves.BackUpCommand.ExecuteAsync(null);
         Save("QuickSave", New);
@@ -49,7 +50,7 @@ internal sealed class SavesPutBackScenario(AppTestHost host)
         Play(alsoPlayed, New);
         host.FileSystem.Directory.Delete(Path.Combine(_saves, "Slot_2"), recursive: true);
         await viewModel.Saves.RefreshCommand.ExecuteAsync(null);
-        Settle(window);
+        await PageReadAsync(window, viewModel);
         return (window, viewModel);
     }
 
@@ -90,6 +91,14 @@ internal sealed class SavesPutBackScenario(AppTestHost host)
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
         }
+    }
+
+    // Showing the page reads the saves in the background: a test starts once that is over, so no read but its own is running.
+    private static async Task PageReadAsync(Window window, MainWindowViewModel viewModel)
+    {
+        Settle(window);
+        await UntilAsync(() => !viewModel.Saves.RefreshCommand.IsRunning);
+        Settle(window);
     }
 
     private void Play(IEnumerable<string> characters, string content)
