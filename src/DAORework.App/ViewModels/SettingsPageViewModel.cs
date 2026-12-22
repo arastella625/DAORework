@@ -23,13 +23,22 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         details.Saved += (_, look) =>
         {
             looks.Replace(look);
+            if (look.Background is not null)
+            {
+                looks.Repicture(look); // A new colour tints its picture anew; a new name keeps it as it is.
+            }
+
             if (picture.Look?.Id == look.Id)
             {
                 picture.Refloor(look); // A new start or colour can move the veil's floor; a slider still settling stays put.
             }
         };
-        picture.Changed += (_, look) => looks.Replace(look);
-        picture.PictureChanged += (_, look) => looks.Repicture(look);
+        picture.Changed += (_, look) =>
+        {
+            looks.Replace(look);
+            looks.Repicture(look); // Its tile matches the window as the sliders and Fill the window move it.
+        };
+        picture.PictureChanged += (_, look) => looks.Repicture(look, newPicture: true); // Same file name, new picture.
     }
 
     /// <summary>Gets the rail's words, in <see cref="SettingsPart"/>'s order.</summary>

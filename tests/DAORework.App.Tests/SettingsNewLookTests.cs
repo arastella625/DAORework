@@ -48,6 +48,8 @@ public sealed class SettingsNewLookTests : IDisposable
         Assert.Equal("My look 2", Shown<TextBox>(window, "NewLookName").Text);
         Screenshots.Save(window, "settings-new-look");
         await PressAsync(window, Shown<Button>(window, "CancelNewLookButton"), () => !looks.MakeYourOwnCommand.IsRunning);
+        Settle(window);
+        Assert.Same(Shown<Button>(window, "MakeYourOwnButton"), Focused(window)); // Where the keyboard was.
 
         Assert.False(looks.Naming.IsAsking);
         Assert.Equal(5, looks.Tiles.Count);
@@ -73,6 +75,10 @@ public sealed class SettingsNewLookTests : IDisposable
         looks.Naming.Name = "  Wilds run ";
         Assert.False(Named<TextBlock>(window, "NewLookProblem").IsVisible); // Typing again clears it.
         await PressAsync(window, makeIt, () => looks.Tiles.Count == 6);
+        await UntilAsync(() => !looks.MakeYourOwnCommand.IsRunning);
+        Settle(window);
+        var focused = Assert.IsType<Button>(Focused(window)); // The keyboard goes on to the new look's tile.
+        Assert.Equal(("LookTile", looks.WornId), (focused.Name, Assert.IsType<LookTile>(focused.DataContext).Id));
 
         Assert.Equal("Wilds run", looks.WornLook?.Name);
         Assert.Equal(["My look", "Wilds run"], (await KeptAsync()).Select(look => look.Name).Order());

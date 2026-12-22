@@ -39,14 +39,18 @@ public sealed class LookTiles
         var own = new List<LookTile>();
         foreach (var look in listing.Looks)
         {
-            own.Add(LookTile.Of(look, await PictureOfAsync(look, cancellationToken)));
+            own.Add(LookTile.Of(look, await PictureOfAsync(look, cancellationToken: cancellationToken)));
         }
 
         return ([.. AppThemes.All.Select(LookTile.Of), .. own], listing.Unreadable);
     }
 
+    /// <param name="look">The look, as it's kept now.</param>
+    /// <param name="shown">The picture its tile shows, whose pixels are kept when only the fit, blur or veil moved;
+    /// null to read the picture whatever changed, as when the picture itself is new.</param>
+    /// <param name="cancellationToken">Stops the read.</param>
     /// <returns><paramref name="look"/>'s picture as its tile shows it, or null while it has none or it can't be read.</returns>
-    public async Task<LookTilePicture?> PictureOfAsync(Look look, CancellationToken cancellationToken = default)
+    public async Task<LookTilePicture?> PictureOfAsync(Look look, LookTilePicture? shown = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(look);
         if (look.Background is not { } background)
@@ -57,6 +61,11 @@ public sealed class LookTiles
         // The look's colours are read here, on the window's thread, as the window reads them; the picture is drawn apart.
         var colours = LookAppearance.Build(_switcher.DictionaryOf(AppThemes.Find(look.BaseTheme) ?? AppThemes.Default), look).Dictionary;
         var blend = LookPictureBlend.Of(background, colours);
+        if (shown?.Blend is { } was && was.SamePixels(blend))
+        {
+            return was == blend ? shown : new LookTilePicture(blend.Over(shown.Image), shown.Ground) { Blend = blend }; // No read: a slider moved.
+        }
+
         var ground = new ImmutableSolidColorBrush(Color.FromRgb(blend.Background.R, blend.Background.G, blend.Background.B));
         return await Task.Run(
             async () =>
@@ -67,7 +76,7 @@ public sealed class LookTiles
                     return null;
                 }
 
-                return Render(look.Id, loaded, blend) is { } layer ? new LookTilePicture(layer, ground) : null;
+                return Render(look.Id, loaded, blend) is { } layer ? new LookTilePicture(layer, ground) { Blend = blend } : null;
             },
             cancellationToken);
     }

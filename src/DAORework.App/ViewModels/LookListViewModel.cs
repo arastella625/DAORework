@@ -22,6 +22,7 @@ public sealed partial class LookListViewModel : PageViewModel
     private readonly DeleteLook _deleteLook;
     private readonly ThemePreference _themes;
     private readonly Dictionary<string, int> _repictures = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _unread = new(StringComparer.Ordinal);
 
     private Look? _deleting;
     private Task? _making;
@@ -79,7 +80,7 @@ public sealed partial class LookListViewModel : PageViewModel
                     Tiles.Add(tile);
                 }
 
-                old.ForEach(Free);
+                old.ForEach(tile => Free(tile.Picture));
 
                 WornId = null; // The tiles are new, so the editor is told which look is on even if its id is the same.
                 Follow();
@@ -100,11 +101,14 @@ public sealed partial class LookListViewModel : PageViewModel
         }
     }
 
-    /// <summary>Reads a look's new picture, or its lack of one, into its tile.</summary>
-    public void Repicture(Look look)
+    /// <summary>
+    /// Blends a look's tile again as the window now blends it. Its picture is read again only when it's new
+    /// (<paramref name="newPicture"/>) or its colours or tint changed; a moved slider keeps the pixels it has.
+    /// </summary>
+    public void Repicture(Look look, bool newPicture = false)
     {
         ArgumentNullException.ThrowIfNull(look);
-        Repictured = GuardAsync(token => RepictureAsync(look, token), CancellationToken.None);
+        Repictured = GuardAsync(token => RepictureAsync(look, newPicture, token), CancellationToken.None);
     }
 
     partial void OnWornIdChanged(string? value) => WornChanged?.Invoke(this, WornLook);
@@ -192,7 +196,7 @@ public sealed partial class LookListViewModel : PageViewModel
 
                 var gone = Tiles.Single(tile => tile.Id == look.Id);
                 Tiles.Remove(gone);
-                Free(gone);
+                Free(gone.Picture);
                 ListChanged?.Invoke(this, EventArgs.Empty);
                 await _themes.ShowAppWideAsync(preferences.Look, token);
                 ReportSuccess($"Deleted {look.Name}.");
@@ -235,32 +239,42 @@ public sealed partial class LookListViewModel : PageViewModel
 
         var old = Tiles[index];
         Tiles[index] = tile;
-        if (!ReferenceEquals(old.Picture, tile.Picture))
-        {
-            Free(old);
-        }
+        Free(old.Picture);
 
         OnPropertyChanged(nameof(WornLook));
         ListChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // The window lets go of a tile's picture as another replaces it, so it's freed now rather than when collected, as a
-    // mod page's pictures are.
-    private static void Free(LookTile tile) => tile.Picture?.Dispose();
+    // mod page's pictures are; but not while a tile still shows its pixels, as one does after a slider moves.
+    private void Free(LookTilePicture? picture)
+    {
+        if (picture is not null && !Tiles.Any(tile => ReferenceEquals(tile.Picture?.Image, picture.Image)))
+        {
+            picture.Dispose();
+        }
+    }
 
     // Only each look's latest picture is put in: one read a moment before it can finish after it. Looks count apart, so
     // reading one look's picture never drops another's.
-    private async Task RepictureAsync(Look look, CancellationToken token)
+    private async Task RepictureAsync(Look look, bool newPicture, CancellationToken token)
     {
         var mine = _repictures[look.Id] = _repictures.GetValueOrDefault(look.Id) + 1;
-        var picture = await _lookTiles.PictureOfAsync(look, token);
+        if (newPicture)
+        {
+            _unread.Add(look.Id); // Until it's in, a slider moved meanwhile reads it too, not the old one's pixels.
+        }
+
+        var shown = _unread.Contains(look.Id) ? null : Tiles.FirstOrDefault(tile => tile.Id == look.Id)?.Picture;
+        var picture = await _lookTiles.PictureOfAsync(look, shown, token);
         if (mine == _repictures[look.Id] && Tiles.FirstOrDefault(tile => tile.Id == look.Id) is { } now)
         {
+            _unread.Remove(look.Id);
             Put(now with { Picture = picture });
         }
         else
         {
-            picture?.Dispose(); // A later one is coming, or the look is gone.
+            Free(picture); // A later one is coming, or the look is gone.
         }
     }
 

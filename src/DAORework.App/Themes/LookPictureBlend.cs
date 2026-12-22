@@ -27,5 +27,12 @@ internal sealed record LookPictureBlend(LookColor Background, LookColor Accent, 
 
     /// <exception cref="InvalidDataException">The bytes are not a picture (the look's copy was damaged after import).</exception>
     public LookPictureLayer Render(byte[] picture, int? width = null) =>
-        new(LookPictureRenderer.Render(picture, Background, Accent, Tint, width), Stretch, Blur, Veil);
+        Over(LookPictureRenderer.Render(picture, Background, Accent, Tint, width));
+
+    /// <summary>Whether <paramref name="other"/> tints the same picture the same way, so its pixels can be kept.</summary>
+    public bool SamePixels(LookPictureBlend other) =>
+        other is not null && (Background, Accent, Tint) == (other.Background, other.Accent, other.Tint);
+
+    /// <summary>A picture tinted by this blend, or by one with the same pixels, as this blend fits, blurs and veils it.</summary>
+    public LookPictureLayer Over(IImage tinted) => new(tinted, Stretch, Blur, Veil);
 }
