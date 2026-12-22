@@ -7,6 +7,7 @@ All notable changes to DAORework are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- A first run that shows the way (P2.11-13, [ADR-0072](docs/adr/0072-the-first-run-made.md)): *Welcome* opens a door, offers the four looks and finds your game. The Hall lights a lantern for each thing it finds, or shows a compass and Steam's own words when it finds no game yet, and *Play* waits until there's one. The guide then goes a step at a time, with a lantern for each: drop downloads on its bookcase, turn each one on with its switch, and the doors play. With *Motion* off, or in *Korcari*, the pictures keep still.
 - *Copy details* in Settings › *Troubleshooting* puts what to paste when you ask for help on the clipboard (P2.11-12): DAORework's version, your folders with your user name taken out, the mods on in order, and what the last check found. Nothing is sent anywhere. *Save the file* still makes the one file for a bug report.
 - The picture on Home's card moves when what it says changes (P2.11-02, [ADR-0057](docs/adr/0057-motion.md)): the signpost swings, the nail is struck in, and the lantern or the candle is lit and burns. It rests while DAORework is in the background, and *Korcari* stays still.
 - Each look has its own world behind the header (P2.11-03, [ADR-0058](docs/adr/0058-a-backdrop-for-each-look.md)): firs in mist, a burning keep, or islands adrift. It drifts slowly, holds still while Home's picture moves, and dims behind an error. *Korcari* has none, and a look with a picture of its own keeps that.

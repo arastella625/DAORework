@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.GuideCard"
+             x:DataType="vm:CozyGuideViewModel">
+  <!-- The cozy guide, done by hand (M8, ADR-0072 §4): each step's picture is the finished art and the thing itself, and
+       four lanterns along the foot, one a step, light as each is done. The window stays usable around it (ADR-0051 §1). -->
+  <UserControl.Styles>
+    <Style Selector="Button.lantern">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.lantern.current">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- The bookcase's crests: small on its shelves, larger and hung on their own on Turn them on, where a mod that's off
+         is dim. Three to a row either way, so the six fit the smallest window: the hung ones by the picture's own width. -->
+    <Style Selector="ItemsControl#Crests">
+      <Setter Property="MaxWidth" Value="150" />
+    </Style>
+    <Style Selector="ItemsControl#Crests.hung">
+      <Setter Property="MaxWidth" Value="NaN" />
+    </Style>
+    <Style Selector="ItemsControl#Crests controls|TintedMask">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+    </Style>
+    <Style Selector="ItemsControl#Crests.hung controls|TintedMask">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+    </Style>
+    <Style Selector="ItemsControl#Crests.hung controls|TintedMask.off">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+  </UserControl.Styles>
+  <controls:Card AutomationProperties.Name="The cozy guide">
+    <Grid ColumnDefinitions="200,*" RowDefinitions="*,Auto" ColumnSpacing="26" RowSpacing="14">
+      <!-- A plain look has no picture for some steps, and the words take the room (ADR-0052 §6). -->
+      <!-- Files dropped here are added while it's the bookcase. -->
+      <Panel Name="GuidePicture" MinHeight="176" VerticalAlignment="Center" HorizontalAlignment="Center" DragDrop.AllowDrop="True" Background="Transparent">
+        <controls:TintedMask Name="GuideCompass" Width="168" Height="168" Mark="place-no-game-found-yet-compass-on-a-map" Size="120" Tint="Heading"
+                             IsVisible="{Binding ShowsFind}" />
+        <controls:TintedMask Name="GuideBookcase" Width="168" Height="168" Mark="place-no-mods-yet-empty-bookcase" Size="120" Tint="Heading"
+                             IsVisible="{Binding ShowsAdd}" />
+        <ItemsControl Name="Crests" ItemsSource="{Binding Shelf.Crests}" Classes.hung="{Binding ShowsSwitch}" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <ItemsControl.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+              <Binding Path="ShowsAdd" />
+              <Binding Path="ShowsSwitch" />
+            </MultiBinding>
+          </ItemsControl.IsVisible>
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="10" LineSpacing="10" HorizontalAlignment="Center" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShelfCrest">
+              <controls:TintedMask Size="40" Tint="{x:Static views:ModCrests.Tint}" Moves="{Binding Lifts}" Classes.off="{Binding !IsOn}"
+                                   Mark="{Binding Row.ModKind, Converter={x:Static views:ModCrests.Mark}}" ToolTip.Tip="{Binding Title}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Name="GuideDoors" Classes="picturePick" IsVisible="{Binding ShowsPlay}" AutomationProperties.Name="Play" Command="{Binding TakeStepCommand}">
+          <controls:TintedMask Width="128" Height="128" Size="{x:Static views:FirstRunMarks.DoorsSize}" Mark="{x:Static views:FirstRunMarks.Doors}" Tint="Heading" />
+        </Button>
+      </Panel>
+
+      <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" MinHeight="200">
+        <TextBlock Name="GuideStepOf" Classes="Label" Text="{Binding StepOf}" />
+        <TextBlock Name="GuideTitle" Classes="PageTitle" AutomationProperties.LiveSetting="Polite" Text="{Binding Current.Title, FallbackValue={x:Null}}" />
+        <TextBlock Name="GuideText" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Current.Text, FallbackValue={x:Null}}" IsVisible="{Binding !ListsDownloads}" />
+        <!-- Add mods, with new downloads: each as a card, as M8 has it. Pressing one, or dragging it onto the bookcase,
+             adds it as a file dropped there is. -->
+        <TextBlock Name="DownloadsText" Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding ListsDownloads}"
+                   Text="These are new in your downloads. Drag one onto the bookcase, or press it. Your game doesn't change yet." />
+        <ItemsControl Name="GuideDownloads" ItemsSource="{Binding Downloads.Cards}" IsVisible="{Binding ListsDownloads}" AutomationProperties.Name="Your new downloads">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="10" LineSpacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NewDownloadRow">
+              <Button Name="DownloadCard" Width="180" HorizontalContentAlignment="Left" AutomationProperties.Name="{Binding Title, StringFormat='Add {0}'}"
+                      Command="{Binding $parent[ItemsControl].((vm:CozyGuideViewModel)DataContext).Downloads.AddCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                <StackPanel Spacing="2">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="Secondary" Text="{Binding Download.File.FileName}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- Turn them on: each mod on the bookcase with its switch, which shows its preview as on Mods. -->
+        <ItemsControl Name="GuideSwitches" ItemsSource="{Binding Shelf.Crests}" IsVisible="{Binding ShowsSwitch}" MaxWidth="360" HorizontalAlignment="Left">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShelfCrest">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,4">
+                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="1" Classes="switch" Content="Off" IsVisible="{Binding !IsOn}" CommandParameter="{Binding Row}"
+                        AutomationProperties.Name="{Binding Title, StringFormat='Turn on {0}'}" ToolTip.Tip="Turn on"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ModsTab.Activation.ActivateCommand, FallbackValue={x:Null}}" />
+                <Button Grid.Column="1" Classes="switch on" Content="On" IsVisible="{Binding IsOn}" CommandParameter="{Binding Row}"
+                        AutomationProperties.Name="{Binding Title, StringFormat='Turn off {0}'}" ToolTip.Tip="Turn off"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ModsTab.Activation.DeactivateCommand, FallbackValue={x:Null}}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Name="ShelfSaid" Classes="Status Error" TextWrapping="Wrap" Text="{Binding Shelf.Said}">
+          <TextBlock.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="ShowsAdd" />
+              <Binding Path="Shelf.Said" Converter="{x:Static ObjectConverters.IsNotNull}" />
+            </MultiBinding>
+          </TextBlock.IsVisible>
+        </TextBlock>
+        <!-- With mods only in the game, the step's own words say so and its button takes them over. -->
+        <TextBlock Name="ShelfEmpty" Classes="Secondary" TextWrapping="Wrap" Text="Your bookcase is empty. Add a mod first, or play the game as it comes.">
+          <TextBlock.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="ShowsSwitch" />
+              <Binding Path="Shelf.IsEmpty" />
+              <Binding Path="!TakesOver" />
+            </MultiBinding>
+          </TextBlock.IsVisible>
+        </TextBlock>
+        <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,6,0,0">
+          <!-- With the downloads as cards, they are the step's button, and the sheet is for the rest. -->
+          <Button Name="GuideButton" Classes.accent="{Binding !IsDone}" Content="{Binding Current.Button, FallbackValue={x:Null}}" Command="{Binding TakeStepCommand}"
+                  IsVisible="{Binding !ListsDownloads}" />
+          <Button Name="AllDownloadsButton" Content="{Binding Downloads.More}" Command="{Binding Shelf.AddModsCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ListsDownloads" />
+                <Binding Path="Downloads.More" Converter="{x:Static ObjectConverters.IsNotNull}" />
+              </MultiBinding>
+            </Button.IsVisible>
+          </Button>
+          <Button Name="GuideNextButton" Classes.accent="{Binding IsDone}" Content="{Binding NextLabel}" Command="{Binding NextCommand}" IsVisible="{Binding !ShowsPlay}" />
+          <Button Name="SeeThemAllButton" Content="See them all on Mods" Command="{Binding SeeThemAllCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="Shelf.HasMore" />
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="ShowsAdd" />
+                  <Binding Path="ShowsSwitch" />
+                </MultiBinding>
+              </MultiBinding>
+            </Button.IsVisible>
+          </Button>
+          <Button Name="SkipGuideButton" Content="Skip the guide" Command="{Binding SkipCommand}" />
+        </WrapPanel>
+      </StackPanel>
+
+      <!-- The steps: four lanterns, each lit when its step is done; pressing one goes to it. -->
+      <Border Grid.Row="1" Grid.ColumnSpan="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" Padding="0,12,0,0">
+        <ItemsControl Name="GuideLanterns" ItemsSource="{Binding Lanterns}" AutomationProperties.Name="The guide's steps">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GuideLantern">
+              <Button Name="GuideLantern" Classes="picturePick lantern" Classes.current="{Binding IsCurrent}" AutomationProperties.Name="{Binding Said}"
+                      Command="{Binding $parent[ItemsControl].((vm:CozyGuideViewModel)DataContext).GoToCommand}" CommandParameter="{Binding}">
+                <StackPanel Spacing="4">
+                  <controls:TintedMask Width="40" Height="40" Size="96" Mark="mark-shield-ready-lantern" Tint="{Binding Tint}" Moves="{Binding JustLit}"
+                                       HorizontalAlignment="Center" />
+                  <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Title}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </Grid>
+  </controls:Card>
+</UserControl>

@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:mods="using:DAORework.Core.Mods"
+             x:Class="DAORework.App.Views.FirstRunCard"
+             x:DataType="vm:FirstRunViewModel">
+  <!-- The first run (M8, ADR-0072): one card at a time, its picture larger, above its words. -->
+  <UserControl.Styles>
+    <Style Selector="controls|Card.first">
+      <Setter Property="MinHeight" Value="400" />
+    </Style>
+    <Style Selector="controls|Card.first StackPanel.words">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="MaxWidth" Value="640" />
+      <Setter Property="Spacing" Value="10" />
+    </Style>
+    <Style Selector="controls|Card.first TextBlock">
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <!-- Welcome: the open door, at 128 with its clip; the four looks, each changing the window as it's pressed. -->
+    <controls:Card Name="Welcome" Classes="first" IsVisible="{Binding InWelcome}">
+      <StackPanel Classes="words">
+        <controls:TintedMask Name="WelcomeDoor" Width="128" Height="128" Size="{x:Static views:FirstRunMarks.WelcomeSize}" Mark="{x:Static views:FirstRunMarks.Welcome}" Tint="Heading"
+                             Moves="{Binding InWelcome}" HorizontalAlignment="Center" />
+        <TextBlock Name="WelcomeTitle" Classes="PageTitle" Text="Welcome" />
+        <TextBlock Name="WelcomeSentence" Classes="Secondary" Text="{x:Static mods:HomeHeadlines.Welcome}" />
+        <Button Name="FindYourGameButton" Classes="accent" HorizontalAlignment="Center" Content="Find your game" Command="{Binding FindYourGameCommand}" />
+        <TextBlock Classes="Secondary" Margin="0,8,0,0" Text="Pick a look to start with. Settings has more." />
+        <ItemsControl Name="WelcomeLooks" DataContext="{Binding Looks}" ItemsSource="{x:Static views:WelcomeLooks.Four}"
+                      ItemTemplate="{StaticResource LookTileTemplate}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+    </controls:Card>
+
+    <!-- The Hall: its lanterns light by themselves as each part of the first check passes, then Start the guide. -->
+    <controls:Card Name="Hall" Classes="first" IsVisible="{Binding InHall}">
+      <StackPanel Classes="words">
+        <controls:TintedMask Name="HallMark" Width="120" Height="120" Size="{x:Static views:FirstRunMarks.HallSize}" Mark="{Binding Lit, Converter={x:Static views:FirstRunMarks.HallMark}}" Tint="Heading"
+                             Moves="{Binding InHall}" HorizontalAlignment="Center" />
+        <TextBlock Name="HallTitle" Classes="PageTitle" AutomationProperties.LiveSetting="Polite" Text="{Binding HallTitle}" />
+        <TextBlock Name="HallSentence" Classes="Secondary" Text="{Binding HallSentence}" />
+        <ItemsControl Name="HallChecks" ItemsSource="{Binding Lights}" HorizontalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="18" LineSpacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HallLight">
+              <!-- A screen reader reads the check's name, then its mark, "found", once it's lit: the words come first. -->
+              <Grid Name="HallCheck" ColumnDefinitions="Auto,Auto">
+                <TextBlock Grid.Column="1" Classes.Secondary="{Binding !IsLit}" Text="{Binding Name}" />
+                <controls:KitDrawing Margin="0,0,5,0" Classes="Ok" Mask="icon-ok@16" IsVisible="{Binding IsLit}" AutomationProperties.Name="found" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Name="HallButton" Classes="accent" HorizontalAlignment="Center" Content="{Binding HallButton}" Command="{Binding TakeHallButtonCommand}"
+                IsVisible="{Binding HallButton, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Name="HallStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </controls:Card>
+
+    <!-- No game found yet: the compass on the map, how to find the folder in Steam, and two ways on. -->
+    <controls:Card Name="NoGame" Classes="first" IsVisible="{Binding NoGame}">
+      <StackPanel Classes="words">
+        <controls:TintedMask Name="Compass" Width="168" Height="168" Mark="place-no-game-found-yet-compass-on-a-map" Size="120" Tint="Heading"
+                             HorizontalAlignment="Center" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Name="NoGameTitle" Classes="PageTitle" Text="No game found yet" />
+        <TextBlock Classes="Secondary" Text="Show DAORework where Dragon Age: Origins is, and it will remember." />
+        <TextBlock Classes="Secondary" Text="From Steam? Right-click the game there, then Manage and Browse local files: that's the folder." />
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+          <Button Name="ChooseFolderButton" Classes="accent" Content="Choose the folder" Command="{Binding ChooseFolderCommand}" />
+          <Button Name="LookAgainButton" Content="Look again" Command="{Binding LookAgainCommand}" />
+        </StackPanel>
+        <TextBlock Name="LookedAgain" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </controls:Card>
+  </Panel>
+</UserControl>

@@ -18,6 +18,19 @@ public sealed class CozyGuideTests
         Assert.Equal(expected, steps[CozyGuide.Current(steps)].Kind);
     }
 
+    [Theory]
+    [InlineData(true, 3, 0, 1, GuideStepKind.TurnThemOn)] // Add mods done: on to the next.
+    [InlineData(true, 3, 1, 1, GuideStepKind.Play)] // Turn them on is done too, so past it.
+    [InlineData(true, 3, 1, 2, GuideStepKind.Play)]
+    [InlineData(false, 3, 0, 1, GuideStepKind.TurnThemOn)] // Find your game isn't done, but it's behind: on, not back.
+    [InlineData(false, 3, 1, 3, GuideStepKind.FindYourGame)] // Nothing after it, so the first not done.
+    public void After_IsTheNextStepNotDone_ElseTheFirst(bool profile, int library, int on, int done, GuideStepKind expected)
+    {
+        var steps = CozyGuide.For(new NextMoveFacts(profile, false, false, 0, library, on));
+
+        Assert.Equal(expected, steps[CozyGuide.After(steps, done)].Kind);
+    }
+
     [Fact]
     public void For_HasFourSteps_EachWithAButton_AndNoWordVoiceForbids()
     {
@@ -35,6 +48,19 @@ public sealed class CozyGuideTests
         var steps = CozyGuide.For(new NextMoveFacts(true, false, false, 4, 0, 0));
 
         Assert.True(steps[1].IsDone);
+    }
+
+    [Fact]
+    public void For_ModsOnlyInTheGame_TurnThemOnTakesThemOver()
+    {
+        var found = CozyGuide.For(new NextMoveFacts(true, false, false, 4, 0, 0))[2];
+        var added = CozyGuide.For(new NextMoveFacts(true, false, false, 4, 2, 0))[2];
+
+        Assert.Equal("Take them over", found.Button);
+        Assert.Contains("preview first", found.Text, StringComparison.Ordinal);
+        Assert.True(CozyGuide.TakesOver(new NextMoveFacts(true, false, false, 4, 0, 0)));
+        Assert.Equal("Go to your mods", added.Button); // Some on the bookcase already: their switches are the way.
+        Assert.False(CozyGuide.TakesOver(new NextMoveFacts(true, false, false, 4, 2, 0)));
     }
 
     [Theory]

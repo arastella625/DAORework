@@ -30,11 +30,17 @@ public sealed partial class MainWindow : Window
     }
 
     // Over the whole window, only where pictures move and the look draws them (ADR-0066 §2). A click or any key skips it,
-    // and so does the game's own window as it comes in front.
+    // and so does the game's own window as it comes in front. The Hall's lanterns light in turn there too (ADR-0072 §5).
     private void ShowPlaysMoment()
     {
-        Opened += (_, _) => (DataContext as MainWindowViewModel)?.Home.Moment.MayFillTheWindow = () =>
-            Motion.GetIsOn(this) && this.TryFindResource(GildedResources.OrnamentOpacity, ActualThemeVariant, out var ornament) && ornament is > 0d;
+        Opened += (_, _) =>
+        {
+            if (DataContext is MainWindowViewModel window)
+            {
+                window.Home.Moment.MayFillTheWindow = Moves;
+                window.Home.First.LightsInTurn = Moves;
+            }
+        };
         Deactivated += (_, _) => Skip(null);
         AddHandler(KeyDownEvent, (_, e) => Skip(e), RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, (_, e) => Skip(e), RoutingStrategies.Tunnel);
@@ -47,5 +53,8 @@ public sealed partial class MainWindow : Window
                 pressed?.Handled = true; // It skips, and does nothing to what is under it.
             }
         }
+
+        bool Moves() =>
+            Motion.GetIsOn(this) && this.TryFindResource(GildedResources.OrnamentOpacity, ActualThemeVariant, out var ornament) && ornament is > 0d;
     }
 }

@@ -22,15 +22,31 @@
         <DockPanel LastChildFill="False" IsEnabled="{Binding !Change.IsRunning}">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <PathIcon Data="{StaticResource EmblemFeather}" Width="30" Height="30" Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
-            <TextBlock Name="ProfileLabel" Text="Profile" VerticalAlignment="Center" />
+            <!-- Beside Welcome there's no profile and nothing to label. -->
+            <TextBlock Name="ProfileLabel" Text="Profile" VerticalAlignment="Center">
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="!Profiles.HasNone" />
+                  <Binding Path="!Home.First.InWelcome" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
             <ComboBox Name="ProfileSelector" Width="220" VerticalAlignment="Center" AutomationProperties.LabeledBy="{Binding #ProfileLabel}"
                       ItemsSource="{Binding Profiles.Menu}" SelectedItem="{Binding Profiles.SelectedEntry}"
                       IsDropDownOpen="{Binding Profiles.IsMenuOpen, Mode=TwoWay}" IsVisible="{Binding !Profiles.HasNone}" />
-            <!-- With no profile there is nothing to choose from, so the menu's one entry is here by itself. -->
-            <Button Name="FirstProfileButton" Content="New profile…" VerticalAlignment="Center" Command="{Binding Profiles.NewProfileCommand}" IsVisible="{Binding Profiles.HasNone}" />
+            <!-- With no profile there is nothing to choose from, so the menu's one entry is here by itself, but not beside
+                 Welcome, whose Find your game makes it (ADR-0072 §1). -->
+            <Button Name="FirstProfileButton" Content="New profile…" VerticalAlignment="Center" Command="{Binding Profiles.NewProfileCommand}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="Profiles.HasNone" />
+                  <Binding Path="!Home.First.InWelcome" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
           </StackPanel>
           <Button DockPanel.Dock="Right" Name="LaunchButton" Content="Play" Classes="accent" FontSize="16" Padding="22,9" VerticalAlignment="Center"
-                  Command="{Binding Launch.LaunchCommand}" />
+                  Command="{Binding Launch.LaunchCommand}" IsEnabled="{Binding !Home.First.WaitsForGame}" />
         </DockPanel>
         <TextBlock Name="ProfilesStatus" Classes="Status" Classes.Error="{Binding Profiles.IsError}" Text="{Binding Profiles.StatusMessage}">
           <TextBlock.IsVisible>
