@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace DAORework.App.Views;
 
-public sealed partial class MotionSettingsPanel : UserControl
+public sealed partial class NewLookSheet : UserControl
 {
-    public MotionSettingsPanel()
+    public NewLookSheet()
     {
         InitializeComponent();
     }

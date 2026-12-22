@@ -37,7 +37,7 @@ public sealed class SkiaBackgroundImageImporter : IBackgroundImageImporter
 
     public async Task<Result<ImportedPicture>> ImportAsync(string sourcePath, string lookId, CancellationToken cancellationToken = default)
     {
-        var folder = LookFolder(lookId);
+        _ = LookFolder(lookId); // A bad id is refused before the picture is read.
         if (!_fileSystem.File.Exists(sourcePath))
         {
             return Unreadable(sourcePath, "the file is not there");
@@ -58,7 +58,19 @@ public sealed class SkiaBackgroundImageImporter : IBackgroundImageImporter
             return Unreadable(sourcePath, exception.Message);
         }
 
-        var decoded = Decode(sourcePath, bytes);
+        return await ImportAsync(bytes, sourcePath, lookId, cancellationToken);
+    }
+
+    public async Task<Result<ImportedPicture>> ImportAsync(byte[] picture, string name, string lookId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(picture);
+        var folder = LookFolder(lookId);
+        if (picture.LongLength > MaxBytes)
+        {
+            return TooLarge(name, $"it is over {MaxBytes / (1024 * 1024)} MB");
+        }
+
+        var decoded = Decode(name, picture);
         if (!decoded.TryGetValue(out var original, out var error))
         {
             return Result.Failure<ImportedPicture>(error);

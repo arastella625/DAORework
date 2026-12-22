@@ -8,6 +8,7 @@ using DAORework.Core.Profiles;
 using DAORework.Core.Support;
 using DAORework.Infrastructure.Persistence;
 using DAORework.Infrastructure.Support;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -72,7 +73,7 @@ public sealed class PersistenceFileSystemTests
             new Error(DiagnosticCodes.ModFolderUnreadable, "no mod folders in a mock"),
             PathRedactor.ForUserProfile(MockUnixSupport.Path(@"C:\Users\someone")));
 
-        var path = await new ZipSupportBundleWriter(_fileSystem, Options.Create(Paths), new FakeTimeProvider(_now)).WriteAsync(bundle);
+        var path = (await new ZipSupportBundleWriter(_fileSystem, Options.Create(Paths), new FakeTimeProvider(_now), NullLogger<ZipSupportBundleWriter>.Instance).WriteAsync(bundle)).Path;
 
         await using var stream = _fileSystem.File.OpenRead(path);
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);

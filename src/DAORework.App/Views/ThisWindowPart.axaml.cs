@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace DAORework.App.Views;
 
-public sealed partial class LooksPanel : UserControl
+public sealed partial class ThisWindowPart : UserControl
 {
-    public LooksPanel()
+    public ThisWindowPart()
     {
         InitializeComponent();
     }

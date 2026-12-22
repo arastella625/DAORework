@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
@@ -40,12 +39,9 @@ public sealed class HomeMotionScreenTests : IDisposable
         Assert.False(viewModel.Home.Motion.IsWanted);
         Assert.Null(Mark(window).Player.Strip);
 
-        viewModel.SelectedPage = MainWindowViewModel.SettingsPage;
-        window.UpdateLayout();
+        ModsTabScenario.Show<ThisWindowPart>(window);
         var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "MotionPicker");
         Assert.Equal("Follow Windows", picker.SelectedItem);
-        window.CaptureRenderedFrame()?.Dispose(); // The theme list brings its pick into view on the first frame, which would undo the scroll.
-        ModsTabScenario.Show<MotionSettingsPanel>(window);
         Screenshots.Save(window, "p2.11-02-settings-motion");
 
         picker.SelectedItem = "On";

@@ -2,20 +2,20 @@ using Avalonia.Styling;
 
 namespace DAORework.App.Themes;
 
-/// <summary>The four built-in themes (ADR-0016). All are dark, so Fluent's own dark resources sit underneath.</summary>
+/// <summary>The four built-in themes (ADR-0016), each with a few words for its tile (M7). All are dark, so Fluent's own dark resources sit underneath.</summary>
 public static class AppThemes
 {
     public static AppTheme WitchOfTheWilds { get; } = Create(
-        "witch-of-the-wilds", "Witch of the Wilds", "Violet and gold, a soft glow on what you can touch, red only for danger.", nameof(WitchOfTheWilds));
+        "witch-of-the-wilds", "Witch of the Wilds", "Violet and gold", nameof(WitchOfTheWilds));
 
     public static AppTheme Korcari { get; } = Create(
-        "korcari", "Korcari", "The same colors with no glow and a plain gold rule.", nameof(Korcari));
+        "korcari", "Korcari", "Plain, with no pictures", nameof(Korcari));
 
     public static AppTheme TheFade { get; } = Create(
-        "the-fade", "The Fade", "Cooler lavender, misty, with the strongest glow.", nameof(TheFade));
+        "the-fade", "The Fade", "Cool lavender mist", nameof(TheFade));
 
     public static AppTheme BloodAndShadow { get; } = Create(
-        "blood-and-shadow", "Blood and Shadow", "Iron, leather and bronze, with crimson kept for emphasis and danger.", nameof(BloodAndShadow));
+        "blood-and-shadow", "Blood and Shadow", "Iron, leather and bronze", nameof(BloodAndShadow));
 
     /// <summary>Gets the theme a new user sees, and the one an unknown saved id falls back to.</summary>
     public static AppTheme Default => WitchOfTheWilds;

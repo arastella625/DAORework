@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.TroubleshootingPart"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- Settings › Troubleshooting (M7): the check first; then Find the problem mod, which lives on Fixes since #404; then
+       what to paste when asking for help, and one file for a bug report. Nothing is sent. -->
+  <StackPanel Spacing="12">
+    <views:DiagnosticsPage DataContext="{Binding Diagnostics}" />
+    <controls:Card Name="StillWrongCard">
+      <StackPanel Spacing="14">
+        <TextBlock Classes="SectionTitle" Text="Still something wrong?" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Find the problem mod" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="If the game crashes or looks wrong, this finds the mod behind it in a few tries." />
+          </StackPanel>
+          <Button Grid.Column="1" Name="GoToFixesButton" VerticalAlignment="Center" Content="Go to Fixes"
+                  Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.Fixes}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DataContext="{Binding Settings.Help}" x:DataType="vm:HelpDetailsViewModel">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Ask for help" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="Copies your folders, your mods and the last check, as text to paste." />
+            <TextBlock Name="HelpStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Button Grid.Column="1" Name="CopyDetailsButton" VerticalAlignment="Center" Content="Copy details" Command="{Binding CopyCommand}"
+                  CommandParameter="{Binding $parent[views:TroubleshootingPart].((vm:MainWindowViewModel)DataContext).Diagnostics}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DataContext="{Binding Diagnostics}" x:DataType="vm:DiagnosticsPageViewModel">
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Report a bug" />
+            <TextBlock Name="BundleWords" Classes="Secondary" TextWrapping="Wrap"
+                       Text="Saves one file on your desktop with the details and DAORework's logs, with your user name taken out. DAORework sends it nowhere: you choose who gets it." />
+            <TextBlock Name="BundleStatus" Classes="Status" Classes.Error="{Binding BundleFailed}" Text="{Binding BundleMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding BundleMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Expander Name="BundleDetails" Header="Details" Margin="0,4,0,0" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding BundlePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <SelectableTextBlock Name="BundlePath" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="{Binding BundlePath, StringFormat='Saved to {0}'}" />
+            </Expander>
+          </StackPanel>
+          <Button Grid.Column="1" Name="BundleButton" VerticalAlignment="Center" Content="Save the file" Command="{Binding ExportSupportBundleCommand}" />
+        </Grid>
+      </StackPanel>
+    </controls:Card>
+    <!-- The figures for each mod folder, and the inventory, as before; closed until wanted (ADR-0026 §1). -->
+    <Expander Name="ModFolders" Header="Your mod folders" HorizontalAlignment="Stretch">
+      <views:ModsPage DataContext="{Binding Mods}" />
+    </Expander>
+  </StackPanel>
+</UserControl>

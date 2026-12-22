@@ -55,12 +55,16 @@ public abstract partial class PageViewModel : ObservableObject
     /// <summary>Says what went wrong. An error stays until it is dealt with.</summary>
     protected void ReportError(Error error)
     {
+        Show(Describe(error), isError: true);
+    }
+
+    /// <returns>What <paramref name="error"/> says to the player: what went wrong, what to do, and its code.</returns>
+    protected static string Describe(Error error)
+    {
         ArgumentNullException.ThrowIfNull(error);
-        Show(
-            string.IsNullOrWhiteSpace(error.Recommendation)
-                ? $"{error.Message} ({error.Code})"
-                : $"{error.Message} {error.Recommendation} ({error.Code})",
-            isError: true);
+        return string.IsNullOrWhiteSpace(error.Recommendation)
+            ? $"{error.Message} ({error.Code})"
+            : $"{error.Message} {error.Recommendation} ({error.Code})";
     }
 
     /// <summary>Says what went wrong when there is no code to give, such as what a batch couldn't do. It stays until dealt with.</summary>

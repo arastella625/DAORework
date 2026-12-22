@@ -11,12 +11,14 @@ public static class AppServices
     public static IServiceCollection AddAppViewModels(this IServiceCollection services)
     {
         services.AddSingleton<IPathPicker, StorageProviderPathPicker>();
+        services.AddSingleton<IClipboardText, TopLevelClipboardText>();
 
         // The switcher belongs to the running App, which creates it before any window (ADR-0016).
         services.AddSingleton(_ => ((App)Avalonia.Application.Current!).Themes);
         services.AddSingleton<LookPresenter>();
         services.AddSingleton<ThemePreference>();
         services.AddTransient<LookPictureEditor>();
+        services.AddTransient<LookTiles>();
         services.AddTransient<ProfileListViewModel>();
         services.AddTransient<ProfilePathsViewModel>();
         services.AddTransient<InstallsViewModel>();
@@ -65,6 +67,7 @@ public static class AppServices
         services.AddTransient<LookListViewModel>();
         services.AddTransient<LookDetailsViewModel>();
         services.AddTransient<LookPictureViewModel>();
+        services.AddTransient<HelpDetailsViewModel>();
         services.AddTransient<SettingsPageViewModel>();
         services.AddTransient<NextStepsViewModel>();
         services.AddTransient<CozyGuideViewModel>();

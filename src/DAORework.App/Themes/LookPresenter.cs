@@ -1,4 +1,3 @@
-using Avalonia.Media;
 using DAORework.Application.Looks;
 using DAORework.Application.Preferences;
 using DAORework.Core.Looks;
@@ -90,7 +89,7 @@ public sealed class LookPresenter
         {
             try
             {
-                layer = Layer(bytes, background, dictionary);
+                layer = LookPictureBlend.Of(background, dictionary).Render(bytes);
             }
             catch (InvalidDataException exception)
             {
@@ -99,15 +98,5 @@ public sealed class LookPresenter
         }
 
         _switcher.ApplyLook(look.Id, baseTheme, dictionary, layer);
-    }
-
-    private static LookPictureLayer Layer(byte[] bytes, LookBackground background, Avalonia.Controls.ResourceDictionary dictionary)
-    {
-        var dark = LookAppearance.ToLook(dictionary, "Background");
-        var accent = LookAppearance.ToLook(dictionary, "Accent");
-        var floor = PictureFloor.Of(background, background.Tint, dictionary);
-        var picture = LookPictureRenderer.Render(bytes, dark, accent, background.Tint);
-        var stretch = background.Fit == BackgroundFit.Fit ? Stretch.Uniform : Stretch.UniformToFill;
-        return new LookPictureLayer(picture, stretch, background.Blur, Math.Max(background.Dim, floor) / 100d);
     }
 }

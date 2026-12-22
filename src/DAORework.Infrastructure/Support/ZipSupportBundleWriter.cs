@@ -9,14 +9,17 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Common;
 using DAORework.Core.Support;
 using DAORework.Infrastructure.Persistence;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DAORework.Infrastructure.Support;
 
 /// <summary>
-/// Writes <c>dao-support-bundle-{timestamp}-{random}.zip</c> into the reports folder: a manifest, the profile, the
-/// diagnostics, the inventory (or why it failed) and the newest logs, every entry passed through the redactor.
-/// Built in a temp file and moved into place, like every other write (SDD §8.4).
+/// Writes <c>dao-support-bundle-{timestamp}-{random}.zip</c> into the folder asked for, or the reports folder: a
+/// manifest, the profile, the diagnostics, the inventory (or why it failed) and the newest logs, every entry passed
+/// through the redactor. Built in a temp file and moved into place, like every other write (SDD §8.4). A folder asked
+/// for that isn't there, or can't be written, is never made: the zip goes in the reports folder instead, and why a
+/// folder refused it is logged.
 /// </summary>
 public sealed class ZipSupportBundleWriter : ISupportBundleWriter
 {
@@ -27,23 +30,43 @@ public sealed class ZipSupportBundleWriter : ISupportBundleWriter
     private readonly IFileSystem _fileSystem;
     private readonly DaoReworkOptions _options;
     private readonly TimeProvider _clock;
+    private readonly ILogger<ZipSupportBundleWriter> _logger;
 
-    public ZipSupportBundleWriter(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock)
+    public ZipSupportBundleWriter(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock, ILogger<ZipSupportBundleWriter> logger)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
         _options = options.Value;
         _clock = clock;
+        _logger = logger;
     }
 
-    public async Task<string> WriteAsync(SupportBundle bundle, CancellationToken cancellationToken = default)
+    public async Task<SavedSupportBundle> WriteAsync(SupportBundle bundle, string? folder = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(bundle);
-        _fileSystem.Directory.CreateDirectory(_options.ReportsDirectory);
+        if (!string.IsNullOrEmpty(folder) && _fileSystem.Directory.Exists(folder))
+        {
+            try
+            {
+                return new SavedSupportBundle(await WriteIntoAsync(bundle, folder, cancellationToken), InFolderAsked: true);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Not ours to fix (a full or read-only desktop, or Windows' folder protection): the reports folder takes
+                // it, the result says so, and the log says why.
+                _logger.LogWarning(exception, "Could not save the bug-report file in {Folder}, so it goes in the reports folder.", folder);
+            }
+        }
 
+        _fileSystem.Directory.CreateDirectory(_options.ReportsDirectory);
+        return new SavedSupportBundle(await WriteIntoAsync(bundle, _options.ReportsDirectory, cancellationToken), InFolderAsked: false);
+    }
+
+    private async Task<string> WriteIntoAsync(SupportBundle bundle, string folder, CancellationToken cancellationToken)
+    {
         var now = _clock.GetUtcNow();
         var name = $"dao-support-bundle-{now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetHexString(4, lowercase: true)}.zip";
-        var path = _fileSystem.Path.Combine(_options.ReportsDirectory, name);
+        var path = _fileSystem.Path.Combine(folder, name);
         var tempPath = path + ".tmp";
 
         try
