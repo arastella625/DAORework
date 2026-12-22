@@ -19,12 +19,17 @@ internal static class PutBackErrors
     public static Error CantTell { get; } = new(
         DiagnosticCodes.SavePutBackUnfinished,
         "DAORework can't tell how far putting your saves back got, so they may be a mix of old and new.",
-        "On Saves, choose Keep my saves as they are. The backup taken first is still there.");
+        "On Saves, choose Keep my saves as they are.");
 
     public static Error Busy { get; } = new(
         DiagnosticCodes.SavesBusy,
         "DAORework is already backing up these saves, or putting some back.",
         "Let it finish, then try again.");
+
+    public static Error FolderChanged { get; } = new(
+        DiagnosticCodes.SavePutBackChanged,
+        "Your documents folder was changed just now, so nothing was done.",
+        "Try again.");
 
     public static Error NothingUnfinished { get; } = new(
         DiagnosticCodes.SavePutBackUnfinished,

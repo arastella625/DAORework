@@ -60,6 +60,17 @@ public sealed class SavesFolderBusyTests
     }
 
     [Fact]
+    public async Task AnotherDocumentsFolderChosenJustBeforeTheFolderIsTaken_IsRefused_AsTheLockIsOnTheOldOne()
+    {
+        using var rig = new PutBackRig();
+        rig.Play((Quick, "quick 1"));
+        rig.Lock.JustBefore = () => rig.SaveProfile(System.IO.Abstractions.TestingHelpers.MockUnixSupport.Path(@"E:\Games\Dragon Age"));
+
+        Assert.Equal(DiagnosticCodes.SavePutBackChanged, (await rig.TryBackUpAsync()).Error?.Code);
+        Assert.Empty(rig.Lock.Taken);
+    }
+
+    [Fact]
     public async Task WhileOneThatStoppedIsSettled_ItCantBeSettledAgain()
     {
         using var rig = new PutBackRig();

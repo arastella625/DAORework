@@ -19,7 +19,8 @@ public sealed class HoldSavesFolder(FindSavesFolder find, ISavesFolderLock locks
         IDisposable? hold = null;
         try
         {
-            hold = locks.TryTake(folder.RealPath);
+            var locked = folder.RealPath;
+            hold = locks.TryTake(locked);
             if (hold is null)
             {
                 return Result.Failure<HeldSavesFolder>(PutBackErrors.Busy);
@@ -29,6 +30,11 @@ public sealed class HoldSavesFolder(FindSavesFolder find, ISavesFolderLock locks
             if (!(await find.ExecuteAsync(profileName, cancellationToken)).TryGetValue(out folder, out error))
             {
                 return Result.Failure<HeldSavesFolder>(error);
+            }
+
+            if (!string.Equals(folder.RealPath, locked, StringComparison.OrdinalIgnoreCase))
+            {
+                return Result.Failure<HeldSavesFolder>(PutBackErrors.FolderChanged); // The lock is on the other one.
             }
 
             var held = new HeldSavesFolder(folder, hold);

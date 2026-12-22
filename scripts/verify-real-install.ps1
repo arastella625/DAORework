@@ -149,9 +149,9 @@ Dao @('profile', 'set-path', $savesProfile, 'documents', $fakeDocs) | Out-Null
 $shown = (Dao @('profile', 'show', $savesProfile)) -replace '\s', ''
 $isThrowaway = $shown.Contains(("Documents:$fakeDocs" -replace '\s', ''))
 Check 'the throwaway profile uses the throwaway saves folder' $isThrowaway
+$backupDir = Join-Path $env:LOCALAPPDATA "DAORework\save-backups\$savesProfile"
 if ($isThrowaway) {
     1..3 | ForEach-Object { Dao @('saves', 'backup', $savesProfile, '--keep', '2') | Out-Null }
-    $backupDir = Join-Path $env:LOCALAPPDATA "DAORework\save-backups\$savesProfile"
     $zips = @(Get-ChildItem $backupDir -Filter '*.zip' -ErrorAction SilentlyContinue)
     Check 'three backups with --keep 2 leave two' ($zips.Count -eq 2) "$($zips.Count) in $backupDir"
     $after = Get-ChildItem $fakeDocs -Recurse -File | ForEach-Object { "$($_.FullName)|$((Get-FileHash $_.FullName).Hash)" }

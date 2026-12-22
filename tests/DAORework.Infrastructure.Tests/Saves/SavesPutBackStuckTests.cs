@@ -53,6 +53,18 @@ public sealed class SavesPutBackStuckTests : IDisposable
     }
 
     [Fact]
+    public async Task ANoteThatCantBeMadeOut_WithTheBackupTakenFirstGoneToo_NeverSaysItsThere()
+    {
+        var (_, before) = await StopWithADamagedNoteAsync();
+        _rig.FileSystem.File.Delete(Path.Combine(_rig.BackupsFolder, before));
+
+        var refused = (await _rig.RecoverAsync(RecoveryChoice.Finish)).Error;
+
+        Assert.DoesNotContain("backup", refused?.Message + refused?.Recommendation, StringComparison.OrdinalIgnoreCase);
+        Assert.Null((await _rig.HistoryAsync()).NewestBefore);
+    }
+
+    [Fact]
     public async Task Keep_WithANoteThatCantBeMadeOut_ChangesNoSave_AndTheBackupTakenFirstCanBePutBack()
     {
         var (_, before) = await StopWithADamagedNoteAsync();
