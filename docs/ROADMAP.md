@@ -955,9 +955,9 @@ anything is built.
   every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14.
 - P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR
   ([ADR-0068](adr/0068-putting-saves-back.md), accepted 2026-12-19): a preview, a backup of today's saves first, and
-  an entry in History; before P2.11-14. *Done (2026-12-22): *Put these saves back* on each backup asks on a sheet first, never
-  while the game is open, and *Undo* in History gives exactly the saves there were. One that stops part way settles
-  both ways, held by a gate that kills it before each of its writes. A bad backup is refused whole.*
+  an entry in History; before P2.11-14. *Done (2026-12-22): *Put these saves back* on each backup asks on a sheet
+  first, never while the game is open, and *Undo* in History gives exactly the saves there were. One that stops part
+  way settles both ways, held by a gate that kills it before each of its writes. A bad backup is refused whole.*
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);

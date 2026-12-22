@@ -88,7 +88,7 @@ public sealed class SavesPutBackRunnerTests
     {
         static PutBackFile File(string path) => new(new SaveBackupEntry(path, 1, DateTimeOffset.UnixEpoch), "x", null);
         var plan = new SavesPutBackPlan { BackupFile = "a.zip", MadeAtUtc = DateTimeOffset.UnixEpoch, Writes = [File("1.das"), File("2.das")], Removals = [new PutBackRemoval("3.das", "x")] };
-        return new OpenPutBack(new SavesFolder(_profile, TestPaths.Root("Characters"), null), new NoBackup(), plan, [], []);
+        return new OpenPutBack(new SavesFolder(_profile, TestPaths.Root("Characters"), null), new FakeOpenBackup(), plan, [], []);
     }
 
     private sealed class Recorder(InMemorySavesPutBackJournals journals) : ISavesFolderWriter, IGameProcesses
@@ -122,24 +122,5 @@ public sealed class SavesPutBackRunnerTests
         }
 
         private Result Ended(string what) => what == Fails ? Result.Failure(new Error(DiagnosticCodes.SavePutBackFailed, "The disk is full.")) : Result.Success();
-    }
-
-    private sealed class NoBackup : IOpenSaveBackup
-    {
-        public string FileName => "a.zip";
-
-        public DateTimeOffset MadeAtUtc => DateTimeOffset.UnixEpoch;
-
-        public SaveBackupManifest Manifest { get; } = new();
-
-        public IReadOnlyList<SaveBackupEntry> Entries => [];
-
-        public Task<Result<IReadOnlyDictionary<string, string>>> HashAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Stream Open(SaveBackupEntry entry) => throw new NotSupportedException();
-
-        public void Dispose()
-        {
-        }
     }
 }

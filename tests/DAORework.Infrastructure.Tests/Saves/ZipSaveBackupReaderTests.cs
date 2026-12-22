@@ -115,11 +115,13 @@ public sealed class ZipSaveBackupReaderTests : IDisposable
     [InlineData("20260801-120000-000-gone.zip")]
     [InlineData("../Other/20260801-120000-000-abcd.zip")]
     [InlineData(@"..\Other\20260801-120000-000-abcd.zip")]
+    [InlineData("20260801-120000-000-in/a.zip")]
     [InlineData("notes.zip")]
     [InlineData("")]
     public async Task AName_ThatIsntAPlainBackupInThisProfilesFolder_IsNotFound(string name)
     {
         _rig.FileSystem.AddFile(Path.Combine(_rig.BackupsFolder, "..", "Other", "20260801-120000-000-abcd.zip"), new MockFileData(Array.Empty<byte>()));
+        _rig.FileSystem.AddFile(Path.Combine(_rig.BackupsFolder, "20260801-120000-000-in", "a.zip"), new MockFileData(Array.Empty<byte>()));
         _rig.FileSystem.AddFile(Path.Combine(_rig.BackupsFolder, "notes.zip"), new MockFileData(Array.Empty<byte>()));
 
         var missing = await _rig.PlanAsync(name);

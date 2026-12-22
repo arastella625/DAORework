@@ -23,11 +23,11 @@ public sealed class BackupSaves
 
     public BackupSaves(GetProfile getProfile, ISaveBackupStore store, IFileSystem fileSystem, IKnownFolders knownFolders, ISavesPutBackJournalStore journals)
     {
-        _journals = journals;
         _getProfile = getProfile;
         _store = store;
         _fileSystem = fileSystem;
         _knownFolders = knownFolders;
+        _journals = journals;
     }
 
     public async Task<Result<SaveBackupResult>> ExecuteAsync(BackupSavesRequest request, CancellationToken cancellationToken = default)

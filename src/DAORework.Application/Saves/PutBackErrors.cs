@@ -43,15 +43,24 @@ internal static class PutBackErrors
     public static Error Unreadable(string cause) => new(
         DiagnosticCodes.SavesUnreadable,
         "Couldn't put the saves back: the ones you have now couldn't all be read.",
-        "Check that your documents folder is there, then try again.") { Cause = cause };
+        "Check that your documents folder is there, then try again.")
+    {
+        Cause = cause,
+    };
 
     public static Error BackupFirst(Error why) => new(
         why.Code,
         "Couldn't back up the saves you have now, so nothing was put back.",
-        "Try again, and if it keeps happening, save a support bundle in Settings.") { Cause = why.Message };
+        "Try again, and if it keeps happening, save a support bundle in Settings.")
+    {
+        Cause = why.Message,
+    };
 
     public static Error StoppedPartWay(Error why) => new(
         why.Code,
         $"Putting saves back didn't finish. {why.Message}",
-        "Nothing is lost: finish putting them back, or put back the saves you had before.") { Cause = why.Cause };
+        "Nothing is lost: finish putting them back, or put back the saves you had before.")
+    {
+        Cause = why.Cause,
+    };
 }

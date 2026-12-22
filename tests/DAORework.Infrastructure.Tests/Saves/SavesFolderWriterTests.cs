@@ -77,6 +77,17 @@ public sealed class SavesFolderWriterTests
     }
 
     [Fact]
+    public async Task Write_AFileThatUnpacksToFarMoreThanItSaid_IsReadNoFurther()
+    {
+        using var endless = new Counting(new byte[10_000_000]);
+
+        Assert.Equal(DiagnosticCodes.SavePutBackFailed, (await WriteAsync(open: () => endless)).Error?.Code);
+
+        Assert.InRange(endless.Given, 1, 200_000);
+        Assert.Empty(_fileSystem.AllFiles);
+    }
+
+    [Fact]
     public async Task Write_TheDiskFails_IsAFailure_AndTheOldSaveStays()
     {
         Add(Slot, Old);
@@ -176,4 +187,16 @@ public sealed class SavesFolderWriterTests
     private string Read(string relative) => _fileSystem.File.ReadAllText(PathOf(relative));
 
     private void AssertNoLeftover() => Assert.DoesNotContain(_fileSystem.AllFiles, path => path.EndsWith(".tmp", StringComparison.Ordinal));
+
+    private sealed class Counting(byte[] bytes) : MemoryStream(bytes)
+    {
+        public int Given { get; private set; }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var read = await base.ReadAsync(buffer, cancellationToken);
+            Given += read;
+            return read;
+        }
+    }
 }
