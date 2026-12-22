@@ -67,8 +67,9 @@ public sealed partial class NewLookViewModel : ObservableObject
     private void Answer(string? name)
     {
         (IsAsking, Problem) = (false, null);
-        _answer?.TrySetResult(name);
-        _answer = null;
+        var answer = _answer;
+        _answer = null; // First: what waits on the answer runs inside TrySetResult, and may ask again at once.
+        answer?.TrySetResult(name);
     }
 
     partial void OnNameChanged(string value) => Problem = null; // Typing again clears what was wrong with the last.

@@ -14,12 +14,15 @@ public sealed record LookTilePicture(LookPictureLayer Layer, IBrush Ground) : ID
 
     public IImage Image => Layer.Picture;
 
+    /// <summary>Gets the blend it was drawn by, so a change to the look can tell whether its pixels still stand.</summary>
+    internal LookPictureBlend? Blend { get; init; }
+
     public Stretch Stretch => Layer.Stretch;
 
     public double Veil => Layer.Veil;
 
     public IEffect? Blur => Layer.Blur > 0 ? new ImmutableBlurEffect(Layer.Blur * BlurScale) : null;
 
-    /// <summary>Frees the picture once its tile lets it go, as a mod page's pictures are.</summary>
+    /// <summary>Frees the picture once no tile shows it, as a mod page's pictures are.</summary>
     public void Dispose() => (Layer.Picture as IDisposable)?.Dispose();
 }
