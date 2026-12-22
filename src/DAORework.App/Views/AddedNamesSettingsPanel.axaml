@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.AddedNamesSettingsPanel"
+             x:DataType="vm:AddedNamesStyleViewModel">
+  <!-- Tidied names or the mod's own (ADR-0069 §2). It moves into This window when Settings' new layout (#412) lands. -->
+  <controls:Card Margin="12,0">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="SectionTitle" Text="Names of what mods add" />
+      <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                 Text="On a mod's page, the hairstyles, faces and colours it adds have their names tidied: hf_har_braid_long shows as Braid long." />
+      <CheckBox Name="NamesAsWrittenBox" Content="Show them as the mod's files write them" IsChecked="{Binding AsWritten}" />
+      <TextBlock Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

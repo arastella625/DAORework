@@ -2,6 +2,7 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Mods.Combining;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Combining;
 using DAORework.Core.Mods.Library;
 using Xunit;
 
@@ -55,6 +56,36 @@ public sealed class CountChargenMorphAddsTests
         await new CountChargenMorphAdds(_library, _game).ExecuteAsync([Mod("plain", "hair.dds")], Install, CancellationToken.None);
 
         Assert.Equal(0, _game.Reads);
+    }
+
+    [Fact]
+    public async Task Execute_NamesWhatEachModAdds_FromTheSameRead_AndNeverTheGamesOwn()
+    {
+        // P2.11-16, ADR-0069: the names come from the copies counted, so naming reads nothing more.
+        _library.Texts["long"] = Game.Replace("</human_male>", """<resource name="hm_har_long" cut="0" /></human_male>""", StringComparison.Ordinal);
+        _game.Text = Game;
+        var count = new CountChargenMorphAdds(_library, _game);
+
+        var tally = await count.ExecuteAsync([Mod("long", "chargenmorphcfg.xml")], Install, CancellationToken.None);
+
+        var hair = Assert.Single(ChargenMorphNames.Of(tally.AddsOf("long")));
+        Assert.Equal("1 hairstyle", hair.Heading);
+        var group = Assert.Single(hair.Groups);
+        Assert.Equal(("Human, male", "hm_har_long"), (group.For, Assert.Single(group.Names)));
+        Assert.Equal((1, 1), (_library.Reads, _game.Reads));
+    }
+
+    [Fact]
+    public async Task Execute_WhenTheGamesCopyCantBeRead_NamesWhatTheModsDontShare()
+    {
+        _library.Texts["one"] = Game.Replace("</human_male>", """<resource name="b" cut="0" /></human_male>""", StringComparison.Ordinal);
+        _library.Texts["two"] = Game;
+        _game.Fails = true;
+
+        var tally = await new CountChargenMorphAdds(_library, _game).ExecuteAsync([Mod("one", "chargenmorphcfg.xml"), Mod("two", "chargenmorphcfg.xml")], Install, CancellationToken.None);
+
+        Assert.Equal(["b"], Assert.Single(Assert.Single(ChargenMorphNames.Of(tally.AddsOf("one"))).Groups).Names);
+        Assert.Empty(ChargenMorphNames.Of(tally.AddsOf("two"))); // The base hair both share isn't named as added.
     }
 
     private static LibraryMod Mod(string id, string file) => new(id, id, ModKind.Override, [new LibraryModFile(file, 10, "sha")]);

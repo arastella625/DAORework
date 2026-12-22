@@ -39,8 +39,8 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
 ![Home: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
 
 - **Shows what each mod gave you.** A hair, face or colour mod says *Adds 12 hairstyles*, and each mod has its own
-  page, *About this mod*, with the pictures and words it came with, or a crest when it came with none. Mods show as a
-  list or as cards.
+  page, *About this mod*, with the pictures and words it came with, or a crest when it came with none, and every
+  hairstyle, face and colour it adds, by name and who it's for. Mods show as a list or as cards.
 - **Walks you to your first game with mods.** A short guide on Home: find your game, add mods, turn them on, play.
 - **Takes over the mods you already installed by hand**, in `override` and `AddIns`, without reinstalling them.
   Official DLC is never touched.

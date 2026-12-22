@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:combining="using:DAORework.Core.Mods.Combining"
+             xmlns:views="using:DAORework.App.Views"
+             x:Class="DAORework.App.Views.AddedNamesList"
+             x:DataType="x:Object">
+  <!-- Every hairstyle, face and colour a mod adds, by name and who it's for (P2.11-16, ADR-0069 §4): one fold for each
+       kind, closed at first, so a mod with hundreds takes a line until it's opened. The data context is the list.
+       The names are tidied unless AsWritten says to show them as the mod's files write them (ADR-0069 §2). -->
+  <ItemsControl Name="AddedKinds" ItemsSource="{Binding}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="combining:ChargenMorphKindNames">
+        <Expander Name="AddedKind" Header="{Binding Heading}" HorizontalAlignment="Stretch" Margin="0,0,0,4">
+          <StackPanel>
+            <ItemsControl Name="AddedGroups" ItemsSource="{Binding Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="combining:ChargenMorphNameGroup">
+                  <StackPanel Spacing="2" Margin="0,0,0,8">
+                    <TextBlock Name="AddedFor" Classes="Secondary" Text="{Binding For}" TextWrapping="Wrap" />
+                    <TextBlock Name="AddedNames" Text="{Binding TidiedText}" TextWrapping="Wrap"
+                               IsVisible="{Binding !$parent[views:AddedNamesList].AsWritten}" />
+                    <TextBlock Name="AddedNamesAsWritten" Text="{Binding Text}" TextWrapping="Wrap"
+                               IsVisible="{Binding $parent[views:AddedNamesList].AsWritten}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Past the first groups, one line says how many names are left, so a made-up file can't freeze the window. -->
+            <TextBlock Name="AddedMore" Classes="Secondary" Text="{Binding MoreText}" TextWrapping="Wrap"
+                       IsVisible="{Binding MoreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </Expander>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

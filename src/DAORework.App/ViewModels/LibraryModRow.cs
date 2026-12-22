@@ -3,6 +3,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.AddIns;
+using DAORework.Core.Mods.Combining;
 using DAORework.Core.Mods.Library;
 using DAORework.Core.Mods.Safety;
 
@@ -118,6 +119,14 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Glance))]
     public partial string? Adds { get; set; }
+
+    /// <summary>Gets or sets each kind it adds to character creation, by name and who it's for; none when uncounted (P2.11-16, ADR-0069).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ChargenMorphKindNames> Added { get; set; } = [];
+
+    /// <summary>Gets or sets why nothing it adds is named, when it couldn't be counted; else null (ADR-0069 §1).</summary>
+    [ObservableProperty]
+    public partial string? CantName { get; set; }
 
     /// <summary>Gets what its row says under the name: what it adds, and whether it is in the game already (ADR-0050 §2). Its kind and copies are on its page.</summary>
     public string Glance => string.Join(" · ", new[] { Adds, IsInGame ? "Already in your game" : null }.OfType<string>());
