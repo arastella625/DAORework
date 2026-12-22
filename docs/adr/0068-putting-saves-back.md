@@ -135,11 +135,13 @@ when it's built: `DAO_SAVE_PUT_BACK_GAME_RUNNING`, `DAO_SAVE_PUT_BACK_FAILED`, `
 - **Keep it by hand (open the zip):** what the owner asked to end.
 
 ## The owner's answers, 2026-12-22
-Three questions from [PR 425](https://github.com/arastella625/DAORework/pull/425), answered by the owner.
+Four questions from [PR 425](https://github.com/arastella625/DAORework/pull/425), answered by the owner.
 - **An undone put-back leaves History**, as an undone mod or fix does. This changes §4, where its entry stayed. The undo
   is an entry of its own and stays, so an undo can still be undone.
 - **A save made after a put-back stopped part way is kept**, whichever way out is chosen, and Saves says so.
 - **The backup taken first shows in the Backups list**, marked *The saves you had before you put others back*.
+- **_Undo_ on a put-back older than another warns on its sheet**: *You've put saves back again since then. This goes back
+  to before that too.* It stays *Undo*, not *Undo to here*: the newer one keeps its line and its own *Undo*.
 
 How the first is built: when the saves from before a put-back are back, by *Undo* or by *Put back the saves you had
 before*, §3's journal isn't deleted but moved to `<that backup's name>.undone` beside it. It's one move, so a stop can't
@@ -178,6 +180,10 @@ above doesn't settle. This is what the code does. Where it differs from the text
 ### Adds to §4 and §5
 - **A backup that *Undo* needs is kept:** retention never deletes the one a kept `-before` backup was put back from, so
   there can be a few more than *n*.
+- **An *Undo* with nothing to do still ends its line.** The saves can be as they were already: that backup was put back
+  by hand, or DAORework was stopped between §3's backup and its journal, so nothing was ever put back. The sheet says none
+  of the saves change and offers *Remove from History*. No backup is made, as no save is written.
+- **A `-before` backup put back by hand says its time in History.** *Put back the saves you had before* is for an undo.
 - **Backups left half made** (`.zip.tmp`) by a stop are deleted when the next backup is made, and a half-written save
   never goes into a backup.
 - `saves recover --keep` is the third way out. New code: `DAO_SAVES_BUSY`.

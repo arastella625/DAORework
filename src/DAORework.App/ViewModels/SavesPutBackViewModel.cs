@@ -134,7 +134,7 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
     }
 
     private void Show(string profile, SavesPutBackPlan plan) =>
-        (Question, _agreed) = (SavesPutBackWords.Question(plan), plan.IsEmpty ? null : token => PutBackAsync(profile, plan, token));
+        (Question, _agreed) = (SavesPutBackWords.Question(plan), !plan.HasSomethingToDo ? null : token => PutBackAsync(profile, plan, token));
 
     private async Task PutBackAsync(string profile, SavesPutBackPlan plan, CancellationToken cancellationToken)
     {

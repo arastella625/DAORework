@@ -70,6 +70,54 @@ public sealed class SavesHistoryScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Undo_WithNothingToDo_StillTakesItsLineOutOfHistory()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await AskAsync(window, viewModel);
+        await AgreeAsync(window, viewModel);
+        _scenario.Save("QuickSave", New); // The player saves the same again.
+        _scenario.Save("Slot_1", New);
+        _scenario.Remove("Slot_2");
+        viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
+        Settle(window);
+
+        await PressAsync(window, Assert.Single(RowButtons(window, "Undo")), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+
+        Assert.Equal(["Your saves are already as they were before it.", "None of your saves change. Its line in History goes away."], viewModel.Saves.PutBack.Question!.Lines); // Just waited for.
+        Assert.Equal("Remove from History", Shown<Button>(window, "ConfirmPutBackButton").Content);
+        Screenshots.Save(window, "history-undo-nothing-to-do");
+        await AgreeAsync(window, viewModel);
+
+        Assert.Equal("Your saves are as they were before.", viewModel.Saves.PutBack.StatusMessage);
+        Assert.Empty(viewModel.Saves.History.Changes);
+        Assert.Equal(Before, _scenario.Saves);
+        Assert.Equal(2, viewModel.Saves.Backups.Count); // None was made for it.
+    }
+
+    [AvaloniaFact]
+    public async Task Undo_OfAnOlderOne_WarnsThatTheNewerGoesToo()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await AskAsync(window, viewModel);
+        await AgreeAsync(window, viewModel);
+        _scenario.Save("QuickSave", "played on");
+        await viewModel.Saves.RefreshCommand.ExecuteAsync(null);
+        await PageReadAsync(window, viewModel);
+        await AskAsync(window, viewModel);
+        await AgreeAsync(window, viewModel);
+        viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
+        window.Height = 800;
+        Settle(window);
+
+        await PressAsync(window, RowButtons(window, "Undo")[^1], () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+
+        Assert.Equal("You've put saves back again since then. This goes back to before that too.", viewModel.Saves.PutBack.Question!.Lines[0]); // Just waited for.
+        Screenshots.Save(window, "history-undo-an-older-one");
+        await AgreeAsync(window, viewModel);
+        Assert.Equal(Before, _scenario.Saves);
+    }
+
+    [AvaloniaFact]
     public async Task WithItsBackupGone_HistorySaysSo_AndOffersNoUndo()
     {
         var (window, viewModel) = await _scenario.OpenAsync();

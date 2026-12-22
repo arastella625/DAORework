@@ -51,6 +51,15 @@ public sealed class SavesPutBackTextTests
             SavesPutBackText.Lines(plan));
     }
 
+    [Fact]
+    public void Lines_UndoOfAnOlderOne_FirstSayItGoesBackToBeforeTheNewerToo()
+    {
+        var plan = Plan(Write("Lyra", "QuickSave", replaces: true)) with { IsUndo = true, PutBackSince = true };
+
+        Assert.Equal("You've put saves back again since then. This goes back to before that too.", SavesPutBackText.Lines(plan)[0]);
+        Assert.Equal(["Your saves are already as they were before it."], SavesPutBackText.Lines(Plan() with { IsUndo = true, PutBackSince = true }));
+    }
+
     [Theory]
     [InlineData(false, "These saves are already in your game.")]
     [InlineData(true, "Your saves are already as they were before it.")]

@@ -20,6 +20,11 @@ public static class SavesPutBackText
             lines.Add(plan.IsUndo ? "Your saves are already as they were before it." : "These saves are already in your game.");
         }
 
+        if (plan is { PutBackSince: true, IsEmpty: false })
+        {
+            lines.Add("You've put saves back again since then. This goes back to before that too.");
+        }
+
         var back = plan.Writes.Select(file => SavePlace.Of(file.Path)).ToList();
         var oneCharacter = back.Select(place => place.Character).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1;
         lines.AddRange(back.GroupBy(place => place.Character, StringComparer.OrdinalIgnoreCase).Select(ComesBack));

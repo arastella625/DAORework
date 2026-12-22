@@ -29,11 +29,14 @@ public sealed class ListSavesPutBacks(FindSavesFolder find, ISaveBackupStore sto
             var from = await PutBackFromAsync(profile, before, cancellationToken);
             changes.Add(new SavesPutBackChange(before.FileName, before.CreatedAtUtc, SaveBackupNames.MadeAt(from), from is not null && there.Contains(from))
             {
-                IsBackToBefore = from is not null && SaveBackupNames.KindOf(from) == SaveBackupKind.BeforePutBack,
+                IsBackToBefore = from is not null && IsAnUndo(from),
             });
         }
 
         return Result.Success(await WithUnfinishedAsync(changes, folder.Unfinished, cancellationToken));
+
+        // Put back by hand, the one it was taken before is still listed, so it says its time. A mark goes with its backup.
+        bool IsAnUndo(string from) => SaveBackupNames.KindOf(from) == SaveBackupKind.BeforePutBack && (undone.Contains(from) || !there.Contains(from));
     }
 
     private static HashSet<string> Readable(IEnumerable<SaveBackup> backups) =>

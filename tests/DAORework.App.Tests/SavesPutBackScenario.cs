@@ -56,6 +56,8 @@ internal sealed class SavesPutBackScenario(AppTestHost host)
 
     public void Save(string slot, string content) => host.FileSystem.AddFile(Path.Combine(_saves, slot, slot + ".das"), new MockFileData(content));
 
+    public void Remove(string slot) => host.FileSystem.Directory.Delete(Path.Combine(_saves, slot), recursive: true);
+
     /// <summary>Presses <i>Put these saves back</i> on the oldest backup, and waits for its sheet.</summary>
     public static async Task AskAsync(Window window, MainWindowViewModel viewModel)
     {

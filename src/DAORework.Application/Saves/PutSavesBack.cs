@@ -51,7 +51,7 @@ public sealed class PutSavesBack(HoldSavesFolder hold, ReadSavesPutBack read, Ba
     {
         if (work.Plan.IsEmpty)
         {
-            return Result.Success();
+            return work.Plan.IsUndo ? await EndLineAsync(work, cancellationToken) : Result.Success();
         }
 
         if (!(await backUp.ExecuteAsync(work, cancellationToken)).TryGetValue(out var before, out var error))
@@ -68,5 +68,14 @@ public sealed class PutSavesBack(HoldSavesFolder hold, ReadSavesPutBack read, Ba
         }
 
         return await runner.RunAsync(work, request.Progress, cancellationToken);
+    }
+
+    // The saves are already as they were, so none is written and none needs a backup first: only its line leaves History,
+    // by the note every undo ends with. Stopped in between, either way out of it changes nothing either.
+    private async Task<Result> EndLineAsync(OpenPutBack work, CancellationToken cancellationToken)
+    {
+        var journal = new SavesPutBackJournal(work.Backup.FileName, work.Backup.FileName, IsUndo: true) { SavesFolder = work.Folder.RealPath };
+        var started = await runner.StartAsync(work.Folder.Profile, journal, cancellationToken);
+        return started.IsFailure ? started : await runner.RunAsync(work, cancellationToken: cancellationToken);
     }
 }

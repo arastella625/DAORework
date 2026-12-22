@@ -21,7 +21,16 @@ public sealed record SavesPutBackPlan
     /// <summary>Gets the files the backup says nothing about.</summary>
     public IReadOnlyList<TodaysSaveFile> Stays { get; init; } = [];
 
+    /// <summary>
+    /// Gets a value indicating whether saves were put back again after the one this undoes, so it goes back to before that
+    /// too: said in the preview. Not part of <see cref="IsSameAs"/>, as it isn't about the saves folder.
+    /// </summary>
+    public bool PutBackSince { get; init; }
+
     public bool IsEmpty => Writes.Count == 0 && Removals.Count == 0;
+
+    /// <summary>Gets a value indicating whether agreeing does anything: an undo that changes no save still takes its line out of History.</summary>
+    public bool HasSomethingToDo => IsUndo || !IsEmpty;
 
     /// <summary>Whether <paramref name="other"/> is the same change to the same saves, so what was agreed to is still what happens.</summary>
     public bool IsSameAs(SavesPutBackPlan other)

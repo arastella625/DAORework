@@ -8,6 +8,7 @@ internal static class SavesPutBackWords
 {
     private const string PutThemBack = "Put them back";
     private const string BeforeTitle = "Put back the saves you had before";
+    private const string TakeOut = "Remove from History";
     private const string MadeSince = "A save you've made since it stopped stays as it is.";
 
     public const string Kept = "Your saves stay as they are. You can back them up, and put any backup back.";
@@ -15,9 +16,9 @@ internal static class SavesPutBackWords
     public static SavesQuestion Question(SavesPutBackPlan plan) => new(
         plan.IsUndo ? BeforeTitle : "Put these saves back",
         plan.MadeAtUtc,
-        SavesPutBackText.Lines(plan),
+        plan is { IsEmpty: true, IsUndo: true } ? [.. SavesPutBackText.Lines(plan), "None of your saves change. Its line in History goes away."] : SavesPutBackText.Lines(plan),
         SavesPutBackText.Details(plan),
-        plan.IsEmpty ? null : PutThemBack);
+        !plan.HasSomethingToDo ? null : plan.IsEmpty ? TakeOut : PutThemBack);
 
     public static SavesQuestion Question(RecoveryChoice choice) => choice == RecoveryChoice.Finish
         ? new("Finish putting them back", null, ["The saves that hadn't gone back yet go back now.", MadeSince], [], "Finish it")
@@ -34,7 +35,7 @@ internal static class SavesPutBackWords
     public static string Running(bool isUndo) => isUndo ? "Putting back the saves you had before" : "Putting your saves back";
 
     public static string Done(SavesPutBackPlan done) =>
-        $"{(done.IsUndo ? "Your saves are as they were before." : "Your saves are back.")}{Since(done)} You can undo it in History.";
+        $"{(done.IsUndo ? "Your saves are as they were before." : "Your saves are back.")}{Since(done)}{(done.IsEmpty ? string.Empty : " You can undo it in History.")}";
 
     public static string Settled(RecoveryChoice choice, SavesPutBackPlan done) =>
         done.SavedSince.Count(file => SaveGames.IsSave(file.Path)) is > 0 and var left
