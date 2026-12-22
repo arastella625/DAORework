@@ -20,6 +20,9 @@ public static class ChargenMorphNames
     /// <summary>The most characters of a name or a group shown; a longer one is cut with an ellipsis (ADR-0069 §4).</summary>
     public const int MaxLength = 80;
 
+    /// <summary>The most groups one kind shows; the names in the rest are said as <i>And 40 more names</i> (ADR-0069 §4).</summary>
+    public const int MaxGroups = 50;
+
     /// <summary>
     /// Each kind it adds, in <see cref="ChargenMorphKind"/>'s order (hairstyles, faces, beards, colours, tattoos,
     /// skins, others), or none when it couldn't be counted.
@@ -37,7 +40,7 @@ public static class ChargenMorphNames
             var entries = adds.Entries.Where(e => e.Kind == kind).ToList();
             if (entries.Count > 0 && ChargenMorphAdds.CountOf(kind, entries.Count) is { } heading)
             {
-                kinds.Add(new ChargenMorphKindNames(kind, heading, Groups(entries)));
+                kinds.Add(KindOf(kind, heading, entries));
             }
         }
 
@@ -52,29 +55,47 @@ public static class ChargenMorphNames
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
-        return a.Count == b.Count && a.Zip(b).All(k => k.First.Kind == k.Second.Kind && k.First.Heading == k.Second.Heading
+        return a.Count == b.Count && a.Zip(b).All(k => k.First.Kind == k.Second.Kind && k.First.Heading == k.Second.Heading && k.First.More == k.Second.More
             && k.First.Groups.Count == k.Second.Groups.Count
             && k.First.Groups.Zip(k.Second.Groups).All(g => g.First.For == g.Second.For && g.First.More == g.Second.More && g.First.Names.SequenceEqual(g.Second.Names)));
     }
 
-    /// <summary>A mod's words made safe to lay out: no invisible format characters, and at most <see cref="MaxLength"/> long.</summary>
+    /// <summary>
+    /// A mod's words made safe to lay out: no invisible format or control characters, and at most
+    /// <see cref="MaxLength"/> long, never cut inside a character such as an emoji.
+    /// </summary>
     internal static string Shown(string text)
     {
         var plain = Plain(text);
-        return plain.Length <= MaxLength ? plain : plain[..(MaxLength - 1)] + "…";
+        if (plain.Length <= MaxLength)
+        {
+            return plain;
+        }
+
+        var cut = char.IsHighSurrogate(plain[MaxLength - 2]) ? MaxLength - 2 : MaxLength - 1;
+        return plain[..cut] + "…";
     }
 
-    // Without invisible format characters, such as those that turn text around.
-    private static string Plain(string text) => string.Concat(text.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format));
+    // Without invisible format characters, such as those that turn text around, or control characters, such as a line break.
+    private static string Plain(string text) =>
+        string.Concat(text.Where(c => char.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.Control)));
 
     // One name once, with every group it's under; then the names for the same people together, in the file's order.
-    // Entries with no name are one line that says how many there are.
-    private static List<ChargenMorphNameGroup> Groups(List<ChargenMorphEntry> entries)
+    // Entries with no name are one line that says how many there are. Past the first groups, names are only counted.
+    private static ChargenMorphKindNames KindOf(ChargenMorphKind kind, string heading, List<ChargenMorphEntry> entries)
     {
-        var names = entries.GroupBy(e => (e.Name ?? string.Empty).ToUpperInvariant() + "|" + ChargenMorphFor.ListOf(e), StringComparer.Ordinal)
-            .Select(same => (For: ChargenMorphFor.Of([.. same]), Name: same.First().Name, Entries: same.Count()));
-        return [.. names.GroupBy(n => n.For, StringComparer.Ordinal).Select(g => GroupOf(g.Key, [.. g.Select(n => (n.Name, n.Entries))]))];
+        var groups = entries.GroupBy(e => (Named(e) ?? string.Empty).ToUpperInvariant() + "|" + ChargenMorphFor.ListOf(e), StringComparer.Ordinal)
+            .Select(same => (For: ChargenMorphFor.Of([.. same]), Name: Named(same.First()), Entries: same.Count()))
+            .GroupBy(n => n.For, StringComparer.Ordinal)
+            .ToList();
+        return new(kind, heading, [.. groups.Take(MaxGroups).Select(g => GroupOf(g.Key, [.. g.Select(n => (n.Name, n.Entries))]))])
+        {
+            More = groups.Skip(MaxGroups).Sum(g => g.Count()),
+        };
     }
+
+    // An entry's name, or null when it has none, or nothing but invisible characters and spaces.
+    private static string? Named(ChargenMorphEntry entry) => entry.Name is { } name && !string.IsNullOrWhiteSpace(Plain(name)) ? name : null;
 
     private static ChargenMorphNameGroup GroupOf(string people, List<(string? Name, int Entries)> names)
     {

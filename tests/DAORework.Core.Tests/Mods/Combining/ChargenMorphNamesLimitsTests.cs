@@ -37,6 +37,61 @@ public sealed class ChargenMorphNamesLimitsTests
     }
 
     [Fact]
+    public void Of_ManyGroups_ShowsTheFirstOnes_AndSaysHowManyNamesMore_UnderTheFullCount()
+    {
+        var groups = ChargenMorphNames.MaxGroups + 10;
+        var hairs = Morph("<hairs>" + string.Concat(Enumerable.Range(1, groups).Select(i => $"<g{i}>{Hair($"a{i}")}{Hair($"b{i}")}</g{i}>")) + "</hairs>");
+
+        var kind = Assert.Single(ChargenMorphNames.Of(AddsOf(hairs)));
+
+        Assert.Equal($"{groups * 2} hairstyles", kind.Heading);
+        Assert.Equal(ChargenMorphNames.MaxGroups, kind.Groups.Count);
+        Assert.Equal(20, kind.More);
+        Assert.Equal("And 20 more names", kind.MoreText);
+        Assert.Null(Assert.Single(ChargenMorphNames.Of(AddsOf(Hairs(Hair("a"))))).MoreText);
+    }
+
+    [Fact]
+    public void Same_SeesTheNamesPastTheGroupsShown()
+    {
+        // The same groups shown and the same count, but one more name past them: two hairs, or one hair with two cuts.
+        static string Past(string last) => Morph("<hairs>" + string.Concat(Enumerable.Range(1, ChargenMorphNames.MaxGroups).Select(i => $"<g{i}>{Hair($"a{i}")}</g{i}>")) + $"<z>{last}</z></hairs>");
+        var two = ChargenMorphNames.Of(AddsOf(Past(Hair("x") + Hair("y"))));
+        var one = ChargenMorphNames.Of(AddsOf(Past(Hair("x") + "<resource name=\"x\" cut=\"1\" />")));
+
+        Assert.Equal(two[0].Heading, one[0].Heading);
+        Assert.False(ChargenMorphNames.Same(two, one));
+    }
+
+    [Fact]
+    public void Of_ANameOfNothingButInvisibleCharacters_IsUnnamed()
+    {
+        var group = Assert.Single(Assert.Single(ChargenMorphNames.Of(AddsOf(Hairs(Hair("&#x200F;") + Hair("&#x200B; &#x200E;") + Hair("a"))))).Groups);
+
+        Assert.Equal(["Unnamed (2)", "a"], group.Names);
+        Assert.Equal(["Unnamed (2)", "A"], group.Tidied);
+    }
+
+    [Fact]
+    public void Of_ALineBreakInAName_IsDropped()
+    {
+        var group = Assert.Single(Assert.Single(ChargenMorphNames.Of(AddsOf(Hairs(Hair("hf_har_a&#10;b&#9;c"))))).Groups);
+
+        Assert.Equal("hf_har_abc", Assert.Single(group.Names));
+        Assert.Equal("Abc", Assert.Single(group.Tidied));
+    }
+
+    [Fact]
+    public void Of_ALongName_IsNeverCutInsideACharacter()
+    {
+        var name = new string('a', ChargenMorphNames.MaxLength - 2) + "\U0001F600" + "bbbb";
+
+        var shown = Assert.Single(Assert.Single(Assert.Single(ChargenMorphNames.Of(AddsOf(Hairs(Hair(name))))).Groups).Names);
+
+        Assert.Equal(new string('a', ChargenMorphNames.MaxLength - 2) + "…", shown);
+    }
+
+    [Fact]
     public void Read_ACopyFarDeeperThanTheGamesEverIs_CantBeRead()
     {
         static string Nested(int depth) =>

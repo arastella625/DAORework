@@ -18,6 +18,10 @@ public sealed class ChargenMorphNameTidyTests
     [InlineData("hf_har", "hf_har")]
     [InlineData("_", "_")]
     [InlineData("hf_har.mmh", "hf_har.mmh")]
+    [InlineData("eye_of_storm", "Eye of storm")]
+    [InlineData("har_eye_green", "Eye green")]
+    [InlineData("hf_eye_blue", "Blue")]
+    [InlineData("qm_skn_eye_grey", "Grey")]
     public void Of_DropsTheEndingAndTheCodesAtTheStart_AndNothingElse(string name, string expected)
     {
         Assert.Equal(expected, ChargenMorphNameTidy.Of(name));

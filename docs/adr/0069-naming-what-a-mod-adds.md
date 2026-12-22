@@ -27,15 +27,18 @@ most sections, and `<resource>` entries with a `name`. No other format is needed
    with a setting for players who want the files' own names. The first version showed them only as written.)*
    - **Tidied, the default:** a model or texture ending (`.mmh`, `.msh`, `.mop`, `.mao`, `.dds`, `.tga`) is dropped;
      then, at the start only, the codes on this list: the race and body codes `hm`, `hf`, `em`, `ef`, `dm`, `df`,
-     `qm`, `qf` and the part codes `har`, `hed`, `brd`, `tat`, `skn`, `eye`; `_` becomes a space and the first letter
-     a capital. `hf_har_braid_long` reads *Braid long*. Words are never changed, added or reordered, and the first
-     word not on the list ends the dropping, so `t3_har_copper` reads *T3 har copper*. A name with nothing left is
-     shown as written, and two names in one list that tidy alike are both shown as written, so neither hides the other.
-     Invisible format characters are dropped before tidying, and the 80-character cut (§4) comes after it.
+     `qm`, `qf` and the part codes `har`, `hed`, `brd`, `tat`, `skn`, and `eye` only after a race and body code,
+     since it's also a word (`hf_eye_blue` reads *Blue*, `eye_of_storm` *Eye of storm*); `_` becomes a space and the
+     first letter a capital. `hf_har_braid_long` reads *Braid long*. Words are never changed, added or reordered, and
+     the first word not on the list ends the dropping, so `t3_har_copper` reads *T3 har copper*. A name with nothing
+     left is shown as written, and two names in one list that tidy alike are both shown as written, so neither hides
+     the other. Invisible format and control characters are dropped before tidying, and the 80-character cut (§4)
+     comes after it.
    - **As written:** Settings has *Show them as the mod's files write them*, remembered for the player. Until
      Settings' new layout lands (#412) it is a card after *Motion*; it then moves into *This window*.
-   - Entries without a `name` are one line that says how many, either way: *Unnamed*, or *Unnamed (5)*. The same name
-     twice under one kind (another `cut`, another race) is listed once.
+   - Entries without a `name`, or with one of nothing but invisible characters, are one line that says how many,
+     either way: *Unnamed*, or *Unnamed (5)*. The same name twice under one kind (another `cut`, another race) is
+     listed once.
    - ADR-0050 §4's *never guessed* is about counts: what is counted, and against what. Tidying changes no count and
      lists nothing that wasn't counted; it applies a fixed rule to words the file already has. So ADR-0050 needs no
      amendment.
@@ -49,9 +52,10 @@ most sections, and `<resource>` entries with a `name`. No other format is needed
    uses (*12 hairstyles*), and inside it each *who it's for* with its names. Every fold starts closed, so a mod with
    800 hairstyles takes a line until it's opened. `Other` entries (the colour lists that repeat the hair colours, and
    sections DAORework has no word for) are counted as before and not listed. A mod's file is made by anyone, so what
-   it says is kept safe to lay out: a name or group shows at most 80 characters with no invisible format characters,
-   a group shows its first 200 names and then *and 40 more* (the fold's header keeps the full count), and a copy
-   nested deeper than 8 is treated as unreadable (the game's own is 3 deep).
+   it says is kept safe to lay out: a name or group shows at most 80 characters with no invisible format or control
+   characters, and a cut never splits a character such as an emoji. A group shows its first 200 names and then *and
+   40 more*, and a kind its first 50 groups and then *And 40 more names* (the fold's header keeps the full count). A
+   copy nested deeper than 8 is treated as unreadable (the game's own is 3 deep).
 5. **The same list in the *Turn on* preview,** under the choices of a mod with options. `chargenmorphcfg.xml` is never
    part of an option (ADR-0053 §1), so the list is the same whatever is picked.
 6. **Nothing leaves the player's PC.** The names are read from the player's own files each time and kept in memory

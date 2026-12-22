@@ -11,19 +11,24 @@
     <ItemsControl.ItemTemplate>
       <DataTemplate x:DataType="combining:ChargenMorphKindNames">
         <Expander Name="AddedKind" Header="{Binding Heading}" HorizontalAlignment="Stretch" Margin="0,0,0,4">
-          <ItemsControl Name="AddedGroups" ItemsSource="{Binding Groups}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="combining:ChargenMorphNameGroup">
-                <StackPanel Spacing="2" Margin="0,0,0,8">
-                  <TextBlock Name="AddedFor" Classes="Secondary" Text="{Binding For}" TextWrapping="Wrap" />
-                  <TextBlock Name="AddedNames" Text="{Binding TidiedText}" TextWrapping="Wrap"
-                             IsVisible="{Binding !$parent[views:AddedNamesList].AsWritten}" />
-                  <TextBlock Name="AddedNamesAsWritten" Text="{Binding Text}" TextWrapping="Wrap"
-                             IsVisible="{Binding $parent[views:AddedNamesList].AsWritten}" />
-                </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <StackPanel>
+            <ItemsControl Name="AddedGroups" ItemsSource="{Binding Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="combining:ChargenMorphNameGroup">
+                  <StackPanel Spacing="2" Margin="0,0,0,8">
+                    <TextBlock Name="AddedFor" Classes="Secondary" Text="{Binding For}" TextWrapping="Wrap" />
+                    <TextBlock Name="AddedNames" Text="{Binding TidiedText}" TextWrapping="Wrap"
+                               IsVisible="{Binding !$parent[views:AddedNamesList].AsWritten}" />
+                    <TextBlock Name="AddedNamesAsWritten" Text="{Binding Text}" TextWrapping="Wrap"
+                               IsVisible="{Binding $parent[views:AddedNamesList].AsWritten}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Past the first groups, one line says how many names are left, so a made-up file can't freeze the window. -->
+            <TextBlock Name="AddedMore" Classes="Secondary" Text="{Binding MoreText}" TextWrapping="Wrap"
+                       IsVisible="{Binding MoreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
         </Expander>
       </DataTemplate>
     </ItemsControl.ItemTemplate>

@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using DAORework.App.ViewModels;
 using DAORework.Application.Preferences;
 using DAORework.Core.Common;
+using DAORework.Core.Mods.Combining;
 using Xunit;
 using static DAORework.App.Tests.HomeScenario;
 using static DAORework.App.Tests.WhatItAddsScreenTests;
@@ -103,5 +104,21 @@ public sealed class WhatItAddsNamesScreenTests : IDisposable
         var (window, _) = await OpenWithBraidsAsync(_host, _scenario);
 
         Assert.Empty(Shown(window, "AboutCantName"));
+    }
+
+    [AvaloniaFact]
+    public async Task AModWithThousandsOfGroups_ShowsTheFirstOnes_AndOneLineForTheRest()
+    {
+        var groups = string.Concat(Enumerable.Range(1, 4000).Select(i => $"""<g{i}><resource name="n{i}" /></g{i}>"""));
+        var (window, viewModel) = await OpenWithBraidsAsync(_host, _scenario);
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Many Groups.zip"), (GamePaths.ChargenMorphFileName, $"<morph_config><hairs>{groups}</hairs></morph_config>"));
+        OpenSheet(window, viewModel, "Many Groups");
+
+        var kind = Assert.Single(Kinds(window));
+        Assert.Equal("4000 hairstyles", kind.Header); // The heading keeps the full count.
+        Open(window, [kind]);
+
+        Assert.Equal(ChargenMorphNames.MaxGroups, Shown(window, "AddedFor").Count);
+        Assert.Equal($"And {4000 - ChargenMorphNames.MaxGroups} more names", Assert.Single(Shown(window, "AddedMore")).Text);
     }
 }

@@ -205,6 +205,7 @@ public sealed partial class LibraryViewModel : PageViewModel
         var findInside = FindInside;
         var inside = findInside is null ? new Dictionary<string, ModInside>() : await Task.Run(() => findInside(shown), cancellationToken);
         var chargen = await CountChargenAsync(shown, cancellationToken);
+        var named = await Task.Run(() => Named(chargen, shown), cancellationToken); // A made-up file can hold thousands of names (ADR-0061).
         var sets = copies.Values.GroupBy(c => c.Group, StringComparer.OrdinalIgnoreCase).ToList();
         CopySets = sets.Count;
         CopiesToClear = sets.Count(s => s.Any(c => c.HoldsAll));
@@ -217,8 +218,7 @@ public sealed partial class LibraryViewModel : PageViewModel
             var row = onScreen.TryGetValue(read.Id, out var same) && same.ShowsTheSameAs(read) ? same : read;
             Mark(row);
             MarkOverlap(row);
-            var adds = chargen.AddsOf(row.Id);
-            var added = ChargenMorphNames.Of(adds); // A row whose names are the same keeps its list, and so its open folds.
+            var (adds, added) = named[row.Id]; // A row whose names are the same keeps its list, and so its open folds.
             (row.Adds, row.Added, row.CantName) = (adds?.Adds(), ChargenMorphNames.Same(row.Added, added) ? row.Added : added, ChargenMorphNames.WhyNone(adds));
             row.IsSelected = false;
             rows.Add(row);
@@ -232,6 +232,19 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     private Task<ChargenMorphTally> CountChargenAsync(IReadOnlyList<LibraryEntry> shown, CancellationToken cancellationToken) =>
         CountChargenMorph is null ? Task.FromResult(ChargenMorphTally.Empty) : CountChargenMorph([.. shown.Select(e => e.Mod)], cancellationToken);
+
+    // What each mod adds to character creation, and its names, worked out off the window's thread.
+    private static Dictionary<string, (ChargenMorphAdds? Adds, IReadOnlyList<ChargenMorphKindNames> Added)> Named(ChargenMorphTally chargen, List<LibraryEntry> shown)
+    {
+        var named = new Dictionary<string, (ChargenMorphAdds?, IReadOnlyList<ChargenMorphKindNames>)>(StringComparer.Ordinal);
+        foreach (var id in shown.Select(e => e.Mod.Id).Distinct(StringComparer.Ordinal))
+        {
+            var adds = chargen.AddsOf(id);
+            named[id] = (adds, ChargenMorphNames.Of(adds));
+        }
+
+        return named;
+    }
 
     private void MarkOverlap(LibraryModRow row)
     {

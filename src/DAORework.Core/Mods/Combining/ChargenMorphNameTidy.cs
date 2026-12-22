@@ -8,11 +8,10 @@ namespace DAORework.Core.Mods.Combining;
 public static class ChargenMorphNameTidy
 {
     // The race and body codes, then the part codes, that start a name in the game's own scheme. Only these, and only at
-    // the start: a word that isn't one ends the dropping.
-    private static readonly HashSet<string> _codes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "hm", "hf", "em", "ef", "dm", "df", "qm", "qf", "har", "hed", "brd", "tat", "skn", "eye",
-    };
+    // the start: a word that isn't one ends the dropping. "eye" is also an ordinary word, so it's a code only after a
+    // race and body code: hf_eye_blue reads "Blue", and eye_of_storm "Eye of storm".
+    private static readonly HashSet<string> _people = new(StringComparer.OrdinalIgnoreCase) { "hm", "hf", "em", "ef", "dm", "df", "qm", "qf" };
+    private static readonly HashSet<string> _parts = new(StringComparer.OrdinalIgnoreCase) { "har", "hed", "brd", "tat", "skn" };
 
     private static readonly string[] _endings = [".mmh", ".msh", ".mop", ".mao", ".dds", ".tga"];
 
@@ -23,8 +22,14 @@ public static class ChargenMorphNameTidy
         var ending = _endings.FirstOrDefault(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase));
         var stem = ending is null ? name : name[..^ending.Length];
         var words = stem.Split(['_', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var first = Array.FindIndex(words, w => !_codes.Contains(w));
-        if (first < 0)
+        var (first, afterPeople) = (0, false);
+        while (first < words.Length && IsCode(words[first], afterPeople))
+        {
+            afterPeople |= _people.Contains(words[first]);
+            first++;
+        }
+
+        if (first == words.Length)
         {
             return name;
         }
@@ -32,4 +37,7 @@ public static class ChargenMorphNameTidy
         var tidied = string.Join(' ', words[first..]);
         return char.ToUpperInvariant(tidied[0]) + tidied[1..];
     }
+
+    private static bool IsCode(string word, bool afterPeople) =>
+        _people.Contains(word) || _parts.Contains(word) || (afterPeople && word.Equals("eye", StringComparison.OrdinalIgnoreCase));
 }
