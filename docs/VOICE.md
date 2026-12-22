@@ -40,6 +40,7 @@ summary follows these rules. The command line keeps its own words; see the end.
 | History | Changes, backups | The list of changes. A save backup stays a *backup*. |
 | Put these saves back, Put them back, The saves you had before | Restore, overwrite, revert | A backup's saves, back in the game ([ADR-0068](adr/0068-putting-saves-back.md)). It *goes back to this backup's* for the quick save and autosave, as the game writes those again and again. *Put everything back* stays *Find the problem mod*'s. |
 | Putting saves back didn't finish; Finish putting them back | Interrupted restore, recovery | One that stopped part way ([ADR-0068](adr/0068-putting-saves-back.md) §3). Both ways out are asked first. |
+| Keep my saves as they are | Discard, clear, reset the journal | The one way on when a put-back that stopped can be neither finished nor taken back ([ADR-0068](adr/0068-putting-saves-back.md), amended). It changes no save, and asks first. |
 | Preview | Plan | What a change will do, shown before *Apply*. |
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |

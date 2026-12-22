@@ -1,7 +1,7 @@
 # ADR-0068: Putting saves back from a backup
 
 - **Status:** Accepted (by the owner, 2026-12-19). It changes a promise kept since Phase 1, that the saves folder is
-  only ever read.
+  only ever read. The amendment of 2026-12-22 at the end **waits for the owner**.
 - **Date:** 2026-12-14
 
 ## Context
@@ -133,3 +133,39 @@ when it's built: `DAO_SAVE_PUT_BACK_GAME_RUNNING`, `DAO_SAVE_PUT_BACK_FAILED`, `
   placed. A save backup already is the *before*.
 - **Ask the player to close the game, without checking:** a save written during the put-back would be lost or mixed.
 - **Keep it by hand (open the zip):** what the owner asked to end.
+
+## Amendment, 2026-12-22 (waiting for the owner)
+Building it, and the review of [PR 425](https://github.com/arastella625/DAORework/pull/425), turned up what the decision
+above doesn't settle. This is what the code does. Where it differs from the text above, this is newer.
+
+### Adds to §1 and §2
+- **Each save's own checksum in the zip is checked** before anything is written, so a damaged backup is refused whole.
+- **A save comes back with its own time**, the one its backup has for it, not the time it was put back.
+- **A program or a shortcut among the saves goes into no backup**, as §1 refuses a backup that holds one. *Back up now*
+  leaves it out and names it. The backup taken first leaves it out too, and a put-back never touches it, so *Undo* still
+  gives exactly what there was. A put-back is refused, naming the file, only when a program sits where a save would go.
+- **The preview finds what would stop it part way:** that program, a folder that is a link, or a read-only save.
+
+### Adds to §3
+- **One at a time.** A put-back, settling one, and every backup hold one lock from start to end; a second is refused in
+  plain words. It's an empty file in DAORework's own `locks` folder, never in the saves folder, held open and named
+  after the *real* saves folder. So two profiles, or a link to the same folder, share it, and it's let go when DAORework
+  is killed. The backup taken first runs under the put-back's own lock.
+- **An unfinished put-back stops every profile on that saves folder**, not only the one it was started under, and can be
+  settled from any of them.
+- **The journal also names the saves folder it was writing.** After another documents folder is chosen, settling is
+  refused and *Details* names the first one: nothing is written into a folder the put-back never touched.
+- **On the disk before it counts.** The backup, the journal and each save are written through to the disk itself before
+  they are moved into place, so a power cut can't keep the move and lose the bytes.
+- **A save that's in no backup is never written over when settling**, such as one made after the stop. With the backup
+  taken first gone, *Finish* also leaves each save that differs, and the page no longer says nothing is lost.
+- **A third way out, when neither of the two can work:** the journal can't be made out, or it was in another folder.
+  Saves says the saves may be mixed, names the backup taken first when there is one, and has one button, *Keep my saves
+  as they are*, which asks first. No save changes. The journal is moved aside, not deleted, and Saves works again.
+
+### Adds to §4 and §5
+- **A backup that *Undo* needs is kept:** retention never deletes the one a kept `-before` backup was put back from, so
+  there can be a few more than *n*.
+- **Backups left half made** (`.zip.tmp`) by a stop are deleted when the next backup is made, and a half-written save
+  never goes into a backup.
+- `saves recover --keep` is the third way out. New code: `DAO_SAVES_BUSY`.

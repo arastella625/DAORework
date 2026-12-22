@@ -275,7 +275,8 @@ Close the game first. DAORework never asks for administrator rights, so an insta
 default, `--keep N` to change it) and `saves list Default` shows them. A backup never changes your saves folder.
 `saves put-back <backup-file> -p Default` puts a backup's saves back (close the game first): it shows what
 changes, asks, and backs up today's saves before it starts. `--dry-run` only shows it. If it stops part way,
-`saves recover --finish` or `saves recover --rollback` settles it.
+`saves recover --finish` or `saves recover --rollback` settles it. If DAORework can't tell how far it got,
+`saves recover --keep` keeps your saves as they are, and any backup can be put back again.
 
 For a bug report, `dotnet run --project src/DAORework.Cli -- support-bundle Default` writes one zip
 with the profile, diagnostics, mod inventory and recent logs, with your user name replaced by `<user>`.
@@ -299,6 +300,7 @@ library/             each mod you added, unchanged, with its {id}.mod.json
 deployments/         what is on in each documents folder, the options picked there, and a change cut short
 deployment-backups/  what each change replaced, for Undo
 save-backups/        your save backups
+locks/               empty files, so two copies of DAORework never change the same saves at once
 problem-searches/    a search for the problem mod still under way
 play-history/        your recent games, for Since your game last worked
 vortex-handovers/    a move from Vortex still under way
