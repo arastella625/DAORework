@@ -1,7 +1,7 @@
 # ADR-0068: Putting saves back from a backup
 
 - **Status:** Accepted (by the owner, 2026-12-19). It changes a promise kept since Phase 1, that the saves folder is
-  only ever read. The amendment of 2026-12-22 at the end **waits for the owner**.
+  only ever read. The owner's answers of 2026-12-22 are at the end. The amendment after them **waits for the owner**.
 - **Date:** 2026-12-14
 
 ## Context
@@ -133,6 +133,18 @@ when it's built: `DAO_SAVE_PUT_BACK_GAME_RUNNING`, `DAO_SAVE_PUT_BACK_FAILED`, `
   placed. A save backup already is the *before*.
 - **Ask the player to close the game, without checking:** a save written during the put-back would be lost or mixed.
 - **Keep it by hand (open the zip):** what the owner asked to end.
+
+## The owner's answers, 2026-12-22
+Three questions from [PR 425](https://github.com/arastella625/DAORework/pull/425), answered by the owner.
+- **An undone put-back leaves History**, as an undone mod or fix does. This changes §4, where its entry stayed. The undo
+  is an entry of its own and stays, so an undo can still be undone.
+- **A save made after a put-back stopped part way is kept**, whichever way out is chosen, and Saves says so.
+- **The backup taken first shows in the Backups list**, marked *The saves you had before you put others back*.
+
+How the first is built: when the saves from before a put-back are back, by *Undo* or by *Put back the saves you had
+before*, §3's journal isn't deleted but moved to `<that backup's name>.undone` beside it. It's one move, so a stop can't
+leave History and the saves disagreeing. That backup stays, and its mark is deleted with it. An undo's entry says *Put
+back the saves you had before*, as its preview does, so it isn't taken for the one that left.
 
 ## Amendment, 2026-12-22 (waiting for the owner)
 Building it, and the review of [PR 425](https://github.com/arastella625/DAORework/pull/425), turned up what the decision
