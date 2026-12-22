@@ -8,6 +8,7 @@ using DAORework.Core.Mods.Library;
 using DAORework.Core.Mods.Troubleshooting;
 using DAORework.Core.Preferences;
 using DAORework.Core.Profiles;
+using DAORework.Core.Saves;
 
 namespace DAORework.Infrastructure.Persistence.Migrations;
 
@@ -44,4 +45,10 @@ public static class MigrationChains
 
     /// <summary>Gets the chain for apply journals: version 2 adds move steps (ADR-0015), and version 3 an entry put back as it was (ADR-0028). Every journal has carried <c>schemaVersion</c>.</summary>
     public static JsonMigrationChain ApplyJournals { get; } = new(ApplyJournal.CurrentSchemaVersion, new UnchangedMigration(0), new UnchangedMigration(1), new UnchangedMigration(2));
+
+    /// <summary>Gets the chain for the manifest in a save backup: version 2 adds what the put-back it was taken before did (ADR-0068).</summary>
+    public static JsonMigrationChain SaveBackupManifests { get; } = new(SaveBackupManifest.CurrentSchemaVersion, new UnchangedMigration(0), new UnchangedMigration(1));
+
+    /// <summary>Gets the chain for a put-back that hasn't finished, new at version 1 (ADR-0068).</summary>
+    public static JsonMigrationChain SavesPutBackJournals { get; } = new(SavesPutBackJournal.CurrentSchemaVersion, new UnchangedMigration(0));
 }

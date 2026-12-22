@@ -13,7 +13,7 @@ internal sealed class FakeSaveBackupStore : ISaveBackupStore
 
     public List<SaveBackup> Backups { get; } = [];
 
-    public Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken = default)
+    public Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, SaveBackupManifest? putBack = null, CancellationToken cancellationToken = default)
     {
         Created.Add(files);
         var backup = new SaveBackup($"{profileName}-{_clock}.zip", DateTimeOffset.UnixEpoch.AddMinutes(_clock++), 1) { Saves = files.Count(f => SaveGames.IsSave(f.RelativePath)) };

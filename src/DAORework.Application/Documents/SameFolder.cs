@@ -10,9 +10,6 @@ namespace DAORework.Application.Documents;
 /// </summary>
 public sealed class SameFolder
 {
-    // Enough for any real setup; a loop of links stops here instead of recursing forever.
-    private const int MaxLinks = 16;
-
     private readonly IFileSystem _fileSystem;
     private readonly ILogger<SameFolder> _logger;
 
@@ -45,7 +42,7 @@ public sealed class SameFolder
 
         try
         {
-            return Follow(_fileSystem.Path.GetFullPath(path), 0);
+            return RealFolder.At(_fileSystem, path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -53,18 +50,5 @@ public sealed class SameFolder
             _logger.LogWarning(exception, "Couldn't follow the links in a documents folder; comparing it as written.");
             return path;
         }
-    }
-
-    private string Follow(string path, int links)
-    {
-        var parent = _fileSystem.Path.GetDirectoryName(path);
-        var real = string.IsNullOrEmpty(parent) ? path : _fileSystem.Path.Combine(Follow(parent, links), _fileSystem.Path.GetFileName(path));
-        var folder = _fileSystem.DirectoryInfo.New(real);
-
-        // LinkTarget is null for a plain folder; asking a plain folder to resolve throws in some file systems.
-        var target = links < MaxLinks && folder.Exists && folder.LinkTarget is not null
-            ? folder.ResolveLinkTarget(returnFinalTarget: true)
-            : null;
-        return target is null ? real : Follow(_fileSystem.Path.GetFullPath(target.FullName), links + 1);
     }
 }

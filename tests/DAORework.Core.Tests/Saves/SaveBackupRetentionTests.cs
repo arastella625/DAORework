@@ -32,4 +32,16 @@ public sealed class SaveBackupRetentionTests
     {
         Assert.Empty(SaveBackupRetention.Default.Expired([new SaveBackup("a.zip", _start, 1)]));
     }
+
+    [Fact]
+    public void Expired_KeepsTheNewestOfEachKind_SoABackupTakenBeforeAPutBackIsntPushedOut()
+    {
+        SaveBackup Made(int day, SaveBackupKind kind) => new(SaveBackupNames.For(_start.AddDays(day), "ab12", kind), _start.AddDays(day), 1);
+        var before = new[] { Made(0, SaveBackupKind.BeforePutBack), Made(1, SaveBackupKind.BeforePutBack) };
+        var ordinary = new[] { Made(2, SaveBackupKind.Ordinary), Made(3, SaveBackupKind.Ordinary) };
+
+        var expired = SaveBackupRetention.Create(1).Value.Expired([.. before, .. ordinary]);
+
+        Assert.Equal([before[0], ordinary[0]], expired);
+    }
 }

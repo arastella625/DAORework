@@ -45,7 +45,7 @@ public sealed class CountSavesNotBackedUp
         // Newest first. One that can't be read is no backup to count on, so the one before it is.
         var newest = (await _store.ListAsync(profile.Name, cancellationToken)).FirstOrDefault(backup => backup.Saves is not null);
         var notBackedUp = newest is null ? saves.Count : saves.Count(saved => saved > newest.CreatedAtUtc.UtcDateTime);
-        return Result.Success(new SavesNotBackedUp(saves.Count, notBackedUp, newest is not null));
+        return Result.Success(new SavesNotBackedUp(saves.Count, notBackedUp, newest is not null) { NewestIsBeforePutBack = newest?.Kind == SaveBackupKind.BeforePutBack });
     }
 
     // When each save was written or, if later, copied in: a copy keeps the time it was written, and gets a new one made.

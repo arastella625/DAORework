@@ -25,10 +25,15 @@ public sealed record SaveBackupRetention
                 DiagnosticCodes.SaveBackupRetentionInvalid,
                 $"Keep between 1 and {MaximumKeepLatest} backups (got {keepLatest})."));
 
-    /// <summary>The backups to delete: everything but the newest <see cref="KeepLatest"/>.</summary>
+    /// <summary>
+    /// The backups to delete: everything but the newest <see cref="KeepLatest"/> of each kind, so <i>Back up now</i> never
+    /// deletes what a recent put-back is undone from (ADR-0068 §4).
+    /// </summary>
     public IReadOnlyList<SaveBackup> Expired(IEnumerable<SaveBackup> backups)
     {
         ArgumentNullException.ThrowIfNull(backups);
-        return backups.OrderByDescending(b => b.CreatedAtUtc).ThenByDescending(b => b.Path, StringComparer.Ordinal).Skip(KeepLatest).ToList();
+        return backups.GroupBy(b => b.Kind)
+            .SelectMany(kind => kind.OrderByDescending(b => b.CreatedAtUtc).ThenByDescending(b => b.Path, StringComparer.Ordinal).Skip(KeepLatest))
+            .ToList();
     }
 }

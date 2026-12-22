@@ -1,0 +1,37 @@
+using DAORework.Application.Abstractions;
+using DAORework.Core.Saves;
+
+namespace DAORework.Application.Tests.Fakes;
+
+internal sealed class InMemorySavesPutBackJournals : ISavesPutBackJournalStore
+{
+    public SavesPutBackJournal? Journal { get; set; }
+
+    /// <summary>Gets or sets what goes wrong when the note is written or deleted, or null.</summary>
+    public Exception? Fails { get; set; }
+
+    public Task<bool> TryStartAsync(string profileName, SavesPutBackJournal journal, CancellationToken cancellationToken = default)
+    {
+        ThrowIfItFails();
+        var started = Journal is null;
+        Journal ??= journal;
+        return Task.FromResult(started);
+    }
+
+    public Task<SavesPutBackJournal?> LoadAsync(string profileName, CancellationToken cancellationToken = default) => Task.FromResult(Journal);
+
+    public Task DeleteAsync(string profileName, CancellationToken cancellationToken = default)
+    {
+        ThrowIfItFails();
+        Journal = null;
+        return Task.CompletedTask;
+    }
+
+    private void ThrowIfItFails()
+    {
+        if (Fails is not null)
+        {
+            throw Fails;
+        }
+    }
+}

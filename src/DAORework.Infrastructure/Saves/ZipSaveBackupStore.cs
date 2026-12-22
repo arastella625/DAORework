@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.IO.Abstractions;
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -15,13 +14,17 @@ using Microsoft.Extensions.Options;
 namespace DAORework.Infrastructure.Saves;
 
 /// <summary>
-/// Save backups as zips in <c>save-backups/{profile}/{yyyyMMdd-HHmmss-fff}-{4 hex}.zip</c>, each with a
-/// <c>manifest.json</c> listing what went in. Sources are opened read-only and shareable (the game may hold one);
+/// Save backups as zips in <c>save-backups/{profile}</c>, named by <see cref="SaveBackupNames"/>, each with a
+/// <c>manifest.json</c> listing what went in and every save's own time. Sources are opened read-only and shareable (the game may hold one);
 /// the zip is built as a <c>.tmp</c> and moved into place. Deletes are refused outside the store's own folder.
 /// </summary>
 public sealed class ZipSaveBackupStore : ISaveBackupStore
 {
-    private const string TimestampFormat = "yyyyMMdd-HHmmss-fff";
+    private const string UnfinishedSuffix = ".tmp";
+
+    // The only years a zip can write down.
+    private const int FirstZipYear = 1980;
+    private const int LastZipYear = 2107;
 
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
@@ -34,18 +37,20 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         _clock = clock;
     }
 
-    public async Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken = default)
+    public async Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, SaveBackupManifest? putBack = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(files);
         var folder = ProfileFolder(profileName);
         _fileSystem.Directory.CreateDirectory(folder);
 
         var now = _clock.GetUtcNow();
-        var path = _fileSystem.Path.Combine(folder, $"{now.ToString(TimestampFormat, CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetHexString(4, lowercase: true)}.zip");
-        var tempPath = path + ".tmp";
+        var kind = putBack is null ? SaveBackupKind.Ordinary : SaveBackupKind.BeforePutBack;
+        var path = _fileSystem.Path.Combine(folder, SaveBackupNames.For(now, RandomNumberGenerator.GetHexString(4, lowercase: true), kind));
+        var tempPath = path + UnfinishedSuffix;
         try
         {
-            await WriteZipAsync(tempPath, profileName, now, files, cancellationToken);
+            RemoveUnfinished(folder);
+            await WriteZipAsync(tempPath, new { putBack?.PutBackFrom, putBack?.Created, SchemaVersion = SaveBackupManifest.CurrentSchemaVersion, ProfileName = profileName, CreatedAtUtc = now, Files = files.Select(f => new { Path = f.RelativePath, f.SizeBytes }) }, files, cancellationToken);
             _fileSystem.File.Move(tempPath, path, overwrite: false);
             return Result.Success(new SaveBackup(path, now, _fileSystem.FileInfo.New(path).Length) { Saves = files.Count(f => SaveGames.IsSave(f.RelativePath)) });
         }
@@ -72,7 +77,7 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         IReadOnlyList<SaveBackup> backups = !_fileSystem.Directory.Exists(folder)
             ? []
             : _fileSystem.Directory.EnumerateFiles(folder, "*.zip")
-                .Select(path => (Path: path, Created: ParseCreated(_fileSystem.Path.GetFileNameWithoutExtension(path))))
+                .Select(path => (Path: path, Created: SaveBackupNames.MadeAt(_fileSystem.Path.GetFileName(path))))
                 .Where(entry => entry.Created is not null)
                 .Select(entry => new SaveBackup(entry.Path, entry.Created!.Value, _fileSystem.FileInfo.New(entry.Path).Length) { Saves = SavesIn(entry.Path) }) // Kept by the Where above.
                 .OrderByDescending(b => b.CreatedAtUtc)
@@ -98,11 +103,32 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         return Task.CompletedTask;
     }
 
-    private static DateTimeOffset? ParseCreated(string stem) =>
-        stem.Length > TimestampFormat.Length
-        && DateTimeOffset.TryParseExact(stem[..TimestampFormat.Length], TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var created)
-            ? created
-            : null;
+    // When the save was last written, so putting it back can say so again. Any other year keeps the time of the backup.
+    private static void SetWritten(ZipArchiveEntry entry, DateTime writtenAt)
+    {
+        if (writtenAt.Year is >= FirstZipYear and <= LastZipYear)
+        {
+            entry.LastWriteTime = writtenAt;
+        }
+    }
+
+    // A backup that was being written when DAORework stopped. One another window is writing now can't be deleted, and stays.
+    private void RemoveUnfinished(string folder)
+    {
+        foreach (var path in _fileSystem.Directory.EnumerateFiles(folder, "*" + UnfinishedSuffix)
+            .Where(path => SaveBackupNames.MadeAt(_fileSystem.Path.GetFileNameWithoutExtension(path)) is not null)
+            .ToList())
+        {
+            try
+            {
+                _fileSystem.File.Delete(path);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                continue; // It does no harm there, and the next backup tries again.
+            }
+        }
+    }
 
     // Read from the zip's own list of what's in it, so nothing is unpacked. A zip that can't be read says nothing.
     private int? SavesIn(string path)
@@ -124,21 +150,21 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
             ? _fileSystem.Path.Combine(_root, name.Value)
             : throw new ArgumentException(error.Message, nameof(profileName));
 
-    private async Task WriteZipAsync(string tempPath, string profileName, DateTimeOffset now, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken)
+    private async Task WriteZipAsync<T>(string tempPath, T manifest, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken)
     {
         await using var stream = _fileSystem.FileStream.New(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         using var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
         foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var entry = zip.CreateEntry("Characters/" + file.RelativePath.Replace('\\', '/'), CompressionLevel.Optimal);
+            var entry = zip.CreateEntry(SaveBackupEntryRules.FolderPrefix + file.RelativePath.Replace(_fileSystem.Path.DirectorySeparatorChar, '/'), CompressionLevel.Optimal);
+            SetWritten(entry, _fileSystem.File.GetLastWriteTime(file.SourcePath));
             await using var source = _fileSystem.FileStream.New(file.SourcePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             await using var target = await entry.OpenAsync(cancellationToken);
             await source.CopyToAsync(target, cancellationToken);
         }
 
-        var manifest = new { SchemaVersion = 1, ProfileName = profileName, CreatedAtUtc = now, Files = files.Select(f => new { Path = f.RelativePath, f.SizeBytes }) };
-        await using var manifestStream = await zip.CreateEntry("manifest.json").OpenAsync(cancellationToken);
+        await using var manifestStream = await zip.CreateEntry(SaveBackupEntryRules.ManifestName).OpenAsync(cancellationToken);
         await JsonSerializer.SerializeAsync(manifestStream, manifest, JsonDefaults.Options, cancellationToken);
     }
 }

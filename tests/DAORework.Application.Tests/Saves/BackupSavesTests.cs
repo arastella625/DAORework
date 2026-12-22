@@ -17,6 +17,7 @@ public sealed class BackupSavesTests
     private readonly MockFileSystem _fileSystem = new();
     private readonly InMemoryProfileRepository _repository = new();
     private readonly FakeSaveBackupStore _store = new();
+    private readonly InMemorySavesPutBackJournals _journals = new();
 
     public BackupSavesTests()
     {
@@ -94,8 +95,18 @@ public sealed class BackupSavesTests
         Assert.Equal([result.Backup], _store.Backups);
     }
 
+    [Fact]
+    public async Task ExecuteAsync_WhileAPutBackIsUnfinished_IsRefused_AsTheSavesAreAMix()
+    {
+        AddSave("Aeducan", "Slot_1", "Slot_1.das");
+        _journals.Journal = new SavesPutBackJournal("a.zip", "b.zip", IsUndo: false);
+
+        Assert.Equal(DiagnosticCodes.SavePutBackUnfinished, (await Execute("A")).Error?.Code);
+        Assert.Empty(_store.Created);
+    }
+
     private Task<Result<SaveBackupResult>> Execute(string profile, int keep = SaveBackupRetention.DefaultKeepLatest) =>
-        new BackupSaves(new GetProfile(_repository), _store, _fileSystem, new FakeKnownFolders()).ExecuteAsync(new BackupSavesRequest(profile, keep));
+        new BackupSaves(new GetProfile(_repository), _store, _fileSystem, new FakeKnownFolders(), _journals).ExecuteAsync(new BackupSavesRequest(profile, keep));
 
     private void AddSave(string character, string slot, string file, int bytes = 1) =>
         _fileSystem.AddFile(Path.Combine(GamePaths.CharactersDirectory(_documents), character, "Saves", slot, file), new MockFileData(new byte[bytes]));

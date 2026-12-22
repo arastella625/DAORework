@@ -35,6 +35,8 @@ public static class DependencyInjection
         services.AddSingleton<IKnownFolders, EnvironmentKnownFolders>();
         services.AddSingleton<IProcessLauncher, ProcessLauncher>();
         services.AddSingleton<IUriLauncher, ShellUriLauncher>();
+        services.AddSingleton<IGameProcesses, GameProcesses>();
+        services.AddSingleton<IDiskSpace, DriveSpace>();
         services.AddSingleton<IFileHasher, Sha256FileHasher>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IRegistry, WindowsRegistry>();
@@ -53,6 +55,9 @@ public static class DependencyInjection
         services.AddSingleton<IDaoModProfileService, JsonDaoModProfileService>();
         services.AddSingleton<ISupportBundleWriter, ZipSupportBundleWriter>();
         services.AddSingleton<ISaveBackupStore, ZipSaveBackupStore>();
+        services.AddSingleton<ISaveBackupReader, ZipSaveBackupReader>();
+        services.AddSingleton<ISavesFolderWriter, SavesFolderWriter>();
+        services.AddSingleton<ISavesPutBackJournalStore, FileSavesPutBackJournalStore>();
         services.AddSingleton<IKnownItemsCatalogSource, EmbeddedKnownItemsCatalogSource>();
         services.AddSingleton<IDeploymentBackupStore, FolderDeploymentBackupStore>();
         services.AddSingleton<IDeploymentRecordStore, JsonDeploymentRecordStore>();

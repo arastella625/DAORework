@@ -104,6 +104,14 @@ public static class DependencyInjection
         services.AddSingleton<ListSaveBackups>();
         services.AddSingleton<CountSavesNotBackedUp>();
         services.AddSingleton<OpenSaveBackupsFolder>();
+        services.AddSingleton<FindSavesFolder>();
+        services.AddSingleton<ReadSavesPutBack>();
+        services.AddSingleton<BackUpBeforePutBack>();
+        services.AddSingleton<SavesPutBackRunner>();
+        services.AddSingleton<PlanSavesPutBack>();
+        services.AddSingleton<PutSavesBack>();
+        services.AddSingleton<RecoverSavesPutBack>();
+        services.AddSingleton<ListSavesPutBacks>();
         services.AddSingleton<DetectKnownItems>();
         services.AddSingleton<BackUpDeployment>();
         services.AddSingleton<RestoreDeployment>();

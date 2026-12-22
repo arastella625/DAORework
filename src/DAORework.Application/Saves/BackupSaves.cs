@@ -10,7 +10,8 @@ namespace DAORework.Application.Saves;
 
 /// <summary>
 /// Copies every file under the profile's <c>Characters</c> folder into a new backup, then applies retention.
-/// The saves folder is only read; retention only deletes DAORework's own older backups, and only after the new one exists.
+/// The saves folder is only read here, and only a put-back writes it (ADR-0068), so none is made while one is unfinished:
+/// it would hold a mix of two sets of saves. Retention only deletes DAORework's own older backups, and only after the new one exists.
 /// </summary>
 public sealed class BackupSaves
 {
@@ -18,9 +19,11 @@ public sealed class BackupSaves
     private readonly ISaveBackupStore _store;
     private readonly IFileSystem _fileSystem;
     private readonly IKnownFolders _knownFolders;
+    private readonly ISavesPutBackJournalStore _journals;
 
-    public BackupSaves(GetProfile getProfile, ISaveBackupStore store, IFileSystem fileSystem, IKnownFolders knownFolders)
+    public BackupSaves(GetProfile getProfile, ISaveBackupStore store, IFileSystem fileSystem, IKnownFolders knownFolders, ISavesPutBackJournalStore journals)
     {
+        _journals = journals;
         _getProfile = getProfile;
         _store = store;
         _fileSystem = fileSystem;
@@ -41,8 +44,13 @@ public sealed class BackupSaves
             return Result.Failure<SaveBackupResult>(profileError);
         }
 
+        if (await _journals.LoadAsync(profile.Name, cancellationToken) is not null)
+        {
+            return Result.Failure<SaveBackupResult>(PutBackErrors.Unfinished);
+        }
+
         var characters = GamePaths.CharactersDirectory(DocumentsDirectoryResolver.Resolve(profile, _knownFolders));
-        var files = SaveFiles(characters);
+        var files = SaveFolderFiles.In(_fileSystem, characters);
         if (files.Count == 0)
         {
             return Result.Failure<SaveBackupResult>(new Error(
@@ -51,7 +59,7 @@ public sealed class BackupSaves
                 "Saves appear there once you have played and saved; check the profile's documents folder if you have."));
         }
 
-        if (!(await _store.CreateAsync(profile.Name, files, cancellationToken)).TryGetValue(out var backup, out var backupError))
+        if (!(await _store.CreateAsync(profile.Name, files, cancellationToken: cancellationToken)).TryGetValue(out var backup, out var backupError))
         {
             return Result.Failure<SaveBackupResult>(backupError);
         }
@@ -63,18 +71,5 @@ public sealed class BackupSaves
         }
 
         return Result.Success(new SaveBackupResult(backup, files.Count, files.Sum(f => f.SizeBytes), expired));
-    }
-
-    private List<SaveFile> SaveFiles(string characters)
-    {
-        if (!_fileSystem.Directory.Exists(characters))
-        {
-            return [];
-        }
-
-        return _fileSystem.Directory.EnumerateFiles(characters, "*", SearchOption.AllDirectories)
-            .Select(path => new SaveFile(path, Path.GetRelativePath(characters, path), _fileSystem.FileInfo.New(path).Length))
-            .OrderBy(file => file.RelativePath, StringComparer.OrdinalIgnoreCase)
-            .ToList();
     }
 }
