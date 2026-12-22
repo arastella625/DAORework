@@ -33,35 +33,35 @@ public sealed class SettingsLookTilePicturesTests : IDisposable
     public async Task OnePictureForAnother_TheTileShowsTheNewOne_AndLetsTheOldOneGo()
     {
         var settings = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         _host.Picker.Enqueue(DuskFile());
         await settings.Picture.ChooseCommand.ExecuteAsync(null);
         await settings.Looks.Repictured;
-        var dusk = Assert.IsType<Bitmap>(Mine(settings).Picture);
+        var dusk = Assert.IsAssignableFrom<Bitmap>(Mine(settings).Picture?.Image);
         var duskSize = dusk.PixelSize;
 
         await settings.Picture.TryOursCommand.ExecuteAsync(null); // The copy keeps its file name: only the picture is new.
         await settings.Looks.Repictured;
 
-        var ours = Assert.IsType<Bitmap>(Mine(settings).Picture);
+        var ours = Assert.IsAssignableFrom<Bitmap>(Mine(settings).Picture?.Image);
         Assert.NotEqual(duskSize, ours.PixelSize); // Our long, low strip.
         Assert.Throws<ObjectDisposedException>(() => dusk.PixelSize); // Freed as soon as the tile let it go.
 
         await settings.Picture.ApplyCommand.ExecuteAsync(null); // Its settings alone: the picture isn't read again.
         await settings.Looks.Repictured;
-        Assert.Same(ours, Mine(settings).Picture);
+        Assert.Same(ours, Mine(settings).Picture?.Image);
     }
 
     [AvaloniaFact]
     public async Task TwoLooksPictures_ReadAtOnce_EachReachesItsTile()
     {
         var settings = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         _host.Picker.Enqueue(DuskFile());
         await settings.Picture.ChooseCommand.ExecuteAsync(null);
         await settings.Looks.Repictured;
         var first = settings.Looks.WornLook!;
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         await settings.Picture.TryOursCommand.ExecuteAsync(null);
         await settings.Looks.Repictured;
         var second = settings.Looks.WornLook!;
@@ -82,7 +82,7 @@ public sealed class SettingsLookTilePicturesTests : IDisposable
     public async Task DeleteIt_ForALookWithAPicture_SaysYourOwnPictureFilesArentTouched()
     {
         var settings = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         await settings.Picture.TryOursCommand.ExecuteAsync(null);
 
         settings.Looks.DeleteCommand.Execute(null);

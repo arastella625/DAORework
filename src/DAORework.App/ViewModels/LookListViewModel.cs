@@ -11,8 +11,8 @@ namespace DAORework.App.ViewModels;
 /// <summary>
 /// Settings › <i>Look</i> (MOCK-PASSES M7, ADR-0017): the four looks and the player's own, each a tile. Pressing one
 /// changes the window at once and keeps it: for the profile alone while it has a look of its own, for every profile
-/// otherwise. <i>Make your own</i> starts from the look that's on, and makes one look however often it's pressed while
-/// it does. <i>Delete it</i> asks on a sheet first. The look that's on follows the window, whoever changed it, so
+/// otherwise. <i>Make your own</i> asks for a name on a sheet (<see cref="Naming"/>), then makes it from the look that's
+/// on: one sheet and one look however often it's pressed meanwhile. <i>Delete it</i> asks on a sheet first. The look that's on follows the window, whoever changed it, so
 /// switching profiles shows theirs.
 /// </summary>
 public sealed partial class LookListViewModel : PageViewModel
@@ -43,6 +43,9 @@ public sealed partial class LookListViewModel : PageViewModel
     public event EventHandler? ListChanged;
 
     public ObservableCollection<LookTile> Tiles { get; } = [];
+
+    /// <summary>Gets the sheet that asks a new look's name.</summary>
+    public NewLookViewModel Naming { get; } = new();
 
     /// <summary>Gets the id of the look that's on: a theme's, or one of the player's own.</summary>
     [ObservableProperty]
@@ -110,18 +113,26 @@ public sealed partial class LookListViewModel : PageViewModel
     private Task PickAsync(LookTile tile, CancellationToken cancellationToken) =>
         GuardAsync(token => WearAsync(tile, token), cancellationToken);
 
-    // One press makes one look: a press while it's being made, from wherever (the button is off meanwhile, but a key or
-    // another caller can still reach the command), is given the making already under way, so the button stays off too.
-    // It takes no token: the toolkit cancels a running command's token each time it's started again, which would cut
-    // the look being made short.
+    // One press asks once and makes one look: a press while the sheet asks or the look is made, from wherever (the button
+    // is off meanwhile, but a key or another caller can still reach the command), is given what's already under way, so
+    // the button stays off too. It takes no token: the toolkit cancels a running command's token each time it's started
+    // again, which would cut the look being made short.
     [RelayCommand]
     private Task MakeYourOwnAsync() =>
-        _making is { IsCompleted: false } making ? making : _making = GuardAsync(MakeAsync, CancellationToken.None);
+        _making is { IsCompleted: false } making ? making : _making = AskThenMakeAsync();
 
-    private async Task MakeAsync(CancellationToken token)
+    private async Task AskThenMakeAsync()
+    {
+        if (await Naming.AskAsync(FreeName(), [.. Tiles.Select(tile => tile.Name)]) is { } name)
+        {
+            await GuardAsync(token => MakeAsync(name, token), CancellationToken.None);
+        }
+    }
+
+    private async Task MakeAsync(string name, CancellationToken token)
     {
         var from = WornLook?.BaseTheme ?? _themes.Current.Id; // Read here, on the window's thread.
-        var request = new CreateLookRequest(FreeName(), from);
+        var request = new CreateLookRequest(name, from);
         if (!(await Task.Run(() => _createLook.ExecuteAsync(request, token), token)).TryGetValue(out var look, out var error))
         {
             ReportError(error);
@@ -235,7 +246,7 @@ public sealed partial class LookListViewModel : PageViewModel
 
     // The window lets go of a tile's picture as another replaces it, so it's freed now rather than when collected, as a
     // mod page's pictures are.
-    private static void Free(LookTile tile) => (tile.Picture as IDisposable)?.Dispose();
+    private static void Free(LookTile tile) => tile.Picture?.Dispose();
 
     // Only each look's latest picture is put in: one read a moment before it can finish after it. Looks count apart, so
     // reading one look's picture never drops another's.
@@ -249,7 +260,7 @@ public sealed partial class LookListViewModel : PageViewModel
         }
         else
         {
-            (picture as IDisposable)?.Dispose(); // A later one is coming, or the look is gone.
+            picture?.Dispose(); // A later one is coming, or the look is gone.
         }
     }
 

@@ -44,7 +44,7 @@ public sealed class SettingsAnswersTests : IDisposable
     public async Task AnOwnLooksTile_ShowsItsOwnPicture_AndItsStartsBackdropOnlyWithoutOne()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         Settle(window);
         Assert.Empty(Pictures(window)); // None yet: its start look's backdrop, as the four show theirs.
         Assert.Equal(4, Backdrops(window).Count(backdrop => backdrop.IsEffectivelyVisible)); // Three of the four, and its own.
@@ -73,7 +73,7 @@ public sealed class SettingsAnswersTests : IDisposable
     public async Task ATilesPicture_ThatCantBeRead_LeavesItsBackdrop()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         _host.Picker.Enqueue(DuskFile());
         await settings.Picture.ChooseCommand.ExecuteAsync(null);
         await settings.Looks.Repictured;
@@ -89,7 +89,7 @@ public sealed class SettingsAnswersTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task MakeYourOwn_PressedAgainAndAgainWhileItsMade_MakesOneLook_AndThenAnother()
+    public async Task MakeYourOwn_PressedAgainAndAgain_AsksOnce_AndMakesOneLook_AndThenAnother()
     {
         HeldLookStore? held = null;
         using var host = new AppTestHost(services => services.Replace(ServiceDescriptor.Singleton<ILookStore>(
@@ -99,24 +99,35 @@ public sealed class SettingsAnswersTests : IDisposable
         var looks = viewModel.Settings.Looks;
         var button = Shown<Button>(window, "MakeYourOwnButton");
 
-        await PressAsync(window, button); // Its save waits, as on a slow disk.
+        await PressAsync(window, button, () => looks.Naming.IsAsking);
+        looks.Naming.Name = "Wilds run";
+        for (var press = 0; press < 20; press++)
+        {
+            looks.MakeYourOwnCommand.Execute(null); // As a key or another caller would, past the button and the sheet.
+        }
+
+        Assert.Equal("Wilds run", looks.Naming.Name); // Still the one sheet: a second would have filled in a name again.
+        Assert.False(button.IsEffectivelyEnabled);
+        await PressAsync(window, Shown<Button>(window, "MakeItButton")); // Its save waits, as on a slow disk.
         await UntilAsync(() => held!.Saves == 1);
         for (var press = 0; press < 20; press++)
         {
-            await PressAsync(window, button);
-            looks.MakeYourOwnCommand.Execute(null); // As a key or another caller would, past the button.
+            looks.Naming.MakeItCommand.Execute(null);
+            looks.MakeYourOwnCommand.Execute(null);
         }
 
+        Assert.False(looks.Naming.IsAsking);
         Assert.False(button.IsEffectivelyEnabled); // Off while it's made.
         held!.Release();
         await UntilAsync(() => !looks.MakeYourOwnCommand.IsRunning);
         Settle(window);
 
         Assert.Equal(1, held.Saves);
-        Assert.Single(await KeptAsync(host));
+        Assert.Equal("Wilds run", Assert.Single(await KeptAsync(host)).Name);
         Assert.Equal(5, looks.Tiles.Count);
         Assert.True(button.IsEffectivelyEnabled);
-        await PressAsync(window, button, () => looks.Tiles.Count == 6); // Several are still yours to make, one a press.
+        await looks.MakeYourOwnAsync(); // Several are still yours to make, one a press.
+        Assert.Equal(6, looks.Tiles.Count);
         Assert.Equal(2, (await KeptAsync(host)).Count);
     }
 
@@ -124,7 +135,7 @@ public sealed class SettingsAnswersTests : IDisposable
     public async Task TryOurs_PutsOurPictureBehindTheLook_AsAPickedOneIs()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         Settle(window);
 
         await PressAsync(window, "TryOurPictureButton", () => settings.Picture.HasPicture);

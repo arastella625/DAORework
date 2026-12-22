@@ -150,7 +150,7 @@ public sealed class SettingsLookPictureTests : IDisposable
         var tabs = window.FindControl<TabControl>("Pages") ?? throw new InvalidOperationException("No tab control named Pages.");
         tabs.SelectedIndex = SettingsTab;
         var looks = viewModel.Settings.Looks;
-        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await looks.MakeYourOwnAsync();
         await viewModel.Settings.Picture.Settled;
         viewModel.Settings.Details.PickAccentCommand.Execute("#3BA3D9");
         await viewModel.Settings.Details.Saving;

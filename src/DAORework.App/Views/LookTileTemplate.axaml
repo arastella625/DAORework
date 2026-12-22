@@ -12,10 +12,14 @@
               Command="{Binding $parent[ItemsControl].((vm:LookListViewModel)DataContext).PickCommand}" CommandParameter="{Binding}">
         <StackPanel>
           <!-- Its backdrop holds still here: the header's is the one that drifts (ADR-0057 §2). A look of the player's
-               own shows its own picture instead, once it has one. -->
+               own shows its own picture instead, once it has one, blended as the window blends it. -->
           <Panel Height="64" ClipToBounds="True" controls:Motion.IsOn="False" Background="{Binding Base, Converter={x:Static views:LookScenes.BackgroundOf}}">
             <controls:HeaderBackdrop Name="LookBackdrop" Scene="{Binding Base, Converter={x:Static views:LookScenes.Of}}" IsVisible="{Binding !HasPicture}" />
-            <Image Name="LookPicture" Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" />
+            <Panel Name="LookPictureBlend" IsVisible="{Binding HasPicture}" Background="{Binding Picture.Ground, FallbackValue={x:Null}}">
+              <Image Name="LookPicture" Source="{Binding Picture.Image, FallbackValue={x:Null}}" Stretch="{Binding Picture.Stretch, FallbackValue=UniformToFill}"
+                     Effect="{Binding Picture.Blur, FallbackValue={x:Null}}" />
+              <Border Name="LookPictureVeil" Background="{Binding Picture.Ground, FallbackValue={x:Null}}" Opacity="{Binding Picture.Veil, FallbackValue=0}" />
+            </Panel>
           </Panel>
           <StackPanel Margin="12,8,12,10" Spacing="2">
             <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
