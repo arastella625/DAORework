@@ -132,6 +132,7 @@ public sealed class HistoryUndoTroubleScreenTests : IDisposable
         var (window, viewModel) = await OpenWithThreeChangesAsync(_home);
         var built = 0;
         viewModel.Home.History.Days.CollectionChanged += (_, e) => built += e.Action == NotifyCollectionChangedAction.Reset ? 1 : 0;
+        _host.Clock.Ahead = TimeSpan.FromHours(3); // So each time is said anew: a read that finds nothing new builds nothing.
 
         await viewModel.ModsTab.Changes.RefreshAsync();
 

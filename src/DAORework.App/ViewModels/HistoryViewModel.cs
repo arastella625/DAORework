@@ -16,7 +16,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     private readonly TimeProvider _clock;
     private RecoverableChangesViewModel? _mods;
     private RecoverableChangesViewModel? _fixes;
-    private IReadOnlyList<HistoryRow> _rows = [];
+    private List<HistoryRow> _rows = [];
     private bool _stale;
 
     public HistoryViewModel(TimeProvider clock)
@@ -72,7 +72,8 @@ public sealed partial class HistoryViewModel : ObservableObject
         (_mods, _fixes) = (mods, fixes);
         foreach (var changes in new[] { mods, fixes })
         {
-            changes.Backups.CollectionChanged += (_, _) => Reread(changes);
+            changes.Backups.CollectionChanged += (_, _) => ReadWhenSettled(null);
+            changes.Reread += (_, _) => ReadWhenSettled(changes);
             changes.PropertyChanged += Follow;
             changes.Undone += (_, e) => (Message, IsError) = (UndoWords.Done(e), false);
             changes.BeforeUndoAsync = LiftAsync;
@@ -82,7 +83,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     }
 
     /// <summary>Reads the changes again, so each one's day and time are as of now: the page does when it's shown.</summary>
-    public void Refresh() => Read();
+    public void Refresh() => ReadWhenSettled(null);
 
     /// <summary>Lights every change an undo back to before <paramref name="row"/>'s goes with, or none for null.</summary>
     public void Light(HistoryRow? row)
@@ -106,10 +107,11 @@ public sealed partial class HistoryViewModel : ObservableObject
 
     partial void OnShowChanged(HistoryShowChoice value) => Group();
 
-    // A re-read clears the list and adds each row: the list is built once, when it's done.
-    private void Reread(RecoverableChangesViewModel changes)
+    // A re-read clears a tab's list and adds each row, so History reads once both lists are whole: when neither tab is
+    // busy, or when the one that undid says its own list is read, before the Library is.
+    private void ReadWhenSettled(RecoverableChangesViewModel? whole)
     {
-        if (changes.IsBusy)
+        if ((_mods != whole && _mods is { IsBusy: true }) || (_fixes != whole && _fixes is { IsBusy: true }))
         {
             _stale = true;
             return;
@@ -151,21 +153,21 @@ public sealed partial class HistoryViewModel : ObservableObject
             case nameof(RecoverableChangesViewModel.StatusMessage):
                 Said(changes);
                 break;
-            case nameof(RecoverableChangesViewModel.IsBusy) when !changes.IsBusy && _stale:
-                _stale = false;
-                Read();
+            case nameof(RecoverableChangesViewModel.IsBusy) when _stale:
+                ReadWhenSettled(null);
                 break;
         }
     }
 
     // Its own success words count files, and a cancel says nothing was changed: History says what was undone instead.
-    // Asking again clears its line, and so History's: what was said is about the last try. An undo that went wrong
-    // puts the bars back, even if nothing was read again.
+    // Asking again clears its line, and so History's: what was said is about the last try. Anything said ends the undo,
+    // so the bars go back: one that went wrong or was cancelled read nothing again, and after one that worked these are
+    // new rows anyway.
     private void Said(RecoverableChangesViewModel changes)
     {
-        if (changes.IsError)
+        if (!string.IsNullOrEmpty(changes.StatusMessage))
         {
-            _rows.ToList().ForEach(row => row.IsLifting = false);
+            _rows.ForEach(row => row.IsLifting = false);
         }
 
         if (changes.IsError || string.IsNullOrEmpty(changes.StatusMessage))
@@ -181,17 +183,25 @@ public sealed partial class HistoryViewModel : ObservableObject
             return;
         }
 
+        _stale = false;
         var now = _clock.GetLocalNow();
-        _rows = [.. ChangeTimeline.Of(mods, fixes).Select(entry => RowOf(entry.Row, entry.Where, now))];
+        List<HistoryRow> rows = [.. ChangeTimeline.Of(mods, fixes).Select(entry => RowOf(entry.Row, entry.Where, now))];
+        if (rows.Count == _rows.Count && rows.Zip(_rows).All(pair => pair.First.SameAs(pair.Second)))
+        {
+            return; // Nothing new, as when the Mods tab reads its changes once more after an undo: it's built once.
+        }
+
+        _rows = rows;
         foreach (var choice in ShowChoices)
         {
             choice.Count(_rows.Count(row => choice.Shows(row.Kind)));
         }
 
         HasKinds = _rows.Select(row => row.Kind).Distinct().Skip(1).Any();
-        if (!HasKinds && Show.Kind is not null)
+        if (Show.Kind is not null && (!HasKinds || !_rows.Any(row => Show.Shows(row.Kind))))
         {
-            Show = ShowChoices[0]; // Its kind's last change was undone, so Show is put away: the list is built as it changes.
+            // One kind is left, so Show is put away, or the kind it's on has none left: the list is built as it changes.
+            Show = ShowChoices[0];
             return;
         }
 
@@ -211,7 +221,7 @@ public sealed partial class HistoryViewModel : ObservableObject
         foreach (var day in _rows.Where(row => Show.Shows(row.Kind)).GroupBy(row => row.Day))
         {
             var rows = day.ToList();
-            rows.ForEach(row => (row.StartsDay, row.NamesKind) = (row == rows[0], HasKinds && Show.Kind is null));
+            rows.ForEach(row => (row.StartsDay, row.EndsDay, row.NamesKind) = (row == rows[0], row == rows[^1], HasKinds && Show.Kind is null));
             Days.Add(new HistoryDay(day.Key, rows));
         }
 

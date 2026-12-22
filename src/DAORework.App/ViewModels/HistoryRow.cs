@@ -43,6 +43,10 @@ public sealed partial class HistoryRow(BackupRow backup, HistoryKind kind, Recov
     [ObservableProperty]
     public partial bool StartsDay { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether it's the last shown under its day, with no thread to a change below.</summary>
+    [ObservableProperty]
+    public partial bool EndsDay { get; set; }
+
     /// <summary>Gets or sets a value indicating whether an undo it goes with is pointed at.</summary>
     [ObservableProperty]
     public partial bool IsLit { get; set; }
@@ -50,4 +54,8 @@ public sealed partial class HistoryRow(BackupRow backup, HistoryKind kind, Recov
     /// <summary>Gets or sets a value indicating whether its bar is lifting off, as it's about to be undone.</summary>
     [ObservableProperty]
     public partial bool IsLifting { get; set; }
+
+    /// <summary>Says whether <paramref name="other"/> is the same change, said the same way.</summary>
+    public bool SameAs(HistoryRow other) =>
+        other is not null && Equals(backup, other.Backup) && kind == other.Kind && Day == other.Day && Time == other.Time;
 }

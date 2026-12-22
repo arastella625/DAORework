@@ -34,6 +34,11 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     /// <summary>Raised once a change has been undone, or one that stopped has been put back.</summary>
     public event EventHandler<ChangeUndoneEventArgs>? Undone;
 
+    /// <summary>
+    /// Raised once the changes are read again after a rollback or a recovery, before anything else is: its list is whole.
+    /// </summary>
+    public event EventHandler? Reread;
+
     /// <summary>Gets or sets what runs after a rollback or a recovery, such as reading another panel again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
 
@@ -216,6 +221,7 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     private async Task AfterAsync(CancellationToken cancellationToken)
     {
         await ReadAsync(cancellationToken);
+        Reread?.Invoke(this, EventArgs.Empty);
         if (AfterChangeAsync is not null)
         {
             await AfterChangeAsync(cancellationToken);

@@ -183,17 +183,23 @@ public sealed class HistoryScreenTests : IDisposable
         Screenshots.Save(window, "history-smallest-window");
     }
 
-    /// <summary>The doors are 40 across, and each thread runs from the door above to the top of its own, in its row.</summary>
+    /// <summary>
+    /// The doors are 40 across, and under one day each is joined to the next without a gap: a thread runs down from the
+    /// door above to its row's edge, and on from there to the top of the door below, however tall either row is.
+    /// </summary>
     internal static void DoorsAreJoined(Window window)
     {
         var doors = Doors(window).Select(door => BoundsIn(window, door)).ToList();
         Assert.All(doors, door => Assert.Equal(new Size(40, 40), door.Size));
-        var threads = window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "HistoryThread").Select(b => (b.IsVisible, At: BoundsIn(window, b))).ToList();
+        var up = ThreadsNamed(window, "HistoryThread");
+        var down = ThreadsNamed(window, "HistoryThreadBelow");
+        Assert.False(down[^1].IsVisible); // Nothing below the last.
         for (var i = 1; i < doors.Count; i++)
         {
-            Assert.True(threads[i].IsVisible);
-            Assert.Equal(doors[i - 1].Bottom, threads[i].At.Top, 1);
-            Assert.Equal(doors[i].Top, threads[i].At.Bottom, 1);
+            Assert.True(up[i].IsVisible && down[i - 1].IsVisible);
+            Assert.Equal(doors[i - 1].Bottom, down[i - 1].At.Top, 1);
+            Assert.Equal(down[i - 1].At.Bottom, up[i].At.Top, 1);
+            Assert.Equal(doors[i].Top, up[i].At.Bottom, 1);
         }
     }
 
@@ -209,7 +215,10 @@ public sealed class HistoryScreenTests : IDisposable
     internal static List<bool> Threads(Window window) =>
         [.. window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "HistoryThread").Select(b => b.IsVisible)];
 
-    private static Rect BoundsIn(Window window, Control control) =>
+    private static List<(bool IsVisible, Rect At)> ThreadsNamed(Window window, string name) =>
+        [.. window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == name).Select(b => (b.IsVisible, BoundsIn(window, b)))];
+
+    internal static Rect BoundsIn(Window window, Control control) =>
         new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size); // ! it's in the window: found among its descendants.
 
     internal static void Settle(Window window)

@@ -11,12 +11,17 @@
         <!-- Lit while an undo it goes with is pointed at: the accent, faint, behind its words. -->
         <Border Name="LitBand" CornerRadius="4" Background="{DynamicResource AccentBrush}" Opacity="0.22" IsVisible="{Binding IsLit}" />
         <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Margin="0,6,8,6">
-          <!-- The thread from the change before, and the door: barred while the change stands; its bar lifts as it's undone. -->
-          <Border Name="HistoryThread" Width="1" Margin="0,-12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Height="12"
-                  Background="{DynamicResource BorderStrongBrush}" IsVisible="{Binding !StartsDay}" />
-          <controls:TintedMask Name="HistoryDoor" Width="40" Height="40" Moves="True" Arrival="undo" Tint="TextSecondary"
-                               Size="{x:Static views:HeadlineMarks.SmallDoorSize}" RenderOptions.BitmapInterpolationMode="HighQuality"
-                               Mark="{Binding IsLifting, Converter={x:Static views:HeadlineMarks.SmallDoor}}" />
+          <!-- The door, barred while the change stands; its bar lifts as it's undone. A thread runs up to the change before
+               and down to the one after, to the row's edge, however tall a long name makes it. -->
+          <Grid RowDefinitions="*,40,*">
+            <Border Name="HistoryThread" Width="1" Margin="0,-6,0,0" HorizontalAlignment="Center"
+                    Background="{DynamicResource BorderStrongBrush}" IsVisible="{Binding !StartsDay}" />
+            <controls:TintedMask Grid.Row="1" Name="HistoryDoor" Width="40" Height="40" Moves="True" Arrival="undo" Tint="TextSecondary"
+                                 Size="{x:Static views:HeadlineMarks.SmallDoorSize}" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                 Mark="{Binding IsLifting, Converter={x:Static views:HeadlineMarks.SmallDoor}}" />
+            <Border Grid.Row="2" Name="HistoryThreadBelow" Width="1" Margin="0,0,0,-6" HorizontalAlignment="Center"
+                    Background="{DynamicResource BorderStrongBrush}" IsVisible="{Binding !EndsDay}" />
+          </Grid>
           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
             <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
             <TextBlock Name="HistoryUnder" Classes="Secondary" Text="{Binding Under}" />
