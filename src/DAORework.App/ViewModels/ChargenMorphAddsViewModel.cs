@@ -11,7 +11,7 @@ namespace DAORework.App.ViewModels;
 /// game's own copy in the profile's install folder where it can be read. The Library asks for it as it reads its mods;
 /// the line under a change's message, <i>Where mods overlap</i> and a preview's options (P2.11-16) use the last count.
 /// </summary>
-public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, CountChargenMorphAdds count) : ObservableObject
+public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, CountChargenMorphAdds count, AddedNamesStyleViewModel names) : ObservableObject
 {
     private string? _profileName;
     private IReadOnlyList<string>? _lastActive;
@@ -19,6 +19,9 @@ public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, Cou
     /// <summary>Gets what the last change to the mods that are on gained, such as <i>Character creation has 48 more hairstyles</i>, or null.</summary>
     [ObservableProperty]
     public partial string? LastGain { get; private set; }
+
+    /// <summary>Gets whether the names of what a mod adds show tidied or as written (ADR-0069 §2).</summary>
+    public AddedNamesStyleViewModel Names { get; } = names;
 
     /// <summary>Gets the last count, for the mods the Library last read.</summary>
     public ChargenMorphTally Tally { get; private set; } = ChargenMorphTally.Empty;

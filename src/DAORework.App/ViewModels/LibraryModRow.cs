@@ -124,6 +124,10 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<ChargenMorphKindNames> Added { get; set; } = [];
 
+    /// <summary>Gets or sets why nothing it adds is named, when it couldn't be counted; else null (ADR-0069 §1).</summary>
+    [ObservableProperty]
+    public partial string? CantName { get; set; }
+
     /// <summary>Gets what its row says under the name: what it adds, and whether it is in the game already (ADR-0050 §2). Its kind and copies are on its page.</summary>
     public string Glance => string.Join(" · ", new[] { Adds, IsInGame ? "Already in your game" : null }.OfType<string>());
 

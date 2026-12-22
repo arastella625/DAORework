@@ -11,6 +11,9 @@ public static class ChargenMorphNames
     /// <summary>Said for an entry with no <c>name</c>.</summary>
     public const string Unnamed = "Unnamed";
 
+    /// <summary>Said on a mod's sheet when what it adds can't be named (ADR-0069 §1, the owner, 2026-12-19).</summary>
+    public const string CantName = "DAORework can't name what it adds: it couldn't read your game's own list to see what's new.";
+
     /// <summary>The most names one group shows; the rest are said as <i>and 40 more</i> (ADR-0069 §4).</summary>
     public const int MaxShown = 200;
 
@@ -41,6 +44,9 @@ public static class ChargenMorphNames
         return kinds;
     }
 
+    /// <summary>Why nothing is named: <see cref="CantName"/> for a mod that adds to character creation but couldn't be counted, else null.</summary>
+    public static string? WhyNone(ChargenMorphAdds? adds) => adds is { Counted: false } ? CantName : null;
+
     /// <summary>Whether two lists say the same names in the same groups, so a row that says the same keeps its folds.</summary>
     public static bool Same(IReadOnlyList<ChargenMorphKindNames> a, IReadOnlyList<ChargenMorphKindNames> b)
     {
@@ -54,22 +60,46 @@ public static class ChargenMorphNames
     /// <summary>A mod's words made safe to lay out: no invisible format characters, and at most <see cref="MaxLength"/> long.</summary>
     internal static string Shown(string text)
     {
-        var plain = string.Concat(text.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format));
+        var plain = Plain(text);
         return plain.Length <= MaxLength ? plain : plain[..(MaxLength - 1)] + "…";
     }
+
+    // Without invisible format characters, such as those that turn text around.
+    private static string Plain(string text) => string.Concat(text.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format));
 
     // One name once, with every group it's under; then the names for the same people together, in the file's order.
     // Entries with no name are one line that says how many there are.
     private static List<ChargenMorphNameGroup> Groups(List<ChargenMorphEntry> entries)
     {
         var names = entries.GroupBy(e => (e.Name ?? string.Empty).ToUpperInvariant() + "|" + ChargenMorphFor.ListOf(e), StringComparer.Ordinal)
-            .Select(same => (For: ChargenMorphFor.Of([.. same]), Name: NameOf(same.First().Name, same.Count())));
-        return [.. names.GroupBy(n => n.For, StringComparer.Ordinal).Select(g => GroupOf(g.Key, [.. g.Select(n => n.Name)]))];
+            .Select(same => (For: ChargenMorphFor.Of([.. same]), Name: same.First().Name, Entries: same.Count()));
+        return [.. names.GroupBy(n => n.For, StringComparer.Ordinal).Select(g => GroupOf(g.Key, [.. g.Select(n => (n.Name, n.Entries))]))];
     }
 
-    private static string NameOf(string? name, int entries) =>
-        name is not null ? Shown(name) : entries == 1 ? Unnamed : $"{Unnamed} ({entries})";
+    private static ChargenMorphNameGroup GroupOf(string people, List<(string? Name, int Entries)> names)
+    {
+        var shown = names.Take(MaxShown).ToList();
+        return new(Shown(people), [.. shown.Select(n => NameOf(n.Name, n.Entries, tidy: false))], Math.Max(0, names.Count - MaxShown))
+        {
+            Tidied = TidiedApart(shown),
+        };
+    }
 
-    private static ChargenMorphNameGroup GroupOf(string people, List<string> names) =>
-        new(Shown(people), [.. names.Take(MaxShown)], Math.Max(0, names.Count - MaxShown));
+    // Two names that tidy to the same words would read as one: those are shown as written.
+    private static List<string> TidiedApart(List<(string? Name, int Entries)> names)
+    {
+        var tidied = names.Select(n => NameOf(n.Name, n.Entries, tidy: true)).ToList();
+        var twice = tidied.GroupBy(t => t, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. tidied.Select((t, i) => twice.Contains(t) ? NameOf(names[i].Name, names[i].Entries, tidy: false) : t)];
+    }
+
+    private static string NameOf(string? name, int entries, bool tidy)
+    {
+        if (name is null)
+        {
+            return entries == 1 ? Unnamed : $"{Unnamed} ({entries})";
+        }
+
+        return Shown(tidy ? ChargenMorphNameTidy.Of(Plain(name)) : name);
+    }
 }

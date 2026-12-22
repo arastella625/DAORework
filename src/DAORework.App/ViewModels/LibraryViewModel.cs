@@ -219,7 +219,7 @@ public sealed partial class LibraryViewModel : PageViewModel
             MarkOverlap(row);
             var adds = chargen.AddsOf(row.Id);
             var added = ChargenMorphNames.Of(adds); // A row whose names are the same keeps its list, and so its open folds.
-            (row.Adds, row.Added) = (adds?.Adds(), ChargenMorphNames.Same(row.Added, added) ? row.Added : added);
+            (row.Adds, row.Added, row.CantName) = (adds?.Adds(), ChargenMorphNames.Same(row.Added, added) ? row.Added : added, ChargenMorphNames.WhyNone(adds));
             row.IsSelected = false;
             rows.Add(row);
         }

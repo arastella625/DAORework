@@ -951,11 +951,15 @@ anything is built.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
 - P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
   every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14. *Built (2026-12-18), after
-  [ADR-0069](adr/0069-naming-what-a-mod-adds.md), proposed: `ChargenMorphEntries` keeps each entry's section, groups
+  [ADR-0069](adr/0069-naming-what-a-mod-adds.md), accepted by the owner on 2026-12-19: `ChargenMorphEntries` keeps each entry's section, groups
   and `name` from the same read *What you got* counts, `ChargenMorphNames` names the entries counted, by kind, and
   `ChargenMorphFor` says who each is for from the groups above it. *About this mod* shows them under the pictures,
   one fold for each kind, and the *Turn on* preview under a mod's choices (`OptionModAdds`)
-  ([screenshot](screenshots/p2.11-16/what-it-adds.png), [options](screenshots/p2.11-16/what-it-adds-options.png)).*
+  ([screenshot](screenshots/p2.11-16/what-it-adds.png), [options](screenshots/p2.11-16/what-it-adds-options.png)).
+  The owner's answers (2026-12-19): names are tidied by a fixed rule (`ChargenMorphNameTidy`), Settings can show them
+  as the files write them (`namesAsWritten`; it moves into *This window* with #412), the list stays where it is, and
+  a mod that can't be counted says why ([setting](screenshots/p2.11-16/what-it-adds-setting.png),
+  [why](screenshots/p2.11-16/what-it-adds-cant-name.png)).*
 - P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR, as the saves folder is only ever
   read today: a preview, a backup of today's saves first, and an entry in History; before P2.11-14.
 

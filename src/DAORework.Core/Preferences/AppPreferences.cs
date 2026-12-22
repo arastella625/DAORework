@@ -23,6 +23,12 @@ public sealed record AppPreferences
     /// <summary>Gets a value indicating whether Mods shows picture cards rather than rows (ADR-0050 §5). Missing, it reads as rows.</summary>
     public bool ModsAsCards { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the names of what a mod adds show as its files write them rather than tidied
+    /// (ADR-0069 §2). Missing from an older file, it reads as tidied, so the field needs no new schema.
+    /// </summary>
+    public bool NamesAsWritten { get; init; }
+
     /// <summary>Gets whether the window's pictures move (ADR-0057 §4). Missing, it follows Windows.</summary>
     public MotionChoice Motion { get; init; }
 

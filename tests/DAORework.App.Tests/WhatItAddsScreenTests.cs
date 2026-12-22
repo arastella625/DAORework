@@ -21,7 +21,7 @@ namespace DAORework.App.Tests;
 /// </summary>
 public sealed class WhatItAddsScreenTests : IDisposable
 {
-    private const string Game = """
+    internal const string Game = """
         <morph_config>
           <hairs><human_female><resource name="hf_har_base" cut="0" /></human_female><elf_female><resource name="ef_har_base" cut="0" /></elf_female></hairs>
           <heads><human_female><resource name="hf_hed_base" /></human_female></heads>
@@ -29,18 +29,18 @@ public sealed class WhatItAddsScreenTests : IDisposable
         </morph_config>
         """;
 
-    private const string Braids = """
+    internal const string Braids = """
         <morph_config>
           <hairs>
             <human_female><resource name="hf_har_base" cut="0" /><resource name="hf_har_braid_long" cut="0" /><resource name="hf_har_braid_crown" cut="0" /></human_female>
             <elf_female><resource name="ef_har_base" cut="0" /><resource name="hf_har_braid_long" cut="0" /></elf_female>
           </hairs>
           <heads><human_female><resource name="hf_hed_base" /><resource name="hf_hed_freckled" /></human_female></heads>
-          <hair_colors><resource name="t3_har_base" /><resource name="t3_har_copper" /><resource name="t3_har_ash" /></hair_colors>
+          <hair_colors><resource name="t3_har_base" /><resource name="har_copper" /><resource name="har_ash" /></hair_colors>
         </morph_config>
         """;
 
-    private static readonly string _downloads = MockUnixSupport.Path(@"C:\Users\Me\Downloads");
+    internal static readonly string Downloads = MockUnixSupport.Path(@"C:\Users\Me\Downloads");
     private readonly AppTestHost _host = new();
     private readonly ModsTabScenario _scenario;
 
@@ -63,7 +63,8 @@ public sealed class WhatItAddsScreenTests : IDisposable
         Open(window, kinds);
 
         Assert.Equal(["Human and elf, female", "Human, female", "Human, female", "Hair"], Texts(window, "AddedFor"));
-        Assert.Equal(["hf_har_braid_long", "hf_har_braid_crown", "hf_hed_freckled", "t3_har_copper, t3_har_ash"], Texts(window, "AddedNames"));
+        Assert.Equal(["Braid long", "Braid crown", "Freckled", "Copper, Ash"], Texts(window, "AddedNames")); // Tidied (ADR-0069 §2).
+        Assert.Empty(Shown(window, "AddedNamesAsWritten"));
         Assert.Same(viewModel.Library.About.Mod!.Added, Shown<AddedNamesList>(window, "AboutAddedNames").DataContext);
         Screenshots.Save(window, "what-it-adds");
     }
@@ -83,7 +84,7 @@ public sealed class WhatItAddsScreenTests : IDisposable
     {
         // One mod and no game copy: nothing to count against, so nothing to name either (ADR-0069 §1).
         var (window, viewModel) = await _scenario.OpenAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Braids.zip"), (GamePaths.ChargenMorphFileName, Braids));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Braids.zip"), (GamePaths.ChargenMorphFileName, Braids));
         OpenSheet(window, viewModel, "Braids");
 
         Assert.Equal("Adds to character creation", Shown<TextBlock>(window, "AboutAdds").Text);
@@ -168,7 +169,7 @@ public sealed class WhatItAddsScreenTests : IDisposable
     {
         var hairs = string.Concat(Enumerable.Range(1, 800).Select(i => $"""<resource name="hf_har_many_{i:000}" cut="0" />"""));
         var (window, viewModel) = await OpenWithBraidsAsync();
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Many Hairs.zip"), (GamePaths.ChargenMorphFileName, $"<morph_config><hairs><human_female>{hairs}</human_female></hairs></morph_config>"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Many Hairs.zip"), (GamePaths.ChargenMorphFileName, $"<morph_config><hairs><human_female>{hairs}</human_female></hairs></morph_config>"));
         OpenSheet(window, viewModel, "Many Hairs");
 
         var kind = Assert.Single(Kinds(window));
@@ -177,8 +178,8 @@ public sealed class WhatItAddsScreenTests : IDisposable
         Open(window, [kind]);
 
         var names = Assert.Single(Shown(window, "AddedNames"));
-        Assert.StartsWith("hf_har_many_001, hf_har_many_002", names.Text, StringComparison.Ordinal);
-        Assert.EndsWith("hf_har_many_200, and 600 more", names.Text, StringComparison.Ordinal); // The heading keeps the count.
+        Assert.StartsWith("Many 001, Many 002", names.Text, StringComparison.Ordinal);
+        Assert.EndsWith("Many 200, and 600 more", names.Text, StringComparison.Ordinal); // The heading keeps the count.
         Assert.True(names.Bounds.Width <= Shown<Control>(window, "AboutSheet").Bounds.Width);
         Screenshots.Save(window, "what-it-adds-hundreds");
     }
@@ -190,38 +191,41 @@ public sealed class WhatItAddsScreenTests : IDisposable
         var before = viewModel.Library.About.Mod!.Added;
         Open(window, [Kinds(window)[0]]);
 
-        await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, "Cloak.zip"), ("cloak.mmh", "made up"));
+        await _scenario.ImportAsync(viewModel, Path.Combine(Downloads, "Cloak.zip"), ("cloak.mmh", "made up"));
         Settle(window);
 
         Assert.Same(before, viewModel.Library.Mods.Single(m => m.Title == "Braids").Added);
         Assert.True(Kinds(window)[0].IsExpanded);
     }
 
+    private Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenWithBraidsAsync(params (string Name, string Content)[] more) =>
+        OpenWithBraidsAsync(_host, _scenario, more);
+
     private static List<string> Said(IReadOnlyList<ChargenMorphKindNames> kinds) =>
         [.. kinds.SelectMany(k => k.Groups.Select(g => $"{k.Heading} | {g.For} | {g.Text}"))];
 
-    private static List<Expander> Kinds(Window window) =>
+    internal static List<Expander> Kinds(Window window) =>
         [.. window.GetVisualDescendants().OfType<Expander>().Where(e => e.Name == "AddedKind" && e.IsEffectivelyVisible)];
 
-    private static List<TextBlock> Shown(Window window, string name) =>
+    internal static List<TextBlock> Shown(Window window, string name) =>
         [.. window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == name && t.IsEffectivelyVisible)];
 
-    private static List<string?> Texts(Window window, string name) => [.. Shown(window, name).Select(t => t.Text)];
+    internal static List<string?> Texts(Window window, string name) => [.. Shown(window, name).Select(t => t.Text)];
 
-    private static void Open(Window window, List<Expander> kinds)
+    internal static void Open(Window window, List<Expander> kinds)
     {
         kinds.ForEach(k => k.IsExpanded = true);
         Settle(window);
     }
 
-    private static void OpenSheet(MainWindow window, MainWindowViewModel viewModel, string title)
+    internal static void OpenSheet(MainWindow window, MainWindowViewModel viewModel, string title)
     {
         viewModel.ModsTab.Library.About.OpenCommand.Execute(viewModel.Library.Mods.Single(m => m.Title == title));
         ModsTabScenario.Show<AboutModPanel>(window);
         Settle(window);
     }
 
-    private static void Settle(Window window)
+    internal static void Settle(Window window)
     {
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
@@ -230,12 +234,13 @@ public sealed class WhatItAddsScreenTests : IDisposable
     }
 
     // The game's own copy is in the install, so Braids alone is counted, and named, against it.
-    private async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenWithBraidsAsync(params (string Name, string Content)[] more)
+    internal static async Task<(MainWindow Window, MainWindowViewModel ViewModel)> OpenWithBraidsAsync(
+        AppTestHost host, ModsTabScenario scenario, params (string Name, string Content)[] more)
     {
-        _host.SeedRealisticInstall();
-        _host.FileSystem.AddFile(Path.Combine(GamePaths.CoreDataDirectory(AppTestHost.InstallDirectory), GamePaths.ChargenMorphFileName), new MockFileData(Game));
-        var opened = await _scenario.OpenAsync(seedInstall: false);
-        await _scenario.ImportAsync(opened.ViewModel, Path.Combine(_downloads, "Braids.zip"), [(GamePaths.ChargenMorphFileName, Braids), .. more]);
+        host.SeedRealisticInstall();
+        host.FileSystem.AddFile(Path.Combine(GamePaths.CoreDataDirectory(AppTestHost.InstallDirectory), GamePaths.ChargenMorphFileName), new MockFileData(Game));
+        var opened = await scenario.OpenAsync(seedInstall: false);
+        await scenario.ImportAsync(opened.ViewModel, Path.Combine(Downloads, "Braids.zip"), [(GamePaths.ChargenMorphFileName, Braids), .. more]);
         OpenSheet(opened.Window, opened.ViewModel, "Braids");
         return opened;
     }

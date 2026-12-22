@@ -75,7 +75,11 @@
             <StackPanel Name="WhatItAdds" Spacing="6"
                         IsVisible="{Binding Library.About.Mod.Adds, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}">
               <TextBlock Name="AboutAdds" FontWeight="SemiBold" Text="{Binding Library.About.Mod.Adds, FallbackValue={x:Null}}" TextWrapping="Wrap" />
-              <views:AddedNamesList Name="AboutAddedNames" DataContext="{Binding Library.About.Mod.Added, FallbackValue={x:Null}}" />
+              <views:AddedNamesList Name="AboutAddedNames" DataContext="{Binding Library.About.Mod.Added, FallbackValue={x:Null}}"
+                                    AsWritten="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).ChargenAdds.Names.AsWritten, FallbackValue=False}" />
+              <!-- Why nothing is named, when the game's own list couldn't be read to compare (the owner, 2026-12-19). -->
+              <TextBlock Name="AboutCantName" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Library.About.Mod.CantName, FallbackValue={x:Null}}"
+                         IsVisible="{Binding Library.About.Mod.CantName, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
             </StackPanel>
             <StackPanel Spacing="6">
               <TextBlock Name="AboutKind" Classes="Secondary" Text="{Binding Library.About.Kind}" />

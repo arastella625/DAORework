@@ -1,6 +1,7 @@
 # ADR-0069: Naming what a mod adds to character creation
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-19, with §1 and §2 amended that day: tidied names, a setting to
+  show them as written, and a line saying why an uncounted mod names nothing)
 - **Date:** 2026-12-18
 
 ## Context
@@ -18,11 +19,26 @@ most sections, and `<resource>` entries with a `name`. No other format is needed
 ## Decision
 1. **The same reading, nothing new read.** The entries counted are the entries named: those a mod's copy offers that
    the game's own copy doesn't, else that every mod's copy doesn't share (ADR-0050 §4). Where a mod can't be counted
-   it can't be named either, and *About this mod* says only *Adds to character creation*, as the row does.
-2. **A name is the entry's `name`, as the mod's file writes it,** such as `hf_har_long01`. It is the only name the file
-   holds, and the game shows none, so DAORework never makes one up from a name's parts. Entries without a `name` are
-   one line that says how many: *Unnamed*, or *Unnamed (5)*. The same name twice under one kind (another `cut`,
-   another race) is listed once.
+   it can't be named either: *About this mod* says *Adds to character creation*, as the row does, and under it why,
+   in plain words: *DAORework can't name what it adds: it couldn't read your game's own list to see what's new.*
+   *(Amended 2026-12-19 by the owner, who asked for that line.)*
+2. **A name comes from the entry's `name`, tidied by a fixed rule unless the player asks for it as written.** The
+   `name` is the only name the file holds, and the game shows none. *(Amended 2026-12-19 by the owner: "Tidy them",
+   with a setting for players who want the files' own names. The first version showed them only as written.)*
+   - **Tidied, the default:** a model or texture ending (`.mmh`, `.msh`, `.mop`, `.mao`, `.dds`, `.tga`) is dropped;
+     then, at the start only, the codes on this list: the race and body codes `hm`, `hf`, `em`, `ef`, `dm`, `df`,
+     `qm`, `qf` and the part codes `har`, `hed`, `brd`, `tat`, `skn`, `eye`; `_` becomes a space and the first letter
+     a capital. `hf_har_braid_long` reads *Braid long*. Words are never changed, added or reordered, and the first
+     word not on the list ends the dropping, so `t3_har_copper` reads *T3 har copper*. A name with nothing left is
+     shown as written, and two names in one list that tidy alike are both shown as written, so neither hides the other.
+     Invisible format characters are dropped before tidying, and the 80-character cut (§4) comes after it.
+   - **As written:** Settings has *Show them as the mod's files write them*, remembered for the player. Until
+     Settings' new layout lands (#412) it is a card after *Motion*; it then moves into *This window*.
+   - Entries without a `name` are one line that says how many, either way: *Unnamed*, or *Unnamed (5)*. The same name
+     twice under one kind (another `cut`, another race) is listed once.
+   - ADR-0050 §4's *never guessed* is about counts: what is counted, and against what. Tidying changes no count and
+     lists nothing that wasn't counted; it applies a fixed rule to words the file already has. So ADR-0050 needs no
+     amendment.
 3. **Who it's for comes from the groups above the entry,** read together as one list of words, so `human` above
    `female` is a human female. In a group's name, split at `_`, the words `human`, `elf`,
    `dwarf` and `qunari` are the race, and `male` and `female` the body: *Human and elf, female*. Each race keeps its
@@ -43,13 +59,16 @@ most sections, and `<resource>` entries with a `name`. No other format is needed
 
 ## Consequences
 - A player sees which hairstyles a mod brings before turning it on, using a list DAORework already reads.
-- Resource names read like file names. A mod that names its entries well reads well; one that doesn't, doesn't.
+- Tidied names read better where a mod follows the game's own scheme. One that doesn't keeps its own words, and a
+  code not on the list stays; the list grows only by amending this ADR.
+- `preferences.json` gains `namesAsWritten`. Missing from an older file it reads as tidied, so the schema stays 1.
 - A mod whose groups use other words shows them as written, which can look like an id.
 - *Try it on* (P2.12-17) can show these same entries drawn, once models can be read (P2.12-15).
 
 ## Alternatives considered
-- **Friendly names made from the parts** (`hf_har_long01` → *Long 1, human female*): a guess, and ADR-0050 §4 says
-  never guessed.
+- **Friendly names made from the parts** (`hf_har_long01` → *Long 1, human female*): reads codes as words and
+  numbers as order, which is a guess. Tidying only drops what's on a fixed list.
+- **Names only as written** (the first version): the owner found them hard to read, and asked for a choice.
 - **Every entry the mod's copy lists:** most copies hold the whole base list, so this would name the game's own.
 - **Names behind *Details* only:** the owner asked for them on the sheet, beside the pictures.
 - **One long list, unfolded:** a mod with hundreds of entries would push everything else off the sheet.

@@ -80,6 +80,22 @@ public sealed class JsonPreferencesStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Load_AFileFromBeforeTidiedNames_TidiesThem_AndAsWrittenRoundTrips()
+    {
+        Directory.CreateDirectory(_directory);
+        await File.WriteAllTextAsync(PreferencesFile, "{ \"schemaVersion\": 1, \"look\": \"korcari\" }");
+        var store = CreateStore();
+
+        Assert.False((await store.LoadAsync()).Value.NamesAsWritten); // ADR-0069 §2: tidied unless the player picks.
+
+        await store.SaveAsync((await store.LoadAsync()).Value with { NamesAsWritten = true });
+
+        var loaded = (await store.LoadAsync()).Value;
+        Assert.True(loaded.NamesAsWritten);
+        Assert.Equal(AppPreferences.CurrentSchemaVersion, loaded.SchemaVersion);
+    }
+
+    [Fact]
     public async Task Load_AFileFromBeforeTheGuide_ReadsItAsNotClosed_AndClosingItRoundTrips()
     {
         Directory.CreateDirectory(_directory);

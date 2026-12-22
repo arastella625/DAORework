@@ -130,7 +130,8 @@
                   <DataTemplate x:DataType="vm:OptionModAdded">
                     <StackPanel Spacing="4" Margin="0,4,0,0">
                       <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
-                      <views:AddedNamesList DataContext="{Binding Kinds}" />
+                      <views:AddedNamesList DataContext="{Binding Kinds}"
+                                            AsWritten="{Binding $parent[views:PreviewSheet].((vm:ModsTabViewModel)DataContext).ChargenAdds.Names.AsWritten, FallbackValue=False}" />
                     </StackPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -90,6 +90,7 @@
               <StackPanel Spacing="12">
                 <views:SettingsPage DataContext="{Binding Settings}" />
                 <views:MotionSettingsPanel DataContext="{Binding Home.Motion}" />
+                <views:AddedNamesSettingsPanel DataContext="{Binding ModsTab.ChargenAdds.Names}" />
                 <views:NewDownloadsSettingsPanel DataContext="{Binding ModsTab.NewDownloads.Settings}" />
                 <controls:Card Margin="12,0" DataContext="{Binding Home.Guide}" x:DataType="vm:CozyGuideViewModel">
                   <StackPanel Spacing="8">
