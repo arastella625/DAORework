@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
@@ -39,6 +40,7 @@ public sealed class HistoryScreenTests : IDisposable
         Assert.Equal("Today", day.Name);
         Assert.Equal(["Turned on 4 GB patch", "Turned on Red Boots", "Turned on Hair Pack"], day.Rows.Select(r => r.Text));
         Assert.Equal([HistoryKind.Fixes, HistoryKind.Mods, HistoryKind.Mods], day.Rows.Select(r => r.Kind));
+        Assert.Equal(["Fixes · Just now", "Mods · Just now", "Mods · Just now"], Unders(window)); // Which tab each is from.
 
         // The newest of each kind undoes it alone; an older one undoes back to before it.
         Assert.Equal(["Undo", "Undo", "Undo to here"], UndoButtons(window).Select(b => b.GetVisualDescendants().OfType<TextBlock>().Single().Text));
@@ -46,6 +48,7 @@ public sealed class HistoryScreenTests : IDisposable
         Assert.Equal([true, false, false], day.Rows.Select(r => r.StartsDay));
         Assert.Equal([false, true, true], Threads(window)); // Each door is joined to the one above it, under its day.
         Assert.All(Doors(window), door => Assert.Equal("mark-shield-applied-barred-door", door.Mark));
+        DoorsAreJoined(window);
         Assert.False(Named<Control>(window, "NoChangesYet").IsEffectivelyVisible);
         Screenshots.Save(window, "history-one-list");
     }
@@ -63,32 +66,46 @@ public sealed class HistoryScreenTests : IDisposable
     [InlineData(1, new[] { "Turned on Red Boots", "Turned on Hair Pack" })]
     [InlineData(2, new[] { "Turned on 4 GB patch" })]
     [InlineData(0, new[] { "Turned on 4 GB patch", "Turned on Red Boots", "Turned on Hair Pack" })]
-    public async Task Show_KeepsToOneKind(int choice, string[] shown)
+    public async Task Show_KeepsToOneKind_EachCounted(int choice, string[] shown)
     {
         var (window, viewModel) = await OpenOnHistoryAsync();
+        var box = Shown<ComboBox>(window, "HistoryShowBox");
+        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (1)"], box.Items.Cast<HistoryShowChoice>().Select(c => c.Label));
 
-        Shown<ComboBox>(window, "HistoryShowBox").SelectedIndex = choice;
+        box.SelectedIndex = choice;
         Settle(window);
 
-        Assert.Equal(HistoryShowChoice.All[choice], viewModel.Home.History.Show);
+        Assert.Equal(viewModel.Home.History.ShowChoices[choice], viewModel.Home.History.Show);
         Assert.Equal(shown, viewModel.Home.History.Days.SelectMany(d => d.Rows).Select(r => r.Text));
         Assert.Equal(shown.Length, UndoButtons(window).Count);
-        Assert.False(Named<Control>(window, "NoneLikeThat").IsEffectivelyVisible);
+        Assert.All(Unders(window), under => Assert.Equal(choice == 0, under.Contains(" · ", StringComparison.Ordinal))); // Its tab, once it's one kind, goes without saying.
     }
 
     [AvaloniaFact]
-    public async Task Show_OfAKindWithNoChanges_SaysSo()
+    public async Task OneKindAlone_HasNoShow_AndNamesNoTab()
     {
         var (window, viewModel) = await _home.OpenAsync();
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         Settle(window);
 
-        Shown<ComboBox>(window, "HistoryShowBox").SelectedIndex = 2; // Fixes: none yet.
-        Settle(window);
+        Assert.Equal(["Turned on Hair Pack"], viewModel.Home.History.Days.SelectMany(d => d.Rows).Select(r => r.Text));
+        Assert.False(Named<ComboBox>(window, "HistoryShowBox").IsEffectivelyVisible);
+        Assert.Equal(["Just now"], Unders(window));
+        Screenshots.Save(window, "history-one-kind");
+    }
 
-        Assert.Equal("No changes like that yet.", Shown<TextBlock>(window, "NoneLikeThat").Text);
-        Assert.Empty(UndoButtons(window));
-        Screenshots.Save(window, "history-none-like-that");
+    [AvaloniaFact]
+    public async Task TheKeyboard_GoesFromShow_ToEachUndo_InTurn()
+    {
+        var (window, _) = await OpenOnHistoryAsync();
+        var undos = UndoButtons(window);
+        Shown<ComboBox>(window, "HistoryShowBox").Focus(NavigationMethod.Tab);
+
+        foreach (var undo in undos)
+        {
+            ModsListScenario.Press(window, PhysicalKey.Tab);
+            Assert.Same(undo, Focused(window)); // The doors and threads are passed by.
+        }
     }
 
     [AvaloniaFact]
@@ -137,6 +154,7 @@ public sealed class HistoryScreenTests : IDisposable
                 Settle(window);
                 Assert.Equal(3, UndoButtons(window).Count);
                 Assert.All(Doors(window), door => Assert.NotNull(door.Source));
+                DoorsAreJoined(window);
                 Screenshots.Save(window, $"history-{look.Id}");
             }
         }
@@ -156,12 +174,31 @@ public sealed class HistoryScreenTests : IDisposable
         var client = new Rect(window.ClientSize);
         foreach (var control in UndoButtons(window).Append<Control>(Shown<ComboBox>(window, "HistoryShowBox")))
         {
-            var bounds = new Rect(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+            var bounds = BoundsIn(window, control);
             Assert.True(bounds.Right <= client.Right && bounds.Left >= 0, $"{control.Name} is at {bounds}.");
         }
 
+        DoorsAreJoined(window);
+
         Screenshots.Save(window, "history-smallest-window");
     }
+
+    /// <summary>The doors are 40 across, and each thread runs from the door above to the top of its own, in its row.</summary>
+    internal static void DoorsAreJoined(Window window)
+    {
+        var doors = Doors(window).Select(door => BoundsIn(window, door)).ToList();
+        Assert.All(doors, door => Assert.Equal(new Size(40, 40), door.Size));
+        var threads = window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "HistoryThread").Select(b => (b.IsVisible, At: BoundsIn(window, b))).ToList();
+        for (var i = 1; i < doors.Count; i++)
+        {
+            Assert.True(threads[i].IsVisible);
+            Assert.Equal(doors[i - 1].Bottom, threads[i].At.Top, 1);
+            Assert.Equal(doors[i].Top, threads[i].At.Bottom, 1);
+        }
+    }
+
+    internal static List<string> Unders(Window window) =>
+        [.. window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "HistoryUnder" && t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)];
 
     internal static List<Button> UndoButtons(Window window) =>
         [.. window.GetVisualDescendants().OfType<Button>().Where(b => b.Name == "HistoryUndoButton" && b.IsEffectivelyVisible)];
@@ -171,6 +208,9 @@ public sealed class HistoryScreenTests : IDisposable
 
     internal static List<bool> Threads(Window window) =>
         [.. window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "HistoryThread").Select(b => b.IsVisible)];
+
+    private static Rect BoundsIn(Window window, Control control) =>
+        new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size); // ! it's in the window: found among its descendants.
 
     internal static void Settle(Window window)
     {

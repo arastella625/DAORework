@@ -3,9 +3,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// One change in History (M6): what it did and when, its barred door, and <i>Undo</i> on the newest of its kind or
-/// <i>Undo to here</i> on an older one. It's lit while an undo it goes with is pointed at, and its bar lifts once that
-/// undo is confirmed (ADR-0066 §5).
+/// One change in History (M6): what it did and when, which tab it's from, its barred door, and <i>Undo</i> on the
+/// newest of its kind or <i>Undo to here</i> on an older one. It's lit while an undo it goes with is pointed at, and its
+/// bar lifts once that undo is confirmed (ADR-0066 §5).
 /// </summary>
 /// <param name="backup">The change, as the Mods or Fixes tab has it.</param>
 /// <param name="kind">What it was made to.</param>
@@ -30,6 +30,14 @@ public sealed partial class HistoryRow(BackupRow backup, HistoryKind kind, Recov
     public bool IsNewest => where.Backups.Count > 0 && Equals(where.Backups[0], backup);
 
     public string UndoText => IsNewest ? "Undo" : "Undo to here";
+
+    /// <summary>Gets what's said under it: its time, after the tab it's from while the list has more than one, <i>Mods · 20:33</i>.</summary>
+    public string Under => NamesKind ? $"{HistoryShowChoice.NameOf(kind)} · {Time}" : Time;
+
+    /// <summary>Gets or sets a value indicating whether it says which tab it's from, as the list shows more than one kind.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Under))]
+    public partial bool NamesKind { get; set; }
 
     /// <summary>Gets or sets a value indicating whether it's the first shown under its day, with no thread from a change above.</summary>
     [ObservableProperty]

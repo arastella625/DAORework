@@ -187,10 +187,12 @@ public sealed class HistoryUndoScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task UndoingTheFix_LeavesTheMods()
+    public async Task UndoingTheFix_LeavesTheMods_AndShowGoesAway_WithOneKindLeft()
     {
         var (window, viewModel) = await OpenWithThreeChangesAsync(_home);
         var fixes = viewModel.Fixes.Status;
+        Shown<ComboBox>(window, "HistoryShowBox").SelectedIndex = 2; // Fixes alone.
+        Settle(window);
 
         await PressAsync(window, UndoButtons(window)[0], () => fixes.Question is not null);
         Assert.Equal("Undo", fixes.Question!.Title);
@@ -198,7 +200,11 @@ public sealed class HistoryUndoScreenTests : IDisposable
         await viewModel.CheckingGame;
 
         Assert.Equal("Undone: Turned on 4 GB patch.", viewModel.Home.History.Message);
+        Settle(window);
         Assert.Equal(["Turned on Red Boots", "Turned on Hair Pack"], viewModel.Home.History.Days.SelectMany(d => d.Rows).Select(r => r.Text));
+        Assert.Same(viewModel.Home.History.ShowChoices[0], viewModel.Home.History.Show); // No fix is left to keep to.
+        Assert.False(Find<ComboBox>(window, "HistoryShowBox").IsEffectivelyVisible);
+        Assert.Equal(["Just now", "Just now"], Unders(window));
         Assert.Single(_home.Mods.DeployedHair());
     }
 

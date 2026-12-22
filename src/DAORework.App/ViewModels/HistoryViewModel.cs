@@ -6,9 +6,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// History (ADR-0066 §5, M6): every change to mods and fixes in one list, newest first and grouped by day, with
-/// <i>Show</i> for one kind. Each kind still undoes on its own, through the Mods or Fixes tab's changes, which ask on
-/// their sheet. Pointing at <i>Undo to here</i> lights every change that goes with it, and once it's confirmed their bars
+/// History (ADR-0066 §5, M6): every change to mods and fixes in one list, newest first and grouped by day. While it
+/// holds more than one kind, each row says which tab it's from and <i>Show</i> keeps to one, counted. Each kind still
+/// undoes on its own, through the Mods or Fixes tab's changes, which ask on their sheet. Pointing at <i>Undo to here</i> lights every change that goes with it, and once it's confirmed their bars
 /// lift off one after another before it's undone. Its top is Home's <i>Last change</i> (<see cref="ChangeTimeline"/>).
 /// </summary>
 public sealed partial class HistoryViewModel : ObservableObject
@@ -22,8 +22,11 @@ public sealed partial class HistoryViewModel : ObservableObject
     public HistoryViewModel(TimeProvider clock)
     {
         _clock = clock;
-        Show = HistoryShowChoice.All[0];
+        Show = ShowChoices[0];
     }
+
+    /// <summary>Gets the lines of <i>Show</i>, <i>Everything</i> first.</summary>
+    public IReadOnlyList<HistoryShowChoice> ShowChoices { get; } = HistoryShowChoice.Each();
 
     /// <summary>Gets the changes shown, by day, newest first.</summary>
     public ObservableCollection<HistoryDay> Days { get; } = [];
@@ -36,9 +39,9 @@ public sealed partial class HistoryViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasChanges { get; private set; }
 
-    /// <summary>Gets a value indicating whether there are changes, but none of the kind shown.</summary>
+    /// <summary>Gets a value indicating whether there are changes of more than one kind, so <i>Show</i> can keep to one.</summary>
     [ObservableProperty]
-    public partial bool NoneLikeThat { get; private set; }
+    public partial bool HasKinds { get; private set; }
 
     /// <summary>Gets what was just undone, or what went wrong.</summary>
     [ObservableProperty]
@@ -180,6 +183,18 @@ public sealed partial class HistoryViewModel : ObservableObject
 
         var now = _clock.GetLocalNow();
         _rows = [.. ChangeTimeline.Of(mods, fixes).Select(entry => RowOf(entry.Row, entry.Where, now))];
+        foreach (var choice in ShowChoices)
+        {
+            choice.Count(_rows.Count(row => choice.Shows(row.Kind)));
+        }
+
+        HasKinds = _rows.Select(row => row.Kind).Distinct().Skip(1).Any();
+        if (!HasKinds && Show.Kind is not null)
+        {
+            Show = ShowChoices[0]; // Its kind's last change was undone, so Show is put away: the list is built as it changes.
+            return;
+        }
+
         Group();
     }
 
@@ -196,11 +211,10 @@ public sealed partial class HistoryViewModel : ObservableObject
         foreach (var day in _rows.Where(row => Show.Shows(row.Kind)).GroupBy(row => row.Day))
         {
             var rows = day.ToList();
-            rows.ForEach(row => row.StartsDay = row == rows[0]);
+            rows.ForEach(row => (row.StartsDay, row.NamesKind) = (row == rows[0], HasKinds && Show.Kind is null));
             Days.Add(new HistoryDay(day.Key, rows));
         }
 
         HasChanges = _rows.Count > 0;
-        NoneLikeThat = HasChanges && Days.Count == 0;
     }
 }

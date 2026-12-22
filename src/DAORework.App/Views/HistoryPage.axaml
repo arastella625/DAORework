@@ -12,14 +12,14 @@
         <Border Name="LitBand" CornerRadius="4" Background="{DynamicResource AccentBrush}" Opacity="0.22" IsVisible="{Binding IsLit}" />
         <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Margin="0,6,8,6">
           <!-- The thread from the change before, and the door: barred while the change stands; its bar lifts as it's undone. -->
-          <Border Name="HistoryThread" Width="1" Margin="0,-18,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Height="24"
+          <Border Name="HistoryThread" Width="1" Margin="0,-12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Height="12"
                   Background="{DynamicResource BorderStrongBrush}" IsVisible="{Binding !StartsDay}" />
-          <controls:TintedMask Name="HistoryDoor" Width="28" Height="28" Moves="True" Arrival="undo" Tint="TextSecondary"
+          <controls:TintedMask Name="HistoryDoor" Width="40" Height="40" Moves="True" Arrival="undo" Tint="TextSecondary"
                                Size="{x:Static views:HeadlineMarks.SmallDoorSize}" RenderOptions.BitmapInterpolationMode="HighQuality"
                                Mark="{Binding IsLifting, Converter={x:Static views:HeadlineMarks.SmallDoor}}" />
           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
             <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
-            <TextBlock Classes="Secondary" Text="{Binding Time}" />
+            <TextBlock Name="HistoryUnder" Classes="Secondary" Text="{Binding Under}" />
           </StackPanel>
           <Button Grid.Column="2" Name="HistoryUndoButton" VerticalAlignment="Center" CommandParameter="{Binding}"
                   Command="{Binding $parent[views:HistoryPage].((vm:HistoryViewModel)DataContext).UndoCommand, FallbackValue={x:Null}}"
@@ -34,7 +34,8 @@
       </Panel>
     </DataTemplate>
   </UserControl.Resources>
-  <!-- One list for mods and fixes, newest first by day, with Show for one kind (ADR-0066 §5, M6). Each change has its
+  <!-- One list for mods and fixes, newest first by day (ADR-0066 §5, M6). While it holds both, each row says which tab
+       it's from, and Show keeps to one. Each change has its
        barred door; pointing at Undo to here lights every change that goes with it, and their bars lift before it's undone. -->
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
@@ -43,9 +44,9 @@
           <controls:KitDrawing Classes="PageTitle" Mask="emblem-history@32" />
           <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="History" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding HasChanges}">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding HasKinds}">
           <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Show" />
-          <ComboBox Name="HistoryShowBox" Width="150" AutomationProperties.Name="Show" ItemsSource="{x:Static vm:HistoryShowChoice.All}"
+          <ComboBox Name="HistoryShowBox" Width="160" AutomationProperties.Name="Show" ItemsSource="{Binding ShowChoices}"
                     SelectedItem="{Binding Show}" DisplayMemberBinding="{Binding Label, DataType=vm:HistoryShowChoice}" />
         </StackPanel>
       </Grid>
@@ -78,19 +79,16 @@
     </controls:Card>
 
     <controls:Card Name="ChangesCard" IsVisible="{Binding HasChanges}">
-      <StackPanel Spacing="4">
-        <TextBlock Name="NoneLikeThat" Classes="Secondary" Text="No changes like that yet." IsVisible="{Binding NoneLikeThat}" />
-        <ItemsControl Name="HistoryDays" ItemsSource="{Binding Days}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:HistoryDay">
-              <StackPanel Margin="0,4,0,0">
-                <TextBlock Classes="Label" Margin="0,0,0,4" Text="{Binding Name}" />
-                <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource HistoryRowTemplate}" />
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
+      <ItemsControl Name="HistoryDays" ItemsSource="{Binding Days}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:HistoryDay">
+            <StackPanel Margin="0,4,0,0">
+              <TextBlock Classes="Label" Margin="0,0,0,4" Text="{Binding Name}" />
+              <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource HistoryRowTemplate}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </controls:Card>
   </StackPanel>
 

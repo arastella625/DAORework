@@ -58,12 +58,18 @@ public sealed class HistoryWordsTests
     }
 
     [Fact]
-    public void Show_Everything_ShowsEveryKind_AndAKind_OnlyItself()
+    public void Show_Everything_ShowsEveryKind_AndAKind_OnlyItself_NamedAsItsTab()
     {
-        Assert.Equal(["Everything", "Mods", "Fixes"], HistoryShowChoice.All.Select(c => c.ToString()));
-        Assert.True(HistoryShowChoice.All[0].Shows(HistoryKind.Fixes));
-        Assert.True(HistoryShowChoice.All[1].Shows(HistoryKind.Mods));
-        Assert.False(HistoryShowChoice.All[1].Shows(HistoryKind.Fixes));
-        Assert.False(HistoryShowChoice.All[2].Shows(HistoryKind.Mods));
+        var choices = HistoryShowChoice.Each();
+
+        Assert.Equal(["Everything", "Mods", "Fixes"], choices.Select(c => c.ToString()));
+        Assert.True(choices[0].Shows(HistoryKind.Fixes));
+        Assert.True(choices[1].Shows(HistoryKind.Mods));
+        Assert.False(choices[1].Shows(HistoryKind.Fixes));
+        Assert.False(choices[2].Shows(HistoryKind.Mods));
+
+        choices[2].Count(1);
+        Assert.Equal("Fixes (1)", choices[2].Label);
+        Assert.NotSame(choices[0], HistoryShowChoice.Each()[0]); // Each window counts its own.
     }
 }
