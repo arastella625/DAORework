@@ -36,7 +36,7 @@ public sealed class OwnLookKeptTests : IDisposable
     public async Task TheNameAlone_IsKept()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
 
         settings.Details.Name = "Autumn";
         await settings.Details.Saving;
@@ -50,7 +50,7 @@ public sealed class OwnLookKeptTests : IDisposable
     public async Task AColourAlone_ChangesTheWindowAtOnce()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         var before = AccentShown();
 
         settings.Details.PickAccentCommand.Execute("#3BA3D9");
@@ -66,8 +66,8 @@ public sealed class OwnLookKeptTests : IDisposable
     {
         var (_, settings) = await OpenOnLookAsync();
 
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
+        await settings.Looks.MakeYourOwnAsync();
 
         Assert.Equal(["My look", "My look 2"], settings.Looks.Tiles.Where(tile => tile.Own is not null).Select(tile => tile.Name));
         Assert.False(settings.Looks.IsError, settings.Looks.StatusMessage);
@@ -77,7 +77,7 @@ public sealed class OwnLookKeptTests : IDisposable
     public async Task ReadingTheLooksAgain_ShowsTheLookOnAsItIsNow()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         var mine = settings.Looks.WornLook!; // Making one puts it on.
 
         await _host.Resolve<UpdateLook>().ExecuteAsync(new UpdateLookRequest(mine.Id, "Changed elsewhere", mine.BaseTheme, null), TestContext.Current.CancellationToken);
@@ -92,7 +92,7 @@ public sealed class OwnLookKeptTests : IDisposable
     public async Task ASaveStartedFirst_ThatEndsLast_DoesntUndoTheLaterChange()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         using var store = new HeldLookStore(_host.Resolve<ILookStore>());
         var details = new LookDetailsViewModel(new UpdateLook(store), _host.Resolve<LookPresenter>(), NullLogger<LookDetailsViewModel>.Instance);
         details.Edit(settings.Looks.WornLook);
@@ -111,7 +111,7 @@ public sealed class OwnLookKeptTests : IDisposable
     public async Task OpeningALook_SavesNothing()
     {
         var (_, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         using var store = new HeldLookStore(_host.Resolve<ILookStore>());
         store.Release();
         var details = new LookDetailsViewModel(new UpdateLook(store), _host.Resolve<LookPresenter>(), NullLogger<LookDetailsViewModel>.Instance);
@@ -129,7 +129,7 @@ public sealed class OwnLookKeptTests : IDisposable
         var own = ((MainWindowViewModel)window.DataContext!).Profile.Look; // The window is opened with it.
         await own.ChooseCommand.ExecuteAsync(own.Choices.Single(choice => choice.Id == AppThemes.TheFade.Id));
 
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
 
         var mine = settings.Looks.Tiles[^1];
         Assert.False(settings.Looks.IsError, settings.Looks.StatusMessage);

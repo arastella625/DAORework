@@ -1,5 +1,5 @@
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
+using Avalonia.Media.Immutable;
 using DAORework.App.ViewModels;
 using DAORework.Application.Looks;
 using DAORework.Core.Common;
@@ -10,22 +10,25 @@ namespace DAORework.App.Themes;
 
 /// <summary>
 /// The tiles Settings › <i>Look</i> shows (MOCK-PASSES M7): the four, then the player's own, each of those by its own
-/// picture once it has one. A picture that can't be read leaves its tile on its start look's backdrop, with a warning
-/// in the log, as the window does (<see cref="LookPresenter"/>).
+/// picture once it has one, blended as the window blends it (<see cref="LookPictureBlend"/>). A picture that can't be
+/// read leaves its tile on its start look's backdrop, with a warning in the log, as the window does
+/// (<see cref="LookPresenter"/>).
 /// </summary>
 public sealed class LookTiles
 {
-    /// <summary>The width a tile's picture is decoded to: twice the widest tile, so it stays sharp on a 2x screen.</summary>
+    /// <summary>The width a tile's picture is drawn at: twice the widest tile, so it stays sharp on a 2x screen.</summary>
     public const int PictureWidth = 480;
 
     private readonly ListLooks _listLooks;
     private readonly LoadLook _loadLook;
+    private readonly ThemeSwitcher _switcher;
     private readonly ILogger<LookTiles> _logger;
 
-    public LookTiles(ListLooks listLooks, LoadLook loadLook, ILogger<LookTiles> logger)
+    public LookTiles(ListLooks listLooks, LoadLook loadLook, ThemeSwitcher switcher, ILogger<LookTiles> logger)
     {
         _listLooks = listLooks;
         _loadLook = loadLook;
+        _switcher = switcher;
         _logger = logger;
     }
 
@@ -43,14 +46,18 @@ public sealed class LookTiles
     }
 
     /// <returns><paramref name="look"/>'s picture as its tile shows it, or null while it has none or it can't be read.</returns>
-    public async Task<IImage?> PictureOfAsync(Look look, CancellationToken cancellationToken = default)
+    public async Task<LookTilePicture?> PictureOfAsync(Look look, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(look);
-        if (look.Background is null)
+        if (look.Background is not { } background)
         {
             return null;
         }
 
+        // The look's colours are read here, on the window's thread, as the window reads them; the picture is drawn apart.
+        var colours = LookAppearance.Build(_switcher.DictionaryOf(AppThemes.Find(look.BaseTheme) ?? AppThemes.Default), look).Dictionary;
+        var blend = LookPictureBlend.Of(background, colours);
+        var ground = new ImmutableSolidColorBrush(Color.FromRgb(blend.Background.R, blend.Background.G, blend.Background.B));
         return await Task.Run(
             async () =>
             {
@@ -60,12 +67,12 @@ public sealed class LookTiles
                     return null;
                 }
 
-                return Decode(look.Id, loaded);
+                return Render(look.Id, loaded, blend) is { } layer ? new LookTilePicture(layer, ground) : null;
             },
             cancellationToken);
     }
 
-    private Bitmap? Decode(string lookId, LoadedLook loaded)
+    private LookPictureLayer? Render(string lookId, LoadedLook loaded, LookPictureBlend blend)
     {
         if (loaded.Picture is not { } bytes)
         {
@@ -79,10 +86,9 @@ public sealed class LookTiles
 
         try
         {
-            using var stream = new MemoryStream(bytes);
-            return Bitmap.DecodeToWidth(stream, PictureWidth, BitmapInterpolationMode.HighQuality);
+            return blend.Render(bytes, PictureWidth);
         }
-        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or NotSupportedException)
+        catch (InvalidDataException exception)
         {
             // The copy was damaged after it was imported: the window shows the look without it too.
             _logger.LogWarning(exception, "The look {Look}'s tile shows its backdrop: its picture could not be decoded.", lookId);

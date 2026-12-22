@@ -27,7 +27,7 @@ public sealed class ProfileLookTests : IDisposable
     public async Task ALookMadeInSettings_IsOffered_AndChoosingItSavesAndShowsIt()
     {
         var (window, viewModel) = await OpenAsync();
-        await viewModel.Settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await viewModel.Settings.Looks.MakeYourOwnAsync();
         var made = viewModel.Settings.Looks.WornLook!; // Making one puts it on.
         var look = viewModel.Profile.Look;
         await Refreshed(look, made.Id);

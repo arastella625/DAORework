@@ -41,9 +41,9 @@ public sealed class OwnLookMovesOnTests : IDisposable
     public async Task ASaveEndingAfterTheEditorMovesOn_WritesOnlyItsOwnLook()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         var first = settings.Looks.WornLook!; // Making one puts it on.
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         var second = settings.Looks.WornLook!;
         using var store = new HeldLookStore(_host.Resolve<ILookStore>());
         var details = Details(store);
@@ -68,7 +68,7 @@ public sealed class OwnLookMovesOnTests : IDisposable
     public async Task AColourSavedAfterAnotherLookIsOn_DoesntPutItsLookBack()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         var mine = settings.Looks.WornLook!; // Making one puts it on.
         using var store = new HeldLookStore(_host.Resolve<ILookStore>());
         var details = Details(store);
@@ -92,7 +92,7 @@ public sealed class OwnLookMovesOnTests : IDisposable
     public async Task ARefusedColour_DoesntHoldBackTheNextChange()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         var details = settings.Details;
         var before = details.Accent;
 
@@ -112,7 +112,7 @@ public sealed class OwnLookMovesOnTests : IDisposable
     public async Task ATypedColour_IsShownAsItsKept_SoItsSwatchIsRinged()
     {
         var (_, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
 
         settings.Details.Accent = "#3ba3d9";
         await settings.Details.Saving;
@@ -125,7 +125,7 @@ public sealed class OwnLookMovesOnTests : IDisposable
     public async Task Enter_KeepsTheNameAndTheColour_WithoutLeavingTheBox()
     {
         var (window, settings) = await OpenOnLookAsync();
-        await settings.Looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await settings.Looks.MakeYourOwnAsync();
         Settle(window);
 
         Type(Shown<TextBox>(window, "LookName"), "Autumn");

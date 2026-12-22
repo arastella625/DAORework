@@ -72,7 +72,7 @@ public sealed class SettingsLooksTests : IDisposable
         var (window, looks) = await OpenOnLookAsync();
         await looks.PickCommand.ExecuteAsync(looks.Tiles.Single(tile => tile.Id == AppThemes.BloodAndShadow.Id));
 
-        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await looks.MakeYourOwnAsync();
         Settle(window);
 
         var mine = Assert.IsType<Look>(looks.WornLook);
@@ -89,7 +89,7 @@ public sealed class SettingsLooksTests : IDisposable
     public async Task YourLook_IsKeptAsItChanges_WithNoSaveButton()
     {
         var (window, looks) = await OpenOnLookAsync();
-        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await looks.MakeYourOwnAsync();
         var details = Settings(window).Details;
 
         details.Name = "Wilds run";
@@ -112,7 +112,7 @@ public sealed class SettingsLooksTests : IDisposable
     public async Task ARed_IsRefused_AndTheColourStaysAsItWas()
     {
         var (window, looks) = await OpenOnLookAsync();
-        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await looks.MakeYourOwnAsync();
         var details = Settings(window).Details;
 
         details.PickAccentCommand.Execute("#C42B1C");
@@ -129,7 +129,7 @@ public sealed class SettingsLooksTests : IDisposable
     public async Task DeleteIt_AsksOnASheet_KeepItKeepsIt_DeleteItGoesBackToTheFour()
     {
         var (window, looks) = await OpenOnLookAsync();
-        await looks.MakeYourOwnCommand.ExecuteAsync(null);
+        await looks.MakeYourOwnAsync();
         Settle(window);
 
         await PressAsync(window, "DeleteLookButton");
