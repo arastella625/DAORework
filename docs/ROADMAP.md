@@ -41,7 +41,8 @@ The phases below still run in order, but in this order from here, each a release
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
-P3-12 (`nxm://` links, once Nexus answers) and P3-15 (asking Nexus for newer versions, proposed); P3-05 (the music
+P3-12 (`nxm://` links, once Nexus answers), P3-15 (asking Nexus for newer versions, proposed) and
+P3-17 (checking a download with Nexus, proposed); P3-05 (the music
 player); P3-02 and P3-03 (browsing the game's data); and the remaster track.
 
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
@@ -1089,7 +1090,7 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
 
 **New downloads** *(the owner's wish, 2026-11-03: a built-in browser so downloads are dealt with automatically;
 [ADR-0034](adr/0034-picking-up-new-downloads.md), accepted, meets the wish from the player's own browser)*. Not format
-work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12 and P3-15 decide.
+work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12, P3-15 and P3-17 decide.
 
 - P3-10 Picking up new downloads: an opt-in, asked once, off by default. When the window comes back into focus,
   DAORework looks in the player's Downloads folder, wherever it is, or a folder they name. Finished archives that look
@@ -1107,21 +1108,26 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   *Proposed (2026-12-02), after the go-ahead and its ADR: register the link for the user only (the registry on
   Windows, a `.desktop` file on Linux), a switch in Settings, and a download that shows with the kit's progress band
   and ends in the existing import, on the New downloads card (MOCK-PASSES M9).*
-  The same message asks what [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2 leaves open: which
-  request gives a mod's latest version, whether a free account's key may make it, and whether a check once a day
-  counts as the player's own.
+  The same message ([draft](release/nexus-app-registration.md)) asks what
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2 and
+  [ADR-0074](adr/0074-checking-a-download-with-nexus.md) leave open: whether a registered app may use Nexus's v2 API
+  without the player signing in, what a virus scan status promises, and whether a check once a day counts as the
+  player's own.
 - P3-14 A newer download, noticed *(proposed, for the owner; not yet scheduled.
-  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, proposed)*: when a download carries the same Nexus
-  id as a mod in the Library (from its file name, a Vortex record or the catalog) and a later upload time, its entry
-  and New downloads say *A newer version of Better Hair*, with *Use the new one*: one preview, one History entry and
-  one Undo that turns the old one off and the new one on in its place, its options offered again. The old one stays
-  until *Remove the old one*. Offline: no opt-in, no network.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, proposed)*: when a download carries the same Nexus page
+  number and name as a mod in the Library, its entry and New downloads say *A newer version of Better Hair* if both names
+  carry an upload time, and *Another version of Better Hair* if not, as for most Dragon Age mods. One preview, one
+  History entry and one Undo turn the old one off and the new one on in its place, its options offered again. The old
+  one stays until *Remove the old one*. Offline: no opt-in, no network.
 - P3-15 Asking Nexus for newer versions *(proposed, for the owner; after P3-12.
   [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2, proposed)*: once DAORework is registered with Nexus,
-  *Sign in to Nexus* in Settings (Nexus's single sign-on in the player's browser, no pasted key, the key kept encrypted
-  on the player's computer) and *Check for newer versions* on Mods, only when pressed. Each mod with a Nexus id is
-  asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there. Nothing is
-  downloaded. Needs `/security-review`.
+  *Check for newer versions* on Mods, only when pressed, with a sign-in only if Nexus requires one. Each mod with a page
+  number is asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there.
+  Nothing is downloaded. Needs `/security-review`.
+- P3-17 Checking a download with Nexus *(proposed, for the owner; after P3-12.
+  [ADR-0074](adr/0074-checking-a-download-with-nexus.md), proposed)*: *Check with Nexus* on *About this mod*, only when
+  pressed, sends the download's fingerprint and says whether Nexus holds the same file and what its virus scan found.
+  Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. Needs `/security-review`.
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
 
