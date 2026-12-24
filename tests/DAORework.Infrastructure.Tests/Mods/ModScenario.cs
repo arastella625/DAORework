@@ -9,6 +9,7 @@ using DAORework.Application.Mods.Backups;
 using DAORework.Core.Mods.Library;
 using DAORework.Core.Mods.Planning;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
@@ -74,7 +75,7 @@ internal sealed class ModScenario
     public static string Sha(string content) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
 
     public ApplyModPlan Apply(IDeploymentWriter writer) =>
-        new(new PlanHashesCheck(new RememberedHashes(FileSystem, TimeProvider.System)), new BackUpDeployment(Backups), Journals, new JournaledApplyRunner(writer, Journals, Records));
+        new(new PlanHashesCheck(HashMemory.Start(FileSystem, TimeProvider.System)), new BackUpDeployment(Backups), Journals, new JournaledApplyRunner(writer, Journals, Records));
 
     public RecoverModPlan Recover() => new(Journals, new JournaledApplyRunner(Writer, Journals, Records), new RestoreDeployment(Backups), Records);
 

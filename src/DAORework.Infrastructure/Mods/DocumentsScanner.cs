@@ -29,16 +29,7 @@ public sealed class DocumentsScanner : IDocumentsScanner
         ArgumentNullException.ThrowIfNull(paths);
         try
         {
-            var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var relative in paths)
-            {
-                var full = DocumentsPaths.Resolve(_fileSystem, documentsDirectory, relative);
-                if (_fileSystem.File.Exists(full))
-                {
-                    hashes[relative] = await _hashes.HashAsync(full, cancellationToken); // Only to read and plan (ADR-0062).
-                }
-            }
-
+            var hashes = await _hashes.HashAllAsync(documentsDirectory, paths, cancellationToken); // Only to read and plan (ADR-0062).
             return Result.Success(new DocumentsSnapshot(hashes, UnmanagedOverrideFiles(documentsDirectory), await RegisteredAddInsAsync(documentsDirectory, cancellationToken)));
         }
         catch (XmlException exception)

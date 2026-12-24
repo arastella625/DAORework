@@ -23,6 +23,7 @@ internal static class InProcessCli
         services.Replace(ServiceDescriptor.Singleton<IDocumentsFolderSearch, NoDocumentsFolderSearch>());
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner, CleanScan>());
         services.Replace(ServiceDescriptor.Singleton<IGameProcesses, ClosedGame>());
+        SettledFiles.Use(services);
         var tester = new CommandAppTester(new MicrosoftDependencyInjectionRegistrar(services));
         tester.Configure(CliConfiguration.Configure);
         var result = tester.Run([.. arguments]);

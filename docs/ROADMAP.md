@@ -673,6 +673,8 @@ Each stage is worth having alone, and they go in this order, so the wait is expl
   starts, and every write still hashes fresh. At real scale, picking a profile again and planning one mod each read
   none of the 258 files they used to, and picking a profile after turning that mod on read only the 63 files the change
   had just written. A swap still copies and backs up.*
+  *Kept between starts too (2026-12-22, the owner's yes): each start read all 6,437 files on in the owner's game, 7.8 GB,
+  and took 3 min 47 s. Now only the first start does.*
 
 **Done when:** with 140 mods, a press shows a response within 0.1 s, the window's thread is never held for over 0.2 s, and
 a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's library.

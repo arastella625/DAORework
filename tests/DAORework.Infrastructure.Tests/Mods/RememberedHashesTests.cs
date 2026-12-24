@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using DAORework.Core.Diagnostics;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
@@ -23,7 +24,7 @@ public sealed class RememberedHashesTests
 
     public RememberedHashesTests()
     {
-        _hashes = new RememberedHashes(_fileSystem, new FakeTimeProvider(new DateTimeOffset(_now)));
+        _hashes = HashMemory.Start(_fileSystem, new FakeTimeProvider(new DateTimeOffset(_now)));
     }
 
     [Fact]
@@ -120,14 +121,23 @@ public sealed class RememberedHashesTests
     }
 
     [Fact]
-    public async Task AMissingFile_Throws_ForTheReaderToReport()
+    public async Task AMissingFile_IsLeftOut()
     {
+        Assert.Empty(await _hashes.HashAllAsync(_fileSystem.Path.GetDirectoryName(_path)!, ["hair.dds"], CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task AFileThatCanNotBeRead_Throws_ForTheReaderToReport()
+    {
+        _fileSystem.AddFile(_path, new MockFileData("hair") { AllowedFileShare = FileShare.None });
+
         await Assert.ThrowsAnyAsync<IOException>(HashAsync);
     }
 
     private static string Sha(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
-    private Task<string> HashAsync() => _hashes.HashAsync(_path, CancellationToken.None);
+    private async Task<string> HashAsync() =>
+        (await _hashes.HashAllAsync(_fileSystem.Path.GetDirectoryName(_path)!, ["hair.dds"], CancellationToken.None))["hair.dds"];
 
     private void Write(string text, DateTime written)
     {
