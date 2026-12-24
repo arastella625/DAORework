@@ -93,7 +93,7 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
     {
         ArgumentNullException.ThrowIfNull(backups);
         Backups.Clear();
-        IReadOnlyList<string>? after = active;
+        DeploymentRecord? after = (record ?? DeploymentRecord.Empty) with { ActiveModIds = active };
 
         // An unfinished change isn't in the record yet, and recovering it needs its row: its backup is the newest.
         var made = ChangeUnfinished && backups is [var newest, ..] ? (record ?? DeploymentRecord.Empty) with { BackupId = newest.Id } : record;
@@ -109,7 +109,7 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
                 Backups.Add(row);
             }
 
-            after = backup.PreviousRecord?.ActiveModIds;
+            after = backup.PreviousRecord;
         }
     }
 

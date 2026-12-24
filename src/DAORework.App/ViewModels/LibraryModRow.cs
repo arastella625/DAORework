@@ -184,7 +184,12 @@ public sealed partial class LibraryModRow : ObservableObject
         string? warning = null;
         if (check.TryGetValue(out var download, out var error))
         {
-            warning = LibraryEntryNotes.DownloadWarning(entry, download) is { } issue ? $"{issue.Message} {issue.Recommendation} ({issue.Code})" : null;
+            if (LibraryEntryNotes.DownloadWarning(entry, download) is { } issue)
+            {
+                warning = $"{issue.Message} {issue.Recommendation}";
+                notes.Add($"Its download differs from the known ones ({issue.Code})."); // A code is for Details only (docs/VOICE.md rule 2).
+            }
+
             if (LibraryEntryNotes.Download(download) is { } note)
             {
                 notes.Add(note);

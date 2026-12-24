@@ -26,7 +26,7 @@
         </Panel>
         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
           <TextBlock Name="LastChange" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
-          <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}"
+          <TextBlock Name="LastChangeWhen" Classes="Secondary" TextWrapping="Wrap" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}"
                      IsVisible="{Binding !IsUndone}" />
         </StackPanel>
       </Grid>
