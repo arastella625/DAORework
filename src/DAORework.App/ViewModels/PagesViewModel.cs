@@ -41,6 +41,7 @@ public sealed class PagesViewModel
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
         Diagnostics.Load(profileName);
+        Fixes.Switches.Forget(profileName); // Read last, as its changes are named by the mods.
         var saves = Saves.LoadAsync(profileName, cancellationToken); // Beside the mods, whose files can take minutes to read: Saves said to choose a profile until then.
         await ModsTab.SelectProfileAsync(profileName, cancellationToken);
         await Profile.LoadAsync(profileName, cancellationToken);

@@ -10,6 +10,7 @@ namespace DAORework.App.ViewModels;
 /// them, and says so when Steam's <i>Verify integrity</i> or a game update put the originals back. On Steam's protected
 /// copy the 4 GB patch has a lock in place of its switch (ADR-0023), known before anything is pressed, unless DAORework
 /// patched it before that rule, when its switch stays to take the patch off. A flag another tool set is said, not offered.
+/// Until both the record and the program are read, neither is said to be on or off.
 /// </summary>
 public sealed partial class FixSwitchesViewModel : ObservableObject
 {
@@ -18,6 +19,7 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
     private readonly GetProfile _getProfile;
     private readonly ReadGameProgramState _read;
     private string? _laaPutBack;
+    private int _asked; // One more for each read asked for, so an older one that ends later is dropped.
     private bool _laaRecorded; // DAORework's, in effect or not: the flag isn't another tool's then.
 
     public FixSwitchesViewModel(GetProfile getProfile, ReadGameProgramState read)
@@ -26,12 +28,18 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
         _read = read;
     }
 
+    /// <summary>Gets a value indicating whether the cards are of the profile chosen: false from its choice until its game folder is read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSwitch), nameof(ShowsSetUp))]
+    public partial bool IsKnown { get; private set; } = true;
+
     /// <summary>Gets or sets a value indicating whether the 4 GB patch DAORework applied is in effect.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsLock), nameof(ShowsSwitch), nameof(SetElsewhere))]
     public partial bool LargeAddressAwareOn { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSetUp))]
     public partial bool DxvkOn { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the game is Steam's protected copy, which the 4 GB patch can't go on.</summary>
@@ -56,14 +64,29 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
     /// <summary>Gets a value indicating whether another tool set the flag: there's nothing for DAORework to turn on or off.</summary>
     public bool SetElsewhere => !SteamLocked && FlagSet && !_laaRecorded;
 
-    public bool ShowsSwitch => !ShowsLock && !SetElsewhere;
+    public bool ShowsSwitch => IsKnown && !ShowsLock && !SetElsewhere;
+
+    public bool ShowsSetUp => IsKnown && !DxvkOn;
 
     /// <summary>Gets why the 4 GB patch is off, when Steam or an update put the original back. On Steam's copy, that's as it should be.</summary>
     public string? LargeAddressAwarePutBack => SteamLocked ? null : _laaPutBack;
 
-    /// <summary>Reads the game's program. One that can't be read keeps the switch, and its plan says why.</summary>
-    public async Task LoadAsync(string? profileName, CancellationToken cancellationToken)
+    /// <summary>Starts over for another profile, whose game folder is read only after its mods.</summary>
+    public void Forget(string? profileName)
     {
+        _asked++;
+        (SteamLocked, FlagSet) = (false, false);
+        Show([]);
+        IsKnown = profileName is null; // Without one there's nothing to read.
+    }
+
+    /// <summary>
+    /// Reads the game's program, then shows it with what the record says is <paramref name="applied"/>, so the two never
+    /// disagree on the card. A program that can't be read keeps the switch, and its plan says why.
+    /// </summary>
+    public async Task LoadAsync(string? profileName, IReadOnlyList<AppliedFixRow> applied, CancellationToken cancellationToken)
+    {
+        var asked = ++_asked;
         var state = new GameProgramState(false, false);
         if ((await ProfileInstall.ForAsync(_getProfile, profileName, cancellationToken)).TryGetValue(out var install, out _)
             && (await Task.Run(() => _read.ExecuteAsync(install, cancellationToken), cancellationToken)).TryGetValue(out var read, out _))
@@ -71,7 +94,14 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
             state = read;
         }
 
+        if (asked != _asked)
+        {
+            return;
+        }
+
         (SteamLocked, FlagSet) = (state.SteamProtected, state.LargeAddressAware);
+        Show(applied);
+        IsKnown = true;
     }
 
     public void Show(IEnumerable<AppliedFixRow> applied)

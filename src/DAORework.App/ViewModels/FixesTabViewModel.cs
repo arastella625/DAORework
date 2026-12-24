@@ -15,8 +15,11 @@ public sealed class FixesTabViewModel
         Status = status;
         Change = change;
         Switches = switches;
-        change.AfterChangeAsync = status.RefreshAsync;
-        status.Applied.CollectionChanged += (_, _) => switches.Show(status.Applied);
+        change.AfterChangeAsync = async token =>
+        {
+            await status.RefreshAsync(token);
+            await Reading; // So the switch has moved once the change is said to be done.
+        };
         status.PropertyChanged += ReadAgain;
     }
 
@@ -45,7 +48,7 @@ public sealed class FixesTabViewModel
     {
         if (e.PropertyName == nameof(Status.IsBusy) && !Status.IsBusy)
         {
-            Reading = Switches.LoadAsync(Status.ProfileName, CancellationToken.None);
+            Reading = Switches.LoadAsync(Status.ProfileName, [.. Status.Applied], CancellationToken.None);
         }
     }
 }

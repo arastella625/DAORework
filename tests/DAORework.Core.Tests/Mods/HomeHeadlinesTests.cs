@@ -93,6 +93,16 @@ public sealed class HomeHeadlinesTests
     }
 
     [Fact]
+    public void For_Ready_WhileSomethingOnModsNeedsALook_SaysSo()
+    {
+        var headline = HomeHeadlines.For(Move(NextMoveKind.Play), _clean, 12, modsNeedALook: true);
+
+        Assert.Equal("Ready to play", headline.Title); // The game starts all the same.
+        Assert.Equal("12 mods are on, and the game has been checked. Something on Mods needs a look.", headline.Sentence);
+        Assert.Equal(HomeButton.SeeMods, headline.Action);
+    }
+
+    [Fact]
     public void For_AChangeThatStopped_HasTwoWaysOut_AndNothingElseDoes()
     {
         var stopped = For(Move(NextMoveKind.SettleTheLastChange), _clean);

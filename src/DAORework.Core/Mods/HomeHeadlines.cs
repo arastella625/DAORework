@@ -16,7 +16,8 @@ public static class HomeHeadlines
     /// <param name="move">The next step, from <see cref="NextMoves.For"/>.</param>
     /// <param name="check">The last check of the game, or null while it is running.</param>
     /// <param name="modsOn">How many mods are on.</param>
-    public static HomeHeadline For(NextMove move, GameCheck? check, int modsOn)
+    /// <param name="modsNeedALook">Whether a tile on Mods needs a look: the game starts all the same, but something may need the player.</param>
+    public static HomeHeadline For(NextMove move, GameCheck? check, int modsOn, bool modsNeedALook = false)
     {
         ArgumentNullException.ThrowIfNull(move);
         return (move.Kind, check) switch
@@ -29,7 +30,7 @@ public static class HomeHeadlines
             (_, null) => Checking,
             (_, { ModsElsewhere: true }) => new(HomeHeadlineKind.ReadyWithoutMods, "Ready to play, without your mods", "The game reads another documents folder, so your mods don't reach it.", "Game folders", HomeButton.GameFolders),
             (NextMoveKind.TurnOnMods, _) => new(HomeHeadlineKind.ReadyWithoutMods, "Ready to play, without your mods", "Your mods are all off, so the game starts as it came.", "Turn mods on", HomeButton.TakeNextMove),
-            _ => new(HomeHeadlineKind.Ready, "Ready to play", $"{Mods(modsOn)} on, and the game has been checked. Nothing needs you. Enjoy the game.", "See your mods", HomeButton.SeeMods),
+            _ => new(HomeHeadlineKind.Ready, "Ready to play", $"{Mods(modsOn)} on, and the game has been checked. {(modsNeedALook ? "Something on Mods needs a look." : "Nothing needs you. Enjoy the game.")}", "See your mods", HomeButton.SeeMods),
         };
     }
 

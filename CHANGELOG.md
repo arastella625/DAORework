@@ -40,6 +40,10 @@ All notable changes to DAORework are recorded here. The format follows
 
 ### Fixed
 - A change you undid stays out of History once you make a newer one, where it came back as *Changed no mods* or *Changed no fixes*. *Undo to here* on an older change passes over it too.
+- Fixes says *Checking* until your game folder has been read, for the 4 GB patch and for DXVK. It said *Off* until then, which could be minutes on a first start.
+- Home no longer says *Nothing needs you* while something on Mods needs a look.
+- *About this mod* no longer shows a readme's install notes as what the mod is. It shows the next paragraph that isn't one, or nothing.
+- A mod's card shows the top of its picture, so a face isn't cut off.
 - *Undo to here* in the window on an older change now undoes every change of its kind made since, newest first (P2.11-11). It used to put back only that change's files, which left the files of the later changes in your game. It first checks that each one can be undone, and if one stops part way, it says how many went and which files it kept. The CLI's `rollback --backup` still puts back only the one ([#410](https://github.com/arastella625/DAORework/issues/410)).
 - Picking one of a mod's options from the keyboard no longer takes you out of that option's box (P2.11-09).
 - A new order in *Arrange* that gives the game the same files no longer says that none of the mods share one (P2.11-09). After a move, the keyboard stays on the button you pressed.

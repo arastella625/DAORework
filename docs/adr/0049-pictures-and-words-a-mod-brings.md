@@ -29,7 +29,9 @@ only from the mod's own download or from the player.
    pictures) are kept in the mod's Library folder under `download/`. They are never deployed and never compared.
 3. **Words:** the description is the `Manifest.xml` description for an add-in, else the first paragraph of the mod's
    first `.txt` or `.md` readme, cut to about 400 characters. The author is the `Manifest.xml` publisher, else none.
-   Both are plain text: no markup, links or pictures in them are rendered.
+   Both are plain text: no markup, links or pictures in them are rendered. *Since 2026-12-22 a readme's paragraph on
+   installing or removing the mod is passed over, as DAORework does that. One saved before is found again when it is
+   read, and a readme with nothing else gives no description.*
 4. **The player's own picture:** *Add a picture* copies one picture into the mod's Library folder under `pictures/`,
    decoded and scaled as a look's picture is ([ADR-0017](0017-custom-looks.md)). The player picks which picture leads.
 5. **Untrusted pictures:** every picture is decoded in Infrastructure with SkiaSharp under the limits
