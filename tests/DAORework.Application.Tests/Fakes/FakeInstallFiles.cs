@@ -9,6 +9,9 @@ internal sealed class FakeInstallFiles : IInstallFiles
 {
     public Dictionary<string, byte[]> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Gets hashes remembered wrong, which only reading the file again puts right (ADR-0062).</summary>
+    public Dictionary<string, string> Remembered { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public List<Error> Problems { get; } = [];
 
     public Task<Result<byte[]>> ReadAsync(string installDirectory, string relativePath, CancellationToken cancellationToken = default) =>
@@ -17,13 +20,16 @@ internal sealed class FakeInstallFiles : IInstallFiles
             : Result.Failure<byte[]>(new Error(DiagnosticCodes.FixInstallUnreadable, $"{relativePath} does not exist.")));
 
     public Task<Result<IReadOnlyDictionary<string, string>>> HashAsync(string installDirectory, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Result.Success<IReadOnlyDictionary<string, string>>(relativePaths
-            .Where(Files.ContainsKey)
-            .ToDictionary(p => p, p => Convert.ToHexStringLower(SHA256.HashData(Files[p])), StringComparer.OrdinalIgnoreCase)));
+        Task.FromResult(Hashes(relativePaths, path => Remembered.GetValueOrDefault(path)));
 
     public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
-        HashAsync(folder, relativePaths, cancellationToken);
+        Task.FromResult(Hashes(relativePaths, _ => null));
 
     public Task<IReadOnlyList<Error>> CheckWritableAsync(string installDirectory, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Error>>(Problems);
+
+    private Result<IReadOnlyDictionary<string, string>> Hashes(IReadOnlyList<string> relativePaths, Func<string, string?> remembered) =>
+        Result.Success<IReadOnlyDictionary<string, string>>(relativePaths
+            .Where(Files.ContainsKey)
+            .ToDictionary(p => p, p => remembered(p) ?? Convert.ToHexStringLower(SHA256.HashData(Files[p])), StringComparer.OrdinalIgnoreCase));
 }

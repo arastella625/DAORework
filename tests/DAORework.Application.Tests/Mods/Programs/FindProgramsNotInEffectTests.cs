@@ -59,6 +59,16 @@ public sealed class FindProgramsNotInEffectTests
         Assert.Equal(["bin_ship/dinput8.dll"], (await Find())[DaoLib]);
     }
 
+    /// <summary>Its row said the file had changed, and to turn the mod off and on again.</summary>
+    [Fact]
+    public async Task AProgramFileAsPlaced_WithAWrongSavedCheck_IsNotNamed()
+    {
+        await PlaceDaoLib();
+        _files.Remembered["bin_ship/dinput8.dll"] = "0000";
+
+        Assert.Empty(await Find());
+    }
+
     [Fact]
     public async Task ADllWithAnotherExtension_CountsByHowTheLibraryClassifiedIt()
     {

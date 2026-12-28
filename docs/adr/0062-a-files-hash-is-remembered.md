@@ -33,14 +33,15 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
    A file the plan only carries over from the record, with the same hash and mod, the plan never read, so it isn't read
    again either. One changed outside DAORework, such as a `d3d9.dll` another tool replaced after DXVK, stays as the
    Fixes tab shows it and doesn't stop a change that leaves it alone. The owner's DAO Lib run on 2026-12-08 found this.
-   *(Added 2026-12-28, from the review of §5, since a wrong hash now outlives a restart.)* Four more are read again:
+   *(Added 2026-12-28, from the review of §5, since a wrong hash now outlives a restart.)* Five more are read again:
    - a file the plan drops from the record without touching it, as changed or gone. If it's as DAORework left it after
      all, the change stops, or the file would stay in the game with no record of it;
    - what a swap that only changes the record relied on (`RecordSwap`, ADR-0039);
    - while planning a change to mods, a recorded file that looks changed (`RecordedCopies`). It would block the plan,
      and a blocked plan never gets to the check before a change;
    - while the Fixes tab reads its status, a recorded file that looks changed. It would hide the fix's switch, so no
-     change could start and get to that check.
+     change could start and get to that check;
+   - before the Library says a mod's program file changed, that file. The mark would stay until the next change.
 4. **A hash is only remembered when the file has settled**: its last write is at least two seconds older than the
    moment it was hashed, and its length and time are the same after the read as before it. A file still being written,
    or written twice within one tick, is hashed every time until it has settled.
