@@ -106,15 +106,62 @@ public sealed class SavesUndoLineTests : IDisposable
     }
 
     [Fact]
-    public async Task History_CallsItTheSavesYouHadBefore_OnlyWhenThatOneWasUndone()
+    public async Task History_OnePutBackByHand_SaysItsTime()
     {
         var before = await PutBackOneSaveAsync();
 
         await _rig.PutBackAsync(before);
 
         var byHand = (await _rig.HistoryAsync()).Changes.Single(c => c.BeforeFile != before);
-        Assert.False(byHand.IsBackToBefore); // The put-back it came from is still listed, so this one says its time.
+        Assert.False(byHand.IsBackToBefore); // It says its time.
         Assert.Equal(SaveBackupNames.MadeAt(before), byHand.SavesFrom);
+    }
+
+    /// <summary>Told from what was left of the other put-back, one put back by hand turned into an undo with no date.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task History_OnePutBackByHand_StillSaysItsTime_OnceTheOtherIsUndoneOrGone(bool undone)
+    {
+        var before = await PutBackOneSaveAsync();
+        await _rig.PutBackAsync(before);
+        var byHand = (await _rig.HistoryAsync()).Changes.Single(c => c.BeforeFile != before).BeforeFile;
+
+        if (undone)
+        {
+            Assert.True((await _rig.PutBackAsync(before, isUndo: true)).IsSuccess);
+        }
+        else
+        {
+            _rig.FileSystem.File.Delete(Path.Combine(_rig.BackupsFolder, before));
+        }
+
+        var row = Assert.Single((await _rig.HistoryAsync()).Changes);
+        Assert.Equal((byHand, false), (row.BeforeFile, row.IsBackToBefore));
+        Assert.Equal(SaveBackupNames.MadeAt(before), row.SavesFrom);
+    }
+
+    [Fact]
+    public async Task History_AnUndo_IsCalledTheSavesYouHadBefore()
+    {
+        var before = await PutBackOneSaveAsync();
+
+        Assert.True((await _rig.PutBackAsync(before, isUndo: true)).IsSuccess);
+
+        Assert.True(Assert.Single((await _rig.HistoryAsync()).Changes).IsBackToBefore);
+    }
+
+    [Fact]
+    public async Task Undo_WithNothingToDo_NeedsNoRoom()
+    {
+        var before = await PutBackOneSaveAsync();
+        _rig.Play((Quick, "quick 2")); // As it was, by the player.
+        _rig.Space.Free[Characters] = 0;
+        _rig.Space.Free[_rig.BackupsFolder] = 0;
+
+        Assert.True((await _rig.PutBackAsync(before, isUndo: true)).IsSuccess);
+
+        Assert.Empty((await _rig.HistoryAsync()).Changes);
     }
 
     // Quick 1 backed up, quick 2 played, quick 1 put back. Returns the backup taken first, which holds quick 2.

@@ -7,6 +7,6 @@ namespace DAORework.Core.Saves;
 /// <param name="CanUndo">Whether both backups are still there.</param>
 public sealed record SavesPutBackChange(string BeforeFile, DateTimeOffset At, DateTimeOffset? SavesFrom, bool CanUndo)
 {
-    /// <summary>Gets a value indicating whether what it put back were the saves from before another put-back, as undoing one does.</summary>
+    /// <summary>Gets a value indicating whether it undid another put-back. One the player put back by hand says its time instead.</summary>
     public bool IsBackToBefore { get; init; }
 }

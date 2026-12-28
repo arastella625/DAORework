@@ -43,11 +43,6 @@ public sealed class ReadSavesPutBack(ISaveBackupReader reader, IFileSystem fileS
     private async Task<Result<OpenPutBack>> ReadAsync(SavesFolder folder, IOpenSaveBackup backup, PutBackSources sources, CancellationToken cancellationToken)
     {
         var today = SaveFolderFiles.In(fileSystem, folder.Characters);
-        if (sources.Known is null && !HasRoom(folder, backup, today))
-        {
-            return Result.Failure<OpenPutBack>(PutBackErrors.NoRoom);
-        }
-
         if (!(await SourceAsync(folder.BackupsProfile, backup, sources, cancellationToken)).TryGetValue(out var source, out var error))
         {
             return Result.Failure<OpenPutBack>(error);
@@ -64,9 +59,14 @@ public sealed class ReadSavesPutBack(ISaveBackupReader reader, IFileSystem fileS
 
         // One that stopped has begun already, so it goes as far as it can.
         var plan = SavesPutBackPlanner.Plan(source, now, guard);
-        return guard is null && PutBackObstacles.In(fileSystem, folder.Characters, plan, programs) is { } inTheWay
+        return guard is null && InTheWay() is { } inTheWay
             ? Result.Failure<OpenPutBack>(inTheWay)
             : Result.Success(new OpenPutBack(folder, backup, plan, saves, touched));
+
+        // With nothing to write, a full drive stops nothing.
+        Error? InTheWay() => !plan.IsEmpty && !HasRoom(folder, backup, today)
+            ? PutBackErrors.NoRoom
+            : PutBackObstacles.In(fileSystem, folder.Characters, plan, programs);
     }
 
     // Only a put-back that takes a backup first needs to know: settling one that stopped takes none.
