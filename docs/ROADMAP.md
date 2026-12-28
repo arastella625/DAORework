@@ -42,7 +42,7 @@ The phases below still run in order, but in this order from here, each a release
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
 P3-12 (registering with Nexus, and `nxm://` links once it answers), P3-15 (asking Nexus for newer versions, proposed) and
-P3-17 (checking a download with Nexus, proposed; its test build could come once 0.9.0 is out); P3-05 (the music
+P3-17 (checking a download with Nexus; its test build for Nexus comes once 0.9.0's window is merged); P3-05 (the music
 player); P3-02 and P3-03 (browsing the game's data); and the remaster track.
 
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
@@ -1127,12 +1127,12 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   *Check for newer versions* on Mods, only when pressed, with a sign-in only if Nexus requires one. Each mod with a page
   number is asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there.
   Nothing is downloaded. Needs `/security-review`.
-- P3-17 Checking a download with Nexus *(proposed, for the owner; the test build before P3-12's message, the release
+- P3-17 Checking a download with Nexus *(the owner, 2026-12-28; the test build before P3-12's message, the release
   after its answer.
-  [ADR-0074](adr/0074-checking-a-download-with-nexus.md), proposed)*: *Check with Nexus* on *About this mod*, only when
+  [ADR-0074](adr/0074-checking-a-download-with-nexus.md), accepted)*: *Check with Nexus* on *About this mod*, only when
   pressed, sends the download's fingerprint and says whether Nexus holds the same file and what its virus scan found.
   Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. The test build for Nexus is this
-  check alone, once 0.9.0's window is in, since the button lives there. Needs `/security-review`.
+  check alone, once 0.9.0's window is merged, since the button lives there. Needs `/security-review`.
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
 

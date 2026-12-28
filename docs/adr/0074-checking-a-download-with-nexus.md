@@ -1,7 +1,8 @@
 # ADR-0074: Checking a download with Nexus
 
-- **Status:** Proposed. If the owner accepts it, a test build is made for Nexus to try (§7). No release has it until
-  Nexus has registered DAORework (P3-12). It would amend [ADR-0018](0018-mod-safety.md) §3.
+- **Status:** Accepted (by the owner, 2026-12-28). The test build for Nexus (§7) is made once 0.9.0's window is merged. No
+  release has the check until Nexus has registered DAORework (P3-12).
+- **Amends:** [ADR-0018](0018-mod-safety.md) §3, once it is in a release
 - **Date:** 2026-12-23, corrected 2026-12-28: Nexus registers an app from a test build, so the build comes before their
   answer
 

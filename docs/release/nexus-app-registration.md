@@ -7,8 +7,8 @@ players use it. **Don't send the email below until step 2 is done:** it describe
 
 | # | Step | Who | State |
 |---|---|---|---|
-| 1 | Accept [ADR-0074](../adr/0074-checking-a-download-with-nexus.md) | Owner | Waiting |
-| 2 | Make the test build, with *Check with Nexus* and a box for a personal API key (ADR-0074 §7) | Claude | After step 1, and once 0.9.0's window is in |
+| 1 | Accept [ADR-0074](../adr/0074-checking-a-download-with-nexus.md) | Owner | Done, 2026-12-28 |
+| 2 | Make the test build, with *Check with Nexus* and a box for a personal API key (ADR-0074 §7) | Claude | Next, once 0.9.0's window is merged |
 | 3 | Try it with your own key, from your Nexus account's API page. Type it into the test build only, never into a chat, an issue or a file | Owner | |
 | 4 | Send the email below with the build | Owner | |
 | 5 | Make the changes Nexus asks for | Claude | |
