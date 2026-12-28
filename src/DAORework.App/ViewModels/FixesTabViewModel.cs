@@ -9,6 +9,8 @@ namespace DAORework.App.ViewModels;
 public sealed class FixesTabViewModel
 {
     private readonly ChangeInProgress _running;
+    private GameProgramChangeViewModel? _programs;
+    private bool _owed; // A look put off until the change that is running ends.
 
     public FixesTabViewModel(FixStatusViewModel status, FixChangeViewModel change, FixSwitchesViewModel switches, ChangeInProgress running)
     {
@@ -18,6 +20,7 @@ public sealed class FixesTabViewModel
         Change = change;
         Switches = switches;
         _running = running;
+        running.PropertyChanged += LookOnceItEnds;
         change.AfterChangeAsync = async token =>
         {
             await status.RefreshAsync(token);
@@ -38,14 +41,32 @@ public sealed class FixesTabViewModel
     /// <summary>Gets the program's last read, after the record's, which is waited for as <c>CheckingGame</c> is.</summary>
     public Task Reading { get; private set; } = Task.CompletedTask;
 
+    /// <summary>Waits for the mods that run inside the game too, which change the same folder without <see cref="ChangeInProgress"/>.</summary>
+    public void Watch(GameProgramChangeViewModel programs)
+    {
+        ArgumentNullException.ThrowIfNull(programs);
+        _programs = programs;
+        programs.PropertyChanged += LookOnceItEnds;
+    }
+
     /// <summary>As the player comes back: they may have moved away the file in DXVK's place, as its card asks. Not
-    /// while a change runs, which would read as one that stopped: once a fix's change ends, the status is read anyway.</summary>
+    /// while a change runs, which would read as one that stopped: a fix's own reads the status as it ends, and any other
+    /// is followed by the look put off.</summary>
     public void LookAgain()
     {
-        if (Switches.DxvkIsAnothers && !Status.IsBusy && !Change.IsBusy && !_running.IsRunning)
+        _owed = false;
+        if (!Switches.DxvkIsAnothers || Status.IsBusy || Change.IsBusy)
         {
-            _ = Status.RefreshAsync(); // The program is read again once it ends.
+            return;
         }
+
+        if (_running.IsRunning || _programs is { IsBusy: true })
+        {
+            _owed = true;
+            return;
+        }
+
+        _ = Status.RefreshAsync(); // The program is read again once it ends.
     }
 
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
@@ -53,6 +74,14 @@ public sealed class FixesTabViewModel
         Change.Load(profileName);
         await Status.LoadAsync(profileName, cancellationToken);
         await Reading; // Started as the record's read ended.
+    }
+
+    private void LookOnceItEnds(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_owed && e.PropertyName is (nameof(ChangeInProgress.IsRunning) or nameof(PageViewModel.IsBusy)))
+        {
+            LookAgain();
+        }
     }
 
     // Whatever changed the record (a fix turned on or off, undone in History, or a new game folder) may have changed the
