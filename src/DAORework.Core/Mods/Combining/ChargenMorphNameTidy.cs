@@ -2,8 +2,9 @@ namespace DAORework.Core.Mods.Combining;
 
 /// <summary>
 /// A name made easier to read by a fixed rule, with nothing guessed (ADR-0069 §2, the owner, 2026-12-19): a model or
-/// texture ending is dropped, then the codes at its start from the list below, and <c>_</c> becomes a space, so
-/// <c>hf_har_braid_long</c> reads <i>Braid long</i>. Words are never changed, added or reordered. Pure.
+/// texture ending is dropped, then the codes at its start from the list below and a lone <c>0</c> at its end, and
+/// <c>_</c> becomes a space, so <c>hf_har_braid_long_0</c> reads <i>Braid long</i>. Words are never changed, added or
+/// reordered. Pure.
 /// </summary>
 public static class ChargenMorphNameTidy
 {
@@ -34,7 +35,8 @@ public static class ChargenMorphNameTidy
             return name;
         }
 
-        var tidied = string.Join(' ', words[first..]);
+        var last = words.Length - first > 1 && words[^1] == "0" ? words.Length - 1 : words.Length;
+        var tidied = string.Join(' ', words[first..last]);
         return char.ToUpperInvariant(tidied[0]) + tidied[1..];
     }
 

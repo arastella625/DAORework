@@ -1,7 +1,8 @@
 # ADR-0069: Naming what a mod adds to character creation
 
 - **Status:** Accepted (by the owner, 2026-12-19, with §1 and §2 amended that day: tidied names, a setting to
-  show them as written, and a line saying why an uncounted mod names nothing)
+  show them as written, and a line saying why an uncounted mod names nothing; and §2
+  on 2026-12-28: a lone 0 at the end goes)
 - **Date:** 2026-12-18
 
 ## Context
@@ -30,7 +31,9 @@ most sections, and `<resource>` entries with a `name`. No other format is needed
      `qm`, `qf` and the part codes `har`, `hed`, `brd`, `tat`, `skn`, and `eye` only after a race and body code,
      since it's also a word (`hf_eye_blue` reads *Blue*, `eye_of_storm` *Eye of storm*); `_` becomes a space and the
      first letter a capital. `hf_har_braid_long` reads *Braid long*. Words are never changed, added or reordered, and
-     the first word not on the list ends the dropping, so `t3_har_copper` reads *T3 har copper*. A name with nothing
+     the first word not on the list ends the dropping, so `t3_har_copper` reads *T3 har copper*. One `0`
+     standing alone at the end goes too *(amended 2026-12-28 by the owner)*: `mhair1_0` reads *Mhair1*, while `ha10`,
+     `long_10` and a name that is only `0` keep theirs. A name with nothing
      left is shown as written, and two names in one list that tidy alike are both shown as written, so neither hides
      the other. Invisible format and control characters are dropped before tidying, and the 80-character cut (§4)
      comes after it.
