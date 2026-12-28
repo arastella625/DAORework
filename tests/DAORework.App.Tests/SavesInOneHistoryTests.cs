@@ -39,11 +39,11 @@ public sealed class SavesInOneHistoryTests : IDisposable
         Assert.Equal([HistoryKind.Saves, HistoryKind.Mods, HistoryKind.Mods], Rows(history).Select(r => r.Kind));
         Assert.Equal(["Saves · Just now", "Mods · Just now", "Mods · Just now"], HistoryScreenTests.Unders(window));
         Assert.Equal(["Undo", "Undo", "Undo to here"], Rows(history).Select(r => r.UndoText)); // The saves undo alone, and so does the newest mod.
-        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (0)", "Saves (1)"], history.ShowChoices.Select(c => c.Label));
+        Assert.Equal(["Everything (3)", "Mods (2)", "Saves (1)"], history.ShowChoices.Select(c => c.Label));
         HistoryScreenTests.DoorsAreJoined(window);
         Screenshots.Save(window, "history-mods-and-saves");
 
-        history.Show = history.ShowChoices[3];
+        history.Show = history.ShowChoices[2];
         Settle(window);
 
         Assert.StartsWith("Put back your saves from Today, ", Assert.Single(Rows(history)).Text, StringComparison.Ordinal);
@@ -78,6 +78,10 @@ public sealed class SavesInOneHistoryTests : IDisposable
         Assert.Equal("Put back the saves you had before", last.Text); // The undo is a change of its own, and can be undone.
         Assert.True(Shown<Button>(window, "UndoLastButton").IsEffectivelyVisible);
         Assert.False(viewModel.ModsTab.Changes.IsError);
+        Assert.StartsWith("Your saves are as they were before.", Shown<TextBlock>(window, "AskedStatus").Text, StringComparison.Ordinal);
+        await viewModel.Saves.RefreshCommand.ExecuteAsync(null); // The same change read again doesn't take it away.
+        Settle(window);
+        Assert.True(Shown<TextBlock>(window, "AskedStatus").IsEffectivelyVisible);
         Assert.Equal(3, Rows(viewModel.Home.History).Count);
     }
 
@@ -138,12 +142,13 @@ public sealed class SavesInOneHistoryTests : IDisposable
 
         Assert.Equal("Its backup was removed.", Assert.Single(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Name == "HistoryNote" && t.IsEffectivelyVisible).Text);
         Assert.Equal(2, HistoryScreenTests.UndoButtons(window).Count);
-        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (0)", "Saves (1)"], viewModel.Home.History.ShowChoices.Select(c => c.Label));
+        Assert.Equal(["Everything (3)", "Mods (2)", "Saves (1)"], viewModel.Home.History.ShowChoices.Select(c => c.Label));
 
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         Settle(window);
         Assert.False(viewModel.Home.Last.OffersUndo);
         Assert.False(Named<Button>(window, "UndoLastButton").IsEffectivelyVisible);
+        Assert.Equal("Its backup was removed.", Shown<TextBlock>(window, "LastChangeNote").Text);
     }
 
     [AvaloniaFact]
@@ -166,7 +171,70 @@ public sealed class SavesInOneHistoryTests : IDisposable
         Settle(window);
 
         Assert.Same(history.ShowChoices[0], history.Show);
+        Assert.Same(history.Show, Named<ComboBox>(window, "HistoryShowBox").SelectedItem);
+        Assert.Equal(["Everything (3)", "Mods (2)", "Saves (1)"], history.ShowChoices.Select(c => c.Label)); // Fixes has none, so it isn't offered.
         Assert.Equal([HistoryKind.Saves, HistoryKind.Mods, HistoryKind.Mods], Rows(history).Select(r => r.Kind));
+    }
+
+    [AvaloniaFact]
+    public async Task AnError_Stays_WhenAnotherTabsWordsFade()
+    {
+        var (_, viewModel) = await OpenWithModsAndSavesAsync();
+        var history = viewModel.Home.History;
+        var mods = viewModel.ModsTab.Changes;
+        (mods.IsError, mods.StatusMessage) = (true, "That mod couldn't be undone.");
+
+        viewModel.Saves.PutBack.StatusMessage = "Your saves are back.";
+        viewModel.Saves.PutBack.StatusMessage = string.Empty; // As it fades.
+        Assert.Equal(("That mod couldn't be undone.", true), (history.Message, history.IsError));
+
+        (mods.IsError, mods.StatusMessage) = (false, string.Empty); // Asked again.
+        Assert.Null(history.Message);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PressedTwice_UndoAsksOnce_AndNothingIsCancelled(bool onHome)
+    {
+        var (_, viewModel) = await OpenWithModsAndSavesAsync();
+        var putBack = viewModel.Saves.PutBack;
+        var said = new List<string>();
+        putBack.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PageViewModel.StatusMessage))
+            {
+                said.Add(putBack.StatusMessage);
+            }
+        };
+
+        for (var press = 0; press < 2; press++)
+        {
+            if (onHome)
+            {
+                viewModel.Home.Last.UndoCommand.Execute(null);
+            }
+            else
+            {
+                viewModel.Home.History.UndoCommand.Execute(Rows(viewModel.Home.History)[0]);
+            }
+        }
+
+        await UntilAsync(() => putBack is { Question: not null, IsBusy: false });
+        Assert.DoesNotContain("Cancelled.", said);
+    }
+
+    [AvaloniaFact]
+    public async Task OneThatStopped_HasNoUndoOnHome_WhichSaysWhy()
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await _scenario.StopAfterAsync(window, viewModel, files: 1);
+        viewModel.SelectedPage = MainWindowViewModel.HomePage;
+        Settle(window);
+
+        Assert.False(Named<Button>(window, "UndoLastButton").IsEffectivelyVisible);
+        Assert.Equal("Putting saves back didn't finish. Choose what to do on Saves.", Shown<TextBlock>(window, "LastChangeNote").Text);
+        Screenshots.Save(window, "home-saves-stopped");
     }
 
     private static List<HistoryRow> Rows(HistoryViewModel history) => [.. history.Days.SelectMany(d => d.Rows)];

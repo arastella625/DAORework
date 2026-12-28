@@ -9,6 +9,9 @@ namespace DAORework.App.ViewModels;
 /// <summary>Every time saves were put back, for History, and whether the last one stopped part way, for Saves (ADR-0068 §3, §4).</summary>
 public sealed partial class SavesHistoryViewModel : PageViewModel
 {
+    /// <summary>Where its ways out are, said by History and by Home, which have none.</summary>
+    public const string SettleOnSaves = "Putting saves back didn't finish. Choose what to do on Saves.";
+
     private readonly ListSavesPutBacks _list;
     private readonly TimeProvider _clock;
     private int _reads;

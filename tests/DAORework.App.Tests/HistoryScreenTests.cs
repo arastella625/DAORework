@@ -70,7 +70,7 @@ public sealed class HistoryScreenTests : IDisposable
     {
         var (window, viewModel) = await OpenOnHistoryAsync();
         var box = Shown<ComboBox>(window, "HistoryShowBox");
-        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (1)", "Saves (0)"], box.Items.Cast<HistoryShowChoice>().Select(c => c.Label));
+        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (1)"], box.Items.Cast<HistoryShowChoice>().Select(c => c.Label));
 
         box.SelectedIndex = choice;
         Settle(window);
