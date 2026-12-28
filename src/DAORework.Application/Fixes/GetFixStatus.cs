@@ -48,7 +48,7 @@ public sealed class GetFixStatus
                 .Where(f => !hashes.TryGetValue(f.TargetPath, out var sha) || !sha.Equals(f.Sha256, StringComparison.OrdinalIgnoreCase))
                 .Select(f => f.TargetPath)
                 .ToList();
-            return new AppliedFix(id, entry is null ? id : FixIds.DisplayName(entry.Fix), entry?.Version, changed);
+            return new AppliedFix(id, entry is null ? id : FixIds.DisplayName(entry.Fix), entry?.Version, changed) { Replaced = changed.Exists(hashes.ContainsKey) };
         }).ToList();
 
         var unfinished = await _journals.LoadAsync(installDirectory, cancellationToken) is not null;

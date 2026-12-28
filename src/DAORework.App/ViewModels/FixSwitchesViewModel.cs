@@ -7,20 +7,22 @@ namespace DAORework.App.ViewModels;
 
 /// <summary>
 /// The two fix cards' switches, as M4 settled them (ADR-0066 §3): each is on only while its files are as DAORework left
-/// them, and says so when Steam's <i>Verify integrity</i> or a game update put the originals back. On Steam's protected
+/// them, and says so when they no longer are, with no more about why than the files show. On Steam's protected
 /// copy the 4 GB patch has a lock in place of its switch (ADR-0023), known before anything is pressed, unless DAORework
-/// patched it before that rule, when its switch stays to take the patch off. A flag another tool set is said, not offered.
+/// patched it before that rule, when its switch stays to take the patch off. A flag on a program DAORework didn't patch, or
+/// that took the place of the one it did, is said, not offered.
 /// Until both the record and the program are read, neither is said to be on or off.
 /// </summary>
 public sealed partial class FixSwitchesViewModel : ObservableObject
 {
-    private const string PutBack = "Steam's Verify integrity or a game update put the original files back, so it's off now.";
+    private const string LaaGone = "The game's program isn't the one DAORework patched any more, so the patch is off now. A game update or Steam's Verify integrity can do that. Turn it on again to put it back.";
+    private const string DxvkGone = "DXVK's file isn't in your game folder any more, so it's off now. Set it up again to put it back.";
+    private const string DxvkReplaced = "Something other than DAORework put another file in DXVK's place, so DAORework leaves it as it is.";
 
     private readonly GetProfile _getProfile;
     private readonly ReadGameProgramState _read;
-    private string? _laaPutBack;
+    private bool _laaGone; // DAORework patched the program, and it isn't that one now.
     private int _asked; // One more for each read asked for, so an older one that ends later is dropped.
-    private bool _laaRecorded; // DAORework's, in effect or not: the flag isn't another tool's then.
 
     public FixSwitchesViewModel(GetProfile getProfile, ReadGameProgramState read)
     {
@@ -49,7 +51,7 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
 
     /// <summary>Gets or sets a value indicating whether the game's program has the 4 GB flag, whoever set it.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsSwitch), nameof(SetElsewhere))]
+    [NotifyPropertyChangedFor(nameof(ShowsSwitch), nameof(SetElsewhere), nameof(LargeAddressAwarePutBack))]
     public partial bool FlagSet { get; set; }
 
     [ObservableProperty]
@@ -61,15 +63,15 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
 
     public bool ShowsLock => SteamLocked && !LargeAddressAwareOn;
 
-    /// <summary>Gets a value indicating whether another tool set the flag: there's nothing for DAORework to turn on or off.</summary>
-    public bool SetElsewhere => !SteamLocked && FlagSet && !_laaRecorded;
+    /// <summary>Gets a value indicating whether the flag is set, but not by DAORework: there's nothing for it to turn on or off.</summary>
+    public bool SetElsewhere => !SteamLocked && FlagSet && !LargeAddressAwareOn;
 
     public bool ShowsSwitch => IsKnown && !ShowsLock && !SetElsewhere;
 
     public bool ShowsSetUp => IsKnown && !DxvkOn;
 
-    /// <summary>Gets why the 4 GB patch is off, when Steam or an update put the original back. On Steam's copy, that's as it should be.</summary>
-    public string? LargeAddressAwarePutBack => SteamLocked ? null : _laaPutBack;
+    /// <summary>Gets why the 4 GB patch is off, when DAORework had put it on. On Steam's copy, that's as it should be.</summary>
+    public string? LargeAddressAwarePutBack => _laaGone && !SteamLocked && !FlagSet ? LaaGone : null;
 
     /// <summary>Starts over for another profile, whose game folder is read only after its mods.</summary>
     public void Forget(string? profileName)
@@ -107,16 +109,14 @@ public sealed partial class FixSwitchesViewModel : ObservableObject
     public void Show(IEnumerable<AppliedFixRow> applied)
     {
         var rows = applied.ToList();
-        _laaRecorded = rows.Exists(row => row.Fix == FixIds.LargeAddressAware);
-        (LargeAddressAwareOn, _laaPutBack) = StateOf(rows, FixIds.LargeAddressAware, "Turn it on again to put it back.");
+        var laa = rows.Find(row => row.Fix == FixIds.LargeAddressAware);
+        LargeAddressAwareOn = laa is { InEffect: true };
+        _laaGone = laa is { InEffect: false };
         OnPropertyChanged(nameof(LargeAddressAwarePutBack));
-        OnPropertyChanged(nameof(SetElsewhere));
-        OnPropertyChanged(nameof(ShowsSwitch));
-        (DxvkOn, DxvkPutBack) = StateOf(rows, FixIds.Dxvk, "Set it up again to put it back.");
+        var dxvk = rows.Find(row => row.Fix == FixIds.Dxvk);
+        DxvkOn = dxvk is { InEffect: true };
+        DxvkPutBack = dxvk is not { InEffect: false } ? null : dxvk.Replaced ? DxvkReplaced : DxvkGone;
         var others = rows.Where(row => row.Fix is null).Select(row => row.Title).ToList();
         Others = others.Count == 0 ? null : $"Also on through DAORework: {string.Join(", ", others)}.";
     }
-
-    private static (bool On, string? PutBack) StateOf(List<AppliedFixRow> rows, string fix, string again) =>
-        rows.Find(row => row.Fix == fix) is { } row ? (row.InEffect, row.InEffect ? null : $"{PutBack} {again}") : (false, null);
 }

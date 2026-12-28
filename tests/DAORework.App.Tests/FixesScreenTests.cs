@@ -71,7 +71,7 @@ public sealed class FixesScreenTests : IDisposable
         var undone = Assert.Single(viewModel.Fixes.Status.Applied);
         Assert.False(undone.InEffect);
         Assert.True(Visible(window, "ApplyLaaButton"));
-        Assert.Contains("Steam's Verify integrity", Text(window, "LaaPutBack"), StringComparison.Ordinal);
+        Assert.Contains("A game update or Steam's Verify integrity can do that.", Text(window, "LaaPutBack"), StringComparison.Ordinal);
         Screenshots.Save(window, "19-fixes-undone");
     }
 
