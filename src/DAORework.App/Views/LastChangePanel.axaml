@@ -28,6 +28,7 @@
           <TextBlock Name="LastChange" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
           <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}"
                      IsVisible="{Binding !IsUndone}" />
+          <TextBlock Name="LastChangeNote" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </Grid>
       <Button Name="UndoLastButton" Command="{Binding UndoCommand}" HorizontalAlignment="Left" IsVisible="{Binding OffersUndo}"

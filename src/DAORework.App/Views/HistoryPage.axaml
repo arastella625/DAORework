@@ -74,7 +74,7 @@
     </controls:Card>
 
     <!-- Its ways out are on Saves, where what they do is said (ADR-0068 §3). -->
-    <TextBlock Name="SettleOnSaves" Classes="Warning" TextWrapping="Wrap" Text="Putting saves back didn't finish. Choose what to do on Saves." IsVisible="{Binding SavesStopped}" />
+    <TextBlock Name="SettleOnSaves" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:SavesHistoryViewModel.SettleOnSaves}" IsVisible="{Binding SavesStopped}" />
 
     <TextBlock Name="HistoryStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding Message}" TextWrapping="Wrap"
                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
