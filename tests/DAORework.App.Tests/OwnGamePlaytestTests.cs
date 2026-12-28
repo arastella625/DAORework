@@ -46,6 +46,19 @@ public sealed class OwnGamePlaytestTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Home_SaysSomethingOnModsNeedsALook_NotThatNothingDoes()
+    {
+        var (window, viewModel) = await _home.OpenAsync();
+
+        viewModel.Library.Mods.Single(mod => mod.IsActive).CouldBreakQuests = true;
+        window.UpdateLayout();
+
+        Assert.Equal("Ready to play", viewModel.Home.Card.Title);
+        Assert.EndsWith("Something on Mods needs a look.", viewModel.Home.Card.Sentence, StringComparison.Ordinal);
+        Screenshots.Save(window, "home-something-on-mods");
+    }
+
+    [AvaloniaFact]
     public async Task Saves_KnowTheProfile_BeforeTheModsAreRead()
     {
         var (_, viewModel) = await _home.OpenAsync();
