@@ -38,11 +38,14 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Found in your game | Installed by hand, unmanaged | A tag on the mod, and a filter. |
 | Undo, Undo to here | Roll back, Roll back to before this | *Undo* is always confirmed first. |
 | History | Changes, backups | The list of changes. A save backup stays a *backup*. |
+| Put these saves back, Put them back, The saves you had before | Restore, overwrite, revert | A backup's saves, back in the game ([ADR-0068](adr/0068-putting-saves-back.md)). It *goes back to this backup's* for the quick save and autosave, as the game writes those again and again. An undone one leaves History, and the undo's own line there says *Put back the saves you had before*. An undo with no save to change offers *Remove from History*. *Put everything back* stays *Find the problem mod*'s. |
+| Putting saves back didn't finish; Finish putting them back | Interrupted restore, recovery | One that stopped part way ([ADR-0068](adr/0068-putting-saves-back.md) §3). Both ways out are asked first. |
+| Keep my saves as they are | Discard, clear, reset the journal | The one way on when a put-back that stopped can be neither finished nor taken back ([ADR-0068](adr/0068-putting-saves-back.md), amended). It changes no save, and asks first. |
 | Preview | Plan | What a change will do, shown before *Apply*. |
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |
 | Play | Launch game | The one large button. |
-| New profile… | Add, create, manage profiles | The profile menu's last entry ([ADR-0066](adr/0066-the-window-made.md) §1), and the header's button while there is none. Its sheet's button is *Create*. |
+| New profile… | Add, create, manage profiles | The profile menu's last entry ([ADR-0066](adr/0066-the-window-made.md) §1). Its sheet's button is *Create*. With none, *Welcome*'s *Find your game* makes the first, named *Default* ([ADR-0072](adr/0072-the-first-run-made.md) §1), and the header shows no *New profile…* beside it. |
 | Welcome, One thing first, Not ready yet, Ready to play | Not checked yet, Almost there, Setup incomplete | Home's one headline ([ADR-0050](adr/0050-a-calmer-window.md) §1), always with one sentence and one button. |
 | A change stopped; Finish it, Put it back | Interrupted apply, recovery, roll back | A change cut short part way ([ADR-0066](adr/0066-the-window-made.md) §2). Both ways out are asked first. |
 | Making your changes, Done, Starting your game | Applying, deploying, success, launching | What Home says for a moment ([ADR-0066](adr/0066-the-window-made.md) §2). |
@@ -94,7 +97,7 @@ Warnings are grouped by the mods involved, and every file is behind *Show detail
 > Details: `DAO_LAA_UNREADABLE`
 
 **An empty list**: what will appear here, and how to get it.
-> No changes yet. When you turn a mod or fix on or off, it shows here.
+> No changes yet. When you turn a mod or fix on or off, or put saves back, it shows here.
 
 **A confirmation**: the question names the thing; the buttons name the choices.
 > Undo back to before "Turned on Long Hair and Short Hair"? · [Undo] [Keep it]

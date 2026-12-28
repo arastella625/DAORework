@@ -91,5 +91,5 @@ public sealed class HeaderBackdropScreenTests : IDisposable
         Assert.True(backdrop.IsUnderError);
     }
 
-    private static HeaderBackdrop Backdrop(Window window) => window.GetVisualDescendants().OfType<HeaderBackdrop>().Single();
+    private static HeaderBackdrop Backdrop(Window window) => window.GetVisualDescendants().OfType<HeaderBackdrop>().Single(backdrop => backdrop.Name == "HeaderBackdrop"); // Not a look's tile.
 }

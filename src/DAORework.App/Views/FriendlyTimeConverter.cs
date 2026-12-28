@@ -10,7 +10,12 @@ namespace DAORework.App.Views;
 /// </summary>
 public sealed class FriendlyTimeConverter : IValueConverter
 {
+    private bool _byTheClock;
+
     public static FriendlyTimeConverter Instance { get; } = new();
+
+    /// <summary>Gets the one for a time that names something, which says <i>Today, 18:05</i> from the start (<see cref="FriendlyTime.At"/>).</summary>
+    public static FriendlyTimeConverter ByTheClock { get; } = new() { _byTheClock = true };
 
     /// <summary>Gets or sets the clock the times are measured against: the App's <see cref="TimeProvider"/>.</summary>
     public static TimeProvider? Clock { get; set; }
@@ -33,7 +38,8 @@ public sealed class FriendlyTimeConverter : IValueConverter
             return moment.ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture);
         }
 
-        return FriendlyTime.Of(TimeZoneInfo.ConvertTime(moment, clock.LocalTimeZone), clock.GetLocalNow());
+        var (local, now) = (TimeZoneInfo.ConvertTime(moment, clock.LocalTimeZone), clock.GetLocalNow());
+        return _byTheClock ? FriendlyTime.At(local, now) : FriendlyTime.Of(local, now);
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();

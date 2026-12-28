@@ -85,6 +85,14 @@ public static class DiagnosticCodes
     public const string SaveBackupFolderNotOpened = "DAO_SAVE_BACKUP_FOLDER_NOT_OPENED";
     public const string SavesUnreadable = "DAO_SAVES_UNREADABLE";
 
+    // P2.11-17: putting saves back from a backup (ADR-0068).
+    public const string SavePutBackGameRunning = "DAO_SAVE_PUT_BACK_GAME_RUNNING";
+    public const string SavePutBackFailed = "DAO_SAVE_PUT_BACK_FAILED";
+    public const string SavePutBackUnfinished = "DAO_SAVE_PUT_BACK_UNFINISHED";
+    public const string SavePutBackChanged = "DAO_SAVE_PUT_BACK_CHANGED";
+    public const string SavesBusy = "DAO_SAVES_BUSY";
+    public const string SaveBackupUnsafeEntry = "DAO_SAVE_BACKUP_UNSAFE_ENTRY";
+
     // P2-02: the mod library and conflict scanner (ADR-0012).
     public const string ModPathInvalid = "DAO_MOD_PATH_INVALID";
     public const string ModErfUnreadable = "DAO_MOD_ERF_UNREADABLE";

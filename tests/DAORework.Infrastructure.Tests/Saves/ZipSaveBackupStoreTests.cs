@@ -4,6 +4,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Saves;
 using DAORework.Infrastructure.Saves;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -21,7 +22,7 @@ public sealed class ZipSaveBackupStoreTests
 
     public ZipSaveBackupStoreTests()
     {
-        _store = new ZipSaveBackupStore(_fileSystem, Options.Create(new DaoReworkOptions { AppDataDirectory = _appData }), _clock);
+        _store = new ZipSaveBackupStore(_fileSystem, Options.Create(new DaoReworkOptions { AppDataDirectory = _appData }), _clock, NullLogger<ZipSaveBackupStore>.Instance);
     }
 
     [Fact]
@@ -36,9 +37,54 @@ public sealed class ZipSaveBackupStoreTests
         var entries = ReadEntries(backup.Path);
         Assert.Equal("save one", entries["Characters/Aeducan/Saves/Slot_1/Slot_1.das"]);
         Assert.Equal("picture", entries["Characters/Aeducan/Saves/Slot_1/screen.dds"]);
-        Assert.Contains("\"schemaVersion\": 1", entries["manifest.json"], StringComparison.Ordinal);
+        Assert.Contains("\"schemaVersion\": 2", entries["manifest.json"], StringComparison.Ordinal);
         Assert.Equal("save one", _fileSystem.File.ReadAllText(files[0].SourcePath));
         Assert.Empty(_fileSystem.Directory.GetFiles(Path.GetDirectoryName(backup.Path)!, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task CreateAsync_BeforeAPutBack_IsNamedSo_AndSaysWhatThatAdds()
+    {
+        const string From = "20260801-120000-000-abcd.zip";
+        var about = new SaveBackupManifest { PutBackFrom = From, Created = ["A/Saves/Slot_2/Slot_2.das"] };
+
+        var backup = (await _store.CreateAsync("Default", [], about)).Value;
+
+        Assert.EndsWith("-before.zip", backup.Path, StringComparison.Ordinal);
+        Assert.Equal(SaveBackupKind.BeforePutBack, Assert.Single(await _store.ListAsync("Default")).Kind);
+        using var opened = (await new ZipSaveBackupReader(_fileSystem, _store).OpenAsync("Default", backup.FileName)).Value;
+        Assert.Equal(From, opened.Manifest.PutBackFrom);
+        Assert.Equal(about.Created, opened.Manifest.Created);
+        Assert.Empty(opened.Entries);
+    }
+
+    [Theory]
+    [InlineData(2025, 2025)]
+    [InlineData(1970, 2026)] // Before any zip: it keeps the time of the backup instead.
+    public async Task CreateAsync_KeepsWhenEachSaveWasWritten(int year, int kept)
+    {
+        var save = Save(@"A\Saves\Slot_1\Slot_1.das", "x");
+        _fileSystem.File.SetLastWriteTime(save.SourcePath, new DateTime(year, 6, 1, 12, 0, 0, DateTimeKind.Local));
+
+        var backup = (await _store.CreateAsync("Default", [save])).Value;
+
+        using var zip = new ZipArchive(_fileSystem.File.OpenRead(backup.Path), ZipArchiveMode.Read);
+        Assert.InRange(zip.Entries.Single(e => e.Name == "Slot_1.das").LastWriteTime.Year, kept, kept == 2026 ? 9999 : kept); // The zip's own default is the machine's today.
+    }
+
+    [Fact]
+    public async Task CreateAsync_ClearsABackupThatWasBeingWrittenWhenDAOReworkStopped_AndNothingElse()
+    {
+        var folder = _store.FolderOf("Default");
+        var half = Path.Combine(folder, "20260101-120000-000-abcd.zip.tmp");
+        var foreign = Path.Combine(folder, "mine.zip.tmp");
+        _fileSystem.AddFile(half, new MockFileData("half"));
+        _fileSystem.AddFile(foreign, new MockFileData("the player's"));
+
+        await _store.CreateAsync("Default", [Save(@"A\Saves\Slot_1\Slot_1.das", "x")]);
+
+        Assert.False(_fileSystem.File.Exists(half));
+        Assert.True(_fileSystem.File.Exists(foreign));
     }
 
     [Fact]
@@ -104,9 +150,12 @@ public sealed class ZipSaveBackupStoreTests
     {
         var backup = (await _store.CreateAsync("Default", [Save(@"A\Saves\Slot_1\Slot_1.das", "x")])).Value;
 
+        _fileSystem.AddFile(SaveBackupNames.UndoneMark(backup.Path), new MockFileData("{}"));
+
         await _store.DeleteAsync(backup);
 
         Assert.Empty(await _store.ListAsync("Default"));
+        Assert.Empty(_fileSystem.Directory.GetFiles(_store.FolderOf("Default"))); // Nor what said its put-back was undone.
     }
 
     private SaveFile Save(string relative, string content)

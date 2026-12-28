@@ -122,7 +122,9 @@ project has those copies. The record is [testing/phase-1-matrix.md](testing/phas
 
 **Exit gate:**
 - [ ] It works on Steam, GOG and EA App installs (manual test matrix recorded in `docs/testing/`). *(Steam verified on a real install, and GOG on a player's GOG Galaxy install on 2026-11-15; EA App covered by fake-registry tests only. Carried forward as [#5](https://github.com/arastella625/DAORework/issues/5).)*
-- [x] No write operation targets any path outside the app-data folder. *(Audited: every writer is rooted in `DaoReworkOptions`; the saves and the install are only read.)*
+- [x] No write operation targets any path outside the app-data folder. *(Audited: every writer is rooted in `DaoReworkOptions`; the saves and the install are only read. Since P2.11-17
+  (2026-12-22) one port writes the saves folder, only after a backup of what is there:
+  [ADR-0068](adr/0068-putting-saves-back.md).)*
 - [x] Every Phase 1 feature is reachable in the GUI.
 - [x] The headless screenshot tests are green.
 
@@ -944,8 +946,26 @@ anything is built.
   patch locked on Steam's copy, and DXVK set up on one sheet. So is *When something goes wrong* (2026-12-18): *Find the
   problem mod*, started from a sheet and showing every mod it tests as its picture, and what's new since your game last
   worked, both moved from Mods. So is Saves (2026-12-18): how many saves aren't backed up, *Back up now*, and the
-  backups with how many saves each holds, or the blank ledger before the first. Putting saves back is P2.11-17.*
-- P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
+  backups with how many saves each holds, or the blank ledger before the first. Putting saves back is P2.11-17. So is
+  Settings (2026-12-18): five parts down the side, one at a time; each look a tile by its own backdrop, a profile's own
+  look chosen there, and your own look kept as it changes; *Motion* and the guide; Troubleshooting with what's wrong
+  first, *Find the problem mod* pointing to Fixes, and the details to copy when asking for help. Its *Header* card
+  waits for P2.11-15.*
+  *History is done (2026-12-18, P2.11-11): one list for mods and fixes, newest first by day, with *Show* for one kind.
+  Pointing at *Undo to here* lights the changes that go with it, the sheet names them, and their bars lift off before
+  it's undone. *Undo to here* now undoes every later change of its kind (`UndoChangesTo`), not that one alone. Saves
+  join the list with P2.11-17, as there's nothing of theirs to undo until then.*
+- P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8). *Done
+  (2026-12-19), with [ADR-0072](adr/0072-the-first-run-made.md) accepted by the owner (2026-12-20): with no profile,
+  Home is *Welcome*, the open door at 128 playing its clip, *Find your game* (which makes the first profile, named
+  *Default*) and the four looks, each worn as it's pressed. Any first profile opens the Hall, whose three lanterns
+  light 1.7 seconds apart as the first check finds the game, the saves and mods folders and nothing in the way (at
+  once with motion off or in *Korcari*), then *Start the guide*; it's still there after a restart. With no game found
+  yet it's the compass, *Choose the folder* and *Look again*, and *Play* waits. The guide is a card of its own that
+  goes on by itself as each step is done: new downloads are cards to press or drag onto the bookcase, the bookcase
+  fills with a book for each mod (amended 2026-12-28), *Turn them on* shows six crests and *See them all on Mods*, a crest lifts as its switch turns its mod on (or, with mods only in the
+  game, *Take them over*), the doors play, and four lanterns go to their steps. *Room for backups* isn't checked yet,
+  so the Hall says *Nothing in the way* until P2.9-17 checks the room on the drive. Renaming a profile is #421.*
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
@@ -957,11 +977,14 @@ anything is built.
   one fold for each kind, and the *Turn on* preview under a mod's choices (`OptionModAdds`)
   ([screenshot](screenshots/p2.11-16/what-it-adds.png), [options](screenshots/p2.11-16/what-it-adds-options.png)).
   The owner's answers (2026-12-19): names are tidied by a fixed rule (`ChargenMorphNameTidy`), Settings can show them
-  as the files write them (`namesAsWritten`; it moves into *This window* with #412), the list stays where it is, and
+  as the files write them (`namesAsWritten`; in *This window*), the list stays where it is, and
   a mod that can't be counted says why ([setting](screenshots/p2.11-16/what-it-adds-setting.png),
   [why](screenshots/p2.11-16/what-it-adds-cant-name.png)).*
-- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR, as the saves folder is only ever
-  read today: a preview, a backup of today's saves first, and an entry in History; before P2.11-14.
+- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR
+  ([ADR-0068](adr/0068-putting-saves-back.md), accepted 2026-12-19): a preview, a backup of today's saves first, and
+  an entry in History; before P2.11-14. *Done (2026-12-22): *Put these saves back* on each backup asks on a sheet
+  first, never while the game is open, and *Undo* in History gives exactly the saves there were. One that stops part
+  way settles both ways, held by a gate that kills it before each of its writes. A bad backup is refused whole.*
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);

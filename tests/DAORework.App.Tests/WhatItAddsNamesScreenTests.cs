@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using DAORework.App.ViewModels;
+using DAORework.App.Views;
 using DAORework.Application.Preferences;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.Combining;
@@ -33,7 +34,7 @@ public sealed class WhatItAddsNamesScreenTests : IDisposable
     {
         var (window, viewModel) = await OpenWithBraidsAsync(_host, _scenario);
         viewModel.ModsTab.Library.About.CloseCommand.Execute(null);
-        viewModel.SelectedPage = MainWindowViewModel.SettingsPage;
+        ModsTabScenario.Show<ThisWindowPart>(window);
         Settle(window);
         var box = Shown<CheckBox>(window, "NamesAsWrittenBox");
         box.BringIntoView();
