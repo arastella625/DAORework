@@ -8,13 +8,16 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed class FixesTabViewModel
 {
-    public FixesTabViewModel(FixStatusViewModel status, FixChangeViewModel change, FixSwitchesViewModel switches)
+    private readonly ChangeInProgress _running;
+
+    public FixesTabViewModel(FixStatusViewModel status, FixChangeViewModel change, FixSwitchesViewModel switches, ChangeInProgress running)
     {
         ArgumentNullException.ThrowIfNull(status);
         ArgumentNullException.ThrowIfNull(change);
         Status = status;
         Change = change;
         Switches = switches;
+        _running = running;
         change.AfterChangeAsync = async token =>
         {
             await status.RefreshAsync(token);
@@ -35,10 +38,11 @@ public sealed class FixesTabViewModel
     /// <summary>Gets the program's last read, after the record's, which is waited for as <c>CheckingGame</c> is.</summary>
     public Task Reading { get; private set; } = Task.CompletedTask;
 
-    /// <summary>As the player comes back: they may have moved away the file in DXVK's place, as its card asks.</summary>
+    /// <summary>As the player comes back: they may have moved away the file in DXVK's place, as its card asks. Not
+    /// while a change runs, which would read as one that stopped: once a fix's change ends, the status is read anyway.</summary>
     public void LookAgain()
     {
-        if (Switches.DxvkIsAnothers && !Status.IsBusy)
+        if (Switches.DxvkIsAnothers && !Status.IsBusy && !Change.IsBusy && !_running.IsRunning)
         {
             _ = Status.RefreshAsync(); // The program is read again once it ends.
         }
