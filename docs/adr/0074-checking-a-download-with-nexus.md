@@ -57,7 +57,8 @@ see the player's internet address and which file was asked about, and §1's firs
 | Nexus's answer | What it says |
 |---|---|
 | A match, scan passed | *This is the same file as Extra Dog Slot 1.41 on Nexus. Nexus's virus scan found nothing.* |
-| A match, not scanned, too large or still waiting | *This is the same file as … on Nexus. Nexus hasn't finished a virus scan of it.* |
+| A match, not scanned or still waiting | *This is the same file as … on Nexus. Nexus hasn't finished a virus scan of it.* |
+| A match, too large | *This is the same file as … on Nexus. It's too large for Nexus's virus scan.* |
 | A match, quarantined | ⚠ *Nexus has quarantined this file: its virus scan flagged it. That can be a false alarm, so check the mod's page before you use it.* With *Open the mod's page*, *Turn off* if it is on, and *Remove from Library* |
 | Any match the author or Nexus has since withdrawn | The line above that fits, then *It's no longer offered on Nexus.* |
 | No match | *Nexus doesn't have this exact file. It may come from another site, or have been changed.* |
@@ -76,6 +77,10 @@ see the player's internet address and which file was asked about, and §1's firs
   that file's next schema.
 - DAORework keeps a mod's files, not its download. A mod added earlier, from a folder, or taken over from the game has
   nothing to compare, and says *Add its download again to check it with Nexus*.
+- **Adding a download again must save them.** Today an import that finds the same mod in the Library returns it unchanged
+  (`LibraryImporter`), so it has to fill in the missing MD5 and size, and ADR-0063's download name, on that entry. A mod
+  taken over from the game is a separate entry: its download joins the Library beside it, and the copies check
+  ([ADR-0039](0039-look-first-and-keep-one-copy.md)) offers to keep one.
 - Saving the MD5 and size is offline and can land first, so more mods are ready when the check arrives.
 
 ### 6. Where the code goes

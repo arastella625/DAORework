@@ -1118,8 +1118,8 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   player's own.
 - P3-14 A newer download, noticed *(the owner, 2026-12-28; in 0.10.0.
   [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, accepted)*: when a download carries the same Nexus page
-  number and name as a mod in the Library, its entry and New downloads say *A newer version of Better Hair* if both names
-  carry an upload time, as files uploaded since June 2026 do, and *Another version of Better Hair* if not. One preview, one
+  number and name (its version left out) as a mod in the Library, its entry and New downloads say *A newer version of Better Hair* if both names
+  carry an upload time, as files uploaded since late 2018 do, and *Another version of Better Hair* if not. One preview, one
   History entry and one Undo turn the old one off and the new one on in its place, its options offered again. The old
   one stays until *Remove the old one*. Offline: no opt-in, no network.
 - P3-15 Asking Nexus for newer versions *(the owner, 2026-12-28; after P3-12.

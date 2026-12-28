@@ -4,7 +4,7 @@
   (§2) is a request to Nexus, so it waits for Nexus to register DAORework (P3-12).
 - **Date:** 2026-12-08, corrected 2026-12-23 after trying Nexus's API: one page often holds several different files, and
   a mod's public details need no key. Corrected 2026-12-28 after a survey of the past year's 271 new mods: files uploaded
-  since June 2026 do carry an upload time, and quick requests are cut off
+  since late 2018 do carry an upload time, many names hold the version, and quick requests are cut off
 
 ## Context
 A player finds out a mod has a newer version only by visiting its page. The owner asked (2026-12-08) whether
@@ -15,12 +15,17 @@ DAORework could tell them, and whether the roadmap has a fuller tie to Nexus. It
 What DAORework already knows, offline:
 - **A Nexus download names its page, and sometimes its time:** `Better Hair-1234-1-0-1600000000.zip` is page 1234,
   version 1.0, uploaded at that Unix time. Older ones stop at the page (`dao_extradogslot_1_41-664.dazip`). Of the 388
-  files on Dragon Age's 40 most downloaded mods, 386 names as Nexus stores them hold the page and only 15 hold a time.
+  files on Dragon Age's 40 most downloaded mods, 386 names as Nexus stores them hold the page and only 15 hold a time,
+  because those mods are old: in the survey, every file uploaded from 2019 until Nexus changed its names holds one.
   `ModIds.NameFromFileName` strips the numbers for display; the library keeps the source's name.
+- **Except for a `.dazip` inside a zip:** the Library keeps the inner file's name (`WrappedDazipUnwrapper`), so the page
+  and time on the outer zip are lost. 24 of the 242 new mods whose files could be read have a download packed so.
 - **Nexus changed its file names around 2026-06-11.** A newer download is `DAOLib 0.11.0 7052 0.11.0
   2026-11-10T23-35Z h5CLGYWD.zip`: name, page, version, upload time in UTC, and Nexus's own id for that file (its API's
   `sqid`). Three real downloads were compared with the API, and the time and id matched on each. So a file uploaded since
-  then says exactly what it is, and the gap above is about older files.
+  then says exactly what it is.
+- **The version is often in the name too:** `DAOLib 0.11.0` became `DAOLib 0.12.0`. Of 185 main files in the survey with an
+  older release on their page, 162 kept the same name and 23 matched only once the version was left out.
 - **Some mods change fast:** 29 of the year's 271 new mods have ten or more files, counting old versions. Of the 15 with
   the most, 7 are DAO Lib plugins or mention it.
 - **A page is not a mod:** 18 of those 40 pages have more than one main file, such as sizes or styles to pick between.
@@ -46,10 +51,14 @@ What Nexus says (read 2026-12-08 and 2026-12-23):
 
 ### 1. A newer download, noticed offline (P3-14)
 - **The same mod:** two downloads are the same mod when they carry the same page number **and** the same name before it,
-  from their file names, old style or new, a Vortex record or the catalog. The same page with another name may be an add-on or another
-  style, so nothing is said. Without a number, the copies check's *looks like* stands.
-- **Newer:** the later Nexus upload time, when both names carry one. The two styles of name can be compared with each other. Version text is shown but never compared: authors
-  write versions every way. The date a file was saved or added is not used: an old version can be downloaded today.
+  from their file names, old style or new, a Vortex record or the catalog. A version at the end of the name is left out
+  first: the one the file name gives, or one written like `v13` or `0.12.0`. A bare number (`Hair 2`) stays, since it may be
+  another style. The same page with another name may be an add-on or another style, so nothing is said. Without a page
+  number, the copies check's *looks like* stands.
+- **The download's own name is saved at import,** as an optional field in `mod.json`, for a `.dazip` inside a zip too. A mod
+  added before that has only the inner name, so nothing is said until its download is added again, which saves it.
+- **Newer:** the later Nexus upload time, when both names carry one, in either style. Which version text is higher is
+  never compared: authors write versions every way. The date a file was saved or added is not used: an old version can be downloaded today.
 - **What the player sees:** on the new entry, *A newer version of Better Hair*, and on New downloads the same line. When
   a time is missing, *Another version of Better Hair*, with both versions as their names give them, and the player
   decides. The main button is *Use the new one*, or *Use this one* when DAORework can't say which is newer.
@@ -83,7 +92,7 @@ The test build doesn't have it; the email says it is planned.
   another. On 2026-12-28 roughly 500 quick requests without a key were followed by an 11-minute wait. The limit
   for asking without a key isn't written down, so one request per mod isn't safe for a big Library.
 - **Which file is newer:** the player's file is found among the page's files by the file id in its name, by its fingerprint
-  ([ADR-0074](0074-checking-a-download-with-nexus.md)), or by its exact file name. If a main file of the same name was
+  ([ADR-0074](0074-checking-a-download-with-nexus.md)), or by its exact file name. If a main file of the same name, by §1's rule, was
   uploaded later, or Nexus lists the player's as an old version, there is a newer one. If the file can't be found, nothing
   is said to be newer.
 - **What the player sees:** *A newer version is on Nexus* on the mod, with *Open the mod's page* (P3-11). The player
@@ -92,8 +101,9 @@ The test build doesn't have it; the email says it is planned.
   which are P3-12's question and need their own ADR.
 
 ### 3. Where the code goes
-- **Core:** `NexusDownloadName` (name, page number, version text and any upload time, from a file name) and `NewerRelease` (is this entry
-  another release of that one, and the newer), pure, with tests.
+- **Core:** `NexusFileNames` ([#431](https://github.com/arastella625/DAORework/pull/431)) grows to give the page number,
+  version text and any upload time as well as the name, for both styles. `NewerRelease` says whether this entry is another
+  release of that one, and the newer. Both pure, with tests.
 - **Application:** a `UseNewerRelease` use case over the existing preview and History, and for §2 a
   `CheckNexusForNewer` use case and an `INexusMods` port.
 - **Infrastructure:** for §2, `NexusModsClient` and the sign-in, the second class allowed `HttpClient` beside
@@ -106,9 +116,9 @@ The test build doesn't have it; the email says it is planned.
 
 ## Consequences
 - §1 helps every player who downloads from Nexus, with no account and no network, and builds on what P3-10 and
-  ADR-0039 already do. The owner put it in 0.10.0. For files uploaded since
-  June 2026 it can say *A newer version*. For older ones, still most of Dragon Age's mods, it can often only say *Another
-  version*, and §2 fills that in.
+  ADR-0039 already do. The owner put it in 0.10.0. When both
+  files were uploaded since late 2018 it can say *A newer version*. For older ones, such as many of Dragon Age's most
+  downloaded mods, it can often only say *Another version*, and §2 fills that in.
 - §2 makes DAORework a registered Nexus app: the owner fills in Nexus's registration and answers to Nexus for it.
   Nexus may refuse, as its policy allows; §1 stands either way.
 - If signing in is required, a player who signs in trusts DAORework with a key that acts for their account.
