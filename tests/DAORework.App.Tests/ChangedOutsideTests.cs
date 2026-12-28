@@ -57,9 +57,17 @@ public sealed class ChangedOutsideTests : IDisposable
         await ReadAgainAsync(viewModel);
         window.UpdateLayout();
 
-        Assert.Equal("Something other than DAORework put another file in DXVK's place, so DAORework leaves it as it is.", Text(window, "DxvkPutBack"));
+        Assert.Equal("Something other than DAORework put another file in DXVK's place, so DAORework leaves it as it is. To set DXVK up again, first move d3d9.dll out of bin_ship in your game folder.", Text(window, "DxvkPutBack"));
         Assert.False(Visible(window, "RemoveDxvkButton"));
+        Assert.False(Visible(window, "InstallDxvkButton")); // It would only be refused.
         Screenshots.Save(window, "fixes-dxvk-replaced");
+
+        _host.FileSystem.File.Delete(D3D9);
+        HomeScenario.FromWindows(window, "Activated"); // Back from moving it away.
+        await HomeScenario.UntilAsync(() => !viewModel.Fixes.Switches.DxvkIsAnothers);
+        window.UpdateLayout();
+
+        Assert.True(Visible(window, "InstallDxvkButton"));
     }
 
     [AvaloniaFact]
