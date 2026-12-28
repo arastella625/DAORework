@@ -277,6 +277,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await Fixes.Status.RefreshAsync(token);
         };
         Fixes.Status.AfterChangeAsync = programs.RefreshActiveAsync;
+        Fixes.Watch(programs);
         Fixes.Status.ModName = id => ModsTab.Changes.NameOf(id);
         Fixes.Trouble = new TroubleViewModel(ModsTab.ProblemSearch, ModsTab.LastGame, ModsTab.Library.Mods);
     }
