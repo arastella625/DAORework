@@ -71,6 +71,7 @@ public static class DependencyInjection
         services.AddSingleton<RecordPlay>();
         services.AddSingleton<ReadPlayChanges>();
         services.AddSingleton<RunDiagnostics>();
+        services.AddSingleton<CheckGame>();
         services.AddSingleton<InstallationProbe>();
         services.AddSingleton<DetectInstallations>();
         services.AddSingleton<ApplyInstallation>();
@@ -83,6 +84,7 @@ public static class DependencyInjection
         services.AddSingleton<GetPreferences>();
         services.AddSingleton<SetLook>();
         services.AddSingleton<SetGuideClosed>();
+        services.AddSingleton<SetHallOpen>();
         services.AddSingleton<SetModsAsCards>();
         services.AddSingleton<SetMotion>();
         services.AddSingleton<ListLooks>();
@@ -91,6 +93,7 @@ public static class DependencyInjection
         services.AddSingleton<DeleteLook>();
         services.AddSingleton<SetProfileLook>();
         services.AddSingleton<SetLookBackground>();
+        services.AddSingleton<UseOurLookPicture>();
         services.AddSingleton<RemoveLookBackground>();
         services.AddSingleton<AdjustLookBackground>();
         services.AddSingleton<LoadLook>();
@@ -100,6 +103,7 @@ public static class DependencyInjection
         services.AddSingleton<BuildModInventory>();
         services.AddSingleton<LaunchGame>();
         services.AddSingleton<ExportSupportBundle>();
+        services.AddSingleton<DescribeForHelp>();
         services.AddSingleton<BackupSaves>();
         services.AddSingleton<ListSaveBackups>();
         services.AddSingleton<CountSavesNotBackedUp>();

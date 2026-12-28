@@ -11,6 +11,10 @@ public interface IBackgroundImageImporter
     /// <returns>The copy's file name and its brightest color, or <c>DAO_LOOK_IMAGE_UNREADABLE</c> or <c>DAO_LOOK_IMAGE_TOO_LARGE</c>.</returns>
     Task<Result<ImportedPicture>> ImportAsync(string sourcePath, string lookId, CancellationToken cancellationToken = default);
 
+    /// <summary>Copies a picture DAORework carries itself, given as its bytes, the same way.</summary>
+    /// <returns>As <see cref="ImportAsync(string, string, CancellationToken)"/>, naming the picture <paramref name="name"/>.</returns>
+    Task<Result<ImportedPicture>> ImportAsync(byte[] picture, string name, string lookId, CancellationToken cancellationToken = default);
+
     /// <returns>The bytes of a look's copy of its picture, to show it, or <c>DAO_LOOK_IMAGE_UNREADABLE</c>.</returns>
     Task<Result<byte[]>> ReadAsync(string lookId, string fileName, CancellationToken cancellationToken = default);
 

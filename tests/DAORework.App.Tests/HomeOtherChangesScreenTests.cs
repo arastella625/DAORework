@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
 using DAORework.App.ViewModels;
+using DAORework.App.Views;
 using DAORework.Core.Common;
 using DAORework.Core.Mods;
 using Xunit;
@@ -157,16 +158,16 @@ public sealed class HomeOtherChangesScreenTests : IDisposable
     {
         var (window, viewModel) = await _home.OpenAsync(turnedOn: false, skipGuide: false);
         var home = viewModel.Home;
-        Assert.True(Find<Card>(window, "Guide").IsEffectivelyVisible);
+        Assert.True(Find<GuideCard>(window, "Guide").IsEffectivelyVisible);
 
         viewModel.ModsTab.Changes.ChangeUnfinished = true;
         window.UpdateLayout();
-        Assert.False(Find<Card>(window, "Guide").IsEffectivelyVisible);
+        Assert.False(Find<GuideCard>(window, "Guide").IsEffectivelyVisible);
         Assert.True(Shown<Button>(window, "HeadlineOtherButton").IsEffectivelyVisible);
 
         viewModel.ModsTab.Changes.ChangeUnfinished = false;
         window.UpdateLayout();
-        Assert.True(Find<Card>(window, "Guide").IsEffectivelyVisible);
+        Assert.True(Find<GuideCard>(window, "Guide").IsEffectivelyVisible);
 
         home.Moment.CardStays = TimeSpan.FromMinutes(1);
         _ = home.Moment.StartAsync();

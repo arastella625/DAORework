@@ -21,7 +21,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The index of the History tab.</summary>
     public const int HistoryPage = 4;
 
-    /// <summary>The index of the Settings tab, which also holds the game folders and Troubleshooting.</summary>
+    /// <summary>The index of the Settings tab, whose parts include the game folders and Troubleshooting.</summary>
     public const int SettingsPage = 5;
 
     private readonly GameRecheck _recheck;
@@ -44,11 +44,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
         _recheck = new GameRecheck(CheckTheGameAsync);
         Profiles.SelectionChanged += (_, name) => _selecting = SelectProfileAsync(name);
-        Settings.Looks.ListChanged += (_, _) => _ = Pages.Profile.Look.RefreshAsync(); // The Profile page offers the looks made in Settings.
+        Settings.Looks.ListChanged += (_, _) => _ = Pages.Profile.Look.RefreshAsync(); // A profile's own look can be one made a moment ago.
+        Settings.Looks.ForProfile = Pages.Profile.Look;
 
         Diagnostics.AfterReportAsync = Home.ShowReportAsync;
         NextSteps.TakeStepAsync = TakeStepAsync;
         Home.Watch(ModsTab, Fixes);
+        Home.First.Watch(Profiles, Profile.Installs, Settings.Looks);
         CheckAfterEachChange();
         ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");
@@ -67,14 +69,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Gets or sets the tab shown; a next step switches to the tab its plan is on.</summary>
     [ObservableProperty]
     public partial int SelectedPage { get; set; }
-
-    /// <summary>Gets or sets whether Settings shows the profile's game folders (P2.5-27).</summary>
-    [ObservableProperty]
-    public partial bool GameFoldersOpen { get; set; }
-
-    /// <summary>Gets or sets whether Settings shows Troubleshooting: the diagnostics and the folder figures.</summary>
-    [ObservableProperty]
-    public partial bool TroubleshootingOpen { get; set; }
 
     /// <summary>Gets the game's checks running in the background, done when the last one asked for has ended (ADR-0050 §1).</summary>
     public Task CheckingGame => _recheck.Running;
@@ -120,6 +114,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // The guide waits for the selected profile, so it opens on where the player is and never shows to one with mods on.
     private async Task LoadProfilesThenGuideAsync(CancellationToken cancellationToken)
     {
+        await Home.First.LoadAsync(cancellationToken); // Before the profile's check, which lights the Hall if it's open.
         await Profiles.LoadAsync(cancellationToken);
         await _selecting;
         await Home.Guide.LoadAsync(cancellationToken);
@@ -196,11 +191,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             case HomeTarget.Diagnostics:
                 SelectedPage = SettingsPage;
-                TroubleshootingOpen = true;
+                Settings.Part = SettingsPart.Troubleshooting;
                 break;
             case HomeTarget.GameFolders:
                 SelectedPage = SettingsPage;
-                GameFoldersOpen = true;
+                Settings.Part = SettingsPart.GameFolders;
+                break;
+            case HomeTarget.Fixes:
+                SelectedPage = FixesPage;
                 break;
             case HomeTarget.History:
                 SelectedPage = HistoryPage;
