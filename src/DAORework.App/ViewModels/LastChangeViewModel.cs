@@ -26,6 +26,10 @@ public sealed partial class LastChangeViewModel : ObservableObject
     [ObservableProperty]
     public partial DateTimeOffset? At { get; private set; }
 
+    /// <summary>Gets why it has no <i>Undo</i>, or null.</summary>
+    [ObservableProperty]
+    public partial string? Note { get; private set; }
+
     /// <summary>Gets the mod it was about, whose picture or crest shows, or null when it was about more than one or a fix.</summary>
     [ObservableProperty]
     public partial LibraryModRow? Mod { get; private set; }
@@ -78,7 +82,7 @@ public sealed partial class LastChangeViewModel : ObservableObject
     public void Forget()
     {
         _isLoading = true;
-        (_last, IsUndone, Asked, Text, At, Mod) = (null, false, null, null, null, null);
+        (_last, IsUndone, Asked, Text, At, Mod, Note) = (null, false, null, null, null, null, null);
     }
 
     /// <summary>Shows the newest change there is, once the profile chosen has loaded.</summary>
@@ -127,7 +131,7 @@ public sealed partial class LastChangeViewModel : ObservableObject
     private void ShowUndone(string? change)
     {
         _undoneAt = _last?.At ?? DateTimeOffset.MinValue;
-        (Text, At, Mod, IsUndone) = ($"Undone: {change ?? "the change that stopped"}", null, null, true);
+        (Text, At, Mod, Note, IsUndone) = ($"Undone: {change ?? "the change that stopped"}", null, null, null, true);
     }
 
     private void Show()
@@ -148,12 +152,27 @@ public sealed partial class LastChangeViewModel : ObservableObject
     {
         if (change?.At > _askedAt)
         {
-            Asked = null; // What was said of an older change isn't about this one. A list read again is empty first, so At won't do.
+            ForgetAsked(change.At);
         }
 
         (IsUndone, CanUndo) = (false, change is { CanUndo: true });
         Text = change?.Text;
         At = change?.At;
+        Note = change is SavesChange { Saves.IsUnfinished: true } ? SavesHistoryViewModel.SettleOnSaves : change?.Note;
         Mod = mods.FirstOrDefault(m => string.Equals(m.Id, change?.OnlyMod, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // What was said of an older change isn't about a newer one, unless that's the line an undo of saves leaves: it's read
+    // while the undo still runs, before it says how it went. A list read again is empty first, so At won't do.
+    private void ForgetAsked(DateTimeOffset newer)
+    {
+        if (Asked is SavesPutBackViewModel { IsBusy: true })
+        {
+            _askedAt = newer;
+        }
+        else
+        {
+            Asked = null;
+        }
     }
 }

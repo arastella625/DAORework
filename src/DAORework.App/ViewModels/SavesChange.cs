@@ -13,5 +13,6 @@ public sealed record SavesChange(SavesPutBackRow Row, SavesHistoryViewModel Save
 
     public override string? Note => Row.BackupRemoved ? "Its backup was removed." : null;
 
-    public override Task AskToUndoAsync() => Saves.PutBack.AskToUndoCommand.ExecuteAsync(Row);
+    // Pressed again while it works out the preview, it does nothing: a second run would cancel the first.
+    public override Task AskToUndoAsync() => Saves.PutBack.AskToUndoCommand is { IsRunning: false } ask ? ask.ExecuteAsync(Row) : Task.CompletedTask;
 }
