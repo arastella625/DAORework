@@ -1134,9 +1134,9 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   pressed, sends the download's fingerprint and says whether Nexus holds the same file and what its virus scan found.
   Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. The test build for Nexus is this
   check alone, once 0.9.0's window is merged, since the button lives there. Needs `/security-review`.
-- P3-18 What mods that run inside the game need, and what they clash with *(proposed, for the owner, 2026-12-28, from a survey
-  of the year's new Nexus mods; offline)*: a mod with files for `bin_ship/daolib/plugins` needs DAO Lib, read from its
-  files, since only 6 of the year's mods list it on Nexus. Catalog entries, each with its author's page as the source, for
+- P3-18 What mods that run inside the game clash with *(proposed, for the owner, 2026-12-28, from a survey of the year's new
+  Nexus mods; offline. Saying that a plugin needs DAO Lib is P2.8-10's,
+  [#430](https://github.com/arastella625/DAORework/pull/430))*: catalog entries, each with its author's page as the source, for
   Lyrium Memory Fix (it changes `daorigins.exe`, and DAO Lib then loads no plugin without its compatibility tool) and
   Dragon Age Origins Online (its own `dinput8.dll`, the name DAO Lib uses). Mods with parts for both the game folder and the
   documents folder need their own decision (ADR-0033).
