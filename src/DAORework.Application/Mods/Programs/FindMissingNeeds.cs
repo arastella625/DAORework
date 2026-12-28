@@ -11,7 +11,8 @@ namespace DAORework.Application.Mods.Programs;
 
 /// <summary>
 /// What a mod in the Library needs that isn't in the game (ADR-0033 §5): the catalog's <c>needs</c> for the entry its
-/// download is, checked against the profile's game. Warnings only, for its preview. Only reads.
+/// download is, and DAO Lib for a plugin of its (§5a), checked against the profile's game. Warnings only, for its
+/// preview. Only reads.
 /// </summary>
 public sealed class FindMissingNeeds
 {
@@ -30,7 +31,7 @@ public sealed class FindMissingNeeds
         _fileSystem = fileSystem;
     }
 
-    /// <returns>A warning for each missing need; none when the catalog doesn't know the mod or it needs nothing.</returns>
+    /// <returns>A warning for each missing need; none when it needs nothing the catalog knows.</returns>
     public async Task<Result<IReadOnlyList<string>>> ExecuteAsync(string profileName, string modId, CancellationToken cancellationToken = default)
     {
         if (!_catalog.Load().TryGetValue(out var catalog, out var error))
@@ -39,7 +40,14 @@ public sealed class FindMissingNeeds
         }
 
         var entry = (await _library.ListAsync(cancellationToken)).FirstOrDefault(e => e.Mod.Id.Equals(modId, StringComparison.OrdinalIgnoreCase));
-        if (entry is null || KnownDownloads.Check(catalog, entry).Item is not { Needs.Count: > 0 } item)
+        if (entry is null)
+        {
+            return Result.Success<IReadOnlyList<string>>([]);
+        }
+
+        var item = KnownDownloads.Check(catalog, entry).Item;
+        var needed = NeedsCheck.Needed(catalog, item, entry.Mod);
+        if (needed.Count == 0)
         {
             return Result.Success<IReadOnlyList<string>>([]);
         }
@@ -54,7 +62,6 @@ public sealed class FindMissingNeeds
         var profile = string.IsNullOrWhiteSpace(found.GameExecutablePath) && !string.IsNullOrWhiteSpace(found.InstallDirectory)
             ? found with { GameExecutablePath = GamePaths.GameExecutable(found.InstallDirectory) }
             : found;
-        var needed = item.Needs!.Select(n => n.Item).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (!(await _detect.ExecuteAsync(new DetectKnownItemsRequest(profile, needed), cancellationToken)).TryGetValue(out var scan, out error))
         {
             return Result.Failure<IReadOnlyList<string>>(error);
@@ -63,6 +70,6 @@ public sealed class FindMissingNeeds
         // Steam's protected copy is the one the 4 GB patch can't go on; the rule that says so in diagnostics reads it here too.
         var steamProtected = (await new SteamProtectedExecutableRule(_fileSystem).EvaluateAsync(profile, cancellationToken)).Count > 0;
         var missing = scan.Missing.Select(i => i.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return Result.Success(NeedsCheck.Warnings(catalog, item, entry.Mod.Name, missing, steamProtected));
+        return Result.Success(NeedsCheck.Warnings(catalog, item, entry.Mod, missing, steamProtected));
     }
 }

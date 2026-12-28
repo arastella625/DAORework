@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddSingleton<IDiagnosticRule, InstallOverrideRule>();
         services.AddSingleton<IDiagnosticRule, AddInClashRule>();
         services.AddSingleton<IDiagnosticRule, BinShipProgramsRule>();
+        services.AddSingleton<IDiagnosticRule, MisplacedProgramsRule>();
         services.AddSingleton<IDiagnosticRule, LargeAddressAwareRule>();
         services.AddSingleton<IDiagnosticRule, SteamProtectedExecutableRule>();
         services.AddSingleton<IDiagnosticRule, PrerequisitesRule>();

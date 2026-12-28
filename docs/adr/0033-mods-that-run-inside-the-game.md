@@ -3,8 +3,8 @@
 - **Status:** Accepted (owner, 2026-11-04). The owner chose on 2026-11-03 to allow these mods. It amends [ADR-0018](0018-mod-safety.md) §1 and extends
   [ADR-0013](0013-managed-fixes-in-the-install-folder.md).
 - **Date:** 2026-11-03
-- **Amendment proposed 2026-12-28 (P2.8-10), waiting for the owner:** [plugins for DAO Lib](#proposed-amendment-plugins-for-dao-lib-p28-10).
-  Until the owner accepts it, section 1 stands as written.
+- **Amended 2026-12-28 (P2.8-10), accepted by the owner:** [plugins for DAO Lib](#amendment-plugins-for-dao-lib-p28-10),
+  which adds to sections 1, 5 and 6.
 
 ## Context
 [ADR-0018](0018-mod-safety.md) §1 says the planner never deploys a program file. Its reason is that the game never
@@ -208,8 +208,8 @@ They need a tester with such a copy before Phase 2.8 is released, and nothing he
 - *Only accept a mod with a `bin_ship` folder:* the first draft's rule. Luma, the newest of the three, has none, and
   would be half-installed or refused.
 
-## Proposed amendment: plugins for DAO Lib (P2.8-10)
-- **Status:** Proposed, 2026-12-28. It adds to sections 1, 5 and 6. Sections 2, 3 and 4 don't change.
+## Amendment: plugins for DAO Lib (P2.8-10)
+- **Status:** Accepted (owner, 2026-12-28). It adds to sections 1, 5 and 6. Sections 2, 3 and 4 don't change.
 
 ### Why
 DAO Lib loads a plugin from `bin_ship\daolib\plugins\<name>\<name>.dll` and nowhere else. A DLL loose in `plugins\` is
@@ -231,7 +231,7 @@ A **plugin folder** is a folder with a DLL of the same name directly in it, `<na
 with no `bin_ship` folder is a `GameProgram` of this shape when all of these hold:
 - Its plugin folders sit side by side: at the root, under one wrapper folder, or in a `plugins` or `daolib/plugins`
   folder in either place.
-- Every DLL in it is inside one of them. So a DLL at the root means Luma's shape, as today.
+- Every DLL in it, an `.asi` included, is inside one of them. So a DLL at the root means Luma's shape, as today.
 - No plugin folder directly holds a DLL Windows loads in place of its own (`dinput8`, `d3d9`, `dxgi` and the like, one
   list in Core). So `dinput8/dinput8.dll` is a loader in a wrapper folder, not a plugin.
 - No game data lies outside them.
@@ -264,8 +264,14 @@ that file; the address file it writes itself has another name. An archive that h
 - **Saved as an override mod** (the other rows): it becomes a `GameProgram` when the player adds it again, as this ADR
   already says.
 
-*Check the game* names the last two and says what to do, with one new warning, `DAO_MOD_PROGRAM_MISPLACED`. It reads the
-install folder's record and the Library, and changes nothing.
+*Check the game* names one that is on in the old place and says what to do, with a new warning,
+`DAO_MOD_PROGRAM_MISPLACED`. One saved as an override mod says so itself, in its notes on *About this mod* and in the
+command line's list. Neither changes anything.
+
+*(Changed while building it, 2026-12-28: the check was to name both. It runs after every change, outside a refresh's
+one reading of the Library ([ADR-0059](0059-one-reading-of-the-library.md)), so naming the second kind there would read
+the whole Library again each time. It now reads the Library only when the record shows a mod's DLL loose in `bin_ship`
+under a name Windows doesn't load by itself.)*
 
 ### Consequences
 - The plugins above work, with the scan, the trust question and the undo every `GameProgram` has.

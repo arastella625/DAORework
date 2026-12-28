@@ -38,6 +38,16 @@ public sealed class LibraryEntryNotesTests
         Assert.Equal("It runs its own program inside the game (bin_ship/dinput8.dll). Turning it on asks first whether you trust it.", LibraryEntryNotes.Programs(program));
     }
 
+    [Theory]
+    [InlineData(ModOriginKind.Download, "It runs inside the game, but it was added before DAORework knew that")]
+    [InlineData(ModOriginKind.Adopted, "It holds 1 program file(s)")]
+    public void Programs_OfAPluginKeptAsAnOverrideMod_SaysToAddItsDownloadAgain(ModOriginKind origin, string start)
+    {
+        var plugin = _entry with { Mod = Mods.Override("party", "partyhud/partyhud.dll"), Origin = new ModOrigin(origin) };
+
+        Assert.StartsWith(start, LibraryEntryNotes.Programs(plugin), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Download_EachOutcome_IsWordedOrLeftOut()
     {

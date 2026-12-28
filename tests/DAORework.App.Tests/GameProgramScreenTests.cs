@@ -41,7 +41,7 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.Equal("Turn on DAO Lib", programs.Title);
         Assert.Equal("Copies 1 file into your game folder.", programs.Summary);
         Assert.True(programs.NeedsTrust);
-        Assert.Contains(programs.Notes, n => n.StartsWith("1 file outside its bin_ship folder", StringComparison.Ordinal));
+        Assert.Contains(programs.Notes, n => n.StartsWith("1 file that isn't for the game folder", StringComparison.Ordinal));
         Assert.Null(viewModel.ModsTab.Activation.Preview.Title);
         Assert.False(programs.ApplyCommand.CanExecute(null));
         ModsTabScenario.Show<LibraryPanel>(window);
@@ -102,6 +102,29 @@ public sealed class GameProgramScreenTests : IDisposable
         Assert.True(programs.NeedsTrust);
         ModsTabScenario.Show<LibraryPanel>(window);
         Screenshots.Save(window, "38-game-program-needs");
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TurnOn_ADaoLibPlugin_GoesAmongItsPluginsAndWarnsOnlyWithoutDaoLib(bool daoLibIsIn)
+    {
+        var (_, viewModel) = await _scenario.OpenAsync();
+        if (daoLibIsIn)
+        {
+            _host.FileSystem.AddFile(Path.Combine(AppTestHost.InstallDirectory, "bin_ship", "daolib", "addresses", "daoaddresses-code.index"), new MockFileData("index"));
+        }
+
+        await _scenario.ImportAsync(viewModel, MockUnixSupport.Path(@"C:\Users\Me\Downloads\NoLogin.zip"), ("nologin/nologin.dll", Dll()), ("readme.txt", "read me"));
+        var programs = viewModel.ModsTab.Programs;
+
+        await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
+
+        Assert.False(programs.IsError, programs.StatusMessage);
+        Assert.Contains(programs.Lines, l => l.Contains("bin_ship/daolib/plugins/nologin/nologin.dll", StringComparison.Ordinal));
+        Assert.Contains(programs.Notes, n => n.StartsWith("1 file that isn't for the game folder", StringComparison.Ordinal));
+        string[] expected = daoLibIsIn ? [] : ["NoLogin is a plugin for DAO Lib, which isn't in your game, so it won't do anything yet. Turn on DAO Lib first."];
+        Assert.Equal(expected, programs.Needs);
     }
 
     [AvaloniaFact]

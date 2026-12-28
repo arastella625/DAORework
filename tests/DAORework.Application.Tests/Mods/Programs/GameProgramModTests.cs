@@ -54,7 +54,7 @@ public sealed class GameProgramModTests
         var planned = (await PlanOn("dao-lib-11223344")).Value;
 
         Assert.Equal("bin_ship/dinput8.dll", Assert.Single(planned.Plan.Change.Operations).TargetPath);
-        Assert.Contains(planned.Notes, n => n.StartsWith("1 file outside its bin_ship folder", StringComparison.Ordinal));
+        Assert.Contains(planned.Notes, n => n.StartsWith("1 file that isn't for the game folder", StringComparison.Ordinal));
     }
 
     [Fact]

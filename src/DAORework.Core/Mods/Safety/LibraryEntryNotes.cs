@@ -29,10 +29,24 @@ public static class LibraryEntryNotes
             return $"It runs its own program inside the game ({string.Join(", ", programs)}). Turning it on asks first whether you trust it.";
         }
 
+        if (programs.Count > 0 && IsKeptAsAnOverrideMod(entry))
+        {
+            return $"It runs inside the game, but it was added before DAORework knew that, so its programs ({string.Join(", ", programs)}) are left out. Turn it off if it's on, add its download again, then turn it on.";
+        }
+
         return programs.Count == 0
             ? null
             : $"It holds {programs.Count} program file(s) ({string.Join(", ", programs)}). They stay in the library: a mod like this never installs them.";
     }
+
+    /// <summary>
+    /// Whether an entry saved as an override mod would be a mod that runs inside the game if it were added now (ADR-0033
+    /// §6a). Only a download can: files taken over from override stay override files.
+    /// </summary>
+    private static bool IsKeptAsAnOverrideMod(LibraryEntry entry) =>
+        entry.Mod.Kind == ModKind.Override
+        && entry.Origin.Kind == ModOriginKind.Download
+        && GameProgramLayout.Matches([.. entry.Mod.Files.Select(f => f.RelativePath)]);
 
     /// <summary>A known download, or a known mod imported from a folder; null otherwise.</summary>
     public static string? Download(DownloadCheck check)

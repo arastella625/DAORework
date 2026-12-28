@@ -759,15 +759,17 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
   which knows a program by how the Library classified the copy it placed, so Luma's `.addon` counts
   ([screenshot](screenshots/p2.8-09/01-not-in-effect.png), [at real scale](screenshots/p2.8-09/02-real-scale.png)).*
 - P2.8-10 Plugins for DAO Lib: each goes to `bin_ship/daolib/plugins/<name>/`, where DAO Lib loads it, its preview says
-  when DAO Lib isn't in the game, and *Check the game* names one placed wrongly before. *Proposed on 2026-12-28, after
-  the phase was released: it waits for the owner's yes to
-  [ADR-0033's amendment](adr/0033-mods-that-run-inside-the-game.md#proposed-amendment-plugins-for-dao-lib-p28-10).*
+  when DAO Lib isn't in the game, and *Check the game* names one placed wrongly before. *Added on 2026-12-28, after the
+  phase was released, when the owner accepted
+  [ADR-0033's amendment](adr/0033-mods-that-run-inside-the-game.md#amendment-plugins-for-dao-lib-p28-10). Done:
+  `DaoLibPlugins` tells a plugin folder from Luma's shape, `NeedsCheck` warns, and `MisplacedProgramsRule` checks. From
+  file lists only: no plugin has been run in the game yet.*
 
 **Not in this phase:** mods that ship game data as well as programs; renaming a DLL; taking over a DLL placed by hand;
 these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
 
 **Exit gate:**
-- [x] P2.8-01 to P2.8-09 are done.
+- [x] P2.8-01 to P2.8-09 are done. P2.8-10 was added after the release.
 - [x] On the owner's real install, DAO Lib is turned on, loads in the game, is turned off and undone, and the folder
   ends as it started, apart from files the mod wrote itself. Luma is run the same way once its page is back and it
   states a license; its author hid it on 2026-11-08 (P2.8-06), so it doesn't hold up 0.7.0. *Passed on 2026-12-09 with
