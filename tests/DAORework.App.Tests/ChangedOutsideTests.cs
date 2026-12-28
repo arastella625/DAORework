@@ -111,6 +111,21 @@ public sealed class ChangedOutsideTests : IDisposable
         await viewModel.Fixes.Reading;
     }
 
+    /// <summary>The look put off can start as a change's own read does. Each cleared the list first, then both filled it.</summary>
+    [AvaloniaFact]
+    public async Task TwoReadsAtOnce_ListAFixOnce()
+    {
+        var (_, viewModel) = await OpenFixesTabAsync(_host, FixFixtures.Executable());
+        await TurnOnLaaAsync(viewModel);
+        var status = viewModel.Fixes.Status;
+
+        await Task.WhenAll(status.RefreshAsync(TestContext.Current.CancellationToken), status.RefreshAsync(TestContext.Current.CancellationToken));
+        await viewModel.Fixes.Reading;
+
+        Assert.Single(status.Applied);
+        Assert.Single(status.Backups);
+    }
+
     [AvaloniaFact]
     public async Task DxvksFileGone_SaysToSetItUpAgain()
     {
