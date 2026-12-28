@@ -9,4 +9,5 @@ public enum HomeButton
     SeeProblems,
     GameFolders,
     SeeMods,
+    FindYourGame,
 }

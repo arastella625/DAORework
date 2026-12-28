@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:looks="using:DAORework.Core.Looks"
+             x:Class="DAORework.App.Views.NewLookSheet"
+             x:DataType="vm:NewLookViewModel">
+  <!-- Make your own asks the new look's name first (owner, 2026-12-20), as New profile… does, a free one filled in. -->
+  <controls:AskSheet Name="Sheet" IsVisible="{Binding IsAsking}" CancelCommand="{Binding CancelCommand}">
+    <controls:Card Classes="sheet" Width="460" AutomationProperties.Name="Make your own look">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="SectionTitle" Text="Make your own look" />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                   Text="It starts as the look that's on. Then choose its colour and a picture for behind it." />
+        <TextBlock Name="NewLookNameLabel" Text="Name" />
+        <TextBox Name="NewLookName" Text="{Binding Name}" MaxLength="{x:Static looks:Look.MaxNameLength}"
+                 AutomationProperties.LabeledBy="{Binding #NewLookNameLabel}" />
+        <TextBlock Name="NewLookProblem" Classes="Status Error" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" />
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,6,0,0">
+          <Button Name="MakeItButton" Classes="accent" Content="Make it" IsDefault="True" Command="{Binding MakeItCommand}" />
+          <Button Name="CancelNewLookButton" Content="Cancel" Command="{Binding CancelCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </controls:Card>
+  </controls:AskSheet>
+</UserControl>

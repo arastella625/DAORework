@@ -34,18 +34,17 @@ public sealed class SavesHistoryScreenTests : IDisposable
         var (window, viewModel) = await _scenario.OpenAsync();
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         Settle(window);
-        Assert.True(Shown<TextBlock>(window, "NoSavesPutBack").IsEffectivelyVisible);
+        Assert.True(Shown<Control>(window, "NoChangesYet").IsEffectivelyVisible);
         viewModel.SelectedPage = MainWindowViewModel.SavesPage;
         await PageReadAsync(window, viewModel);
         await AskAsync(window, viewModel);
         await AgreeAsync(window, viewModel);
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
-        window.Height = 800; // All three cards in sight.
         Settle(window);
         Assert.StartsWith("Put back your saves from Today, ", Assert.Single(HistoryLines(window)), StringComparison.Ordinal);
         Screenshots.Save(window, "history-saves-put-back");
 
-        await PressAsync(window, Assert.Single(RowButtons(window, "Undo")), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+        await PressAsync(window, Assert.Single(HistoryScreenTests.UndoButtons(window)), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
 
         Assert.Equal("Put back the saves you had before", Shown<TextBlock>(window, "PutBackTitle").Text);
         Assert.Contains("1 save that came back goes away again.", viewModel.Saves.PutBack.Question!.Lines); // Just waited for.
@@ -58,12 +57,12 @@ public sealed class SavesHistoryScreenTests : IDisposable
         Assert.StartsWith("Your saves are as they were before.", viewModel.Saves.PutBack.StatusMessage, StringComparison.Ordinal);
         Settle(window);
         Assert.Equal(["Put back the saves you had before"], HistoryLines(window));
-        Assert.Single(RowButtons(window, "Undo"));
+        Assert.Single(HistoryScreenTests.UndoButtons(window));
         Assert.Equal(3, viewModel.Saves.Backups.Count); // The two taken first are still backups.
         Screenshots.Save(window, "history-saves-undone");
 
         // The line left is the undo's own, and undoing that brings the backup's saves back.
-        await PressAsync(window, Assert.Single(RowButtons(window, "Undo")), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+        await PressAsync(window, Assert.Single(HistoryScreenTests.UndoButtons(window)), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
         await AgreeAsync(window, viewModel);
         Assert.Equal(After, _scenario.Saves);
         Assert.Single(viewModel.Saves.History.Changes);
@@ -81,7 +80,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         Settle(window);
 
-        await PressAsync(window, Assert.Single(RowButtons(window, "Undo")), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+        await PressAsync(window, Assert.Single(HistoryScreenTests.UndoButtons(window)), () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
 
         Assert.Equal(["Your saves are already as they were before it.", "None of your saves change. Its line in History goes away."], viewModel.Saves.PutBack.Question!.Lines); // Just waited for.
         Assert.Equal("Remove from History", Shown<Button>(window, "ConfirmPutBackButton").Content);
@@ -109,7 +108,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         window.Height = 800;
         Settle(window);
 
-        await PressAsync(window, RowButtons(window, "Undo")[^1], () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
+        await PressAsync(window, HistoryScreenTests.UndoButtons(window)[^1], () => viewModel.Saves.PutBack is { Question: not null, IsBusy: false });
 
         Assert.Equal("You've put saves back again since then. This goes back to before that too.", viewModel.Saves.PutBack.Question!.Lines[0]); // Just waited for.
         Screenshots.Save(window, "history-undo-an-older-one");
@@ -129,7 +128,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         Settle(window);
 
-        Assert.Empty(RowButtons(window, "Undo"));
+        Assert.Empty(HistoryScreenTests.UndoButtons(window));
         Assert.True(Assert.Single(viewModel.Saves.History.Changes).BackupRemoved);
     }
 
@@ -148,7 +147,7 @@ public sealed class SavesHistoryScreenTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HistoryPage;
         Settle(window);
         Assert.True(Shown<TextBlock>(window, "SettleOnSaves").IsEffectivelyVisible);
-        Assert.Empty(RowButtons(window, "Undo"));
+        Assert.Empty(HistoryScreenTests.UndoButtons(window));
         viewModel.SelectedPage = MainWindowViewModel.SavesPage;
         await PageReadAsync(window, viewModel);
 
@@ -176,5 +175,5 @@ public sealed class SavesHistoryScreenTests : IDisposable
 
     // Each line's own words, as they show.
     private static List<string?> HistoryLines(Window window) =>
-        [.. Named<ItemsControl>(window, "SavesPutBacks").GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Put back", StringComparison.Ordinal) == true).Select(t => t.Text)];
+        [.. Named<ItemsControl>(window, "HistoryDays").GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Put back", StringComparison.Ordinal) == true).Select(t => t.Text)];
 }

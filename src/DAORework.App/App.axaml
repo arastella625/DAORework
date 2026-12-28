@@ -8,6 +8,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://DAORework.App/Themes/Shared.axaml" />
         <ResourceInclude Source="avares://DAORework.App/Themes/Controls.axaml" />
+        <ResourceInclude Source="avares://DAORework.App/Views/LookTileTemplate.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

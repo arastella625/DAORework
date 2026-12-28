@@ -20,6 +20,12 @@ public sealed record AppPreferences
     /// </summary>
     public bool GuideClosed { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the first run's Hall is open: a first profile was made and <i>Start the guide</i>
+    /// not yet pressed (ADR-0072 §2). Missing, it reads as closed, so a player from before the Hall never meets it.
+    /// </summary>
+    public bool HallOpen { get; init; }
+
     /// <summary>Gets a value indicating whether Mods shows picture cards rather than rows (ADR-0050 §5). Missing, it reads as rows.</summary>
     public bool ModsAsCards { get; init; }
 

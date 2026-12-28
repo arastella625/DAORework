@@ -45,7 +45,7 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |
 | Play | Launch game | The one large button. |
-| New profile… | Add, create, manage profiles | The profile menu's last entry ([ADR-0066](adr/0066-the-window-made.md) §1), and the header's button while there is none. Its sheet's button is *Create*. |
+| New profile… | Add, create, manage profiles | The profile menu's last entry ([ADR-0066](adr/0066-the-window-made.md) §1). Its sheet's button is *Create*. With none, *Welcome*'s *Find your game* makes the first, named *Default* ([ADR-0072](adr/0072-the-first-run-made.md) §1), and the header shows no *New profile…* beside it. |
 | Welcome, One thing first, Not ready yet, Ready to play | Not checked yet, Almost there, Setup incomplete | Home's one headline ([ADR-0050](adr/0050-a-calmer-window.md) §1), always with one sentence and one button. |
 | A change stopped; Finish it, Put it back | Interrupted apply, recovery, roll back | A change cut short part way ([ADR-0066](adr/0066-the-window-made.md) §2). Both ways out are asked first. |
 | Making your changes, Done, Starting your game | Applying, deploying, success, launching | What Home says for a moment ([ADR-0066](adr/0066-the-window-made.md) §2). |
@@ -97,7 +97,7 @@ Warnings are grouped by the mods involved, and every file is behind *Show detail
 > Details: `DAO_LAA_UNREADABLE`
 
 **An empty list**: what will appear here, and how to get it.
-> No changes yet. When you turn a mod or fix on or off, it shows here.
+> No changes yet. When you turn a mod or fix on or off, or put saves back, it shows here.
 
 **A confirmation**: the question names the thing; the buttons name the choices.
 > Undo back to before "Turned on Long Hair and Short Hair"? · [Undo] [Keep it]

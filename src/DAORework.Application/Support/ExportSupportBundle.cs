@@ -9,7 +9,9 @@ namespace DAORework.Application.Support;
 
 /// <summary>
 /// One file a user can attach to a bug report: the profile, a fresh diagnostic run, the mod inventory (without
-/// hashes, which are slow and say nothing to support) and the recent logs, with the user's name redacted.
+/// hashes, which are slow and say nothing to support) and the recent logs, with the user's name redacted. The window
+/// asks for it on the desktop (MOCK-PASSES M7); a desktop the shell doesn't report, or that can't be written, leaves it
+/// in the reports folder, and the result says so.
 /// </summary>
 public sealed class ExportSupportBundle
 {
@@ -33,13 +35,13 @@ public sealed class ExportSupportBundle
         _knownFolders = knownFolders;
     }
 
-    public async Task<Result<string>> ExecuteAsync(ExportSupportBundleRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<SavedSupportBundle>> ExecuteAsync(ExportSupportBundleRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         if (!(await _getProfile.ExecuteAsync(new GetProfileRequest(request.ProfileName), cancellationToken)).TryGetValue(out var profile, out var error))
         {
-            return Result.Failure<string>(error);
+            return Result.Failure<SavedSupportBundle>(error);
         }
 
         var diagnostics = (await _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), cancellationToken)).Value;
@@ -52,6 +54,7 @@ public sealed class ExportSupportBundle
             inventory.Error,
             PathRedactor.ForUserProfile(_knownFolders.UserProfile));
 
-        return Result.Success(await _writer.WriteAsync(bundle, cancellationToken));
+        var folder = request.ToDesktop && _knownFolders.Desktop.Length > 0 ? _knownFolders.Desktop : null;
+        return Result.Success(await _writer.WriteAsync(bundle, folder, cancellationToken));
     }
 }

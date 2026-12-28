@@ -9,14 +9,6 @@ public sealed record SavesPutBackRow(SavesPutBackChange Change, bool IsUnfinishe
 {
     public DateTimeOffset At => Change.At;
 
-    public DateTimeOffset? SavesFrom => Change.SavesFrom;
-
-    public bool IsBackToBefore => Change.IsBackToBefore;
-
-    public bool SaysTime => Change.SavesFrom is not null && !IsBackToBefore;
-
-    public bool SaysNoTime => Change.SavesFrom is null;
-
     public bool OffersUndo => Change.CanUndo && !IsUnfinished;
 
     /// <summary>Gets a value indicating whether the backup the saves came from has gone, so there's no <i>Undo</i>.</summary>

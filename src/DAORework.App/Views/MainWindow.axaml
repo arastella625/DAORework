@@ -67,50 +67,13 @@
             </ScrollViewer>
           </TabItem>
           <TabItem Header="History" Icon="emblem-history@20">
-            <!-- Every change DAORework made, from Mods, Fixes and Saves, each undoable (ADR-0026, ADR-0068). -->
             <ScrollViewer>
-              <StackPanel Spacing="12">
-                <StackPanel Margin="12,12,12,0" Spacing="6">
-                  <StackPanel Orientation="Horizontal" Spacing="10">
-                    <controls:KitDrawing Classes="PageTitle" Mask="emblem-history@32" />
-                    <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="History" />
-                  </StackPanel>
-                  <controls:KnotDivider />
-                  <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                             Text="Every change DAORework made to your game, newest first. Undo goes back to just before it, and asks first." />
-                </StackPanel>
-                <views:ChangesPanel DataContext="{Binding ModsTab.Changes}" />
-                <views:FixHistoryPanel DataContext="{Binding Fixes.Status}" />
-                <views:SavesHistoryPanel DataContext="{Binding Saves.History}" />
-              </StackPanel>
+              <views:HistoryPage DataContext="{Binding Home.History}" />
             </ScrollViewer>
           </TabItem>
           <TabItem Header="Settings" Icon="emblem-settings@20">
-            <!-- The look first; the profile's folders and Troubleshooting stay closed until wanted (ADR-0026 §1). -->
-            <ScrollViewer>
-              <StackPanel Spacing="12">
-                <views:SettingsPage DataContext="{Binding Settings}" />
-                <views:MotionSettingsPanel DataContext="{Binding Home.Motion}" />
-                <views:NewDownloadsSettingsPanel DataContext="{Binding ModsTab.NewDownloads.Settings}" />
-                <controls:Card Margin="12,0" DataContext="{Binding Home.Guide}" x:DataType="vm:CozyGuideViewModel">
-                  <StackPanel Spacing="8">
-                    <TextBlock Classes="SectionTitle" Text="The guide" />
-                    <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="A walk through a first game with mods, on Home. It picks up at the first step not done yet." />
-                    <TextBlock Classes="Status" Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <Button Name="ShowGuideAgainButton" Content="Show the guide again" Command="{Binding ShowAgainCommand}" HorizontalAlignment="Left" />
-                  </StackPanel>
-                </controls:Card>
-                <Expander Name="GameFolders" Margin="12,0" Header="Game folders" IsExpanded="{Binding GameFoldersOpen}" HorizontalAlignment="Stretch">
-                  <views:ProfilePage DataContext="{Binding Profile}" />
-                </Expander>
-                <Expander Name="Troubleshooting" Margin="12,0,12,12" Header="Troubleshooting" IsExpanded="{Binding TroubleshootingOpen}" HorizontalAlignment="Stretch">
-                  <StackPanel Spacing="12">
-                    <views:DiagnosticsPage DataContext="{Binding Diagnostics}" />
-                    <views:ModsPage DataContext="{Binding Mods}" />
-                  </StackPanel>
-                </Expander>
-              </StackPanel>
-            </ScrollViewer>
+            <!-- Its parts down the side, one at a time; each scrolls by itself (ADR-0066 §6). -->
+            <views:SettingsPage />
           </TabItem>
         </TabControl>
       </controls:Backdrop>
@@ -143,6 +106,8 @@
     <views:PutBackSheet DataContext="{Binding Saves.PutBack}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ProblemStartSheet DataContext="{Binding Fixes.Trouble}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
+    <views:LookQuestionSheet DataContext="{Binding Settings.Looks}" />
+    <views:NewLookSheet DataContext="{Binding Settings.Looks.Naming}" />
     <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                     IsVisible="{Binding Home.Moment.Filling, Converter={x:Static ObjectConverters.IsNotNull}}">
       <ContentControl.ContentTemplate>

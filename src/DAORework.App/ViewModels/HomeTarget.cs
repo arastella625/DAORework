@@ -8,4 +8,5 @@ public enum HomeTarget
     ModsLibrary,
     ModsArrange,
     History,
+    Fixes,
 }

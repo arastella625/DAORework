@@ -32,11 +32,17 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
         _change = change;
     }
 
+    /// <summary>Raised once a put-back has been undone, with what History says of it.</summary>
+    public event EventHandler<string>? Undone;
+
     /// <summary>Gets or sets what runs after the saves were, or may have been, written: reading Saves and History again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
 
     /// <summary>Gets or sets what has to end first: a backup being made reads the files this writes.</summary>
     public Func<Task>? WaitForAsync { get; set; }
+
+    /// <summary>Gets or sets what happens once an undo is agreed to and before it starts, given the backup it goes back to: History lifts the bar off its door (ADR-0066 §5).</summary>
+    public Func<string, Task>? BeforeUndoAsync { get; set; }
 
     [ObservableProperty]
     public partial string? ProfileName { get; private set; }
@@ -141,11 +147,17 @@ public sealed partial class SavesPutBackViewModel : PageViewModel
         await WaitAsync();
         var result = await _change.RunAsync(
             SavesPutBackWords.Running(plan.IsUndo),
-            progress => _putBack.ExecuteAsync(new PutSavesBackRequest(profile, plan) { Progress = progress }, cancellationToken));
+            progress => _putBack.ExecuteAsync(new PutSavesBackRequest(profile, plan) { Progress = progress }, cancellationToken),
+            plan.IsUndo && BeforeUndoAsync is { } before ? () => before(plan.BackupFile) : null);
         await AfterAsync(cancellationToken);
         if (result.TryGetValue(out var done, out var error))
         {
             ReportSuccess(SavesPutBackWords.Done(done));
+            if (plan.IsUndo)
+            {
+                Undone?.Invoke(this, SavesPutBackWords.DoneInHistory(done));
+            }
+
             return;
         }
 

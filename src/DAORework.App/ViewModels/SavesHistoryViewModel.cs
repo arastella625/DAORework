@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DAORework.App.Views;
 using DAORework.Application.Saves;
 using Microsoft.Extensions.Logging;
 
@@ -9,12 +10,14 @@ namespace DAORework.App.ViewModels;
 public sealed partial class SavesHistoryViewModel : PageViewModel
 {
     private readonly ListSavesPutBacks _list;
+    private readonly TimeProvider _clock;
     private int _reads;
 
-    public SavesHistoryViewModel(ListSavesPutBacks list, SavesPutBackViewModel putBack, ILogger<SavesHistoryViewModel> logger)
+    public SavesHistoryViewModel(ListSavesPutBacks list, SavesPutBackViewModel putBack, TimeProvider clock, ILogger<SavesHistoryViewModel> logger)
         : base(logger)
     {
         _list = list;
+        _clock = clock;
         PutBack = putBack;
     }
 
@@ -40,6 +43,18 @@ public sealed partial class SavesHistoryViewModel : PageViewModel
 
     /// <summary>Gets a value indicating whether the one that stopped has its two ways out.</summary>
     public bool CanSettle => IsUnfinished && Stuck is null;
+
+    /// <summary>What one did, as of now: the day its saves are from is <i>Today</i> only today.</summary>
+    public string Says(SavesPutBackRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.Change switch
+        {
+            { IsBackToBefore: true } => SavesPutBackWords.BeforeTitle,
+            { SavesFrom: { } from } => $"Put back your saves from {FriendlyTime.At(TimeZoneInfo.ConvertTime(from, _clock.LocalTimeZone), _clock.GetLocalNow())}",
+            _ => "Put back your saves",
+        };
+    }
 
     public void Load(string? profileName)
     {

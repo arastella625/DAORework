@@ -30,7 +30,7 @@
                      IsVisible="{Binding !IsUndone}" />
         </StackPanel>
       </Grid>
-      <Button Name="UndoLastButton" Command="{Binding UndoCommand}" HorizontalAlignment="Left" IsVisible="{Binding !IsUndone}"
+      <Button Name="UndoLastButton" Command="{Binding UndoCommand}" HorizontalAlignment="Left" IsVisible="{Binding OffersUndo}"
               AutomationProperties.Name="Undo" AutomationProperties.HelpText="{Binding Text}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <controls:KitDrawing Mask="icon-undo@16" />

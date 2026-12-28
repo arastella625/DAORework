@@ -7,7 +7,7 @@ namespace DAORework.App.ViewModels;
 internal static class SavesPutBackWords
 {
     private const string PutThemBack = "Put them back";
-    private const string BeforeTitle = "Put back the saves you had before";
+    public const string BeforeTitle = "Put back the saves you had before";
     private const string TakeOut = "Remove from History";
     private const string MadeSince = "A save you've made since it stopped stays as it is.";
 
@@ -34,8 +34,11 @@ internal static class SavesPutBackWords
     /// <summary>What the banner says while it runs.</summary>
     public static string Running(bool isUndo) => isUndo ? "Putting back the saves you had before" : "Putting your saves back";
 
-    public static string Done(SavesPutBackPlan done) =>
-        $"{(done.IsUndo ? "Your saves are as they were before." : "Your saves are back.")}{Since(done)}{(done.IsEmpty ? string.Empty : " You can undo it in History.")}";
+    public static string Done(SavesPutBackPlan done) => $"{DoneInHistory(done)}{(done.IsEmpty ? string.Empty : " You can undo it in History.")}";
+
+    /// <summary>The same, said in History itself.</summary>
+    public static string DoneInHistory(SavesPutBackPlan done) =>
+        $"{(done.IsUndo ? "Your saves are as they were before." : "Your saves are back.")}{Since(done)}";
 
     public static string Settled(RecoveryChoice choice, SavesPutBackPlan done) =>
         done.SavedSince.Count(file => SaveGames.IsSave(file.Path)) is > 0 and var left
