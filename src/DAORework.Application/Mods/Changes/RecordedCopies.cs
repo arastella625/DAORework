@@ -5,9 +5,9 @@ using DAORework.Core.Mods.Planning;
 namespace DAORework.Application.Mods.Changes;
 
 /// <summary>
-/// Scans the folder for a plan, and reads again each recorded file that looks changed since DAORework placed it (ADR-0062
-/// §3). A remembered hash can be wrong, such a file blocks the plan, and a blocked plan never gets to
-/// <see cref="Apply.PlanHashesCheck"/>, so the mod could never be turned off. When a file can't be read, it stays blocked.
+/// Reads again each recorded file that looks changed since DAORework placed it (ADR-0062 §3), as a remembered hash can be
+/// wrong. In a plan such a file blocks it, and a blocked plan never gets to <see cref="Apply.PlanHashesCheck"/>, so the mod
+/// could never be turned off; on Fixes it hides the fix's switch. When a file can't be read, it still counts as changed.
 /// </summary>
 internal static class RecordedCopies
 {
@@ -24,14 +24,25 @@ internal static class RecordedCopies
             return scanned;
         }
 
-        var hashes = new Dictionary<string, string>(disk.Hashes, StringComparer.OrdinalIgnoreCase);
+        return Result.Success(disk with { Hashes = await ReadAgainAsync(scanner, documents, record, disk.Hashes, cancellationToken) });
+    }
+
+    /// <summary><paramref name="remembered"/>, with what each recorded file that looks changed really holds.</summary>
+    public static async Task<IReadOnlyDictionary<string, string>> ReadAgainAsync(
+        IFreshHashes files,
+        string folder,
+        DeploymentRecord record,
+        IReadOnlyDictionary<string, string> remembered,
+        CancellationToken cancellationToken)
+    {
+        var hashes = new Dictionary<string, string>(remembered, StringComparer.OrdinalIgnoreCase);
         var changed = record.Files
             .Where(f => hashes.TryGetValue(f.TargetPath, out var hash) && !string.Equals(hash, f.Sha256, StringComparison.OrdinalIgnoreCase))
             .Select(f => f.TargetPath)
             .ToList();
-        if (changed.Count == 0 || !(await scanner.ReadAgainAsync(documents, changed, cancellationToken)).TryGetValue(out var fresh, out _))
+        if (changed.Count == 0 || !(await files.ReadAgainAsync(folder, changed, cancellationToken)).TryGetValue(out var fresh, out _))
         {
-            return scanned;
+            return hashes;
         }
 
         foreach (var (path, hash) in fresh)
@@ -39,6 +50,6 @@ internal static class RecordedCopies
             hashes[path] = hash;
         }
 
-        return Result.Success(disk with { Hashes = hashes });
+        return hashes;
     }
 }

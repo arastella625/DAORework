@@ -51,7 +51,13 @@ public sealed partial class ChangeInProgress : ObservableObject
 
     /// <summary>Applies a plan, showing <paramref name="title"/> and how far it has got.</summary>
     public Task<Result<ApplyReport>> ApplyAsync(string title, ApplyModPlanRequest request, CancellationToken cancellationToken = default) =>
-        RunAsync(title, async progress => Note(await _apply.ExecuteAsync(request with { Progress = progress }, cancellationToken)));
+        ApplyAsync(title, request, () => Task.FromResult(Result.Success()), cancellationToken);
+
+    /// <summary>Applies a plan once <paramref name="check"/> passes, with the window locked from the check on.</summary>
+    public Task<Result<ApplyReport>> ApplyAsync(string title, ApplyModPlanRequest request, Func<Task<Result>> check, CancellationToken cancellationToken = default) =>
+        RunAsync(title, async progress => (await check()).Error is { } stale
+            ? Result.Failure<ApplyReport>(stale)
+            : Note(await _apply.ExecuteAsync(request with { Progress = progress }, cancellationToken)));
 
     /// <summary>
     /// Undoes a change, and the <paramref name="changes"/> - 1 made to its folder since (P2.11-11). Their steps aren't

@@ -5,7 +5,7 @@ using DAORework.Core.Diagnostics;
 
 namespace DAORework.Application.Tests.Fakes;
 
-internal sealed class FakeInstallFiles : IInstallFiles, IFreshHashes
+internal sealed class FakeInstallFiles : IInstallFiles
 {
     public Dictionary<string, byte[]> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
 

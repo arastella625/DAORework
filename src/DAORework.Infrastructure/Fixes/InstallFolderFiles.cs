@@ -50,6 +50,9 @@ public sealed class InstallFolderFiles : IInstallFiles
         }
     }
 
+    public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+        _hashes.ReadAgainAsync(folder, relativePaths, cancellationToken);
+
     public Task<IReadOnlyList<Error>> CheckWritableAsync(string installDirectory, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default)
     {
         var paths = relativePaths.Select(p => DocumentsPaths.Resolve(_fileSystem, installDirectory, p)).ToList();
