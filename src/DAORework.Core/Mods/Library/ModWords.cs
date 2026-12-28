@@ -117,8 +117,9 @@ public static partial class ModWords
     [GeneratedRegex(@"^(read[ _-]?me|description)", RegexOptions.IgnoreCase)]
     private static partial Regex ReadmeName();
 
-    // "Installs a new quest" is what a mod does, so only the noun and the order count.
-    [GeneratedRegex(@"^\W*(how to |to )?(un)?install(ation|ing)?\b", RegexOptions.IgnoreCase)]
+    // "Installs a new quest" is what a mod does, so only the noun and the order count. "Install this mod to get longer
+    // hair" is what it does too, unless it names where the files go.
+    [GeneratedRegex(@"^\W*(?!install\b(?![^.]*\b(folders?|directory|override)\b)[^.:]{0,60}?\bto (get|have|give|add|make|see|play|change|replace|fix)\b)(how to |to )?(un)?install(ation|ing)?\b", RegexOptions.IgnoreCase)]
     private static partial Regex InstallHeading();
 
     [GeneratedRegex(@"^\W*(simply |just )?(drag|drop|extract|unzip|unpack|unrar|place|put|copy|move|remove|delete)\b.*\b(folders?|directory|override)\b", RegexOptions.IgnoreCase)]
