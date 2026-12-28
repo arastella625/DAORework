@@ -129,6 +129,10 @@ public sealed class GuideCardScreenTests : IDisposable
         var masks = ShownCard(window).GetVisualDescendants().OfType<TintedMask>().Where(mask => mask.IsEffectivelyVisible);
         Assert.All(masks, mask => Assert.Null(mask.Player.Strip));
         Assert.Equal(korcari, Find<TintedMask>(window, "GuideBookcase").Source is null); // A place picture has no plain copy (§5).
+        viewModel.Home.Guide.GoToCommand.Execute(viewModel.Home.Guide.Lanterns[1]);
+        Settle(window);
+        Assert.Equal(!korcari, Find<ShelvedBooks>(window, "GuideBooks").IsEffectivelyVisible);
+        Assert.Equal(korcari, Find<ItemsControl>(window, "Crests").IsEffectivelyVisible); // No bookcase, so the crests.
         Screenshots.Save(window, korcari ? "p2.11-13-guide-korcari" : "p2.11-13-guide-still");
     }
 
@@ -154,7 +158,9 @@ public sealed class GuideCardScreenTests : IDisposable
         Screenshots.Save(window, "p2.11-13-guide-six-smallest");
         guide.GoToCommand.Execute(guide.Lanterns[1]);
         Settle(window);
-        Assert.Equal([3, 3], Rows(window)); // …and on the bookcase's shelves.
+        Assert.False(Find<ItemsControl>(window, "Crests").IsEffectivelyVisible); // …and on the bookcase, books.
+        Assert.Equal(viewModel.ModsTab.Library.Mods.Select(mod => mod.Id), Shown<ShelvedBooks>(window, "GuideBooks").Ids);
+        Screenshots.Save(window, "guide-books-smallest");
         guide.GoToCommand.Execute(guide.Lanterns[2]);
 
         await _mods.ImportAsync(viewModel, MockUnixSupport.Path(@"C:\Users\Me\Downloads\Golf.zip"), ("Golf.dds", "Golf"));

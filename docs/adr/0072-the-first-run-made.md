@@ -1,7 +1,7 @@
 # ADR-0072: The first run, made
 
 - **Status:** Accepted (by the owner, 2026-12-20)
-- **Date:** 2026-12-19
+- **Date:** 2026-12-19, amended 2026-12-28: the bookcase fills with books (§4), on the owner's yes
 - **Builds on:** [ADR-0066](0066-the-window-made.md) §7 (the first run) and §9 (what every page keeps to),
   [ADR-0051](0051-the-cozy-guide.md) as §7 amends it, and [ADR-0057](0057-motion.md) (motion)
 
@@ -48,8 +48,11 @@ give, as the mock's game is made up and the App's is real:
      first (ADR-0039), and a card that got in isn't offered again. With none, the step's button opens the *Add mods*
      sheet. Files dropped on the bookcase are added as on Mods, and one that can't be added says so under it, while
      Mods says why.
-   - The bookcase and *Turn them on* show the first six mods in the Library, two shelves of three, each as its kind's
-     crest: as many as fit the smallest window (720×480) with their switches. *See them all on Mods* goes to the rest.
+   - The bookcase fills with books, one for each mod in the Library, from the top left until it's full, at about 50.
+     A book's size and colour come from its mod's id, so it stays the same book, and its colours are the look's.
+     *(Amended 2026-12-28 by the owner: it showed the first six mods' crests, which hung across the bookcase's frame in
+     its own gold and read as banners, not as what fills a bookcase.)* *Korcari*, which has no bookcase, keeps the crests.
+   - *Turn them on* shows the first six mods in the Library, two rows of three, each as its kind's crest: as many as fit the smallest window (720×480) with their switches. *See them all on Mods* goes to the rest.
      *Turn them on* gives each its switch, which shows its preview as on Mods, and a crest lifts once as its mod turns
      on.
    - With mods in the game but none in the Library, as hand-installed or Vortex's are, *Add mods* is done and *Turn
@@ -69,7 +72,7 @@ give, as the mock's game is made up and the App's is real:
 - Any first profile opens the Hall, which keeps *Play* waiting for a game whichever way the profile was made.
 - The Hall reads the check the window already runs, so it adds no check of its own and can't disagree with
   Troubleshooting.
-- A player with many mods sees six on the bookcase; the rest are a button away, on Mods.
+- A player with many mods sees a full bookcase and six on *Turn them on*; the rest are a button away, on Mods.
 - The download cards read nothing new: a player who hasn't turned *New downloads* on gets the *Add mods* sheet, as
   before, where files from anywhere can be chosen.
 - The guide's vector drawings (`GuideFind`, `GuideAdd`, `GuideSwitch`, `GuidePlay`) go, as ADR-0066 §7 said.

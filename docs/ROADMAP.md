@@ -957,7 +957,7 @@ anything is built.
   once with motion off or in *Korcari*), then *Start the guide*; it's still there after a restart. With no game found
   yet it's the compass, *Choose the folder* and *Look again*, and *Play* waits. The guide is a card of its own that
   goes on by itself as each step is done: new downloads are cards to press or drag onto the bookcase, the bookcase
-  shows six crests and *See them all on Mods*, a crest lifts as its switch turns its mod on (or, with mods only in the
+  fills with a book for each mod (amended 2026-12-28), *Turn them on* shows six crests and *See them all on Mods*, a crest lifts as its switch turns its mod on (or, with mods only in the
   game, *Take them over*), the doors play, and four lanterns go to their steps. *Room for backups* isn't checked yet,
   so the Hall says *Nothing in the way* until P2.9-17 checks the room on the drive. Renaming a profile is #421.*
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each

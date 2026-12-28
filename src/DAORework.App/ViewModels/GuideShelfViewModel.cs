@@ -5,13 +5,13 @@ using CommunityToolkit.Mvvm.Input;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The guide's bookcase (ADR-0072 §4): the first mods in the Library, as many as fit the smallest window, each as its
-/// kind's crest with its switch, and the rest on Mods. Downloads dropped on it are added as on Mods, and <i>Add mods</i>
+/// The guide's bookcase (ADR-0072 §4): a book for each mod in the Library, and for <i>Turn them on</i> the first of them,
+/// as many as fit the smallest window, each as its kind's crest with its switch, and the rest on Mods. Downloads dropped on it are added as on Mods, and <i>Add mods</i>
 /// opens that sheet. A crest lifts once, as its mod is turned on.
 /// </summary>
 public sealed partial class GuideShelfViewModel : ObservableObject
 {
-    /// <summary>How many mods the bookcase holds: two shelves of three, which fit the smallest window. The rest are on Mods.</summary>
+    /// <summary>How many mods <i>Turn them on</i> shows: two rows of three, which fit the smallest window. The rest are on Mods.</summary>
     public const int Holds = 6;
 
     private IReadOnlyList<LibraryModRow> _watched = [];
@@ -19,14 +19,18 @@ public sealed partial class GuideShelfViewModel : ObservableObject
     private HashSet<string> _off = [];
     private IReadOnlyList<(string Id, string Title, bool IsOn)> _shown = [];
 
-    /// <summary>Gets the crests on the bookcase, in the Library's order.</summary>
+    /// <summary>Gets the crests <i>Turn them on</i> shows, in the Library's order.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     public partial IReadOnlyList<ShelfCrest> Crests { get; private set; } = [];
 
+    /// <summary>Gets every mod's id, in the Library's order: each is a book, and the bookcase shows as many as it holds.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Books { get; private set; } = [];
+
     public bool IsEmpty => Crests.Count == 0;
 
-    /// <summary>Gets a value indicating whether the Library holds more than the bookcase, which <i>See them all on Mods</i> shows.</summary>
+    /// <summary>Gets a value indicating whether the Library holds more than <i>Turn them on</i> shows, which <i>See them all on Mods</i> shows.</summary>
     [ObservableProperty]
     public partial bool HasMore { get; private set; }
 
@@ -80,6 +84,15 @@ public sealed partial class GuideShelfViewModel : ObservableObject
         }
     }
 
+    private void FillBooks()
+    {
+        IReadOnlyList<string> books = [.. (_mods ?? []).Select(row => row.Id)];
+        if (!books.SequenceEqual(Books))
+        {
+            Books = books;
+        }
+    }
+
     // A mod that was off at the last fill and is on now lifts: the Library may have read its rows again meanwhile. The
     // crests stay as they are while the same mods are on the shelf with the same switches, so a lift plays out once.
     private void Fill()
@@ -91,6 +104,7 @@ public sealed partial class GuideShelfViewModel : ObservableObject
 
         _watched = [.. (_mods ?? []).Take(Holds)];
         HasMore = (_mods?.Count ?? 0) > Holds;
+        FillBooks();
         foreach (var row in _watched)
         {
             row.PropertyChanged += OnRowChanged;

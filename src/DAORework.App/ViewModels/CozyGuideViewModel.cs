@@ -144,7 +144,7 @@ public sealed partial class CozyGuideViewModel : PageViewModel
         Show();
     }
 
-    /// <summary><i>See them all on Mods</i>: the mods the bookcase hasn't room for.</summary>
+    /// <summary><i>See them all on Mods</i>: the mods <i>Turn them on</i> hasn't room for.</summary>
     [RelayCommand]
     private Task SeeThemAllAsync(CancellationToken cancellationToken) => OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
 

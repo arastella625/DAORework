@@ -17,8 +17,9 @@
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <!-- The bookcase's crests: small on its shelves, larger and hung on their own on Turn them on, where a mod that's off
-         is dim. Three to a row either way, so the six fit the smallest window: the hung ones by the picture's own width. -->
+    <!-- The crests: hung on their own on Turn them on, where a mod that's off is dim, and smaller on Add mods in a plain
+         look, which has no bookcase to put books on. Three to a row either way, so the six fit the smallest window: the
+         hung ones by the picture's own width. -->
     <Style Selector="ItemsControl#Crests">
       <Setter Property="MaxWidth" Value="150" />
     </Style>
@@ -44,12 +45,24 @@
       <Panel Name="GuidePicture" MinHeight="176" VerticalAlignment="Center" HorizontalAlignment="Center" DragDrop.AllowDrop="True" Background="Transparent">
         <controls:TintedMask Name="GuideCompass" Width="168" Height="168" Mark="place-no-game-found-yet-compass-on-a-map" Size="120" Tint="Heading"
                              IsVisible="{Binding ShowsFind}" />
+        <!-- A book for each mod, behind the case so its frame stands in front. -->
+        <controls:ShelvedBooks Name="GuideBooks" Width="168" Height="168" Ids="{Binding Shelf.Books}">
+          <controls:ShelvedBooks.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="ShowsAdd" />
+              <Binding Path="#GuideBookcase.Source" Converter="{x:Static ObjectConverters.IsNotNull}" />
+            </MultiBinding>
+          </controls:ShelvedBooks.IsVisible>
+        </controls:ShelvedBooks>
         <controls:TintedMask Name="GuideBookcase" Width="168" Height="168" Mark="place-no-mods-yet-empty-bookcase" Size="120" Tint="Heading"
                              IsVisible="{Binding ShowsAdd}" />
         <ItemsControl Name="Crests" ItemsSource="{Binding Shelf.Crests}" Classes.hung="{Binding ShowsSwitch}" HorizontalAlignment="Center" VerticalAlignment="Center">
           <ItemsControl.IsVisible>
             <MultiBinding Converter="{x:Static BoolConverters.Or}">
-              <Binding Path="ShowsAdd" />
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ShowsAdd" />
+                <Binding Path="#GuideBookcase.Source" Converter="{x:Static ObjectConverters.IsNull}" />
+              </MultiBinding>
               <Binding Path="ShowsSwitch" />
             </MultiBinding>
           </ItemsControl.IsVisible>
