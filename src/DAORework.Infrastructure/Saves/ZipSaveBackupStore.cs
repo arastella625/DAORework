@@ -53,7 +53,7 @@ public sealed class ZipSaveBackupStore : ISaveBackupStore
         try
         {
             RemoveUnfinished(folder);
-            await WriteZipAsync(tempPath, new { putBack?.PutBackFrom, putBack?.Created, SchemaVersion = SaveBackupManifest.CurrentSchemaVersion, ProfileName = profileName, CreatedAtUtc = now, Files = files.Select(f => new { Path = f.RelativePath, f.SizeBytes }) }, files, cancellationToken);
+            await WriteZipAsync(tempPath, new { putBack?.PutBackFrom, putBack?.Created, IsUndo = putBack?.IsUndo ?? false, SchemaVersion = SaveBackupManifest.CurrentSchemaVersion, ProfileName = profileName, CreatedAtUtc = now, Files = files.Select(f => new { Path = f.RelativePath, f.SizeBytes }) }, files, cancellationToken);
             _fileSystem.File.Move(tempPath, path, overwrite: false);
             return Result.Success(new SaveBackup(path, now, _fileSystem.FileInfo.New(path).Length) { Saves = files.Count(f => SaveGames.IsSave(f.RelativePath)) });
         }
