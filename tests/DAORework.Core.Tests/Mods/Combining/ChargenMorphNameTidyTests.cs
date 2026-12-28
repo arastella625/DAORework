@@ -22,7 +22,15 @@ public sealed class ChargenMorphNameTidyTests
     [InlineData("har_eye_green", "Eye green")]
     [InlineData("hf_eye_blue", "Blue")]
     [InlineData("qm_skn_eye_grey", "Grey")]
-    public void Of_DropsTheEndingAndTheCodesAtTheStart_AndNothingElse(string name, string expected)
+    [InlineData("Mhair1_0", "Mhair1")]
+    [InlineData("hf_har_long_0.mmh", "Long")]
+    [InlineData("hf_har_ha10", "Ha10")]
+    [InlineData("hf_har_long_10", "Long 10")]
+    [InlineData("hf_har_long_00", "Long 00")]
+    [InlineData("hf_har_0_long", "0 long")]
+    [InlineData("hf_har_long_0_0", "Long 0")]
+    [InlineData("hf_har_0", "0")]
+    public void Of_DropsTheEndingTheCodesAtTheStartAndALoneZeroAtTheEnd_AndNothingElse(string name, string expected)
     {
         Assert.Equal(expected, ChargenMorphNameTidy.Of(name));
     }
@@ -44,6 +52,14 @@ public sealed class ChargenMorphNameTidyTests
         var group = Group(Hair("hf_har_long") + Hair("hf_hed_LONG") + Hair("hf_har_short"));
 
         Assert.Equal(["hf_har_long", "hf_hed_LONG", "Short"], group.Tidied);
+    }
+
+    [Fact]
+    public void Of_TwoNamesAlikeButForALoneZero_AreShownAsWritten()
+    {
+        var group = Group(Hair("hf_har_long") + Hair("hf_har_long_0") + Hair("hf_har_short_0"));
+
+        Assert.Equal(["hf_har_long", "hf_har_long_0", "Short"], group.Tidied);
     }
 
     [Fact]
