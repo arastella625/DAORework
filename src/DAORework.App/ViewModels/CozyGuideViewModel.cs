@@ -11,10 +11,13 @@ namespace DAORework.App.ViewModels;
 /// The cozy guide (ADR-0051, P2.9-03), done by hand (ADR-0066 §7, ADR-0072 §4): Home's one card while it runs, a step at
 /// a time, each with its picture and one button that does the step there or goes where it's done. It opens at the first
 /// step not done, and goes on by itself to the next one not done as the step it shows is done, on any page; a lantern
-/// or <i>Next</i> moves it too. Skipping or finishing it is remembered; Settings brings it back.
+/// or <i>Next</i> moves it too. The first mod's book is seen on the bookcase before it goes on. Skipping or finishing it is remembered; Settings brings it back.
 /// </summary>
 public sealed partial class CozyGuideViewModel : PageViewModel
 {
+    /// <summary>How long <i>Add mods</i> stays once the first mod is on the bookcase: as long as a lantern in the Hall takes to light.</summary>
+    public static readonly TimeSpan Landing = FirstRunViewModel.Lighting;
+
     private readonly GetPreferences _getPreferences;
     private readonly SetGuideClosed _setGuideClosed;
     private NextMoveFacts? _facts;
@@ -24,6 +27,7 @@ public sealed partial class CozyGuideViewModel : PageViewModel
     private int _shown;
     private bool? _forProfile;
     private bool _again;
+    private int _landing;
 
     public CozyGuideViewModel(GetPreferences getPreferences, SetGuideClosed setGuideClosed, ILogger<CozyGuideViewModel> logger)
         : base(logger)
@@ -46,6 +50,9 @@ public sealed partial class CozyGuideViewModel : PageViewModel
 
     /// <summary>Gets or sets how the game is started, set by Home; true when it started.</summary>
     public Func<CancellationToken, Task<bool>>? PlayAsync { get; set; }
+
+    /// <summary>Gets or sets how long it waits for a book to be seen; the tests don't.</summary>
+    public Func<TimeSpan, CancellationToken, Task> WaitAsync { get; set; } = Task.Delay;
 
     /// <summary>Gets the four steps, each marked done or not.</summary>
     public ObservableCollection<GuideStep> Steps { get; } = [];
@@ -140,6 +147,7 @@ public sealed partial class CozyGuideViewModel : PageViewModel
     [RelayCommand]
     private void GoTo(GuideLantern lantern)
     {
+        _landing++; // The player's own choice, which a wait for a book doesn't move.
         _shown = lantern.Index;
         Show();
     }
@@ -151,6 +159,7 @@ public sealed partial class CozyGuideViewModel : PageViewModel
     [RelayCommand]
     private void Next()
     {
+        _landing++;
         _shown = Math.Min(_shown + 1, Lanterns.Count - 1);
         Show();
     }
@@ -201,7 +210,7 @@ public sealed partial class CozyGuideViewModel : PageViewModel
         _seen |= IsShown;
         var fresh = IsShown && (!watched || _again || _forProfile != facts.HasProfile); // Shown again, asked for again, or for a new profile.
         (_forProfile, _again) = (facts.HasProfile, false);
-        _shown = fresh ? CozyGuide.Current(steps) : NextShown(steps, watched);
+        var lands = MoveOn(steps, facts, fresh, watched);
         Steps.Clear();
         foreach (var step in steps)
         {
@@ -210,13 +219,42 @@ public sealed partial class CozyGuideViewModel : PageViewModel
 
         Light(steps, watched && IsShown);
         Current = steps[_shown];
+        if (lands)
+        {
+            _ = GoOnOnceSeenAsync(++_landing);
+        }
     }
 
-    // The step shown, unless it was done just now, here or on another page, which takes the guide on (ADR-0072 §4).
-    private int NextShown(IReadOnlyList<GuideStep> steps, bool watched) =>
-        watched && Current is { IsDone: false } shown && shown.Kind == steps[_shown].Kind && steps[_shown].IsDone
-            ? CozyGuide.After(steps, _shown)
-            : _shown;
+    // Whether the step shown was done since, here or on another page, which takes the guide on (ADR-0072 §4).
+    private bool DoneJustNow(IReadOnlyList<GuideStep> steps, bool watched) =>
+        watched && Current is { IsDone: false } shown && shown.Kind == steps[_shown].Kind && steps[_shown].IsDone;
+
+    // Picks the step to show. True when it stays for the first mod's book to be seen; mods found in the game have none.
+    private bool MoveOn(IReadOnlyList<GuideStep> steps, NextMoveFacts facts, bool fresh, bool watched)
+    {
+        if (fresh)
+        {
+            _landing++;
+            _shown = CozyGuide.Current(steps);
+            return false;
+        }
+
+        var done = DoneJustNow(steps, watched);
+        var lands = done && steps[_shown].Kind == GuideStepKind.AddMods && facts.InLibrary > 0;
+        _shown = done && !lands ? CozyGuide.After(steps, _shown) : _shown;
+        return lands;
+    }
+
+    // It isn't cancelled: a lantern, Next or the guide shown afresh stops it by moving the count on, and a mod taken out again leaves the step not done.
+    private async Task GoOnOnceSeenAsync(int landing)
+    {
+        await WaitAsync(Landing, CancellationToken.None);
+        if (landing == _landing && IsShown && Current is { Kind: GuideStepKind.AddMods, IsDone: true })
+        {
+            _shown = CozyGuide.After(Steps, _shown);
+            Show();
+        }
+    }
 
     // A step done while the guide shows lights its lantern; the one lit last is the one that burns (ADR-0057 §2).
     private void Light(IReadOnlyList<GuideStep> steps, bool watched)

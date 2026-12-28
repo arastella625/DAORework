@@ -1,7 +1,8 @@
 # ADR-0072: The first run, made
 
 - **Status:** Accepted (by the owner, 2026-12-20)
-- **Date:** 2026-12-19, amended 2026-12-28: the bookcase fills with books (§4), on the owner's yes
+- **Date:** 2026-12-19, amended 2026-12-28: the bookcase fills with books, and the first one is seen before the guide goes
+  on (§4), on the owner's yes
 - **Builds on:** [ADR-0066](0066-the-window-made.md) §7 (the first run) and §9 (what every page keeps to),
   [ADR-0051](0051-the-cozy-guide.md) as §7 amends it, and [ADR-0057](0057-motion.md) (motion)
 
@@ -41,6 +42,9 @@ give, as the mock's game is made up and the App's is real:
    card.
 4. **The guide** opens at the first step not done when *Start the guide* is pressed, so after the Hall that's
    usually *Add mods*. When the step it shows is done, on any page, it goes on by itself to the next step not done.
+   *(Amended 2026-12-28 by the owner:)* once the first mod is in the Library, *Add mods* stays 1.7 seconds more, as long
+   as a lantern takes to light in the Hall, so its book is seen on the bookcase. It isn't motion, so it's the same with
+   motion off. *Next* or a lantern doesn't wait, and isn't moved again.
    A lantern goes to its step, and *Next* (*Not now* while the step isn't done) to the next.
    - *Add mods*: the empty bookcase. With new downloads, as *New downloads* finds them while it's looking
      (ADR-0034), the step lists them as cards, as the mock does: the first four, and a button to the rest on the *Add
@@ -52,7 +56,8 @@ give, as the mock's game is made up and the App's is real:
      A book's size and colour come from its mod's id, so it stays the same book, and its colours are the look's.
      *(Amended 2026-12-28 by the owner: it showed the first six mods' crests, which hung across the bookcase's frame in
      its own gold and read as banners, not as what fills a bookcase.)* *Korcari*, which has no bookcase, keeps the crests.
-   - *Turn them on* shows the first six mods in the Library, two rows of three, each as its kind's crest: as many as fit the smallest window (720×480) with their switches. *See them all on Mods* goes to the rest.
+   - *Turn them on* shows the first six mods in the Library, two rows of three, each as its kind's crest: as many as fit
+     the smallest window (720×480) with their switches. *See them all on Mods* goes to the rest.
      *Turn them on* gives each its switch, which shows its preview as on Mods, and a crest lifts once as its mod turns
      on.
    - With mods in the game but none in the Library, as hand-installed or Vortex's are, *Add mods* is done and *Turn

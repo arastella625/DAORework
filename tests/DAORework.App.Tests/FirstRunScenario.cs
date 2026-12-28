@@ -35,6 +35,7 @@ internal sealed class FirstRunScenario(AppTestHost host)
             Waits.Add(wait);
             return Task.CompletedTask;
         };
+        viewModel.Home.Guide.WaitAsync = (_, _) => Task.CompletedTask; // GuideLandingTests waits.
         first.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(FirstRunViewModel.Lit))
