@@ -48,7 +48,7 @@ public sealed class HistoryKeepsUpScreenTests : IDisposable
         Settle(window);
 
         Assert.Same(history.ShowChoices[1], history.Show);
-        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (1)", "Saves (0)"], history.ShowChoices.Select(c => c.Label));
+        Assert.Equal(["Everything (3)", "Mods (2)", "Fixes (1)"], history.ShowChoices.Select(c => c.Label));
         Assert.Equal(["Turned on Red Boots", "Turned on Hair Pack"], Texts(history));
     }
 
@@ -72,7 +72,7 @@ public sealed class HistoryKeepsUpScreenTests : IDisposable
         await mods.Question!.Confirm.ExecuteAsync(null);
         await viewModel.CheckingGame;
 
-        Assert.Equal(["Turned on 4 GB patch", "Everything (1)", "Mods (0)", "Fixes (1)", "Saves (0)"], meanwhile);
+        Assert.Equal(["Turned on 4 GB patch", "Everything (1)", "Fixes (1)"], meanwhile);
         Assert.Equal("Undid 2 changes.", history.Message);
         Assert.Equal(1, built);
         Assert.Equal(["Turned on 4 GB patch"], Texts(history));

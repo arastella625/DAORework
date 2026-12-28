@@ -14,20 +14,23 @@ namespace DAORework.App.ViewModels;
 public sealed partial class HistoryViewModel : ObservableObject
 {
     private readonly TimeProvider _clock;
+    private readonly IReadOnlyList<HistoryShowChoice> _choices = HistoryShowChoice.Each();
     private RecoverableChangesViewModel? _mods;
     private RecoverableChangesViewModel? _fixes;
     private SavesHistoryViewModel? _saves;
     private List<HistoryRow> _rows = [];
     private bool _stale;
+    private PageViewModel? _saidBy; // Whose words Message has: another tab's fading leaves them.
 
     public HistoryViewModel(TimeProvider clock)
     {
         _clock = clock;
-        Show = ShowChoices[0];
+        Show = _choices[0];
+        Offer();
     }
 
-    /// <summary>Gets the lines of <i>Show</i>, <i>Everything</i> first.</summary>
-    public IReadOnlyList<HistoryShowChoice> ShowChoices { get; } = HistoryShowChoice.Each();
+    /// <summary>Gets the lines of <i>Show</i>: <i>Everything</i> first, then each kind there is a change of.</summary>
+    public ObservableCollection<HistoryShowChoice> ShowChoices { get; } = [];
 
     /// <summary>Gets the changes shown, by day, newest first.</summary>
     public ObservableCollection<HistoryDay> Days { get; } = [];
@@ -81,14 +84,14 @@ public sealed partial class HistoryViewModel : ObservableObject
             changes.Backups.CollectionChanged += (_, _) => ReadWhenSettled(null);
             changes.Reread += (_, _) => ReadWhenSettled(changes);
             changes.PropertyChanged += Follow;
-            changes.Undone += (_, e) => (Message, IsError) = (UndoWords.Done(e), false);
+            changes.Undone += (_, e) => Say(changes, UndoWords.Done(e), isError: false);
             changes.BeforeUndoAsync = chain => LiftAsync(change => change is FilesChange files && files.Changes == changes && chain.Contains(files.Backup));
         }
 
         saves.Changes.CollectionChanged += (_, _) => ReadWhenSettled(null);
         saves.PropertyChanged += FollowSaves;
         saves.PutBack.PropertyChanged += FollowSaves;
-        saves.PutBack.Undone += (_, said) => (Message, IsError) = (said, false);
+        saves.PutBack.Undone += (_, said) => Say(saves.PutBack, said, isError: false);
         saves.PutBack.BeforeUndoAsync = backup => LiftAsync(change => change is SavesChange put && put.Row.Change.BeforeFile == backup);
         Read();
     }
@@ -197,11 +200,13 @@ public sealed partial class HistoryViewModel : ObservableObject
             _rows.ForEach(row => row.IsLifting = false);
         }
 
-        if (changes.IsError || string.IsNullOrEmpty(changes.StatusMessage))
+        if (string.IsNullOrEmpty(changes.StatusMessage) ? changes == _saidBy : changes.IsError)
         {
-            (Message, IsError) = (string.IsNullOrEmpty(changes.StatusMessage) ? null : changes.StatusMessage, changes.IsError);
+            Say(changes, string.IsNullOrEmpty(changes.StatusMessage) ? null : changes.StatusMessage, changes.IsError);
         }
     }
+
+    private void Say(PageViewModel by, string? message, bool isError) => (_saidBy, Message, IsError) = (by, message, isError);
 
     private void Read()
     {
@@ -219,7 +224,7 @@ public sealed partial class HistoryViewModel : ObservableObject
         }
 
         _rows = rows;
-        foreach (var choice in ShowChoices)
+        foreach (var choice in _choices)
         {
             choice.Count(_rows.Count(row => choice.Shows(row.Kind)));
         }
@@ -228,11 +233,30 @@ public sealed partial class HistoryViewModel : ObservableObject
         if (Show.Kind is not null && (!HasKinds || !_rows.Any(row => Show.Shows(row.Kind))))
         {
             // One kind is left, so Show is put away, or the kind it's on has none left: the list is built as it changes.
-            Show = ShowChoices[0];
-            return;
+            Show = _choices[0];
+        }
+        else
+        {
+            Group();
         }
 
-        Group();
+        Offer();
+    }
+
+    // As Show on Mods does, once Show is on none that goes: changed in place, or the box would forget what it's on.
+    private void Offer()
+    {
+        foreach (var choice in _choices)
+        {
+            if (choice.Kind is { } kind && !_rows.Any(row => row.Kind == kind))
+            {
+                ShowChoices.Remove(choice);
+            }
+            else if (!ShowChoices.Contains(choice))
+            {
+                ShowChoices.Insert(ShowChoices.Count(c => c.Kind is null || c.Kind < choice.Kind), choice);
+            }
+        }
     }
 
     private HistoryRow RowOf(HistoryChange change, DateTimeOffset now)
