@@ -12,10 +12,17 @@ public static class ModIds
     public const int MaxNameLength = 40;
 
     /// <summary>
-    /// A name to show for a download without a manifest: its file name, without the "-1234-1-0-1600000000" Nexus adds
-    /// (mod id, version, upload time), so "Better Hair-1234-1-0-1600000000.zip" reads "Better Hair".
+    /// A name to show for a download without a manifest: its file name, without what Nexus adds, in its form since
+    /// 2026-06 (<see cref="NexusFileNames"/>) or its older one.
     /// </summary>
-    public static string NameFromFileName(string fileNameWithoutExtension)
+    public static string NameFromFileName(string fileNameWithoutExtension) =>
+        NexusFileNames.NameOf(fileNameWithoutExtension) ?? IdNameFromFileName(fileNameWithoutExtension);
+
+    /// <summary>
+    /// The name such a download's id is made from: only without the older "-1234-1-0-1600000000" (mod id, version, upload
+    /// time). It never changes, so a download added before gets the id it had, which History and profiles know it by.
+    /// </summary>
+    public static string IdNameFromFileName(string fileNameWithoutExtension)
     {
         ArgumentNullException.ThrowIfNull(fileNameWithoutExtension);
         var trimmed = Regex.Replace(fileNameWithoutExtension, @"(-\d+)+$", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1)).Trim();

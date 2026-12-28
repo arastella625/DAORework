@@ -73,6 +73,28 @@ public sealed class FolderModLibraryTests
     }
 
     [Fact]
+    public async Task AModAddedWithNexusWholeFileName_IsReadByItsShortName_AndIsFoundWhenAddedAgain()
+    {
+        const string stem = "DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD";
+        var path = Download(stem + ".zip", Zip(("hair.dds", "hair"u8.ToArray())));
+        var added = (await _library.ImportAsync(path)).Value.Entry;
+        Assert.Equal(("DAOLib 0.11.0", ModIds.Create(stem, added.SourceSha256)), (added.Mod.Name, added.Mod.Id));
+
+        // As 0.8.0 saved it.
+        var metadata = Path.Combine(_appData, "library", added.Mod.Id + ".mod.json");
+        var saved = _fileSystem.File.ReadAllText(metadata).Replace("\"DAOLib 0.11.0\"", $"\"{stem}\"", StringComparison.Ordinal);
+        Assert.Contains($"\"{stem}\"", saved, StringComparison.Ordinal);
+        _fileSystem.File.WriteAllText(metadata, saved);
+
+        var again = (await _library.ImportAsync(path)).Value;
+
+        Assert.True(again.AlreadyInLibrary);
+        Assert.Equal("DAOLib 0.11.0", again.Entry.Mod.Name);
+        Assert.Equal("DAOLib 0.11.0", Assert.Single(await _library.ListAsync()).Mod.Name);
+        Assert.Equal(saved, _fileSystem.File.ReadAllText(metadata));
+    }
+
+    [Fact]
     public async Task Import_Folder_IsAnOverrideModWhoseIdFollowsItsContent()
     {
         var folder = Path.Combine(_downloads, "Loose Mod");

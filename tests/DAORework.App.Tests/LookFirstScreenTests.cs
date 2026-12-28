@@ -105,6 +105,20 @@ public sealed class LookFirstScreenTests : IDisposable
         Assert.Equal(2, viewModel.Library.Mods.Count);
     }
 
+    [AvaloniaTheory]
+    [InlineData("Hair Pack v1.2", "Hair Pack v1.2")]
+    [InlineData("Hair Pack 1234 1.0 2026-11-10T23-35Z h5CLGYWD", "Hair Pack")]
+    public async Task AnExtractedFolder_IsNamedWhole_ThoughItsNameHasADot(string folder, string name)
+    {
+        var (_, viewModel) = await _scenario.OpenAsync();
+        await _scenario.ImportHairPackAsync(viewModel);
+        _host.FileSystem.AddFile(Path.Combine(_downloads, folder, "hair_pack.dds"), new MockFileData("DDS hair, new"));
+
+        await viewModel.Library.AddPathsAsync([Path.Combine(_downloads, folder)], TestContext.Current.CancellationToken);
+
+        Assert.Equal($"{name} looks like Hair Pack, which is already in your Library.", Assert.Single(viewModel.ModsTab.LookFirst.Held).Line);
+    }
+
     [AvaloniaFact]
     public async Task ADifferentMod_IsAddedStraightAway_WhileTheOneThatLooksHeldWaits()
     {

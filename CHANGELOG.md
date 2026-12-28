@@ -15,6 +15,10 @@ All notable changes to DAORework are recorded here. The format follows
 - Home's card shows a picture of its own for what it says (P2.10-08, [ADR-0052](docs/adr/0052-our-own-art.md)): an open door, a signpost, a nail, a lantern or a candle on a shield, in your look's colours. *Korcari* shows it flat, without the shield.
 - A mod with no picture shows a banner with its kind's sign in place of the old shield (P2.10-08, [ADR-0050](docs/adr/0050-a-calmer-window.md) §3): a hammer for an override mod, a key for an add-in, a wheel for one that runs in the game. It's in the list, on cards and on *About this mod*. *Korcari* shows the sign alone, flat.
 
+### Fixed
+- A mod downloaded from Nexus Mods since about June 2026 shows its own name again: *DAOLib 0.11.0*, not *DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD*. Nexus had changed how it names downloads. Mods already in your Library, and those Vortex placed, read the short name too, and nothing needs adding again.
+- An extracted folder with a dot in its name, such as *Hair v1.2*, is named whole when DAORework asks about one you may already have.
+
 ## [0.8.0] - 2026-12-14
 
 A calmer window that says what each mod gave you. Home has one card that says whether you can play and what to do next. Each mod has a page with the pictures and words it came with, and a hair, face or colour mod says what it adds to character creation. Mods can show as a list or as cards, and a guide walks a new player to their first game with mods. A file you changed no longer stops other mods. Nothing else changes in how mods are installed, backed up or undone, and there is still no Linux download.
