@@ -1,9 +1,9 @@
 # ADR-0074: Checking a download with Nexus
 
-- **Status:** Proposed. It would send a request to Nexus, so it waits for the owner's decision and for Nexus's answer
-  ([the email](../release/nexus-app-registration.md), P3-12). If accepted, it amends
-  [ADR-0018](0018-mod-safety.md) §3. Nothing is built before both.
-- **Date:** 2026-12-23
+- **Status:** Proposed. If the owner accepts it, a test build is made for Nexus to try (§7). No release has it until
+  Nexus has registered DAORework (P3-12). It would amend [ADR-0018](0018-mod-safety.md) §3.
+- **Date:** 2026-12-23, corrected 2026-12-28: Nexus registers an app from a test build, so the build comes before their
+  answer
 
 ## Context
 The owner asked (2026-12-23) whether DAORework is missing something in Nexus's API, such as verified downloads.
@@ -20,16 +20,17 @@ What Nexus's API does (tried 2026-12-23, without an account or a key):
 - **Dragon Age is covered:** of the 388 files on its 40 most downloaded mods, 385 are verified and 3 were too large.
 - **One MD5 can match many files.** The MD5 of an empty file matches 497, across several games.
 - Nexus calls v2 a work in progress that may change. Its
-  [policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy) has a public app register.
+  [policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy) has a public app register: first a test
+  build that works with a personal API key, then any changes they ask for, then a name, a short description and a logo.
 
-Not confirmed: whether a registered app may use v2 this way, what each scan status promises, and a real Dragon Age
-download checked from start to finish.
+Not confirmed: whether a registered app may use v2 this way, what each scan status promises, whether v2 takes a
+personal API key (it answered without one), and a real Dragon Age download checked from start to finish.
 
 ## Decision
 
 ### 1. Only with Nexus's yes, and only when the player asks
-- The owner registers the app and has Nexus's yes to this use first. If Nexus says no, this ADR is rejected and
-  ADR-0018 stands as it is.
+- No release has this until Nexus has registered the app and said yes to this use. Only §7's test build comes before
+  that. If Nexus says no, this ADR is rejected and ADR-0018 stands as it is.
 - *Check with Nexus* is on *About this mod*. **The first time,** it says what is sent and where, with *Check* and *Not
   now*. *Not now* sends nothing. Settings turns it off again.
 - Nothing is checked on opening, on a timer, or by itself when a mod is added.
@@ -76,15 +77,27 @@ see the player's internet address and which file was asked about, and §1's firs
 - **Words:** VOICE.md gains *Check with Nexus* and §4's lines. The README, the website and the Nexus page stop saying
   DAORework never goes online, in the same release, and say what this sends.
 
+### 7. The test build for Nexus
+- It has this one check, working as §1 to §5 say, so Nexus sees what players would get. One press is one request.
+- **It takes a personal API key,** as Nexus asks. The tester types their own into a box only this build has. The key is
+  kept in memory until the window closes: never saved, logged, or sent anywhere but Nexus.
+- **It is not a release.** It says *Test build for Nexus*, has no version tag, and isn't put on the Nexus page or the
+  website. A normal build has neither the box nor the check, and a test holds it to that.
+- It gets `/security-review` before anyone outside the project is given it.
+
 ## Consequences
 - A player can tell a real download from a changed copy for mods hosted on Nexus, not only those in our catalog.
 - **It starts small.** Most of a Library taken over from the game folder can't be checked until its downloads are added again.
 - *Never goes online* becomes *never goes online unless you turn it on*. Each feature keeps its own yes.
 - v2 may change without warning. When it does, the check says it couldn't reach Nexus, and nothing else is affected.
 - MD5 is used here only to ask Nexus's question. The Library, plans and catalog stay on SHA-256.
-- `/security-review` applies. It is a new task, P3-17, after P3-12.
+- `/security-review` applies. It is a new task, P3-17: its test build comes before Nexus's answer (P3-12), its release
+  after.
+- **Work may be wasted:** Nexus can ask for changes or refuse. One small check keeps that cost low.
 
 ## Alternatives considered
+- **A test build with newer versions, pictures and download links too:** Nexus would see it all at once, but it is far
+  more to build before knowing they agree. The email names them as later plans.
 - **Growing the catalog's SHA-256 list by hand:** offline, but Dragon Age has over 4,000 mods on Nexus.
 - **Checking every mod by itself when it is added:** more helpful, but the player hasn't asked each time. The email asks
   Nexus; a yes would be a change to this ADR.

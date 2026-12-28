@@ -1,7 +1,7 @@
 # ADR-0063: Knowing a mod has a newer version
 
-- **Status:** Proposed. The first half needs no network; the second would be DAORework's first request to Nexus, so it
-  waits for the owner's decision and Nexus's answer (P3-12).
+- **Status:** Proposed. The first half needs no network; the second would be a request to Nexus, so it
+  waits for the owner's decision and for Nexus to register DAORework (P3-12).
 - **Date:** 2026-12-08, corrected 2026-12-23 after trying Nexus's API: most file names carry no upload time, one page
   often holds several different files, and a mod's public details need no key
 
@@ -25,8 +25,9 @@ What DAORework already knows, offline:
 
 What Nexus says (read 2026-12-08 and 2026-12-23):
 - Its [acceptable use policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy) tolerates a player's
-  personal key only while an app is in testing or for personal use. A public app registers with Nexus (a test build,
-  then a name, description and logo) and gets a *slug* for its single sign-on, which hands the app the player's key
+  personal key only while an app is in testing or for personal use. A public app registers with Nexus (first a test build
+  that works with a personal key, then a name, description and logo) and gets a *slug* for its single sign-on, which
+  hands the app the player's key
   without them pasting it. Using keys "without the action being initiated by the user" is listed as unacceptable, and
   every request names the app and its version.
 - The [limit][limit] is 20,000 requests a day per player, then 500 an hour.
@@ -52,8 +53,9 @@ What Nexus says (read 2026-12-08 and 2026-12-23):
 - Nothing goes online, so no opt-in is asked. Turning New downloads on is what brings a newer download in by itself.
 
 ### 2. Asking Nexus, when the player asks (P3-15)
-Only after P3-12: the owner registers DAORework with Nexus and has their answer on the questions below. Until then
-none of this is built.
+Only after P3-12: Nexus has registered DAORework, from the test build in
+[ADR-0074](0074-checking-a-download-with-nexus.md) §7, and answered the questions below. Until then none of this is built.
+The test build doesn't have it; the email says it is planned.
 - **No sign-in unless Nexus requires one.** The v2 API answered without a key. If Nexus's answer is that a registered app
   may use it so, the two points below aren't built, and the first press says what is sent, with *Check* and *Not now*.
 - **Signing in, if required:** *Sign in to Nexus* in Settings opens Nexus's sign-in page in the player's browser (Nexus's single

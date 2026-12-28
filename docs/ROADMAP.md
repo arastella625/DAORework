@@ -41,8 +41,8 @@ The phases below still run in order, but in this order from here, each a release
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
-P3-12 (`nxm://` links, once Nexus answers), P3-15 (asking Nexus for newer versions, proposed) and
-P3-17 (checking a download with Nexus, proposed); P3-05 (the music
+P3-12 (registering with Nexus, and `nxm://` links once it answers), P3-15 (asking Nexus for newer versions, proposed) and
+P3-17 (checking a download with Nexus, proposed; its test build could come once 0.9.0 is out); P3-05 (the music
 player); P3-02 and P3-03 (browsing the game's data); and the remaster track.
 
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
@@ -1108,7 +1108,10 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   *Proposed (2026-12-02), after the go-ahead and its ADR: register the link for the user only (the registry on
   Windows, a `.desktop` file on Linux), a switch in Settings, and a download that shows with the kit's progress band
   and ends in the existing import, on the New downloads card (MOCK-PASSES M9).*
-  The same message ([draft](release/nexus-app-registration.md)) asks what
+  *Registering (2026-12-28):* Nexus registers a public app in this order: a test build that works with a personal API
+  key, sent to its support team; any changes they ask for; a name, a short description and a logo; then the app's
+  *slug* for single sign-on. The build is P3-17's. DAORework has no logo yet.
+  The message that goes with the build ([draft and steps](release/nexus-app-registration.md)) asks what
   [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2 and
   [ADR-0074](adr/0074-checking-a-download-with-nexus.md) leave open: whether a registered app may use Nexus's v2 API
   without the player signing in, what a virus scan status promises, and whether a check once a day counts as the
@@ -1124,10 +1127,12 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   *Check for newer versions* on Mods, only when pressed, with a sign-in only if Nexus requires one. Each mod with a page
   number is asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there.
   Nothing is downloaded. Needs `/security-review`.
-- P3-17 Checking a download with Nexus *(proposed, for the owner; after P3-12.
+- P3-17 Checking a download with Nexus *(proposed, for the owner; the test build before P3-12's message, the release
+  after its answer.
   [ADR-0074](adr/0074-checking-a-download-with-nexus.md), proposed)*: *Check with Nexus* on *About this mod*, only when
   pressed, sends the download's fingerprint and says whether Nexus holds the same file and what its virus scan found.
-  Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. Needs `/security-review`.
+  Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. The test build for Nexus is this
+  check alone, once 0.9.0's window is in, since the button lives there. Needs `/security-review`.
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
 
