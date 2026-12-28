@@ -1,7 +1,8 @@
 # ADR-0068: Putting saves back from a backup
 
 - **Status:** Accepted (by the owner, 2026-12-19). It changes a promise kept since Phase 1, that the saves folder is
-  only ever read. The owner's answers of 2026-12-22 are at the end. The amendment after them **waits for the owner**.
+  only ever read. The owner's answers of 2026-12-22 are at the end. The owner accepted the amendment after them on
+  2026-12-28.
 - **Date:** 2026-12-14
 
 ## Context
@@ -148,7 +149,7 @@ before*, §3's journal isn't deleted but moved to `<that backup's name>.undone` 
 leave History and the saves disagreeing. That backup stays, and its mark is deleted with it. An undo's entry says *Put
 back the saves you had before*, as its preview does, so it isn't taken for the one that left.
 
-## Amendment, 2026-12-22 (waiting for the owner)
+## Amendment, 2026-12-22 (accepted by the owner, 2026-12-28)
 Building it, and the review of [PR 425](https://github.com/arastella625/DAORework/pull/425), turned up what the decision
 above doesn't settle. This is what the code does. Where it differs from the text above, this is newer.
 
