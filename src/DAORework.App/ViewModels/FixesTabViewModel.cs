@@ -35,6 +35,15 @@ public sealed class FixesTabViewModel
     /// <summary>Gets the program's last read, after the record's, which is waited for as <c>CheckingGame</c> is.</summary>
     public Task Reading { get; private set; } = Task.CompletedTask;
 
+    /// <summary>As the player comes back: they may have moved away the file in DXVK's place, as its card asks.</summary>
+    public void LookAgain()
+    {
+        if (Switches.DxvkIsAnothers && !Status.IsBusy)
+        {
+            _ = Status.RefreshAsync(); // The program is read again once it ends.
+        }
+    }
+
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
         Change.Load(profileName);

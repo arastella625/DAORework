@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
         Activated += (_, _) => _ = (DataContext as MainWindowViewModel)?.ModsTab.NewDownloads.LookAsync();
         Activated += (_, _) => (DataContext as MainWindowViewModel)?.Home.Motion.Refresh(); // Windows' setting may have changed meanwhile.
         Activated += (_, _) => RefreshHandover(); // Mid-handover, the player may have purged or deployed in Vortex meanwhile.
+        Activated += (_, _) => (DataContext as MainWindowViewModel)?.Fixes.LookAgain();
         FocusScrolling.ByKeyboardOnly(this);
         ShowPlaysMoment();
     }

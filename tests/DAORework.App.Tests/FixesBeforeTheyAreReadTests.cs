@@ -1,5 +1,8 @@
+using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Headless.XUnit;
 using DAORework.App.ViewModels;
+using DAORework.Application.Profiles;
+using DAORework.Core.Common;
 using Xunit;
 using static DAORework.App.Tests.FixesScreenTests;
 
@@ -64,6 +67,48 @@ public sealed class FixesBeforeTheyAreReadTests : IDisposable
         Assert.True(switches.LargeAddressAwareOn);
     }
 
+    /// <summary>The first one's fixes showed while the second's mods were read, and a switch there was for the first one's game.</summary>
+    [AvaloniaFact]
+    public async Task AnotherProfilePicked_WhileTheFirstIsStillRead_NeverShowsTheFirstOnesFixes()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (window, viewModel) = await OpenFixesTabAsync(_host, FixFixtures.FlaggedExecutable());
+        await SeedSecondAsync();
+        var (first, second) = (new TaskCompletionSource(), new TaskCompletionSource());
+        var holds = new Queue<Task>([first.Task, second.Task]);
+        viewModel.Library.BeforeWorkAsync = () => holds.TryDequeue(out var held) ? held : Task.CompletedTask;
+
+        var older = viewModel.SelectProfileAsync("Default", token);
+        var newer = viewModel.SelectProfileAsync("Second", token);
+        first.SetResult();
+        await older;
+        window.UpdateLayout();
+
+        Assert.False(newer.IsCompleted);
+        Assert.True(Visible(window, "LaaChecking"));
+        Assert.False(Visible(window, "LaaSetElsewhere"));
+
+        second.SetResult();
+        await newer;
+        window.UpdateLayout();
+
+        Assert.Equal("Second", viewModel.Fixes.Change.ProfileName);
+        Assert.True(Visible(window, "ApplyLaaButton"));
+    }
+
+    [AvaloniaFact]
+    public async Task ALateReadOfTheProfileLeft_DoesNotShowOnTheCards()
+    {
+        var (_, viewModel) = await OpenFixesTabAsync(_host, FixFixtures.FlaggedExecutable());
+        var switches = viewModel.Fixes.Switches;
+
+        switches.Forget("Second");
+        await viewModel.Fixes.Status.RefreshAsync(TestContext.Current.CancellationToken); // Still Default's.
+        await viewModel.Fixes.Reading;
+
+        Assert.False(switches.IsKnown);
+    }
+
     [AvaloniaFact]
     public async Task WithNoProfile_NothingIsBeingChecked()
     {
@@ -74,5 +119,16 @@ public sealed class FixesBeforeTheyAreReadTests : IDisposable
 
         Assert.False(Visible(window, "LaaChecking"));
         Assert.False(Visible(window, "DxvkChecking"));
+    }
+
+    // Its game's program has no 4 GB flag, and Default's has.
+    private async Task SeedSecondAsync()
+    {
+        var install = MockUnixSupport.Path(@"E:\Other\Dragon Age");
+        var program = GamePaths.GameExecutable(install);
+        _host.FileSystem.AddFile(program, new MockFileData(FixFixtures.Executable()));
+        var profiles = _host.Resolve<IProfileRepository>();
+        var first = await profiles.LoadAsync("Default", TestContext.Current.CancellationToken);
+        await profiles.SaveAsync(first! with { Name = "Second", InstallDirectory = install, GameExecutablePath = program }, TestContext.Current.CancellationToken);
     }
 }
