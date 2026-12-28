@@ -57,6 +57,10 @@ public sealed class ModWordsTests
     [InlineData("Installs a new quest in the camp.", "Installs a new quest in the camp.")]
     [InlineData("Removes the helmet from every portrait.", "Removes the helmet from every portrait.")]
     [InlineData("Place a chest anywhere you like.", "Place a chest anywhere you like.")]
+    [InlineData("Install this mod to get longer hair for every elf.", "Install this mod to get longer hair for every elf.")]
+    [InlineData("Install this mod to add it to your override folder.\n\nNew eyes.", "New eyes.")]
+    [InlineData("Install with your mod manager.\n\nNew eyes.", "New eyes.")]
+    [InlineData("To install this mod to get new eyes, run the file.\n\nNew eyes.", "New eyes.")]
     public void FirstParagraph_PassesOverInstallNotes(string readme, string? expected) =>
         Assert.Equal(expected, ModWords.FirstParagraph(readme));
 

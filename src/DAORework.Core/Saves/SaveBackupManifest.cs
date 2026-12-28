@@ -15,4 +15,7 @@ public sealed record SaveBackupManifest
 
     /// <summary>Gets the files that put-back added where there were none: what undoing it takes away again.</summary>
     public IReadOnlyList<string> Created { get; init; } = [];
+
+    /// <summary>Gets a value indicating whether that put-back was an undo, and not a backup the player put back by hand.</summary>
+    public bool IsUndo { get; init; }
 }
