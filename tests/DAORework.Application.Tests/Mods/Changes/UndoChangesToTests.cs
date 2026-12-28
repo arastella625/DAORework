@@ -78,6 +78,19 @@ public sealed class UndoChangesToTests
         Assert.Equal(["b1", "b0"], _backups.Restored);
     }
 
+    [Fact]
+    public async Task AChangeUndoneBeforeANewerOne_IsPassedOver()
+    {
+        _backups.Backups.Insert(0, Backup("b3", _second)); // b2 was undone, then this was made.
+        await _stores.SaveAsync(Folder, new DeploymentRecord(["a", "b", "c"], [], []) { BackupId = "b3" });
+
+        var result = await Undo().ExecuteAsync(new UndoChangesToRequest(Folder, "b1", "b3"));
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.Equal(["b3", "b1"], _backups.Restored);
+        Assert.Equal(_first, _stores.Saved);
+    }
+
     [Theory]
     [InlineData("b9")] // There's no such change.
     [InlineData("b2")] // It was undone already.

@@ -95,8 +95,9 @@ public abstract partial class RecoverableChangesViewModel : PageViewModel
         Backups.Clear();
         IReadOnlyList<string>? after = active;
 
-        // An unfinished change's backup is newer than the record too, and recovering it needs its row.
-        foreach (var backup in StandingChanges.Of(backups, ChangeUnfinished ? null : record))
+        // An unfinished change isn't in the record yet, and recovering it needs its row: its backup is the newest.
+        var made = ChangeUnfinished && backups is [var newest, ..] ? (record ?? DeploymentRecord.Empty) with { BackupId = newest.Id } : record;
+        foreach (var backup in StandingChanges.Of(backups, made))
         {
             if (Backups.Count == MaxBackups)
             {
