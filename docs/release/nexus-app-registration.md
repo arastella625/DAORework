@@ -53,7 +53,8 @@ The released app doesn't have this, and won't until you have registered it.
 
 **What I'd like to add later, if you agree**
 
-- **Look for newer versions** of the mods a player has, when they press a button. They would still download from your site.
+- **Look for newer versions** of the mods a player has, when they press a button. One request would ask about many mods
+  at once, and the app would wait as long as you say after a 429. They would still download from your site.
 - **Show a mod's main picture** beside its name, for mods they already have. DAORework would keep a small copy on that
   player's computer, credit the author, link to the mod's page and skip adult content.
 - **Handle "Mod Manager Download" links.**
@@ -64,6 +65,8 @@ The released app doesn't have this, and won't until you have registered it.
    your single sign-on?
 2. What may I tell a player about a file marked `VERIFIED`, `INTERNALLY_VERIFIED` or `MANUALLY_VERIFIED`? The build says
    "Nexus's virus scan found nothing", and never "safe". Is that right for all three?
+   And what does `QUARANTINED` promise? Some of my own older, archived uploads have it, so I plan to say it can be a false
+   alarm and link to the mod's page.
 3. May DAORework show mod pictures as described? Your terms say images shouldn't be used separately from their
    accompanying text. Would the mod's name, author and a link be enough?
 4. If a player turns one of these on once, may DAORework then check each mod they add, or look for newer versions once a

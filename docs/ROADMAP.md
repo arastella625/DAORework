@@ -1119,20 +1119,27 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
 - P3-14 A newer download, noticed *(proposed, for the owner; not yet scheduled.
   [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, proposed)*: when a download carries the same Nexus page
   number and name as a mod in the Library, its entry and New downloads say *A newer version of Better Hair* if both names
-  carry an upload time, and *Another version of Better Hair* if not, as for most Dragon Age mods. One preview, one
+  carry an upload time, as files uploaded since June 2026 do, and *Another version of Better Hair* if not. One preview, one
   History entry and one Undo turn the old one off and the new one on in its place, its options offered again. The old
   one stays until *Remove the old one*. Offline: no opt-in, no network.
 - P3-15 Asking Nexus for newer versions *(proposed, for the owner; after P3-12.
   [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2, proposed)*: once DAORework is registered with Nexus,
   *Check for newer versions* on Mods, only when pressed, with a sign-in only if Nexus requires one. Each mod with a page
   number is asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there.
-  Nothing is downloaded. Needs `/security-review`.
+  Many mods are asked about in one request, because Nexus cuts off quick ones. Nothing is downloaded. Needs
+  `/security-review`.
 - P3-17 Checking a download with Nexus *(the owner, 2026-12-28; the test build before P3-12's message, the release
   after its answer.
   [ADR-0074](adr/0074-checking-a-download-with-nexus.md), accepted)*: *Check with Nexus* on *About this mod*, only when
   pressed, sends the download's fingerprint and says whether Nexus holds the same file and what its virus scan found.
   Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. The test build for Nexus is this
   check alone, once 0.9.0's window is merged, since the button lives there. Needs `/security-review`.
+- P3-18 What mods that run inside the game need, and what they clash with *(proposed, for the owner, 2026-12-28, from a survey
+  of the year's new Nexus mods; offline)*: a mod with files for `bin_ship/daolib/plugins` needs DAO Lib, read from its
+  files, since only 6 of the year's mods list it on Nexus. Catalog entries, each with its author's page as the source, for
+  Lyrium Memory Fix (it changes `daorigins.exe`, and DAO Lib then loads no plugin without its compatibility tool) and
+  Dragon Age Origins Online (its own `dinput8.dll`, the name DAO Lib uses). Mods with parts for both the game folder and the
+  documents folder need their own decision (ADR-0033).
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
 

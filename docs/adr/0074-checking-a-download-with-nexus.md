@@ -19,6 +19,11 @@ What Nexus's API does (tried 2026-12-23, without an account or a key):
 - **The scan status is a list:** `VERIFIED`, `INTERNALLY_VERIFIED`, `MANUALLY_VERIFIED`, `QUARANTINED`, `TOO_LARGE`,
   `NOT_SCANNED` and others. Its newer v3 API sorts files into *cleared*, *pending*, *quarantined* and *unverified*.
 - **Dragon Age is covered:** of the 388 files on its 40 most downloaded mods, 385 are verified and 3 were too large.
+- **Quarantined often means withdrawn, not proven harmful.** Of the files uploaded in the year to 2026-12-28 to new or
+  updated Dragon Age mods, 799 are still offered and 1 of those is quarantined. The other quarantined ones are archived, and eight
+  are DAORework's own older releases.
+- **It matters most for mods that run inside the game** ([ADR-0033](0033-mods-that-run-inside-the-game.md)). About a third
+  of the mods added since DAO Lib arrived on 2026-10-11 are plugins for it or mention it, and a plugin has the player's own rights.
 - **One MD5 can match many files.** The MD5 of an empty file matches 497, across several games.
 - Nexus calls v2 a work in progress that may change. Its
   [policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy) has a public app register: first a test
@@ -53,13 +58,16 @@ see the player's internet address and which file was asked about, and §1's firs
 |---|---|
 | A match, scan passed | *This is the same file as Extra Dog Slot 1.41 on Nexus. Nexus's virus scan found nothing.* |
 | A match, not scanned, too large or still waiting | *This is the same file as … on Nexus. Nexus hasn't finished a virus scan of it.* |
-| A match, quarantined | ⚠ *Nexus has blocked this file as possibly harmful.* With *Turn off* if it is on, and *Remove from Library* |
+| A match, quarantined | ⚠ *Nexus has quarantined this file: its virus scan flagged it. That can be a false alarm, so check the mod's page before you use it.* With *Open the mod's page*, *Turn off* if it is on, and *Remove from Library* |
+| Any match the author or Nexus has since withdrawn | The line above that fits, then *It's no longer offered on Nexus.* |
 | No match | *Nexus doesn't have this exact file. It may come from another site, or have been changed.* |
 | No answer | *Couldn't reach Nexus. Try again later.* |
 
 - Never *safe*, and never *verified* on its own: a player would read it as a promise (ADR-0018 §2).
 - No match is not a warning. Mods from other sites are ordinary.
-- A status DAORework doesn't know counts as not scanned.
+- A status DAORework doesn't know counts as not scanned, and so does a partial scan.
+- When Nexus asks to slow down (`429`), it says *Nexus asked us to slow down. Try again in 11 minutes*, using the wait Nexus
+  gives, and doesn't ask again before then.
 - The answer is kept with its date (*Checked with Nexus today*), because Nexus can quarantine a file later.
 
 ### 5. Which mods can be checked
