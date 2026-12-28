@@ -183,8 +183,11 @@ above doesn't settle. This is what the code does. Where it differs from the text
   there can be a few more than *n*.
 - **An *Undo* with nothing to do still ends its line.** The saves can be as they were already: that backup was put back
   by hand, or DAORework was stopped between §3's backup and its journal, so nothing was ever put back. The sheet says none
-  of the saves change and offers *Remove from History*. No backup is made, as no save is written.
+  of the saves change and offers *Remove from History*. No backup is made, as no save is written, so it
+  needs no room on the drive either.
 - **A `-before` backup put back by hand says its time in History.** *Put back the saves you had before* is for an undo.
+  The backup taken first says which it was (`IsUndo` in its manifest), so that holds after the other put-back is undone
+  or its backup is gone.
 - **Backups left half made** (`.zip.tmp`) by a stop are deleted when the next backup is made, and a half-written save
   never goes into a backup.
 - `saves recover --keep` is the third way out. New code: `DAO_SAVES_BUSY`.

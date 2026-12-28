@@ -19,6 +19,7 @@ public sealed class BackUpBeforePutBack(ISaveBackupStore store, ISaveBackupReade
         var about = new SaveBackupManifest
         {
             PutBackFrom = work.Backup.FileName,
+            IsUndo = work.Plan.IsUndo,
             Created = [.. work.Plan.Writes.Where(file => file.ReplacesSha256 is null).Select(file => file.Path)],
         };
         if (!(await store.CreateAsync(profile, work.Today, about, cancellationToken)).TryGetValue(out var before, out var error))
