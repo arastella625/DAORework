@@ -41,7 +41,7 @@ The phases below still run in order, but in this order from here, each a release
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
-P3-12 (registering with Nexus, and `nxm://` links once it answers), P3-15 (asking Nexus for newer versions, proposed) and
+P3-12 (registering with Nexus, and `nxm://` links once it answers), P3-15 (asking Nexus for newer versions, once it has registered DAORework) and
 P3-17 (checking a download with Nexus; its test build for Nexus comes once 0.9.0's window is merged); P3-05 (the music
 player); P3-02 and P3-03 (browsing the game's data); and the remaster track.
 
@@ -1116,14 +1116,14 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   [ADR-0074](adr/0074-checking-a-download-with-nexus.md) leave open: whether a registered app may use Nexus's v2 API
   without the player signing in, what a virus scan status promises, and whether a check once a day counts as the
   player's own.
-- P3-14 A newer download, noticed *(proposed, for the owner; not yet scheduled.
-  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, proposed)*: when a download carries the same Nexus page
+- P3-14 A newer download, noticed *(the owner, 2026-12-28; not yet scheduled, 0.10.0 suggested.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, accepted)*: when a download carries the same Nexus page
   number and name as a mod in the Library, its entry and New downloads say *A newer version of Better Hair* if both names
   carry an upload time, as files uploaded since June 2026 do, and *Another version of Better Hair* if not. One preview, one
   History entry and one Undo turn the old one off and the new one on in its place, its options offered again. The old
   one stays until *Remove the old one*. Offline: no opt-in, no network.
-- P3-15 Asking Nexus for newer versions *(proposed, for the owner; after P3-12.
-  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2, proposed)*: once DAORework is registered with Nexus,
+- P3-15 Asking Nexus for newer versions *(the owner, 2026-12-28; after P3-12.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2, accepted)*: once DAORework is registered with Nexus,
   *Check for newer versions* on Mods, only when pressed, with a sign-in only if Nexus requires one. Each mod with a page
   number is asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there.
   Many mods are asked about in one request, because Nexus cuts off quick ones. Nothing is downloaded. Needs

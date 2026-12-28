@@ -1,7 +1,7 @@
 # ADR-0063: Knowing a mod has a newer version
 
-- **Status:** Proposed. The first half needs no network; the second would be a request to Nexus, so it
-  waits for the owner's decision and for Nexus to register DAORework (P3-12).
+- **Status:** Accepted (by the owner, 2026-12-28). The first half (§1) needs no network and isn't scheduled yet. The second
+  (§2) is a request to Nexus, so it waits for Nexus to register DAORework (P3-12).
 - **Date:** 2026-12-08, corrected 2026-12-23 after trying Nexus's API: one page often holds several different files, and
   a mod's public details need no key. Corrected 2026-12-28 after a survey of the past year's 271 new mods: files uploaded
   since June 2026 do carry an upload time, and quick requests are cut off
