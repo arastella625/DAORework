@@ -91,6 +91,9 @@ public sealed class SavedHashesTests
     [InlineData("[]")]
     [InlineData("""{ "schemaVersion": 99, "files": [] }""")]
     [InlineData("""{ "schemaVersion": 1, "files": 3 }""")]
+    [InlineData("""{ "schemaVersion": "1", "files": [] }""")]
+    [InlineData("""{ "schemaVersion": 1.5, "files": [] }""")]
+    [InlineData("""{ "schemaVersion": 1, "schemaVersion": 1, "files": [] }""")]
     public async Task ASavedFileThatCanNotBeRead_IsLogged_AndEveryFileIsRead(string content)
     {
         _fileSystem.AddFile(HashMemory.File, new MockFileData(content));
@@ -142,6 +145,21 @@ public sealed class SavedHashesTests
         await HashAsync(Start(), "eyes.dds");
 
         Assert.Equal([dll, Full("eyes.dds")], SavedPaths().OrderDescending(StringComparer.Ordinal));
+    }
+
+    /// <summary>A read cut short leaves something to save, so the next one, with the drive gone, forgot the whole folder.</summary>
+    [Fact]
+    public async Task AFolderThatIsNotThere_AsWhenItsDriveIsUnplugged_KeepsItsHashes()
+    {
+        Write(Hair, "hair v1", _anHourAgo);
+        _fileSystem.AddFile(Full("locked.dds"), new MockFileData("x") { AllowedFileShare = FileShare.None });
+        var hashes = Start();
+        await Assert.ThrowsAnyAsync<IOException>(() => hashes.HashAllAsync(_folder, [Hair, "locked.dds"], CancellationToken.None));
+        _fileSystem.Directory.Delete(_folder, recursive: true);
+
+        Assert.Empty(await hashes.HashAllAsync(_folder, [Hair], CancellationToken.None));
+
+        Assert.Equal([Full(Hair)], SavedPaths());
     }
 
     [Fact]

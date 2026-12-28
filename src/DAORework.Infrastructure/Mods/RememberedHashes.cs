@@ -125,9 +125,15 @@ public sealed class RememberedHashes(IFileSystem fileSystem, TimeProvider clock,
         }
     }
 
-    // Only in the folder just read: a drive that isn't plugged in looks the same as files that are gone.
+    // Only in the folder just read: a drive that isn't plugged in looks the same as files that are gone,
+    // and so does this folder when it's the one on that drive.
     private void ForgetGoneFiles(string folder)
     {
+        if (!fileSystem.Directory.Exists(folder))
+        {
+            return;
+        }
+
         var root = fileSystem.Path.TrimEndingDirectorySeparator(fileSystem.Path.GetFullPath(folder)) + fileSystem.Path.DirectorySeparatorChar;
         foreach (var path in _hashes.Keys.Where(p => p.StartsWith(root, StringComparison.OrdinalIgnoreCase) && !fileSystem.File.Exists(p)))
         {

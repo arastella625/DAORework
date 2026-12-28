@@ -97,6 +97,9 @@ public sealed class ScanForAdoptionTests
             Asked.AddRange(paths);
             return Task.FromResult(Result.Success(new DocumentsSnapshot(hashes ?? new Dictionary<string, string>(), [], [])));
         }
+
+        public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakeReader(Result<HandInstalledSnapshot> result) : IHandInstalledModsReader

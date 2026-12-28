@@ -33,6 +33,12 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
    A file the plan only carries over from the record, with the same hash and mod, the plan never read, so it isn't read
    again either. One changed outside DAORework, such as a `d3d9.dll` another tool replaced after DXVK, stays as the
    Fixes tab shows it and doesn't stop a change that leaves it alone. The owner's DAO Lib run on 2026-12-08 found this.
+   *(Added 2026-12-28, from the review of §5, since a wrong hash now outlives a restart.)* Three more are read again:
+   - a file the plan drops from the record without touching it, as changed or gone. If it's as DAORework left it after
+     all, the change stops, or the file would stay in the game with no record of it;
+   - what a swap that only changes the record relied on (`RecordSwap`, ADR-0039);
+   - while planning a change to mods, a recorded file that looks changed (`RecordedCopies`). It would block the plan,
+     and a blocked plan never gets to the check before a change.
 4. **A hash is only remembered when the file has settled**: its last write is at least two seconds older than the
    moment it was hashed, and its length and time are the same after the read as before it. A file still being written,
    or written twice within one tick, is hashed every time until it has settled.
@@ -47,7 +53,8 @@ timestamps. The SDD says nothing about keeping a file's hash, so this needs a ru
    - It is only a shortcut. When it is missing, can't be read or comes from a newer DAORework, every file is read, as on a
      first start. When it can't be saved, the next start is slow. Both go in the log, and neither stops anything.
    - After a read of a folder, hashes of files that are gone from that folder are dropped. Files elsewhere are left alone,
-     since a drive that isn't plugged in looks the same as files that are gone.
+     since a drive that isn't plugged in looks the same as files that are gone. When the folder itself isn't there,
+     nothing is dropped.
 
 ## Consequences
 - A refresh after a change reads only the files that changed, and planning a change reads none it read before. The rest

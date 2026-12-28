@@ -42,6 +42,9 @@ public sealed class DocumentsScanner : IDocumentsScanner
         }
     }
 
+    public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+        _hashes.ReadAgainAsync(folder, relativePaths, cancellationToken);
+
     private static Result<DocumentsSnapshot> Failed(string reason) =>
         Result.Failure<DocumentsSnapshot>(new Error(DiagnosticCodes.ModScanFailed, $"The documents folder could not be read: {reason}", "Close the game and try again."));
 
