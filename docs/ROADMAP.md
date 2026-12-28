@@ -758,6 +758,10 @@ and undo as any other mod, and says yes to the program first. A mod that cannot 
   record, so the mod can always be turned off, and turning it on again puts the file back. *Done: `FindProgramsNotInEffect`,
   which knows a program by how the Library classified the copy it placed, so Luma's `.addon` counts
   ([screenshot](screenshots/p2.8-09/01-not-in-effect.png), [at real scale](screenshots/p2.8-09/02-real-scale.png)).*
+- P2.8-10 Plugins for DAO Lib: each goes to `bin_ship/daolib/plugins/<name>/`, where DAO Lib loads it, its preview says
+  when DAO Lib isn't in the game, and *Check the game* names one placed wrongly before. *Proposed on 2026-12-28, after
+  the phase was released: it waits for the owner's yes to
+  [ADR-0033's amendment](adr/0033-mods-that-run-inside-the-game.md#proposed-amendment-plugins-for-dao-lib-p28-10).*
 
 **Not in this phase:** mods that ship game data as well as programs; renaming a DLL; taking over a DLL placed by hand;
 these mods on Linux; a replacement `daorigins.exe`, which is never in scope.
