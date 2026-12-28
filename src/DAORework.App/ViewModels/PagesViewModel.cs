@@ -3,7 +3,7 @@ namespace DAORework.App.ViewModels;
 /// <summary>The tab pages, grouped so the window stays within five dependencies (ENGINEERING_STANDARDS §3).</summary>
 public sealed class PagesViewModel
 {
-    private int _picked; // One more for each profile picked, so an older pick stops once its mods are read.
+    private int _picked; // One more for each profile picked, so an older pick stops before its next page.
 
     public PagesViewModel(
         ProfilePageViewModel profile,
@@ -47,14 +47,16 @@ public sealed class PagesViewModel
         Fixes.Switches.Forget(profileName); // Read last, as its changes are named by the mods.
         var saves = Saves.LoadAsync(profileName, cancellationToken); // Beside the mods, whose files can take minutes to read: Saves said to choose a profile until then.
         await ModsTab.SelectProfileAsync(profileName, cancellationToken);
-        if (picked != _picked)
+        if (picked == _picked)
         {
-            await saves;
-            return;
+            await Profile.LoadAsync(profileName, cancellationToken);
         }
 
-        await Profile.LoadAsync(profileName, cancellationToken);
         await saves;
-        await Fixes.SelectProfileAsync(profileName, cancellationToken);
+        if (picked == _picked)
+        {
+            // Asked again: another can be picked while the saves are read, and a fix would go on this one's game.
+            await Fixes.SelectProfileAsync(profileName, cancellationToken);
+        }
     }
 }

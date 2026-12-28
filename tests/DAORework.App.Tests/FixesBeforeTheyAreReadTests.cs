@@ -96,6 +96,31 @@ public sealed class FixesBeforeTheyAreReadTests : IDisposable
         Assert.True(Visible(window, "ApplyLaaButton"));
     }
 
+    /// <summary>The cards were the second one's, and a switch there patched the first one's game.</summary>
+    [AvaloniaFact]
+    public async Task AnotherProfilePicked_WhileTheFirstOnesSavesAreRead_KeepsTheFixesOnTheSecond()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (window, viewModel) = await OpenFixesTabAsync(_host, FixFixtures.FlaggedExecutable());
+        await SeedSecondAsync();
+        var saves = new TaskCompletionSource();
+        var holds = new Queue<Task>([saves.Task]);
+        viewModel.Saves.BeforeWorkAsync = () => holds.TryDequeue(out var held) ? held : Task.CompletedTask;
+        var onlySavesLeft = false;
+        viewModel.Profile.Paths.PropertyChanged += (_, e) => onlySavesLeft |= e.PropertyName == nameof(PageViewModel.IsBusy) && !viewModel.Profile.Paths.IsBusy;
+
+        var older = viewModel.SelectProfileAsync("Default", token);
+        await HomeScenario.UntilAsync(() => onlySavesLeft);
+        await viewModel.SelectProfileAsync("Second", token);
+        saves.SetResult();
+        await older;
+        window.UpdateLayout();
+
+        Assert.Equal("Second", viewModel.Fixes.Change.ProfileName);
+        Assert.Equal("Second", viewModel.Fixes.Status.ProfileName);
+        Assert.True(Visible(window, "ApplyLaaButton"));
+    }
+
     [AvaloniaFact]
     public async Task ALateReadOfTheProfileLeft_DoesNotShowOnTheCards()
     {

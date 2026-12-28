@@ -70,6 +70,33 @@ public sealed class ChangedOutsideTests : IDisposable
         Assert.True(Visible(window, "InstallDxvkButton"));
     }
 
+    /// <summary>Read then, the change's own journal said it had stopped, and Home offered to finish it or put it back.</summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ComingBack_WhileAChangeRuns_DoesNotReadTheFixes(bool aFix)
+    {
+        var (window, viewModel) = await OpenWithDxvkAsync();
+        _host.FileSystem.File.WriteAllText(D3D9, "Another graphics tool.");
+        await ReadAgainAsync(viewModel);
+        Assert.True(viewModel.Fixes.Switches.DxvkIsAnothers);
+        var held = new TaskCompletionSource<bool>();
+        viewModel.Fixes.Change.BeforeWorkAsync = () => held.Task;
+        Task running = aFix ? viewModel.Fixes.Change.ApplyLargeAddressAwareCommand.ExecuteAsync(null) : viewModel.Change.RunAsync("Turning on a mod", _ => held.Task);
+        var reads = 0;
+        viewModel.Fixes.Status.PropertyChanged += (_, e) => reads += e.PropertyName == nameof(PageViewModel.IsBusy) && viewModel.Fixes.Status.IsBusy ? 1 : 0;
+
+        HomeScenario.FromWindows(window, "Activated");
+        Assert.Equal(0, reads);
+
+        held.SetResult(true);
+        await running;
+        HomeScenario.FromWindows(window, "Activated");
+        Assert.Equal(1, reads);
+        await HomeScenario.UntilAsync(() => !viewModel.Fixes.Status.IsBusy);
+        await viewModel.Fixes.Reading;
+    }
+
     [AvaloniaFact]
     public async Task DxvksFileGone_SaysToSetItUpAgain()
     {
