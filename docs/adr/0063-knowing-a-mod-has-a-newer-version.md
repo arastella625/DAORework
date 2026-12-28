@@ -1,6 +1,6 @@
 # ADR-0063: Knowing a mod has a newer version
 
-- **Status:** Accepted (by the owner, 2026-12-28). The first half (§1) needs no network and isn't scheduled yet. The second
+- **Status:** Accepted (by the owner, 2026-12-28). The first half (§1) needs no network and is in 0.10.0. The second
   (§2) is a request to Nexus, so it waits for Nexus to register DAORework (P3-12).
 - **Date:** 2026-12-08, corrected 2026-12-23 after trying Nexus's API: one page often holds several different files, and
   a mod's public details need no key. Corrected 2026-12-28 after a survey of the past year's 271 new mods: files uploaded
@@ -106,7 +106,7 @@ The test build doesn't have it; the email says it is planned.
 
 ## Consequences
 - §1 helps every player who downloads from Nexus, with no account and no network, and builds on what P3-10 and
-  ADR-0039 already do. It can land before 1.0 if the owner schedules it. For files uploaded since
+  ADR-0039 already do. The owner put it in 0.10.0. For files uploaded since
   June 2026 it can say *A newer version*. For older ones, still most of Dragon Age's mods, it can often only say *Another
   version*, and §2 fills that in.
 - §2 makes DAORework a registered Nexus app: the owner fills in Nexus's registration and answers to Nexus for it.
