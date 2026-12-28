@@ -51,7 +51,7 @@ public sealed class GuideDownloadsScreenTests : IDisposable
         Assert.Equal("DownloadCard", Focused(window)); // Its button went, and the first card stands in for it.
         Screenshots.Save(window, "p2.11-13-guide-add-mods-cards");
 
-        await PressAsync(window, Cards(window)[0], () => viewModel.Library.Mods.Count == 1 && guide.Current!.Kind == GuideStepKind.TurnThemOn);
+        await PressAsync(window, Cards(window)[0], () => viewModel.Library.Mods.Count == 1 && guide.Current!.Kind == GuideStepKind.TurnThemOn && guide.Downloads.Cards.Count == 1); // Its card goes last.
 
         Assert.Equal(pressed, Assert.Single(viewModel.Library.Mods).Title);
         Assert.DoesNotContain(viewModel.ModsTab.NewDownloads.Rows, row => row.Title == pressed); // Not offered again.
@@ -63,7 +63,7 @@ public sealed class GuideDownloadsScreenTests : IDisposable
     {
         var (window, viewModel) = await StartTheGuideAsync("Blue Hair", "Warm Cloaks");
         var guide = viewModel.Home.Guide;
-        await PressAsync(window, Cards(window)[0], () => guide.Current!.Kind == GuideStepKind.TurnThemOn);
+        await PressAsync(window, Cards(window)[0], () => guide.Current!.Kind == GuideStepKind.TurnThemOn && guide.Downloads.Cards.Count == 1);
         await PressAsync(window, Shown<ItemsControl>(window, "GuideLanterns").GetVisualDescendants().OfType<Button>().ElementAt(1), () => guide.ShowsAdd);
 
         await PressAsync(window, Assert.Single(Cards(window)), () => viewModel.Library.Mods.Count == 2 && !guide.Downloads.Any);
