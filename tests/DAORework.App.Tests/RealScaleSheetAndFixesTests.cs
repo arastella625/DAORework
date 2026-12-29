@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using Xunit;
 using static DAORework.App.Tests.AddModsSheetTests;
@@ -50,8 +49,10 @@ public sealed class RealScaleSheetAndFixesTests : IDisposable
         Assert.Equal(NewOnes + 1, add.Rows.Count);
         Assert.Equal(Held, Assert.Single(add.Rows, r => !r.IsTicked).Download.Title);
         Assert.Equal($"Add {NewOnes} mods", add.AddLabel);
-        foreach (var button in new[] { add.AddLabel, "Cancel" }.Select(label => ShownButton(window, label)))
+        foreach (var name in new[] { "AddTickedButton", "CancelAddButton" })
         {
+            var button = Named<Button>(window, name);
+            Assert.True(button.IsEffectivelyVisible, name);
             var top = button.TranslatePoint(default, window)!.Value.Y;
             Assert.InRange(top, 0, window.Bounds.Height - button.Bounds.Height);
         }
@@ -74,7 +75,4 @@ public sealed class RealScaleSheetAndFixesTests : IDisposable
         Assert.True(Visible(window, "ApplyLaaButton") || Visible(window, "LaaLocked"));
         Assert.True(Visible(window, "InstallDxvkButton"));
     }
-
-    private static Button ShownButton(Window window, string label) =>
-        window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && Equals(b.Content, label));
 }
