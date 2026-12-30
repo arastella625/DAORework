@@ -916,7 +916,10 @@ anything is built.
   *Done (2026-12-15): all six pieces are in. Every card and each mod's card wears gilt, a question inside a card one
   rule, every preview sheet on Mods iron; the header, the change banner and the page titles have their edges and
   divider; and *Korcari* has hairlines alone. The cards you pick a theme or a look from keep their lines until Settings' own task.*
-- P2.11-05 The kit's controls, in every state.
+- P2.11-05 The kit's controls, in every state. *Done (2026-12-15): buttons, switches, fields, dropdowns, check boxes,
+  radio buttons, tabs, the scrollbar's thumb and the progress band, gilt on a card and iron on a sheet and the change
+  banner. Each state is told apart by 30c's bar in every look with art, and *Korcari* keeps the lines it had. Sliders,
+  lists and *Details* keep theirs, as ADR-0067 §6 doesn't draw them.*
 - P2.11-06 The page emblems and small icons.
 - P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
   Mods (the empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).

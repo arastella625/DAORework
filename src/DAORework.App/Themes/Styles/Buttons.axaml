@@ -1,10 +1,50 @@
-<!-- Buttons over the theme tokens (ADR-0016). Fluent's accent button already takes the Accent brushes from the theme.
-     These come after FluentTheme, so they win over its pointer-over and pressed states. -->
+<!-- Buttons over the theme tokens (ADR-0016), edged by the window kit (ADR-0067 §6): one gilt rule, two round the main
+     button. Fluent's accent button already takes the Accent brushes from the theme. These come after FluentTheme, so they
+     win over its pointer-over and pressed states. A plain look draws its own lines, the Plain…Brush ones. -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
 
-  <!-- The gilded tome (ADR-0026 §4): every button carries an inner dark rule and a faint gold one; the main button is
-       edged in gold with a Cinzel label. -->
+  <!-- Fluent's own button with the kit's edge over it. An Expander's header is a toggle button too, with a look of its own. -->
+  <Style Selector="Button, ToggleButton:not(#ExpanderHeader)">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Button">
+        <Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          <controls:NineSliceFrame Name="Edge" Classes="control" Mask="button-gilt@8" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.accent /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="Mask" Value="button-main-gilt@8" />
+  </Style>
+  <Style Selector="Button.danger /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="Tint" Value="{DynamicResource DangerTextBrush}" />
+  </Style>
+  <Style Selector=":is(Button):pointerover:not(:pressed) /template/ controls|NineSliceFrame#Edge, :is(Button):focus-visible:not(:pressed) /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
+  </Style>
+  <!-- Pressed, the glow goes out and the edge is lit from below, so the button reads as pushed in, and nothing moves (§7). -->
+  <Style Selector=":is(Button):pressed /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="Button:pressed, ToggleButton:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <!-- A quiet button has no edge. -->
+  <Style Selector="Button.rowName /template/ controls|NineSliceFrame#Edge, Button.picturePick /template/ controls|NineSliceFrame#Edge">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- The gilded tome (ADR-0026 §4): in a plain look every button carries an inner dark rule and a faint gold one, and the
+       main button is edged in gold. Its label is in Cinzel in every look. -->
   <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BoxShadow" Value="{DynamicResource ButtonRuleShadow}" />
     <Setter Property="CornerRadius" Value="3" />
@@ -14,15 +54,12 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BorderBrush" Value="{DynamicResource HeadingBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainHeadingBrush}" />
   </Style>
   <!-- The border changes too: some themes have no glow, and hover has to show in all of them (P2.6-45). -->
-  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:not(#ExpanderHeader):pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource FocusGlowBrush}" />
-  </Style>
-  <Style Selector="ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BorderBrush" Value="{DynamicResource FocusGlowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainFocusGlowBrush}" />
   </Style>
   <!-- A button that can't be pressed right now has to look it, or it reads as one that didn't respond. -->
   <Style Selector="Button:disabled, ToggleButton:disabled">
@@ -30,11 +67,12 @@
   </Style>
   <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource FocusGlowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainFocusGlowBrush}" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:not(#ExpanderHeader):pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="none" />
   </Style>
 
-  <!-- An on/off switch: a dark groove and a gem knob that sits right and glows when on, pewter and left when off.
-       The button's label (On or Off) stays beside it, so the state is never color alone. -->
   <!-- A mod's name on its one-line row (ADR-0038): reads as text, and shows it can be pressed only when pointed at. -->
   <Style Selector="Button.rowName">
     <Setter Property="Background" Value="Transparent" />
@@ -73,6 +111,8 @@
     <Setter Property="BorderBrush" Value="{DynamicResource FocusGlowBrush}" />
   </Style>
 
+  <!-- An on/off switch: a dark groove and a cut gem that sits right and glows when on, pewter and left when off.
+       The button's label (On or Off) stays beside it, so the state is never color alone. -->
   <Style Selector="Button.switch">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="0" />
@@ -81,8 +121,11 @@
         <StackPanel Orientation="Horizontal" Spacing="8" Background="Transparent">
           <Panel Width="48" Height="26">
             <Border Name="Track" CornerRadius="13" Background="{DynamicResource BackgroundBrush}"
-                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" />
-            <Ellipse Name="Knob" Width="18" Height="18" Margin="4,0" HorizontalAlignment="Left" Fill="{DynamicResource GemOffBrush}" />
+                    BorderBrush="{DynamicResource PlainBorderStrongBrush}" BorderThickness="1" />
+            <Ellipse Name="Knob" Width="18" Height="18" Margin="4,0" HorizontalAlignment="Left"
+                     Fill="{DynamicResource GemOffBrush}" Opacity="{DynamicResource PlainOpacity}" />
+            <controls:KitImage Name="Groove" Classes="control" Mask="switch-groove-gilt@26" />
+            <controls:KitImage Name="Gem" Classes="control" Mask="switch-knob-gilt@18" Width="18" Height="18" Margin="4,0" HorizontalAlignment="Left" />
           </Panel>
           <ContentPresenter Name="Label" Content="{TemplateBinding Content}" VerticalAlignment="Center"
                             Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -94,24 +137,50 @@
     <Setter Property="HorizontalAlignment" Value="Right" />
     <Setter Property="Fill" Value="{DynamicResource GemOnBrush}" />
   </Style>
+  <Style Selector="Button.switch /template/ controls|KitImage#Groove">
+    <Setter Property="Tint" Value="{DynamicResource BorderStrongBrush}" />
+  </Style>
+  <Style Selector="Button.switch.on /template/ controls|KitImage#Groove">
+    <Setter Property="Tint" Value="{DynamicResource HeadingBrush}" />
+  </Style>
+  <Style Selector="Button.switch:pointerover:not(:pressed) /template/ controls|KitImage#Groove, Button.switch:focus-visible:not(:pressed) /template/ controls|KitImage#Groove">
+    <Setter Property="Tint" Value="{DynamicResource FocusGlowBrush}" />
+  </Style>
+  <Style Selector="Button.switch:pressed /template/ controls|KitImage#Groove">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="Button.switch /template/ controls|KitImage#Gem">
+    <Setter Property="Tint" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.switch.on /template/ controls|KitImage#Gem">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Tint" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
   <Style Selector="Button.switch.on /template/ Border#Track">
-    <Setter Property="BorderBrush" Value="{DynamicResource HeadingBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainHeadingBrush}" />
   </Style>
   <Style Selector="Button.switch.on /template/ ContentPresenter#Label">
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="Button.switch:pointerover /template/ Border#Track, Button.switch:focus-visible /template/ Border#Track">
-    <Setter Property="BorderBrush" Value="{DynamicResource FocusGlowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainFocusGlowBrush}" />
     <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
+  </Style>
+  <Style Selector="Button.switch:pressed /template/ Border#Track">
+    <Setter Property="Background" Value="{DynamicResource SwitchPressedBrush}" />
+    <Setter Property="BoxShadow" Value="none" />
   </Style>
 
   <!-- A filled red button is only ever a destructive confirm, such as Roll back (ADR-0016 rule 3). -->
   <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainDangerBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BorderBrush" Value="{DynamicResource DangerTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainDangerTextBrush}" />
+  </Style>
+  <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerPressedBrush}" />
   </Style>
 </Styles>

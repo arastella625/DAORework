@@ -1,12 +1,30 @@
-<!-- The Mods tab's sections (P2.5-17): smaller than the page tabs above them, so the two rows read as page and section. -->
+<!-- The page tabs (ADR-0067 §6): under the open one's word, a gilt rule with a lozenge at its middle, cut as the divider
+     is. A plain look keeps Fluent's line. -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Style Selector="TabControl.Sections">
-    <Setter Property="Margin" Value="4,0,4,0" />
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
+
+  <Style Selector="TabItem">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_LayoutRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <Panel>
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <Border Name="PART_SelectedPipe" IsVisible="False" Background="{DynamicResource TabItemHeaderSelectedPipeFill}"
+                    CornerRadius="{DynamicResource ControlCornerRadius}" />
+            <Grid Name="Marker" IsVisible="False" IsHitTestVisible="False" ColumnDefinitions="*,32,*" Height="8" Margin="-8,0" VerticalAlignment="Bottom">
+              <controls:RepeatedEdge Classes="control" Mask="tab-gilt-rule@8" />
+              <controls:RepeatedEdge Classes="control" Grid.Column="1" Mask="tab-gilt-knot@8" />
+              <controls:RepeatedEdge Classes="control" Grid.Column="2" Mask="tab-gilt-rule@8" />
+            </Grid>
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
   </Style>
-  <Style Selector="TabControl.Sections > TabItem">
-    <Setter Property="FontSize" Value="15" />
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="Padding" Value="10,0" />
+  <Style Selector="TabItem:selected /template/ Grid#Marker">
+    <Setter Property="IsVisible" Value="True" />
   </Style>
 </Styles>

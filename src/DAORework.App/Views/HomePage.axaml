@@ -50,9 +50,9 @@
           </Grid>
         </controls:Card>
         <controls:Card Name="Headline" IsVisible="{Binding !ShowsGuide}">
-          <Panel ClipToBounds="True">
+          <Panel>
           <!-- A soft burst of gold behind the good news; a plain theme draws none (ADR-0026 §4). -->
-          <Canvas Opacity="{DynamicResource OrnamentOpacity}" IsVisible="{Binding IsReady}" IsHitTestVisible="False">
+          <Canvas ClipToBounds="True" Opacity="{DynamicResource OrnamentOpacity}" IsVisible="{Binding IsReady}" IsHitTestVisible="False">
             <controls:Sunburst Width="260" Height="260" Canvas.Right="-90" Canvas.Top="-110"
                                Opacity="0.4" Brush="{DynamicResource HeadingBrush}" />
           </Canvas>
