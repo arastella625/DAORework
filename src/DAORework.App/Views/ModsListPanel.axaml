@@ -5,35 +5,49 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.ModsListPanel"
              x:DataType="vm:ModsTabViewModel">
-  <!-- The Mods tab as one page (ADR-0026, P2.5-26): the kind cards and chips filter it; Arrange turns it into the load order.
+  <!-- The Mods tab as one page (ADR-0026, P2.5-26): the tiles filter it; Arrange turns it into the load order.
        A mod's name opens its sheet beside it (ADR-0066 §3). -->
   <StackPanel Spacing="12">
-    <ItemsControl Name="KindCards" Margin="12,0" ItemsSource="{Binding Setup.Parts}">
+    <ItemsControl Name="KindTiles" Margin="12,0,0,-12" ItemsSource="{Binding Setup.Parts}" IsVisible="{Binding !Filter.Arranging}" SizeChanged="FitTheTiles">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
-          <UniformGrid Columns="3" />
+          <UniformGrid Columns="4" />
         </ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:SetupPart">
-          <Button Margin="0,0,10,0" Padding="14,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                  Command="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.PickKindCommand}" CommandParameter="{Binding Kind}">
-            <Grid ColumnDefinitions="Auto,12,*">
-              <controls:Seal VerticalAlignment="Top" Classes.warning="{Binding NeedsALook}">
-                <Panel>
-                  <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" IsVisible="{Binding IsReady}" />
-                  <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding NeedsALook}" />
-                </Panel>
-              </controls:Seal>
-              <StackPanel Grid.Column="2" Spacing="2">
-                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
-                <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Count}" />
-                <TextBlock Classes="Status" Text="{Binding Status}" IsVisible="{Binding IsReady}" />
-                <TextBlock Classes="Warning" Text="{Binding Status}" IsVisible="{Binding NeedsALook}" />
-                <TextBlock Classes="Secondary" Text="{Binding Status}" IsVisible="{Binding IsChecking}" />
-              </StackPanel>
-            </Grid>
-          </Button>
+          <Panel Margin="0,0,12,12">
+            <Button Name="KindTile" Padding="12,10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    AutomationProperties.Name="{Binding Name}"
+                    Command="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.PickKindCommand}" CommandParameter="{Binding Kind}">
+              <Grid ColumnDefinitions="Auto,10,*">
+                <controls:Seal VerticalAlignment="Top" Classes.warning="{Binding NeedsALook}">
+                  <Panel>
+                    <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" IsVisible="{Binding IsReady}" />
+                    <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding NeedsALook}" />
+                  </Panel>
+                </controls:Seal>
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                  <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="{Binding Count}" />
+                  <TextBlock Classes="Status" Text="{Binding Status}" IsVisible="{Binding IsReady}" />
+                  <TextBlock Classes="Warning" Text="{Binding Status}" IsVisible="{Binding NeedsALook}" />
+                  <TextBlock Classes="Secondary" Text="{Binding Status}" IsVisible="{Binding IsChecking}" />
+                </StackPanel>
+              </Grid>
+            </Button>
+            <!-- The tile the list is narrowed to, which the line above the list says in words. -->
+            <Panel Name="PickedTile" IsHitTestVisible="False">
+              <Panel.IsVisible>
+                <MultiBinding Converter="{x:Static views:SameConverter.Instance}">
+                  <Binding Path="Kind" />
+                  <Binding Path="$parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.Kind" />
+                </MultiBinding>
+              </Panel.IsVisible>
+              <Border CornerRadius="3" Background="{DynamicResource HeadingBrush}" Opacity="0.08" />
+              <Border CornerRadius="3" BorderThickness="3" BorderBrush="{DynamicResource HeadingBrush}" />
+            </Panel>
+          </Panel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
@@ -44,7 +58,7 @@
     </Panel>
     <views:VortexHandoverPanel DataContext="{Binding Handover}" IsVisible="{Binding IsShown}" x:DataType="vm:VortexHandoverViewModel" />
     <views:NewDownloadsPanel DataContext="{Binding NewDownloads}" IsVisible="{Binding IsShown}" x:DataType="vm:NewDownloadsViewModel" />
-    <views:ProblemSearchPanel DataContext="{Binding ProblemSearch}">
+    <views:ProblemSearchPanel Name="ProblemSearch" DataContext="{Binding ProblemSearch}">
       <views:ProblemSearchPanel.IsVisible>
         <MultiBinding Converter="{x:Static BoolConverters.Or}">
           <Binding Path="$parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.ShowsCombined" />
@@ -62,57 +76,22 @@
       </views:LastGamePanel.IsVisible>
     </views:LastGamePanel>
 
-    <WrapPanel Margin="12,0" DataContext="{Binding Filter}" x:DataType="vm:ModListFilter">
-      <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,0,24,0" IsVisible="{Binding !Arranging}">
-        <RadioButton Name="ShowAll" GroupName="show" Content="{Binding AllLabel}" IsChecked="{Binding IsAll, Mode=OneWay}"
-                     Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:ModShowFilter.All}" />
-        <RadioButton Name="ShowOn" GroupName="show" Content="{Binding OnLabel}" IsChecked="{Binding IsOn, Mode=OneWay}"
-                     Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:ModShowFilter.On}" />
-        <RadioButton Name="ShowOff" GroupName="show" Content="{Binding OffLabel}" IsChecked="{Binding IsOff, Mode=OneWay}"
-                     Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:ModShowFilter.Off}" />
-        <RadioButton Name="ShowFound" GroupName="show" Content="{Binding FoundLabel}" IsChecked="{Binding IsFound, Mode=OneWay}"
-                     Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:ModShowFilter.Found}" />
-        <RadioButton Name="ShowGameFolder" GroupName="show" Content="{Binding GameFolderLabel}" IsChecked="{Binding IsGameFolder, Mode=OneWay}"
-                     IsVisible="{Binding HasGameFolder}"
-                     Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:ModShowFilter.GameFolder}" />
-        <RadioButton Name="ShowSharingAddIns" GroupName="show" Content="{Binding SharingAddInsLabel}" IsChecked="{Binding IsSharingAddIns, Mode=OneWay}"
-                     IsVisible="{Binding HasSharingAddIns}"
-                     Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:ModShowFilter.SharingAddIns}" />
-      </StackPanel>
-      <Button Name="ArrangeButton" Content="{Binding ArrangeLabel}" Command="{Binding ToggleArrangeCommand}" />
-      <Button Name="FindProblemModButton" Margin="10,0,0,0" Content="Find the problem mod" IsVisible="{Binding ShowsList}"
-              Command="{Binding PickKindCommand}" CommandParameter="{x:Static vm:ModKindFilter.CombinedFiles}" />
-    </WrapPanel>
-
-    <Grid Margin="12,0" ColumnDefinitions="*,Auto" ColumnSpacing="10" DataContext="{Binding Filter}" x:DataType="vm:ModListFilter"
-          IsVisible="{Binding ShowsList}">
-      <TextBox Name="ModSearch" Text="{Binding SearchText}" PlaceholderText="Search your mods" />
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
-                  DataContext="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Layout}" x:DataType="vm:ModsLayoutViewModel">
-        <RadioButton Name="ShowAsList" GroupName="layout" Content="List" IsChecked="{Binding AsList, Mode=OneWay}" Command="{Binding ShowListCommand}" />
-        <RadioButton Name="ShowAsCards" GroupName="layout" Content="Cards" IsChecked="{Binding AsCards, Mode=OneWay}" Command="{Binding ShowCardsCommand}" />
-      </StackPanel>
-      <ComboBox Name="ModSortBox" MinWidth="130" SelectedIndex="{Binding SortIndex}">
-        <ComboBoxItem Content="By name" />
-        <ComboBoxItem Content="Newest first" />
-        <ComboBoxItem Content="On first" />
-      </ComboBox>
-      </StackPanel>
-    </Grid>
-    <TextBlock Name="NothingMatches" Margin="12,0" Classes="Secondary" Text="No mods match that." DataContext="{Binding Filter}"
-               x:DataType="vm:ModListFilter" IsVisible="{Binding NothingMatches}" />
+    <!-- Arrange takes the list's place, and its button with it. -->
+    <Button Name="DoneArrangingButton" Margin="12,0" HorizontalAlignment="Left" Content="Done arranging" IsVisible="{Binding Filter.Arranging}"
+            Command="{Binding Filter.ToggleArrangeCommand}" />
     <StackPanel Margin="12,0" Orientation="Horizontal" Spacing="8" DataContext="{Binding Filter}" x:DataType="vm:ModListFilter"
                 IsVisible="{Binding HasKind}">
-      <TextBlock Name="KindNote" Classes="Secondary" VerticalAlignment="Center" Text="{Binding KindNote}" />
+      <TextBlock Name="KindNote" Classes="Secondary" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Text="{Binding KindNote}" />
       <Button Name="ShowEveryKindButton" Content="Show every kind" Command="{Binding ShowEveryKindCommand}" />
+      <!-- The list's own Arrange is away with it, and this is where the overlaps are. -->
+      <Button Name="ArrangeOverlapsButton" Content="Arrange" Command="{Binding ToggleArrangeCommand}" IsVisible="{Binding ShowsCombined}" />
     </StackPanel>
 
     <TextBlock Name="ModPageStatus" Margin="12,0" Classes="Status" Classes.Error="{Binding ModPage.IsError}" Text="{Binding ModPage.StatusMessage}" TextWrapping="Wrap"
                IsVisible="{Binding ModPage.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     <TextBlock Name="AddInsStatus" Margin="12,0" Classes="Status" Classes.Error="{Binding AddIns.IsError}" Text="{Binding AddIns.StatusMessage}" TextWrapping="Wrap"
                IsVisible="{Binding AddIns.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-    <views:LibraryPanel IsVisible="{Binding Filter.ShowsMods}" />
+    <views:LibraryPanel IsVisible="{Binding Filter.ShowsList}" />
     <views:HandInstalledPanel DataContext="{Binding HandInstalled}" IsVisible="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.ShowsFound}" />
     <views:LoadOrderPanel DataContext="{Binding LoadOrder}" IsVisible="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.Arranging}" />
     <views:CombinedFilesPanel DataContext="{Binding LoadOrder}" IsVisible="{Binding $parent[views:ModsListPanel].((vm:ModsTabViewModel)DataContext).Filter.ShowsCombined}" />
