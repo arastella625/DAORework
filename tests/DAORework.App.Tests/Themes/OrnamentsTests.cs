@@ -183,6 +183,6 @@ public sealed partial class OrnamentsTests
     [GeneratedRegex(@"^(frame|button|scroll)-")]
     private static partial Regex CutInThree();
 
-    [GeneratedRegex(@"(?:Mask|Value)=""([a-z-]+@\d+)""")]
+    [GeneratedRegex(@"(?:Mask|Value|Icon)=""([a-z-]+@\d+)""")]
     private static partial Regex KitPieceInView();
 }

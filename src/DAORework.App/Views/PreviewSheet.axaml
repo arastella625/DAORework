@@ -145,14 +145,14 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,2">
-                    <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+                    <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
                     <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding}" TextWrapping="Wrap" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Programs.NeedsTrust}">
-              <PathIcon Classes="Warning" Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+              <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
               <TextBlock Grid.Column="1" Name="ProgramWarning" Classes="Warning" Text="{x:Static safety:GameProgramTrust.Warning}" TextWrapping="Wrap" />
             </Grid>
             <ItemsControl Name="ProgramPlanNotes" ItemsSource="{Binding Programs.Notes}">

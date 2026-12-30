@@ -74,10 +74,10 @@
     </Border>
     <controls:Backdrop>
       <TabControl Name="Pages" Margin="8" SelectedIndex="{Binding SelectedPage}" IsEnabled="{Binding !Change.IsRunning}">
-        <TabItem Header="Home">
+        <TabItem Header="Home" Icon="emblem-home@20">
           <views:HomePage DataContext="{Binding Home}" />
         </TabItem>
-        <TabItem Header="Mods">
+        <TabItem Header="Mods" Icon="emblem-mods@20">
           <DockPanel>
             <views:PreviewSheet DockPanel.Dock="Bottom" DataContext="{Binding ModsTab}" />
             <ScrollViewer>
@@ -85,20 +85,23 @@
             </ScrollViewer>
           </DockPanel>
         </TabItem>
-        <TabItem Header="Fixes">
+        <TabItem Header="Fixes" Icon="emblem-fixes@20">
           <ScrollViewer>
             <views:FixesPage DataContext="{Binding Fixes}" />
           </ScrollViewer>
         </TabItem>
-        <TabItem Header="Saves">
+        <TabItem Header="Saves" Icon="emblem-saves@20">
           <views:SavesPage DataContext="{Binding Saves}" />
         </TabItem>
-        <TabItem Header="History">
+        <TabItem Header="History" Icon="emblem-history@20">
           <!-- Every change DAORework made, from Mods and Fixes, each undoable (ADR-0026, P2.5-27). -->
           <ScrollViewer>
             <StackPanel Spacing="12">
               <StackPanel Margin="12,12,12,0" Spacing="6">
-                <TextBlock Classes="PageTitle" Text="History" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <controls:KitDrawing Classes="PageTitle" Mask="emblem-history@32" />
+                  <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="History" />
+                </StackPanel>
                 <controls:KnotDivider />
                 <TextBlock Classes="Secondary" TextWrapping="Wrap"
                            Text="Every change DAORework made to your game, newest first. Undo goes back to just before it, and asks first." />
@@ -108,7 +111,7 @@
             </StackPanel>
           </ScrollViewer>
         </TabItem>
-        <TabItem Header="Settings">
+        <TabItem Header="Settings" Icon="emblem-settings@20">
           <!-- The look first; the profile's folders and Troubleshooting stay closed until wanted (ADR-0026 §1). -->
           <ScrollViewer>
             <StackPanel Spacing="12">

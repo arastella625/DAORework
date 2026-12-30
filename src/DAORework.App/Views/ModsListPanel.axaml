@@ -23,8 +23,8 @@
             <Grid ColumnDefinitions="Auto,12,*">
               <controls:Seal VerticalAlignment="Top" Classes.warning="{Binding NeedsALook}">
                 <Panel>
-                  <PathIcon Classes="Ok" Width="13" Height="13" Data="{StaticResource IconOk}" IsVisible="{Binding IsReady}" />
-                  <PathIcon Classes="Warning" Width="13" Height="13" Data="{StaticResource IconWarning}" IsVisible="{Binding NeedsALook}" />
+                  <controls:KitDrawing Classes="Ok" Mask="icon-ok@16" IsVisible="{Binding IsReady}" />
+                  <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" IsVisible="{Binding NeedsALook}" />
                 </Panel>
               </controls:Seal>
               <StackPanel Grid.Column="2" Spacing="2">
