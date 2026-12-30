@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Abstractions;
@@ -61,7 +62,7 @@ public sealed class ModCardsScreenTests : IDisposable
         Assert.True(viewModel.ModsTab.Layout.AsCards);
 
         var off = viewModel.ModsTab.Filter.VisibleMods.First(m => !m.IsActive && !m.RunsInGame);
-        var card = window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "CardName" && b.DataContext == off).FindLogicalAncestorOfType<Border>()!;
+        var card = window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "CardName" && b.DataContext == off).FindLogicalAncestorOfType<Card>()!;
         var turnOn = card.GetLogicalDescendants().OfType<Button>().First(b => b.Classes.Contains("switch") && b.IsVisible);
         Press(turnOn);
         await viewModel.ModsTab.Activation.ActivateCommand.ExecutionTask!;

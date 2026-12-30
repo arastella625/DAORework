@@ -18,5 +18,6 @@
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Status.axaml" />
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Dialogs.axaml" />
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Tabs.axaml" />
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Frames.axaml" />
   </Application.Styles>
 </Application>

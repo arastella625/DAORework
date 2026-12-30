@@ -159,7 +159,7 @@ public sealed class HeaderBackdrop : Control
         {
             foreach (var layer in scene.Layers)
             {
-                if (HeaderTile.Draw(layer, twice: _topLevel.RenderScaling > 1) is { } tile)
+                if (LitMask.Draw(layer, twice: _topLevel.RenderScaling > 1) is { } tile)
                 {
                     _tiles.Add((layer, tile.ToBitmap()));
                 }

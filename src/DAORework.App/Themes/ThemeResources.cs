@@ -56,10 +56,7 @@ internal static class ThemeResources
 
     private static void AddDerivedBrushes(ResourceDictionary theme)
     {
-        var border = ColorOf(theme, "Border");
         theme[ThemeTokens.EmphasisBrush] = Horizontal(ColorOf(theme, "EmphasisStart"), ColorOf(theme, "EmphasisEnd"));
-        theme["BorderFadeInBrush"] = Horizontal(WithAlpha(border, 0), border);
-        theme["BorderFadeOutBrush"] = Horizontal(border, WithAlpha(border, 0));
         theme["VeilBrush"] = new SolidColorBrush(WithAlpha(ColorOf(theme, "Background"), 0xBF));
 
         var smoke = ColorOf(theme, "EmphasisStart");

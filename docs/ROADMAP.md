@@ -913,6 +913,9 @@ anything is built.
   while a status line shows an error. *Done (2026-12-15): `HeaderBackdrop` draws it behind today's header, which cuts
   the band's top until the header is 104 tall (P2.11-07).*
 - P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.
+  *Done (2026-12-15): all six pieces are in. Every card and each mod's card wears gilt, a question inside a card one
+  rule, every preview sheet on Mods iron; the header, the change banner and the page titles have their edges and
+  divider; and *Korcari* has hairlines alone. The cards you pick a theme or a look from keep their lines until Settings' own task.*
 - P2.11-05 The kit's controls, in every state.
 - P2.11-06 The page emblems and small icons.
 - P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);

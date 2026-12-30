@@ -5,7 +5,7 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.NextStepsPanel"
              x:DataType="vm:WorthALookViewModel">
-  <controls:Card Classes="framed" IsVisible="{Binding HasContent}">
+  <controls:Card IsVisible="{Binding HasContent}">
     <StackPanel Spacing="10">
       <TextBlock Classes="SectionTitle" Text="Worth a look" />
       <TextBlock Name="NextStepsStatus" Classes="Status" Classes.Error="{Binding Check.IsError}" Text="{Binding Check.StatusMessage}" TextWrapping="Wrap"

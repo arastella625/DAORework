@@ -137,8 +137,7 @@
               </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:LibraryModRow">
-            <Border Width="216" Margin="0,0,12,12" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+            <controls:Card Width="216" Margin="0,0,12,12" Padding="5" Background="{DynamicResource SurfaceBrush}">
               <StackPanel>
                 <Panel Height="128" AutomationProperties.AccessibilityView="Raw">
                   <Image Name="CardPicture" Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" AutomationProperties.AccessibilityView="Raw" />
@@ -170,7 +169,7 @@
                   </Panel>
                 </Grid>
               </StackPanel>
-            </Border>
+            </controls:Card>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

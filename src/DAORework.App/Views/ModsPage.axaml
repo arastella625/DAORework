@@ -9,7 +9,7 @@
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
       <TextBlock Classes="PageTitle" Text="Mod folders" />
-      <controls:RuneDivider />
+      <controls:KnotDivider />
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="12">
       <Button Name="InspectButton" Content="Inspect mod folders" Command="{Binding InspectCommand}" />

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DAORework.App.Controls;
 using DAORework.Core.Looks;
 
 namespace DAORework.App.Themes;
@@ -16,7 +17,7 @@ internal static class HeaderReadability
     /// <returns>The share of their strength the layers keep, 0 to 1, and the share they keep under an error.</returns>
     public static (double Words, double Error) Measure(IReadOnlyList<HeaderLayer> layers, ResourceDictionary colors)
     {
-        var drawn = layers.Select(layer => (Layer: layer, Tile: HeaderTile.Draw(layer, twice: false))).Where(layer => layer.Tile is not null)
+        var drawn = layers.Select(layer => (Layer: layer, Tile: LitMask.Draw(layer, twice: false))).Where(layer => layer.Tile is not null)
             .Select(layer => (layer.Layer, Tile: layer.Tile!)).ToList();
         var surface = LookAppearance.ToLook(colors, "Surface");
         List<TextRequirement> words =
@@ -52,7 +53,7 @@ internal static class HeaderReadability
         return low;
     }
 
-    private static LookColor Brightest(List<(HeaderLayer Layer, HeaderTile Tile)> drawn, LookColor surface, double kept)
+    private static LookColor Brightest(List<(HeaderLayer Layer, LitMask Tile)> drawn, LookColor surface, double kept)
     {
         var samples = new List<(double Luminance, LookColor Color)>();
         for (var y = 0; y < HeaderScene.BandHeight; y += Step)

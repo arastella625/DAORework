@@ -1,0 +1,10 @@
+<!-- The colours of the window kit's frames and edges (ADR-0067 §2): the look's heading, or a hairline in a plain look. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DAORework.App.Controls">
+  <Style Selector=":is(controls|KitPiece)">
+    <Setter Property="Tint" Value="{DynamicResource HeadingBrush}" />
+    <Setter Property="Hairline" Value="{DynamicResource BorderStrongBrush}" />
+    <Setter Property="Ornament" Value="{DynamicResource OrnamentOpacity}" />
+  </Style>
+</Styles>
