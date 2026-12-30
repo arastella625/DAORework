@@ -55,8 +55,9 @@ public sealed class LibraryScreenTests : IDisposable
         Assert.Contains("add-in Extra_Dog_Slot · 2 files", row.Details, StringComparison.Ordinal);
         Assert.Contains("Not scanned: The Windows antimalware scan (AMSI) is only on Windows.", row.Notes);
         Assert.Equal(
-            $"Extra Dog Slot.dazip differs from the known downloads of Extra Dog Slot. Unless it is a newer version, get it from https://www.nexusmods.com/dragonage/mods/664 ({DiagnosticCodes.ModSafetyDownloadDiffers})",
+            "Extra Dog Slot.dazip differs from the known downloads of Extra Dog Slot. Unless it is a newer version, get it from https://www.nexusmods.com/dragonage/mods/664",
             row.Warning);
+        Assert.Contains($"Its download differs from the known ones ({DiagnosticCodes.ModSafetyDownloadDiffers}).", row.Notes); // The code is for Details.
         Assert.Equal("Add mods", Assert.Single(_host.Picker.Titles));
         Assert.False(Panel(window).FindControl<StackPanel>("LibraryEmpty")!.IsVisible);
         viewModel.ModsTab.ModPage.OpenCommand.Execute(row.PageLink);

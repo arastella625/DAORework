@@ -84,6 +84,11 @@ public sealed class HomeScreenTests : IDisposable
         Assert.Equal("Ready to play", home.Card.Title);
         Assert.Equal("1 mod is on, and the game has been checked. Nothing needs you. Enjoy the game.", home.Card.Sentence);
         Assert.Equal("See your mods", home.Card.Button); // Play is the header's.
+        var mod = viewModel.Library.Mods.Single();
+        mod.CouldBreakQuests = true;
+        Assert.EndsWith("Something on Mods needs a look.", home.Card.Sentence, StringComparison.Ordinal); // As its tile there says.
+        mod.CouldBreakQuests = false;
+        Assert.EndsWith("Nothing needs you. Enjoy the game.", home.Card.Sentence, StringComparison.Ordinal);
         Assert.True(checks > 0); // The change was checked, with no button pressed.
         Assert.Equal("Turned on Hair Pack", home.Last.Text);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;

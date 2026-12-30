@@ -127,6 +127,7 @@ public sealed partial class HomeViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(mods);
         ArgumentNullException.ThrowIfNull(fixes);
         Setup = mods.Setup;
+        Setup.Parts.CollectionChanged += (_, _) => ShowCard(); // It never says nothing needs the player while a tile on Mods needs a look.
         NextMove = mods.NextMove;
         NextMove.Watch(fixes.Status);
         NextMove.PropertyChanged += (_, e) =>
@@ -264,5 +265,5 @@ public sealed partial class HomeViewModel : ObservableObject
     private void ShowCard() =>
         Card = Moment.Card ?? (_isLoading
             ? HomeHeadlines.Checking
-            : HomeHeadlines.For(NextMove?.Move ?? NextMoves.For(new NextMoveFacts(_hasProfile, false, false, 0, 0, 0)), _check, NextMove?.Facts?.On ?? 0));
+            : HomeHeadlines.For(NextMove?.Move ?? NextMoves.For(new NextMoveFacts(_hasProfile, false, false, 0, 0, 0)), _check, NextMove?.Facts?.On ?? 0, Setup?.Parts.Any(p => p.NeedsALook) ?? false));
 }

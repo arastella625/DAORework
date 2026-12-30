@@ -14,6 +14,7 @@ public sealed partial class ModsListPanel : UserControl
 {
     private ModsTabViewModel? _tab;
     private object? _on; // What the keyboard was on last, here: a mod, a tile, or the page for its own buttons.
+    private NavigationMethod _how = NavigationMethod.Tab; // How it got there: a tile clicked has no ring, which reads as picked.
     private (string Id, int At)? _last; // The mod the keyboard was on last, here or on its sheet, and its place in the list.
 
     public ModsListPanel()
@@ -23,7 +24,7 @@ public sealed partial class ModsListPanel : UserControl
             GotFocusEvent,
             (_, e) =>
             {
-                _on = (e.Source as StyledElement)?.DataContext;
+                (_on, _how) = ((e.Source as StyledElement)?.DataContext, e.NavigationMethod);
                 Remember(_on as LibraryModRow);
             },
             handledEventsToo: true);
@@ -119,7 +120,7 @@ public sealed partial class ModsListPanel : UserControl
     {
         if (HasNoFocus())
         {
-            KindTiles.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.DataContext is SetupPart part && part.Kind == tile)?.Focus(NavigationMethod.Tab);
+            KindTiles.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.DataContext is SetupPart part && part.Kind == tile)?.Focus(_how == NavigationMethod.Pointer ? NavigationMethod.Pointer : NavigationMethod.Tab);
         }
     }
 

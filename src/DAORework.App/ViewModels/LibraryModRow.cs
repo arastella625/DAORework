@@ -181,20 +181,7 @@ public sealed partial class LibraryModRow : ObservableObject
             notes.Add(related);
         }
 
-        string? warning = null;
-        if (check.TryGetValue(out var download, out var error))
-        {
-            warning = LibraryEntryNotes.DownloadWarning(entry, download) is { } issue ? $"{issue.Message} {issue.Recommendation} ({issue.Code})" : null;
-            if (LibraryEntryNotes.Download(download) is { } note)
-            {
-                notes.Add(note);
-            }
-        }
-        else
-        {
-            notes.Add($"It could not be compared with the known downloads: {error.Message}");
-        }
-
+        var warning = NoteDownload(entry, check, notes);
         return new LibraryModRow(
             entry.Mod.Id,
             ModDisplayName.For(entry.Mod.Name),
@@ -216,6 +203,31 @@ public sealed partial class LibraryModRow : ObservableObject
             Author = entry.Author,
             Pictures = entry.Pictures ?? [],
         };
+    }
+
+    /// <summary>Adds to <paramref name="notes"/> how the download compares with the known ones.</summary>
+    /// <returns>What to warn of, or null.</returns>
+    private static string? NoteDownload(LibraryEntry entry, Result<DownloadCheck> check, List<string> notes)
+    {
+        if (!check.TryGetValue(out var download, out var error))
+        {
+            notes.Add($"It could not be compared with the known downloads: {error.Message}");
+            return null;
+        }
+
+        string? warning = null;
+        if (LibraryEntryNotes.DownloadWarning(entry, download) is { } issue)
+        {
+            warning = $"{issue.Message} {issue.Recommendation}";
+            notes.Add($"Its download differs from the known ones ({issue.Code})."); // A code is for Details only (docs/VOICE.md rule 2).
+        }
+
+        if (LibraryEntryNotes.Download(download) is { } note)
+        {
+            notes.Add(note);
+        }
+
+        return warning;
     }
 
     private bool SaysTheSameWordsAs(LibraryModRow other) =>

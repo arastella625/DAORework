@@ -54,6 +54,7 @@ public sealed partial class FixStatusViewModel : RecoverableChangesViewModel
             return;
         }
 
+        Applied.Clear(); // Another read may have filled it meanwhile.
         foreach (var fix in status.Applied)
         {
             Applied.Add(AppliedFixRow.From(fix));

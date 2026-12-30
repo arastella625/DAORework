@@ -51,16 +51,19 @@ public static partial class ModWords
         return texts.FirstOrDefault(p => ReadmeName().IsMatch(Path.GetFileNameWithoutExtension(p))) ?? texts.FirstOrDefault();
     }
 
-    /// <summary>A readme's first paragraph, plain and cut to about <see cref="MaxDescription"/> characters.</summary>
+    /// <summary>A readme's first paragraph that isn't about installing the mod, plain and cut to about <see cref="MaxDescription"/> characters.</summary>
     public static string? FirstParagraph(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         var paragraph = Blank().Split(text.Replace("\r\n", "\n", StringComparison.Ordinal))
             .Where(p => !IsHeading(p))
             .Select(Plain)
-            .FirstOrDefault(p => p is not null && p.Any(char.IsLetter));
+            .FirstOrDefault(p => p is not null && p.Any(char.IsLetter) && !IsInstallNote(p));
         return paragraph is null || paragraph.Length <= MaxDescription ? paragraph : Cut(paragraph);
     }
+
+    /// <summary>Whether <paramref name="paragraph"/>, as plain text, says how to put the mod in or take it out, not what it is: DAORework does that.</summary>
+    public static bool IsInstallNote(string paragraph) => InstallHeading().IsMatch(paragraph) || InstallStep().IsMatch(paragraph);
 
     // A readme's title is the mod's name again, not what it does.
     private static bool IsHeading(string paragraph) =>
@@ -113,6 +116,14 @@ public static partial class ModWords
 
     [GeneratedRegex(@"^(read[ _-]?me|description)", RegexOptions.IgnoreCase)]
     private static partial Regex ReadmeName();
+
+    // "Installs a new quest" is what a mod does, so only the noun and the order count. "Install this mod to get longer
+    // hair" is what it does too, unless it names where the files go.
+    [GeneratedRegex(@"^\W*(?!install\b(?![^.]*\b(folders?|directory|override)\b)[^.:]{0,60}?\bto (get|have|give|add|make|see|play|change|replace|fix)\b)(how to |to )?(un)?install(ation|ing)?\b", RegexOptions.IgnoreCase)]
+    private static partial Regex InstallHeading();
+
+    [GeneratedRegex(@"^\W*(simply |just )?(drag|drop|extract|unzip|unpack|unrar|place|put|copy|move|remove|delete)\b.*\b(folders?|directory|override)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex InstallStep();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();

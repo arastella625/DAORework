@@ -43,6 +43,7 @@
                 <Button Name="RemoveLaaButton" Classes="switch on" Content="On" IsVisible="{Binding Switches.LargeAddressAwareOn}"
                         AutomationProperties.Name="Turn off the 4 GB patch" ToolTip.Tip="Turn off" Command="{Binding Change.RemoveLargeAddressAwareCommand}" />
               </Panel>
+              <TextBlock Grid.Column="1" Name="LaaChecking" Classes="Secondary" VerticalAlignment="Center" Text="Checking" IsVisible="{Binding !Switches.IsKnown}" />
               <!-- Unless DAORework patched it before ADR-0023: its switch then stays, to take the patch off. -->
               <StackPanel Grid.Column="1" Name="LaaLocked" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Switches.ShowsLock}">
                 <controls:KitDrawing Classes="Muted" Mask="icon-lock@16" VerticalAlignment="Center" />
@@ -69,11 +70,12 @@
               <!-- It's turned on by setting it up, so its switch only shows once it's on, and only turns it off. -->
               <Button Grid.Column="1" Name="RemoveDxvkButton" Classes="switch on" Content="On" IsVisible="{Binding Switches.DxvkOn}"
                       AutomationProperties.Name="Turn off DXVK" ToolTip.Tip="Turn off" Command="{Binding Change.RemoveDxvkCommand}" />
+              <TextBlock Grid.Column="1" Name="DxvkChecking" Classes="Secondary" VerticalAlignment="Center" Text="Checking" IsVisible="{Binding !Switches.IsKnown}" />
             </Grid>
             <TextBlock TextWrapping="Wrap" Text="Runs the game's graphics in a newer way, which often fixes stutter on today's computers." />
             <TextBlock Name="DxvkPutBack" Classes="Warning" TextWrapping="Wrap" Text="{Binding Switches.DxvkPutBack}"
                        IsVisible="{Binding Switches.DxvkPutBack, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <Button Name="InstallDxvkButton" Content="Set up DXVK" IsVisible="{Binding !Switches.DxvkOn}" Command="{Binding Change.InstallDxvkCommand}" />
+            <Button Name="InstallDxvkButton" Content="Set up DXVK" IsVisible="{Binding Switches.ShowsSetUp}" Command="{Binding Change.InstallDxvkCommand}" />
           </StackPanel>
         </controls:Card>
       </Grid>

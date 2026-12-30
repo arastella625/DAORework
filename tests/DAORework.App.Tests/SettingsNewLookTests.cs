@@ -43,6 +43,7 @@ public sealed class SettingsNewLookTests : IDisposable
     {
         var (window, looks) = await OpenOnLookAsync();
         await looks.MakeYourOwnAsync();
+        Settle(window); // The keyboard goes to its tile, as it would before a press.
 
         await PressAsync(window, Shown<Button>(window, "MakeYourOwnButton"), () => looks.Naming.IsAsking);
         Assert.Equal("My look 2", Shown<TextBox>(window, "NewLookName").Text);
@@ -61,6 +62,7 @@ public sealed class SettingsNewLookTests : IDisposable
     {
         var (window, looks) = await OpenOnLookAsync();
         await looks.MakeYourOwnAsync();
+        Settle(window); // The keyboard goes to its tile, as it would before a press.
         await PressAsync(window, Shown<Button>(window, "MakeYourOwnButton"), () => looks.Naming.IsAsking);
         var makeIt = Shown<Button>(window, "MakeItButton");
 
@@ -82,6 +84,28 @@ public sealed class SettingsNewLookTests : IDisposable
 
         Assert.Equal("Wilds run", looks.WornLook?.Name);
         Assert.Equal(["My look", "Wilds run"], (await KeptAsync()).Select(look => look.Name).Order());
+    }
+
+    /// <summary>Made before the sheet had closed, the keyboard stayed on <i>Make your own</i>, so the next Enter asked again.</summary>
+    [AvaloniaFact]
+    public async Task MakeIt_DoneAtOnce_StillMovesTheKeyboardToTheNewLook()
+    {
+        var (window, looks) = await OpenOnLookAsync();
+        await PressAsync(window, Shown<Button>(window, "MakeYourOwnButton"), () => looks.Naming.IsAsking);
+
+        looks.Naming.MakeItCommand.Execute(null);
+        var made = SpinWait.SpinUntil(
+            () =>
+            {
+                Dispatcher.UIThread.RunJobs(DispatcherPriority.Default); // Only the making: the sheet gives the keyboard back later.
+                return !looks.MakeYourOwnCommand.IsRunning;
+            },
+            TimeSpan.FromSeconds(30));
+        Assert.True(made);
+        Settle(window);
+
+        var focused = Assert.IsType<Button>(Focused(window));
+        Assert.Equal(("LookTile", looks.WornId), (focused.Name, (focused.DataContext as LookTile)?.Id));
     }
 
     [AvaloniaFact]

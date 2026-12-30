@@ -163,7 +163,10 @@
             <controls:Card Width="216" Margin="0,0,12,12" Padding="5" Background="{DynamicResource SurfaceBrush}">
               <StackPanel>
                 <Panel Height="128" AutomationProperties.AccessibilityView="Raw">
-                  <Image Name="CardPicture" Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" AutomationProperties.AccessibilityView="Raw" />
+                  <!-- As wide as the card, and cut only from below: a face is near the top. In a Canvas, as it may be taller than its room. -->
+                  <Canvas Name="CardPictureRoom" ClipToBounds="True" IsVisible="{Binding HasPicture}">
+                    <Image Name="CardPicture" Source="{Binding Picture}" Stretch="UniformToFill" Width="{Binding #CardPictureRoom.Bounds.Width}" MinHeight="128" AutomationProperties.AccessibilityView="Raw" />
+                  </Canvas>
                   <controls:TintedMask Width="96" Height="96" Size="{x:Static views:ModCrests.PageSize}" Tint="{x:Static views:ModCrests.Tint}"
                                        Mark="{Binding ModKind, Converter={x:Static views:ModCrests.Mark}}" IsVisible="{Binding !HasPicture}" />
                 </Panel>
