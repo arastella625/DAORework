@@ -136,6 +136,7 @@
     <views:PreviewSheet DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
     <views:AddModsSheet DataContext="{Binding ModsTab.AddMods}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ModsTab.Activation.Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />
+    <views:FixPlanSheet DataContext="{Binding Fixes.Change}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
     <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                     IsVisible="{Binding Home.Moment.Filling, Converter={x:Static ObjectConverters.IsNotNull}}">

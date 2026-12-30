@@ -40,7 +40,8 @@ public sealed class NextStepsScreenTests : IDisposable
         await viewModel.NextSteps.TakeCommand.ExecuteAsync(viewModel.NextSteps.Steps.Single(s => s.Kind == NextStepKind.ApplyLargeAddressAware));
 
         Assert.Equal(MainWindowViewModel.FixesPage, viewModel.SelectedPage);
-        Assert.Equal("Apply 4 GB patch", viewModel.Fixes.Change.PlanTitle);
+        Assert.Equal("Turn on the 4 GB patch", viewModel.Fixes.Change.PlanTitle);
+        Assert.True(viewModel.Fixes.Change.IsOpen);
         Assert.Equal(_executable, _host.FileSystem.File.ReadAllBytes(GamePaths.GameExecutable(AppTestHost.InstallDirectory)));
     }
 
