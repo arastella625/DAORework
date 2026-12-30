@@ -4,7 +4,7 @@
              xmlns:controls="using:DAORework.App.Controls"
              x:Class="DAORework.App.Views.ThisWindowPart"
              x:DataType="vm:MainWindowViewModel">
-  <!-- Settings › This window (M7): Motion (ADR-0057) and the guide again. Sound and Music come with their ADR, after 1.0:
+  <!-- Settings › This window (M7): Motion (ADR-0057), how added names read, and the guide again. Sound and Music come with their ADR, after 1.0:
        a choice nobody can press is no help until then. -->
   <controls:Card Name="ThisWindowCard">
     <StackPanel Spacing="14">
@@ -19,6 +19,15 @@
         <ComboBox Grid.Column="1" Name="MotionPicker" MinWidth="160" VerticalAlignment="Center" ItemsSource="{x:Static vm:MotionViewModel.Choices}"
                   SelectedIndex="{Binding Picked}" AutomationProperties.Name="Motion" />
       </Grid>
+      <!-- Tidied names or the mod's own, on a mod's sheet (ADR-0069 §2). -->
+      <StackPanel Name="AddedNamesRow" Spacing="2" DataContext="{Binding ModsTab.ChargenAdds.Names}" x:DataType="vm:AddedNamesStyleViewModel">
+        <TextBlock FontWeight="SemiBold" Text="Names of what mods add" />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                   Text="On a mod's page, the hairstyles, faces and colours it adds have their names tidied: hf_har_braid_long shows as Braid long." />
+        <CheckBox Name="NamesAsWrittenBox" Content="Show them as the mod's files write them" IsChecked="{Binding AsWritten}" />
+        <TextBlock Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DataContext="{Binding Home.Guide}" x:DataType="vm:CozyGuideViewModel">
         <StackPanel Spacing="2">
           <TextBlock FontWeight="SemiBold" Text="The guide" />

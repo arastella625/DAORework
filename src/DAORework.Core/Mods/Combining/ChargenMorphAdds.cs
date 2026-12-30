@@ -16,6 +16,9 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
         (ChargenMorphKind.Skin, "skin", "skins"),
     ];
 
+    /// <summary>Gets the entries counted, in the file's order, so they can be named (ADR-0069); none when uncounted.</summary>
+    public IReadOnlyList<ChargenMorphEntry> Entries { get; init; } = [];
+
     /// <summary>Gets a mod with a copy but nothing to count it against.</summary>
     public static ChargenMorphAdds Uncounted { get; } = new(new Dictionary<ChargenMorphKind, int>(), Counted: false);
 
@@ -43,6 +46,10 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
 
     /// <summary>Before a change, in its preview: <i>Character creation will have 48 more hairstyles</i>; null when nothing can be said in counts.</summary>
     public string? WillGain() => More("will have");
+
+    /// <summary>One kind's count in words, <i>12 hairstyles</i>, as <see cref="Adds"/> says it; null for a kind with no word.</summary>
+    internal static string? CountOf(ChargenMorphKind kind, int count) =>
+        _words.FirstOrDefault(w => w.Kind == kind) is { One: not null } w ? $"{count} {(count == 1 ? w.One : w.Many)}" : null;
 
     private string? More(string has) =>
         Counted && Named(static (count, words) => $"{count} more {words}") is { } named ? $"Character creation {has} {named}" : null;

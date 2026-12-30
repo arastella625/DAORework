@@ -70,6 +70,17 @@
               <TextBlock Name="AddPictureStatus" Classes="Status" Classes.Error="{Binding ModPage.Pictures.IsError}" Text="{Binding ModPage.Pictures.StatusMessage}"
                          TextWrapping="Wrap" IsVisible="{Binding ModPage.Pictures.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
+            <!-- What it adds to character creation, beside the download's own pictures (P2.11-16, ADR-0069): the row's line,
+                 then every hairstyle, face and colour by name and who it's for, each kind folded. -->
+            <StackPanel Name="WhatItAdds" Spacing="6"
+                        IsVisible="{Binding Library.About.Mod.Adds, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}">
+              <TextBlock Name="AboutAdds" FontWeight="SemiBold" Text="{Binding Library.About.Mod.Adds, FallbackValue={x:Null}}" TextWrapping="Wrap" />
+              <views:AddedNamesList Name="AboutAddedNames" DataContext="{Binding Library.About.Mod.Added, FallbackValue={x:Null}}"
+                                    AsWritten="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).ChargenAdds.Names.AsWritten, FallbackValue=False}" />
+              <!-- Why nothing is named, when the game's own list couldn't be read to compare (the owner, 2026-12-19). -->
+              <TextBlock Name="AboutCantName" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Library.About.Mod.CantName, FallbackValue={x:Null}}"
+                         IsVisible="{Binding Library.About.Mod.CantName, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+            </StackPanel>
             <StackPanel Spacing="6">
               <TextBlock Name="AboutKind" Classes="Secondary" Text="{Binding Library.About.Kind}" />
               <TextBlock Name="AboutAuthor" Classes="Secondary" Text="{Binding Library.About.Byline}"
@@ -77,8 +88,6 @@
               <!-- The mod's own words, as plain text: nothing in them is a link or markup (ADR-0049 §3). -->
               <TextBlock Name="AboutDescription" TextWrapping="Wrap" Text="{Binding Library.About.Mod.Description, FallbackValue={x:Null}}"
                          IsVisible="{Binding Library.About.Mod.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
-              <TextBlock Name="AboutAdds" FontWeight="SemiBold" Text="{Binding Library.About.Mod.Adds, FallbackValue={x:Null}}"
-                         IsVisible="{Binding Library.About.Mod.Adds, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
               <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Library.About.Mod.IsInGame, FallbackValue=False}"
                          Text="Already in your game. Turning it on takes that copy over, so there's no second one." />
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Library.About.Mod.Warning, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
