@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
         // A player coming back from their browser is the moment that matters (ADR-0034 §3).
         Activated += (_, _) => _ = (DataContext as MainWindowViewModel)?.ModsTab.NewDownloads.LookAsync();
         Activated += (_, _) => (DataContext as MainWindowViewModel)?.Home.Motion.Refresh(); // Windows' setting may have changed meanwhile.
+        Activated += (_, _) => RefreshHandover(); // Mid-handover, the player may have purged or deployed in Vortex meanwhile.
         FocusScrolling.ByKeyboardOnly(this);
         ShowPlaysMoment();
 
@@ -24,6 +25,14 @@ public sealed partial class MainWindow : Window
         foreach (var section in new[] { GameFolders, Troubleshooting })
         {
             section.Expanded += (_, _) => Dispatcher.UIThread.Post(() => section.BringIntoView(), DispatcherPriority.Background);
+        }
+    }
+
+    private void RefreshHandover()
+    {
+        if ((DataContext as MainWindowViewModel)?.ModsTab.Handover is { IsShown: true } handover)
+        {
+            _ = handover.RefreshAsync();
         }
     }
 

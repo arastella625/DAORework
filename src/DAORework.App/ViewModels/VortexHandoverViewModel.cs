@@ -38,7 +38,7 @@ public sealed partial class VortexHandoverViewModel : PageViewModel
     public ObservableCollection<string> Mods { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsShown), nameof(ShowsCopy), nameof(ShowsTurnOn), nameof(StepText))]
+    [NotifyPropertyChangedFor(nameof(IsShown), nameof(ShowsCopy), nameof(ShowsCheckAgain), nameof(ShowsTurnOn), nameof(CopyDone), nameof(PurgeDone), nameof(StepLine))]
     public partial VortexHandoverStep Step { get; set; }
 
     [ObservableProperty]
@@ -48,13 +48,21 @@ public sealed partial class VortexHandoverViewModel : PageViewModel
 
     public bool ShowsCopy => Step == VortexHandoverStep.Copy;
 
+    /// <summary>Gets a value indicating whether the player is at the step done in Vortex itself, so the card can only check.</summary>
+    public bool ShowsCheckAgain => Step == VortexHandoverStep.Purge;
+
     public bool ShowsTurnOn => Step == VortexHandoverStep.TurnOn;
 
-    public string StepText => Step switch
+    public bool CopyDone => Step is VortexHandoverStep.Purge or VortexHandoverStep.TurnOn;
+
+    public bool PurgeDone => Step == VortexHandoverStep.TurnOn;
+
+    /// <summary>Gets which of the three steps the player is at (M10: a button on only that one).</summary>
+    public string StepLine => Step switch
     {
-        VortexHandoverStep.Copy => "Step 1 of 3: Copy. DAORework adds its own copy of each mod. Nothing in your game changes.",
-        VortexHandoverStep.Purge => "Step 2 of 3: Purge in Vortex. Open Vortex, choose Dragon Age: Origins, press Purge on the Mods page, then stop managing the game. Then Check again.",
-        VortexHandoverStep.TurnOn => "Step 3 of 3: Turn them on. Vortex's files are gone, and your copies are ready.",
+        VortexHandoverStep.Copy => "Step 1 of 3",
+        VortexHandoverStep.Purge => "Step 2 of 3",
+        VortexHandoverStep.TurnOn => "Step 3 of 3",
         _ => string.Empty,
     };
 

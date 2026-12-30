@@ -99,7 +99,7 @@ public sealed partial class NextMoveCard : ObservableObject
                 break;
             case NextMoveKind.AddMods:
                 await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
-                await _mods.Library.ImportFileCommand.ExecuteAsync(null);
+                await _mods.AddMods.OpenCommand.ExecuteAsync(null);
                 break;
             case NextMoveKind.TurnOnMods or NextMoveKind.FinishVortexMove:
                 await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken); // Home's button; on Mods these have none.
