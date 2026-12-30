@@ -101,26 +101,28 @@ public sealed class NewProfileScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task WithNoProfile_TheHeaderHasAButtonForOne()
+    public async Task WithNoProfile_WelcomeMakesOne_AndTheHeaderLeavesItToWelcome()
     {
         var viewModel = _host.Resolve<MainWindowViewModel>();
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
-        Assert.False(Named<Button>(window, "FirstProfileButton").IsVisible); // Not before the list has been read.
+        var first = Named<Button>(window, "FirstProfileButton");
+        Assert.False(first.IsVisible); // Not before the list has been read.
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
         Settle(window);
 
-        var first = Named<Button>(window, "FirstProfileButton");
-        Assert.True(first.IsVisible);
+        Assert.True(viewModel.Home.First.InWelcome);
+        Assert.False(first.IsVisible); // Welcome's Find your game makes it (ADR-0072 §1)…
         Assert.False(Named<ComboBox>(window, "ProfileSelector").IsVisible);
+        Assert.False(Named<TextBlock>(window, "ProfileLabel").IsVisible); // …so there's nothing to label.
         Screenshots.Save(window, "p2.11-07-no-profile");
-        first.Command!.Execute(null);
-        viewModel.Profiles.NewProfileName = "Mine";
-        await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
+        await viewModel.Home.First.FindYourGameCommand.ExecuteAsync(null);
         Settle(window);
 
+        Assert.False(viewModel.Profiles.IsNaming); // Named for the player, as the mock's is.
         Assert.False(first.IsVisible);
-        Assert.Equal("Mine", Named<ComboBox>(window, "ProfileSelector").SelectedItem?.ToString());
+        Assert.Equal("Default", Named<ComboBox>(window, "ProfileSelector").SelectedItem?.ToString());
+        Assert.True(Named<TextBlock>(window, "ProfileLabel").IsVisible);
     }
 
     [AvaloniaFact]

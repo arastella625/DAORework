@@ -135,3 +135,26 @@ place-nothing-overlaps-two-keys-in-two-locks@120
 # The pictures on Saves (M5), tinted quiet: a backup's sealed scroll (Art Pass 32), and no backups yet (Pass 27).
 picture-a-backup-sealed-scroll@24
 place-no-backups-yet-blank-ledger@120
+# The first run (ADR-0072): Welcome's open door at 128, the Hall's lanterns at 120, each shaded and bare, with the clips
+# they light with; the compass when no game is found (no bare: a plain look has the words alone); the guide's shut doors
+# at 128; and a crest lifting as its mod is turned on (ADR-0057 §1).
+mark-shield-welcome-open-door@128
+mark-shield-welcome-open-door-bare@128
+mark-shield-welcome-open-door@128-arrive
+mark-hall-unlit@120
+mark-hall-unlit-bare@120
+mark-hall-one-lit@120
+mark-hall-one-lit-bare@120
+mark-hall-one-lit@120-arrive
+mark-hall-two-lit@120
+mark-hall-two-lit-bare@120
+mark-hall-two-lit@120-arrive
+mark-hall-three-lit@120
+mark-hall-three-lit-bare@120
+mark-hall-three-lit@120-arrive
+place-no-game-found-yet-compass-on-a-map@120
+mark-shield-applying-doors-shut@128
+mark-shield-applying-doors-shut-bare@128
+mark-banner-add-in-key@40-arrive
+mark-banner-override-hammer@40-arrive
+mark-banner-runs-in-the-game-wheel@40-arrive

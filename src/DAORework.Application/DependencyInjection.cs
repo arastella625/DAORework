@@ -84,6 +84,7 @@ public static class DependencyInjection
         services.AddSingleton<GetPreferences>();
         services.AddSingleton<SetLook>();
         services.AddSingleton<SetGuideClosed>();
+        services.AddSingleton<SetHallOpen>();
         services.AddSingleton<SetModsAsCards>();
         services.AddSingleton<SetMotion>();
         services.AddSingleton<ListLooks>();

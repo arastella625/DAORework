@@ -99,7 +99,7 @@ public sealed class RealScaleScreensTests : IDisposable
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
 
-        // The guide was on Home when the window opened, so with mods on it's at its last step (ADR-0051 §3).
+        // The guide was on Home when the window opened, and went on by itself as its steps were done (ADR-0072 §4).
         Assert.Equal(GuideStepKind.Play, viewModel.Home.Guide.Current!.Kind);
         Assert.Single(VisibleButtons(window, "GuideButton"));
         Assert.Empty(VisibleButtons(window, "HeadlineButton"));
@@ -111,6 +111,7 @@ public sealed class RealScaleScreensTests : IDisposable
         Screenshots.Save(window, "real-scale-screen-home");
     }
 
+    // On screen: a card never shown has its content in the logical tree only, where nothing above it is hidden.
     private static List<Button> VisibleButtons(Window window, string name) =>
-        [.. window.GetLogicalDescendants().OfType<Button>().Where(b => b.Name == name && b.IsEffectivelyVisible).Distinct()];
+        [.. window.GetLogicalDescendants().OfType<Button>().Where(b => b.Name == name && b.IsEffectivelyVisible && TopLevel.GetTopLevel(b) == window).Distinct()];
 }

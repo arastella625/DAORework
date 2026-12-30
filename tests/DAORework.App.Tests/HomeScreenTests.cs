@@ -23,20 +23,29 @@ public sealed class HomeScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public async Task NoProfile_SaysWelcome_AndOpensGameFolders()
+    public async Task NoProfile_SaysWelcome_AndFindYourGameMakesOne()
     {
         var window = _host.Resolve<MainWindowViewModel>();
         var home = window.Home;
 
         Assert.Equal(MainWindowViewModel.HomePage, window.SelectedPage); // Home opens first.
-        Assert.Equal("Welcome", home.Card.Title);
-        Assert.Equal("Game folders", home.Card.Button);
+        Assert.False(home.ShowsFirst); // Not before the list is read: a returning player never sees Welcome flash by.
+        Assert.Equal(("Welcome", "Find your game"), (home.Card.Title, home.Card.Button));
+        await home.TakeCardCommand.ExecuteAsync(null);
+        Assert.True(window.Profiles.IsNaming); // Before the list is read a name might be taken, so it asks.
+        window.Profiles.CancelNewProfileCommand.Execute(null);
+
+        await window.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(home.ShowsFirst); // Welcome's own card stands in the headline's place (ADR-0072 §1).
+        Assert.False(home.ShowsHeadline);
         Assert.False(home.Last.HasOne);
 
-        await home.TakeCardCommand.ExecuteAsync(null);
+        await home.First.FindYourGameCommand.ExecuteAsync(null);
 
-        Assert.Equal(MainWindowViewModel.SettingsPage, window.SelectedPage);
-        Assert.Equal(SettingsPart.GameFolders, window.Settings.Part);
+        Assert.False(window.Profiles.IsNaming); // Named for the player (ADR-0072 §1), and it looks for the game.
+        Assert.Equal("Default", window.Profiles.SelectedProfile);
+        Assert.Equal(FirstRunStage.Hall, home.First.Stage);
     }
 
     [AvaloniaFact]

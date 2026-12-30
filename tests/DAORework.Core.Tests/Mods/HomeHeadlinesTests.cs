@@ -45,6 +45,15 @@ public sealed class HomeHeadlinesTests
     }
 
     [Fact]
+    public void For_NoProfile_SaysWelcome_AndItsButtonFindsTheGame()
+    {
+        var headline = For(Move(NextMoveKind.SetUpTheGame), null);
+
+        Assert.Equal(("Welcome", "Find your game"), (headline.Title, headline.Button));
+        Assert.Equal(HomeButton.FindYourGame, headline.Action); // New profile…, which looks for it: not Game folders.
+    }
+
+    [Fact]
     public void For_AStepWithNoButtonOnMods_StillHasOneOnHome()
     {
         Assert.Equal("Go to Mods", For(Move(NextMoveKind.FinishVortexMove), _clean).Button);
