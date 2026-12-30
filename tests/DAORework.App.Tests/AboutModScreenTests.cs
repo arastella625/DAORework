@@ -43,7 +43,7 @@ public sealed class AboutModScreenTests : IDisposable
 
         Assert.False(viewModel.ModsTab.Activation.IsError, viewModel.ModsTab.Activation.StatusMessage);
         Assert.True(about.Mod!.IsActive); // The page followed the Library to the mod's new row.
-        about.BackCommand.Execute(null);
+        about.CloseCommand.Execute(null);
         Assert.False(about.IsOpen);
     }
 

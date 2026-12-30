@@ -7,260 +7,260 @@
              xmlns:library="using:DAORework.Core.Mods.Library"
              x:Class="DAORework.App.Views.PreviewSheet"
              x:DataType="vm:ModsTabViewModel">
-  <!-- Every preview on the Mods tab (ADR-0038): docked below the list, which shrinks to make room, so its buttons always
-       show and the list stays reachable. Only the plan scrolls. -->
-  <StackPanel>
+  <!-- Every preview on the Mods tab, in the window's middle (ADR-0066 §4). Only the plan scrolls, so its buttons always show. -->
+  <Panel>
     <!-- Asked before anything is added (ADR-0039), so taking over comes before a second copy. -->
-    <controls:Card Name="LookFirstSheet" Classes="sheet" IsVisible="{Binding LookFirst.IsShown}">
-      <StackPanel Spacing="8">
-        <TextBlock Classes="SectionTitle" Text="{Binding LookFirst.Title}" />
-        <ScrollViewer MaxHeight="230">
-          <ItemsControl Name="HeldDownloads" ItemsSource="{Binding LookFirst.Held}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:HeldDownloadRow">
-                <TextBlock Margin="0,2" Text="{Binding Line}" TextWrapping="Wrap" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ManageHeldButton" Classes="accent" Content="{Binding LookFirst.ManageLabel}" Command="{Binding LookFirst.ManageHeldCommand}"
-                  IsVisible="{Binding LookFirst.CanManage}" />
-          <Button Name="AddAnywayButton" Content="Add anyway" Command="{Binding LookFirst.AddAnywayCommand}" />
-          <Button Name="CancelHeldButton" Content="Cancel" Command="{Binding LookFirst.CancelCommand}" />
+    <controls:AskSheet IsVisible="{Binding LookFirst.IsShown}" CancelCommand="{Binding LookFirst.CancelCommand}">
+      <controls:Card Name="LookFirstSheet" Classes="sheet preview" AutomationProperties.Name="{Binding LookFirst.Title}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="SectionTitle" Text="{Binding LookFirst.Title}" />
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <ItemsControl Name="HeldDownloads" ItemsSource="{Binding LookFirst.Held}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HeldDownloadRow">
+                  <TextBlock Margin="0,2" Text="{Binding Line}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="ManageHeldButton" Classes="accent" Content="{Binding LookFirst.ManageLabel}" Command="{Binding LookFirst.ManageHeldCommand}"
+                    IsVisible="{Binding LookFirst.CanManage}" />
+            <Button Name="AddAnywayButton" Content="Add anyway" Command="{Binding LookFirst.AddAnywayCommand}" />
+            <Button Name="CancelHeldButton" Content="Cancel" Command="{Binding LookFirst.CancelCommand}" />
+          </WrapPanel>
         </StackPanel>
-      </StackPanel>
-    </controls:Card>
+      </controls:Card>
+    </controls:AskSheet>
 
-    <controls:Card Name="KeepCopySheet" Classes="sheet"
-            IsVisible="{Binding KeepCopy.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <views:PlanPreviewView DataContext="{Binding KeepCopy.Preview}" />
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="RemoveOthersButton" Classes="accent" Content="{Binding KeepCopy.RemoveLabel}" Command="{Binding KeepCopy.RemoveOthersCommand}" />
-          <Button Name="CancelKeepButton" Content="Cancel" Command="{Binding KeepCopy.CancelCommand}" />
+    <controls:AskSheet IsVisible="{Binding KeepCopy.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding KeepCopy.CancelCommand}">
+      <controls:Card Name="KeepCopySheet" Classes="sheet preview" AutomationProperties.Name="{Binding KeepCopy.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <views:PlanPreviewView DataContext="{Binding KeepCopy.Preview}" />
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="RemoveOthersButton" Classes="accent" Content="{Binding KeepCopy.RemoveLabel}" Command="{Binding KeepCopy.RemoveOthersCommand}" />
+            <Button Name="CancelKeepButton" Content="Cancel" Command="{Binding KeepCopy.CancelCommand}" />
+          </WrapPanel>
         </StackPanel>
-      </StackPanel>
-    </controls:Card>
+      </controls:Card>
+    </controls:AskSheet>
 
     <!-- Any mod, not only a copy (ADR-0039, P2.6-81). A mod that is on is turned off in the same preview. -->
-    <controls:Card Name="RemoveModSheet" Classes="sheet"
-            IsVisible="{Binding RemoveMod.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <views:PlanPreviewView DataContext="{Binding RemoveMod.Preview}" />
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="RemoveModButton" Classes="accent" Content="Remove from Library" Command="{Binding RemoveMod.RemoveCommand}" />
-          <Button Name="CancelRemoveModButton" Content="Cancel" Command="{Binding RemoveMod.CancelCommand}" />
+    <controls:AskSheet IsVisible="{Binding RemoveMod.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding RemoveMod.CancelCommand}">
+      <controls:Card Name="RemoveModSheet" Classes="sheet preview" AutomationProperties.Name="{Binding RemoveMod.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <views:PlanPreviewView DataContext="{Binding RemoveMod.Preview}" />
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="RemoveModButton" Classes="accent" Content="Remove from Library" Command="{Binding RemoveMod.RemoveCommand}" />
+            <Button Name="CancelRemoveModButton" Content="Cancel" Command="{Binding RemoveMod.CancelCommand}" />
+          </WrapPanel>
         </StackPanel>
-      </StackPanel>
-    </controls:Card>
+      </controls:Card>
+    </controls:AskSheet>
 
     <!-- Every set at once (ADR-0039). The plan and the list scroll apart, so what comes back and the first sets stay in view. -->
-    <controls:Card Name="KeepEachSheet" Classes="sheet"
-            IsVisible="{Binding KeepEach.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.PlanFor}}">
-          <views:PlanPreviewView DataContext="{Binding KeepEach.Preview}" />
-        </ScrollViewer>
-        <ScrollViewer Name="KeepEachScroller" MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.ListFor}}">
-          <ItemsControl Name="KeepEachSets" ItemsSource="{Binding KeepEach.Rows}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:KeepEachRow">
-                <Grid Margin="0,1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
-                  <TextBlock VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                  <ComboBox Grid.Column="1" Name="KeepPick" Width="300" MinHeight="26" Padding="8,2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Pick}"
-                            ToolTip.Tip="Which copy to keep">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:KeepChoice">
-                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                  <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="Secondary" Text="{Binding Note}" TextWrapping="Wrap"
-                             IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="Warning" Text="{Binding Stopped}" TextWrapping="Wrap"
-                             IsVisible="{Binding Stopped, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="RemoveCopiesButton" Classes="accent" Content="{Binding KeepEach.RemoveLabel}" Command="{Binding KeepEach.RemoveCopiesCommand}" />
-          <Button Name="CancelKeepEachButton" Content="Cancel" Command="{Binding KeepEach.CancelCommand}" />
-        </StackPanel>
-      </StackPanel>
-    </controls:Card>
-
-    <controls:Card Name="PlanPreview" Classes="sheet"
-            IsVisible="{Binding Activation.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <StackPanel Spacing="8">
-            <views:PlanPreviewView DataContext="{Binding Activation.Preview}" />
-            <ItemsControl Name="OptionChoices" ItemsSource="{Binding Activation.Options.Choices}">
+    <controls:AskSheet IsVisible="{Binding KeepEach.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding KeepEach.CancelCommand}">
+      <controls:Card Name="KeepEachSheet" Classes="sheet preview wide" AutomationProperties.Name="{Binding KeepEach.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.PlanFor}}">
+            <views:PlanPreviewView DataContext="{Binding KeepEach.Preview}" />
+          </ScrollViewer>
+          <ScrollViewer Name="KeepEachScroller" MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.ListFor}}">
+            <ItemsControl Name="KeepEachSets" ItemsSource="{Binding KeepEach.Rows}">
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:OptionChoiceRow">
-                  <Grid Margin="0,1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                    <ComboBox Grid.Column="1" Name="OptionPick" Width="300" MinHeight="26" Padding="8,2" ItemsSource="{Binding Options}"
-                              SelectedItem="{Binding Pick}" PlaceholderText="Pick one" ToolTip.Tip="Which version the game gets">
+                <DataTemplate x:DataType="vm:KeepEachRow">
+                  <Grid Margin="0,1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <ComboBox Grid.Column="1" Name="KeepPick" Width="300" MinHeight="26" Padding="8,2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Pick}"
+                              AutomationProperties.Name="{Binding Title}" ToolTip.Tip="Which copy to keep">
                       <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="library:ModOption">
-                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <DataTemplate x:DataType="vm:KeepChoice">
+                          <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="Secondary" Text="{Binding Note}" TextWrapping="Wrap"
+                               IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="Warning" Text="{Binding Stopped}" TextWrapping="Wrap"
+                               IsVisible="{Binding Stopped, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Activation.CanApply}"
-                       Text="Nothing changes in your game until you apply it." />
-          </StackPanel>
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyPlanButton" Classes="accent" Content="Apply" Command="{Binding Activation.ApplyCommand}"
-                  IsVisible="{Binding !Activation.CanLeaveOut}" />
-          <Button Name="LeaveOutButton" Classes="accent" Content="{Binding Activation.LeaveOutLabel}" Command="{Binding Activation.LeaveOutCommand}"
-                  IsVisible="{Binding Activation.CanLeaveOut}" />
-          <Button Name="CancelPlanButton" Content="Cancel" Command="{Binding Activation.CancelPlanCommand}" />
+          </ScrollViewer>
+          <TextBlock Name="KeepEachStatus" Classes="Status Error" Text="{Binding KeepEach.StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding KeepEach.IsError}" />
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="RemoveCopiesButton" Classes="accent" Content="{Binding KeepEach.RemoveLabel}" Command="{Binding KeepEach.RemoveCopiesCommand}" />
+            <Button Name="CancelKeepEachButton" Content="Cancel" Command="{Binding KeepEach.CancelCommand}" />
+          </WrapPanel>
         </StackPanel>
-      </StackPanel>
-    </controls:Card>
+      </controls:Card>
+    </controls:AskSheet>
 
-    <!-- A mod that runs inside the game (ADR-0033 §3): its own preview, and Apply stays off until the player ticks the box. -->
-    <controls:Card Name="ProgramPlan" Classes="sheet"
-            IsVisible="{Binding Programs.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="300">
-          <StackPanel Spacing="8">
-            <TextBlock Name="ProgramPlanTitle" FontWeight="SemiBold" Text="{Binding Programs.Title}" TextWrapping="Wrap" />
-            <TextBlock Name="ProgramPlanSummary" Text="{Binding Programs.Summary}" TextWrapping="Wrap" />
-            <ItemsControl Name="ProgramNeeds" ItemsSource="{Binding Programs.Needs}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,2">
-                    <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
-                    <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding}" TextWrapping="Wrap" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Programs.NeedsTrust}">
-              <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
-              <TextBlock Grid.Column="1" Name="ProgramWarning" Classes="Warning" Text="{x:Static safety:GameProgramTrust.Warning}" TextWrapping="Wrap" />
-            </Grid>
-            <ItemsControl Name="ProgramPlanNotes" ItemsSource="{Binding Programs.Notes}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                  <TextBlock Classes="Secondary" Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <CheckBox Name="TrustBox" Content="{x:Static safety:GameProgramTrust.Question}" IsChecked="{Binding Programs.IsTrusted}"
-                      IsVisible="{Binding Programs.NeedsTrust}" />
-            <ToggleButton Name="ProgramDetailsButton" Content="Show details" IsChecked="{Binding Programs.ShowDetails}" />
-            <ItemsControl Name="ProgramPlanLines" ItemsSource="{Binding Programs.Lines}" IsVisible="{Binding Programs.ShowDetails}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                  <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Programs.CanApply}"
-                       Text="Nothing changes in your game until you apply it." />
-          </StackPanel>
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyProgramButton" Classes="accent" Content="Apply" Command="{Binding Programs.ApplyCommand}" />
-          <Button Name="CancelProgramButton" Content="Cancel" Command="{Binding Programs.CancelPlanCommand}" />
-        </StackPanel>
-      </StackPanel>
-    </controls:Card>
-
-    <controls:Card Name="LastGamePlan" Classes="sheet"
-            IsVisible="{Binding LastGame.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <views:PlanPreviewView DataContext="{Binding LastGame.Preview}" />
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyGoBackButton" Classes="accent" Content="Apply" Command="{Binding LastGame.ApplyCommand}" />
-          <Button Name="CancelGoBackButton" Content="Cancel" Command="{Binding LastGame.CancelPlanCommand}" />
-        </StackPanel>
-      </StackPanel>
-    </controls:Card>
-
-    <controls:Card Name="ProblemSearchPlan" Classes="sheet"
-            IsVisible="{Binding ProblemSearch.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <views:PlanPreviewView DataContext="{Binding ProblemSearch.Preview}" />
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyRoundButton" Classes="accent" Content="Apply" Command="{Binding ProblemSearch.ApplyCommand}" />
-          <Button Name="CancelRoundButton" Content="Cancel" Command="{Binding ProblemSearch.CancelPlanCommand}" />
-        </StackPanel>
-      </StackPanel>
-    </controls:Card>
-
-    <controls:Card Name="AdoptionPlan" Classes="sheet"
-            IsVisible="{Binding HandInstalled.Adoption.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <StackPanel Spacing="8">
-            <views:PlanPreviewView DataContext="{Binding HandInstalled.Adoption.Preview}" />
-            <StackPanel Name="WhoWinsSection" Spacing="4"
-                        IsVisible="{Binding HandInstalled.Adoption.WhoWins.Count, Converter={x:Static views:CountConverters.IsPositive}}">
-              <TextBlock Classes="Label" Text="Who wins" />
-              <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                         Text="These mods have different files with the same name, and your game can only use one. The other stays in your Library. Swap to change who wins." />
-              <ItemsControl Name="WhoWinsList" ItemsSource="{Binding HandInstalled.Adoption.WhoWins}">
+    <controls:AskSheet IsVisible="{Binding Activation.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding Activation.CancelPlanCommand}">
+      <controls:Card Name="PlanPreview" Classes="sheet preview" AutomationProperties.Name="{Binding Activation.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <StackPanel Spacing="8">
+              <views:PlanPreviewView DataContext="{Binding Activation.Preview}" />
+              <ItemsControl Name="OptionChoices" ItemsSource="{Binding Activation.Options.Choices}">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:WhoWinsRow">
-                    <Border Padding="0,6" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
-                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <StackPanel Spacing="2">
-                          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                          <TextBlock Classes="Secondary" Text="{Binding Kinds}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Content="Swap" VerticalAlignment="Center" IsVisible="{Binding CanSwap}" CommandParameter="{Binding}"
-                                Command="{Binding $parent[views:PreviewSheet].((vm:ModsTabViewModel)DataContext).HandInstalled.Adoption.SwapCommand}" />
-                      </Grid>
-                    </Border>
+                  <DataTemplate x:DataType="vm:OptionChoiceRow">
+                    <Grid Margin="0,1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                      <ComboBox Grid.Column="1" Name="OptionPick" Width="230" MinHeight="26" Padding="8,2" ItemsSource="{Binding Options}"
+                                SelectedItem="{Binding Pick}" AutomationProperties.Name="{Binding Title}" PlaceholderText="Pick one" ToolTip.Tip="Which version the game gets">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="library:ModOption">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Activation.CanApply}"
+                         Text="Nothing changes in your game until you apply it." />
             </StackPanel>
-            <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                       Text="Planning copied what is adopted into the Library, which writes only DAORework's own folder. Nothing in the documents folder moves until you apply it; a backup is taken first." />
-          </StackPanel>
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyAdoptionButton" Classes="accent" Content="Apply" Command="{Binding HandInstalled.Adoption.ApplyCommand}"
-                  IsVisible="{Binding !HandInstalled.Adoption.CanLeaveOut}" />
-          <Button Name="LeaveOutAdoptionButton" Classes="accent" Content="{Binding HandInstalled.Adoption.LeaveOutLabel}" Command="{Binding HandInstalled.Adoption.LeaveOutCommand}"
-                  IsVisible="{Binding HandInstalled.Adoption.CanLeaveOut}" />
-          <Button Name="CancelAdoptionButton" Content="Cancel" Command="{Binding HandInstalled.Adoption.CancelPlanCommand}" />
+          </ScrollViewer>
+          <!-- Why a new pick couldn't be planned, as the page that says it too is under the veil. -->
+          <TextBlock Name="PlanStatus" Classes="Status Error" Text="{Binding Activation.StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding Activation.IsError}" />
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="ApplyPlanButton" Classes="accent" Content="Apply" Command="{Binding Activation.ApplyCommand}"
+                    IsVisible="{Binding !Activation.CanLeaveOut}" />
+            <Button Name="LeaveOutButton" Classes="accent" Content="{Binding Activation.LeaveOutLabel}" Command="{Binding Activation.LeaveOutCommand}"
+                    IsVisible="{Binding Activation.CanLeaveOut}" />
+            <Button Name="CancelPlanButton" Content="Cancel" Command="{Binding Activation.CancelPlanCommand}" />
+          </WrapPanel>
         </StackPanel>
-      </StackPanel>
-    </controls:Card>
+      </controls:Card>
+    </controls:AskSheet>
 
-    <controls:Card Name="OrderPlan" Classes="sheet" IsVisible="{Binding LoadOrder.IsReordered}">
-      <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="230">
-          <views:PlanPreviewView DataContext="{Binding LoadOrder.Preview}" />
-        </ScrollViewer>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Name="ApplyOrderButton" Classes="accent" Content="Apply" Command="{Binding LoadOrder.ApplyCommand}" />
-          <Button Name="ResetOrderButton" Content="Back to the saved order" Command="{Binding LoadOrder.ResetCommand}" />
+    <!-- A mod that runs inside the game (ADR-0033 §3): its own preview, and Apply stays off until the player ticks the box. -->
+    <controls:AskSheet IsVisible="{Binding Programs.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding Programs.CancelPlanCommand}">
+      <controls:Card Name="ProgramPlan" Classes="sheet preview" AutomationProperties.Name="{Binding Programs.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <StackPanel Spacing="8">
+              <TextBlock Name="ProgramPlanTitle" Classes="SectionTitle" Text="{Binding Programs.Title}" TextWrapping="Wrap" />
+              <TextBlock Name="ProgramPlanSummary" Text="{Binding Programs.Summary}" TextWrapping="Wrap" />
+              <ItemsControl Name="ProgramNeeds" ItemsSource="{Binding Programs.Needs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,2">
+                      <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
+                      <TextBlock Grid.Column="1" Classes="Warning" Text="{Binding}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Programs.NeedsTrust}">
+                <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
+                <TextBlock Grid.Column="1" Name="ProgramWarning" Classes="Warning" Text="{x:Static safety:GameProgramTrust.Warning}" TextWrapping="Wrap" />
+              </Grid>
+              <ItemsControl Name="ProgramPlanNotes" ItemsSource="{Binding Programs.Notes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Classes="Secondary" Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <CheckBox Name="TrustBox" Content="{x:Static safety:GameProgramTrust.Question}" IsChecked="{Binding Programs.IsTrusted}"
+                        IsVisible="{Binding Programs.NeedsTrust}" />
+              <ToggleButton Name="ProgramDetailsButton" Content="Show details" IsChecked="{Binding Programs.ShowDetails}" />
+              <ItemsControl Name="ProgramPlanLines" ItemsSource="{Binding Programs.Lines}" IsVisible="{Binding Programs.ShowDetails}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="Secondary" TextWrapping="Wrap" IsVisible="{Binding Programs.CanApply}"
+                         Text="Nothing changes in your game until you apply it." />
+            </StackPanel>
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="ApplyProgramButton" Classes="accent" Content="Apply" Command="{Binding Programs.ApplyCommand}" />
+            <Button Name="CancelProgramButton" Content="Cancel" Command="{Binding Programs.CancelPlanCommand}" />
+          </WrapPanel>
         </StackPanel>
-      </StackPanel>
-    </controls:Card>
-  </StackPanel>
+      </controls:Card>
+    </controls:AskSheet>
+
+    <controls:AskSheet IsVisible="{Binding LastGame.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding LastGame.CancelPlanCommand}">
+      <controls:Card Name="LastGamePlan" Classes="sheet preview" AutomationProperties.Name="{Binding LastGame.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <views:PlanPreviewView DataContext="{Binding LastGame.Preview}" />
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="ApplyGoBackButton" Classes="accent" Content="Apply" Command="{Binding LastGame.ApplyCommand}" />
+            <Button Name="CancelGoBackButton" Content="Cancel" Command="{Binding LastGame.CancelPlanCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </controls:Card>
+    </controls:AskSheet>
+
+    <controls:AskSheet IsVisible="{Binding ProblemSearch.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding ProblemSearch.CancelPlanCommand}">
+      <controls:Card Name="ProblemSearchPlan" Classes="sheet preview" AutomationProperties.Name="{Binding ProblemSearch.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <views:PlanPreviewView DataContext="{Binding ProblemSearch.Preview}" />
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="ApplyRoundButton" Classes="accent" Content="Apply" Command="{Binding ProblemSearch.ApplyCommand}" />
+            <Button Name="CancelRoundButton" Content="Cancel" Command="{Binding ProblemSearch.CancelPlanCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </controls:Card>
+    </controls:AskSheet>
+
+    <controls:AskSheet IsVisible="{Binding HandInstalled.Adoption.Preview.Title, Converter={x:Static ObjectConverters.IsNotNull}}" CancelCommand="{Binding HandInstalled.Adoption.CancelPlanCommand}">
+      <controls:Card Name="AdoptionPlan" Classes="sheet preview" AutomationProperties.Name="{Binding HandInstalled.Adoption.Preview.Title}">
+        <StackPanel Spacing="8">
+          <ScrollViewer MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+            <StackPanel Spacing="8">
+              <views:PlanPreviewView DataContext="{Binding HandInstalled.Adoption.Preview}" />
+              <StackPanel Name="WhoWinsSection" Spacing="4"
+                          IsVisible="{Binding HandInstalled.Adoption.WhoWins.Count, Converter={x:Static views:CountConverters.IsPositive}}">
+                <TextBlock Classes="Label" Text="Who wins" />
+                <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                           Text="These mods have different files with the same name, and your game can only use one. The other stays in your Library. Swap to change who wins." />
+                <ItemsControl Name="WhoWinsList" ItemsSource="{Binding HandInstalled.Adoption.WhoWins}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WhoWinsRow">
+                      <Border Padding="0,6" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                            <TextBlock Classes="Secondary" Text="{Binding Kinds}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <Button Grid.Column="1" Content="Swap" VerticalAlignment="Center" IsVisible="{Binding CanSwap}" CommandParameter="{Binding}"
+                                  Command="{Binding $parent[views:PreviewSheet].((vm:ModsTabViewModel)DataContext).HandInstalled.Adoption.SwapCommand}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                         Text="Planning copied what is adopted into the Library, which writes only DAORework's own folder. Nothing in the documents folder moves until you apply it; a backup is taken first." />
+            </StackPanel>
+          </ScrollViewer>
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <Button Name="ApplyAdoptionButton" Classes="accent" Content="Apply" Command="{Binding HandInstalled.Adoption.ApplyCommand}"
+                    IsVisible="{Binding !HandInstalled.Adoption.CanLeaveOut}" />
+            <Button Name="LeaveOutAdoptionButton" Classes="accent" Content="{Binding HandInstalled.Adoption.LeaveOutLabel}" Command="{Binding HandInstalled.Adoption.LeaveOutCommand}"
+                    IsVisible="{Binding HandInstalled.Adoption.CanLeaveOut}" />
+            <Button Name="CancelAdoptionButton" Content="Cancel" Command="{Binding HandInstalled.Adoption.CancelPlanCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </controls:Card>
+    </controls:AskSheet>
+  </Panel>
 </UserControl>

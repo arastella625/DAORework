@@ -209,9 +209,9 @@ public sealed partial class ModActivationViewModel : PageViewModel
         if (!keepShown)
         {
             ClearPlan();
-            ReportSuccess(string.Empty);
         }
 
+        ReportSuccess(string.Empty);
         CanApply = CanLeaveOut = false;
         var asked = ++_asked;
         if (change.Mods.Count == 0)
@@ -245,6 +245,7 @@ public sealed partial class ModActivationViewModel : PageViewModel
     {
         var verb = change.ChangesOptions ? "Change the options of" : change.Kind == ModChangeKind.Activate ? "Turn on" : "Turn off";
         Preview.Show(PlanPreview.TitleFor(verb, [.. change.Mods.Select(m => m.Title)]), plan);
+        ShowWhatItIsFor(change);
         Options.Show(plan.Choices, Preview.NameOf, () => RepickCommand.Execute(null));
         LeftOut.Show(Preview, change.LeftOut, "in your Library, off");
         _pending = (documents, plan);

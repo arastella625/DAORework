@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Mods;
@@ -51,7 +53,7 @@ public sealed class RealScaleScreensTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task ModRows_AreOneLine_AndTheNameOpensTheModsPage()
+    public async Task ModRows_AreOneLine_AndTheNameOpensTheModsSheetBesideThem()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
         ModsTabScenario.Show<LibraryPanel>(window);
@@ -63,10 +65,9 @@ public sealed class RealScaleScreensTests : IDisposable
         window.UpdateLayout();
         Screenshots.Save(window, "real-scale-about");
 
-        Assert.False(list.IsEffectivelyVisible); // The page stands in for the list...
-        viewModel.ModsTab.Library.About.BackCommand.Execute(null);
-        window.UpdateLayout();
-        Assert.True(list.IsEffectivelyVisible); // ...until Back to your mods.
+        Assert.True(list.IsEffectivelyVisible); // Still there beside it.
+        var sheet = window.GetVisualDescendants().OfType<Card>().Single(card => card.Name == "AboutSheet");
+        Assert.Equal(new Rect(window.Width - 520, 0, 520, window.Height), new Rect(sheet.TranslatePoint(default, window)!.Value, sheet.Bounds.Size));
     }
 
     [AvaloniaFact]

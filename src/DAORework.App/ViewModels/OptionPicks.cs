@@ -21,6 +21,11 @@ public sealed class OptionPicks
     {
         ArgumentNullException.ThrowIfNull(choices);
         ArgumentNullException.ThrowIfNull(nameOf);
+        if (Choices.Count == choices.Count && Choices.Zip(choices).All(pair => pair.First.Shows(pair.Second)))
+        {
+            return; // Planned again after a pick: the same rows keep the player's place, as Keep one of each does.
+        }
+
         Choices.Clear();
         foreach (var choice in choices)
         {

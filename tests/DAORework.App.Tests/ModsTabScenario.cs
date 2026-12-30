@@ -2,6 +2,7 @@ using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
@@ -121,7 +122,7 @@ internal sealed class ModsTabScenario(AppTestHost host)
         var viewModel = (MainWindowViewModel)window.DataContext!;
         if (typeof(TPanel) != typeof(AboutModPanel))
         {
-            viewModel.ModsTab.Library.About.BackCommand.Execute(null); // A mod's page stands in for the whole list (ADR-0050 §3).
+            viewModel.ModsTab.Library.About.CloseCommand.Execute(null); // A mod's sheet is over the list (ADR-0066 §3).
         }
 
         var filter = viewModel.ModsTab.Filter;
@@ -134,6 +135,14 @@ internal sealed class ModsTabScenario(AppTestHost host)
 
         // Select the panel's tab, then scroll to the panel.
         window.UpdateLayout();
+        if (typeof(TPanel) == typeof(AboutModPanel))
+        {
+            viewModel.SelectedPage = MainWindowViewModel.ModsPage; // It is over the window, not in a tab (ADR-0066 §3).
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            return;
+        }
+
         var panel = window.GetLogicalDescendants().OfType<TPanel>().Distinct().Single();
         var section = panel.FindLogicalAncestorOfType<TabItem>() ?? throw new InvalidOperationException("The panel is not in a section.");
         section.IsSelected = true;

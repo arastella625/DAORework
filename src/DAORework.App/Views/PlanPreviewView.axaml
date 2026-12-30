@@ -8,8 +8,21 @@
              x:DataType="vm:PlanPreview">
   <!-- P2.5-18: the plan in one sentence, what stops it, a few warnings, and the file-by-file detail on request. -->
   <StackPanel Spacing="8">
-    <TextBlock Name="PlanTitle" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+    <ItemsControl Name="PlanMods" ItemsSource="{Binding Mods}" IsVisible="{Binding Mods.Count}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:LibraryModRow">
+          <views:ModThumb />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Name="PlanTitle" Classes="SectionTitle" Text="{Binding Title}" TextWrapping="Wrap" />
     <TextBlock Name="PlanSummary" Text="{Binding Summary}" TextWrapping="Wrap" />
+    <TextBlock Name="PlanGain" Text="{Binding Gain}" TextWrapping="Wrap" IsVisible="{Binding Gain, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     <ItemsControl Name="PlanProblems" ItemsSource="{Binding Problems}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="planning:PlanProblem">

@@ -39,8 +39,13 @@ public sealed record ChargenMorphAdds(IReadOnlyDictionary<ChargenMorphKind, int>
     }
 
     /// <summary>After a change: <i>Character creation has 48 more hairstyles</i>; null when nothing can be said in counts.</summary>
-    public string? Gained() =>
-        Counted && Named(static (count, words) => $"{count} more {words}") is { } named ? "Character creation has " + named : null;
+    public string? Gained() => More("has");
+
+    /// <summary>Before a change, in its preview: <i>Character creation will have 48 more hairstyles</i>; null when nothing can be said in counts.</summary>
+    public string? WillGain() => More("will have");
+
+    private string? More(string has) =>
+        Counted && Named(static (count, words) => $"{count} more {words}") is { } named ? $"Character creation {has} {named}" : null;
 
     // The kinds with a word, as one list: "3 faces and 8 colours"; null when none was added. Over atMost, the biggest, "and more".
     private string? Named(Func<int, string, string> each, int atMost = int.MaxValue)

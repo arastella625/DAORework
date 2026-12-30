@@ -98,7 +98,7 @@ public sealed class ModCardsScreenTests : IDisposable
 
         viewModel.ModsTab.Library.About.OpenCommand.Execute(mod);
         Dispatcher.UIThread.RunJobs();
-        viewModel.ModsTab.Library.About.BackCommand.Execute(null);
+        viewModel.ModsTab.Library.About.CloseCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();

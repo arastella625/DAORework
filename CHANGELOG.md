@@ -20,8 +20,11 @@ All notable changes to DAORework are recorded here. The format follows
 - A roomier header (P2.11-07, [ADR-0066](docs/adr/0066-the-window-made.md) §1): your profile on the left, *Play* on the right, and the whole scene behind them. A new profile is made from the profile menu's last entry, *New profile…*, which asks for its name on a sheet in the middle of the window. While a change is made, the bar that says how far it has got is under the tabs, and the open tab stays marked. *History* in the window's last line takes you there.
 - A fuller Home (P2.11-08, [ADR-0066](docs/adr/0066-the-window-made.md) §2): your last change stands beside the card, with the mod's picture, and *Undo* asks right there instead of taking you to *History*. The card says while your changes are being made and once they're in, and when every mod is off it says the game starts as it came. *Play* opens a pair of doors over the whole window, which a click or any key skips; with *Motion* off, or in *Korcari*, the card says it instead.
 - A change that stopped part way says so on Home, with *Finish it* and *Put it back* (P2.11-08). Both ask first, there and in *History* and *Fixes*.
+- A mod opens beside your list instead of in place of it (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §3): a sheet down the window's right, with *Previous* and *Next* to go through the list as you searched and sorted it. *Close*, Escape or a click on the list puts it away, and you're back at the mod you looked at last.
+- Every preview on Mods comes up in the middle of the window, over the rest (P2.11-09, [ADR-0066](docs/adr/0066-the-window-made.md) §4), and its buttons always show, however long it is or small the window. The preview of turning mods on or off shows their pictures, and says what character creation will have more of. *Arrange* keeps its bar under the list.
 
 ### Fixed
+- Picking one of a mod's options from the keyboard no longer takes you out of that option's box (P2.11-09).
 - Giving a new profile a name you already use no longer starts that profile over and loses the folders you chose for it (P2.11-07). DAORework says the name is taken.
 
 ## [0.8.0] - 2026-12-14

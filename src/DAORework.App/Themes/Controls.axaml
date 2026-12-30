@@ -45,6 +45,31 @@
         </Border>
       </ControlTemplate>
     </Setter>
+    <!-- Down the window's right, as tall as it is, and it slides in once (ADR-0066 §3). What's in it scrolls by itself. -->
+    <Style Selector="^.side">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Classes="Veil side">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="Right" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="^.side.arriving /template/ ContentPresenter#PART_ContentPresenter">
+      <Style.Animations>
+        <Animation Duration="0:0:0.22" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="TranslateTransform.X" Value="60" />
+            <Setter Property="Opacity" Value="0" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="TranslateTransform.X" Value="0" />
+            <Setter Property="Opacity" Value="1" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
   </ControlTheme>
 
   <!-- A seal: a scalloped ring and a fine inner ring in the status color, the icon in the middle (ADR-0026 §4). -->

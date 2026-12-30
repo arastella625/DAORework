@@ -27,6 +27,7 @@ public sealed partial class ChargenMorphAddsViewModel(GetProfile getProfile, Cou
     public void Attach(LibraryViewModel library, ModActivationViewModel activation, LoadOrderViewModel loadOrder)
     {
         library.CountChargenMorph = CountAsync;
+        activation.WillGain = (before, after) => Tally.Gained(before, after)?.WillGain();
         activation.ActiveModsChanged += (_, _) => NoteActive(activation.ActiveModIds);
         loadOrder.DescribeCombined = modIds => Gained([], modIds);
     }
