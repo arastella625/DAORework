@@ -158,7 +158,7 @@ public sealed class PreviewSheetScreenTests : IDisposable
         var order = viewModel.ModsTab.LoadOrder;
         ModsTabScenario.Show<LoadOrderPanel>(window);
 
-        await order.MoveToBottomCommand.ExecuteAsync(order.Order[0]);
+        await order.MoveToPlaceAsync(order.Order[0], order.Order.Count - 1);
         Settle(window);
 
         var bar = Shown<Card>(window, "OrderPlan");

@@ -17,6 +17,9 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
     /// <summary>Gets a value indicating whether the mods' copies are merged into one, so every mod's part works (ADR-0025).</summary>
     public bool IsCombined { get; init; }
 
+    /// <summary>Gets a value indicating whether one mod's copy is used and the others' aren't, which the crossed banners show.</summary>
+    public bool OneModWins { get; init; }
+
     /// <summary>Gets how many files the row stands for.</summary>
     public int FileCount { get; init; } = 1;
 
@@ -63,6 +66,7 @@ public sealed record FileConflictRow(string FileName, string Winner, string Deta
         return new FileConflictRow(conflict.FileName, $"{Name(conflict.Winner.ModId)} wins", detail)
         {
             SameContent = conflict.SameContent,
+            OneModWins = !conflict.SameContent,
             Impact = SharedFileRank.Of(conflict.FileName),
             PlainName = SharedFileNames.For(conflict.FileName),
         };
