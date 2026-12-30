@@ -12,7 +12,7 @@ public static class NextMoves
         return facts switch
         {
             { HasProfile: false } => new(NextMoveKind.SetUpTheGame, "Find your game", "Create a profile above, then show DAORework where your game is.", "Game folders"),
-            { ChangeUnfinished: true } => new(NextMoveKind.SettleTheLastChange, "Your last change didn't finish", "Finish it or undo it before making another.", "Open History"),
+            { ChangeUnfinished: true } => new(NextMoveKind.SettleTheLastChange, "Your last change didn't finish", "Finish it or put it back before making another.", "Open History"),
             { VortexMoveUnderway: true } => new(NextMoveKind.FinishVortexMove, "Finish moving from Vortex", "Your mods are part way there. The card below says what's next.", null),
             { FoundInGame: > 0 } => new(NextMoveKind.TakeOverWhatIsInTheGame, TakeOverTitle(facts.FoundInGame), "DAORework can't turn these off or undo them until it looks after them. You'll see a preview first.", "Take them over"),
             { CopiesToClear: > 0 } => new(NextMoveKind.ClearCopies, CopiesTitle(facts.CopiesToClear), "Keep one of each and get the space back. You'll see what goes before anything is removed.", "Keep one of each"),

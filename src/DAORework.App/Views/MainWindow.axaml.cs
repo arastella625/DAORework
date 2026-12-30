@@ -1,5 +1,8 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
+using DAORework.App.Controls;
+using DAORework.App.Themes;
 using DAORework.App.ViewModels;
 
 namespace DAORework.App.Views;
@@ -15,11 +18,32 @@ public sealed partial class MainWindow : Window
         Activated += (_, _) => _ = (DataContext as MainWindowViewModel)?.ModsTab.NewDownloads.LookAsync();
         Activated += (_, _) => (DataContext as MainWindowViewModel)?.Home.Motion.Refresh(); // Windows' setting may have changed meanwhile.
         FocusScrolling.ByKeyboardOnly(this);
+        ShowPlaysMoment();
 
         // A Settings section opened from Home scrolls into view, once its content has been laid out (P2.5-27).
         foreach (var section in new[] { GameFolders, Troubleshooting })
         {
             section.Expanded += (_, _) => Dispatcher.UIThread.Post(() => section.BringIntoView(), DispatcherPriority.Background);
+        }
+    }
+
+    // Over the whole window, only where pictures move and the look draws them (ADR-0066 §2). A click or any key skips it,
+    // and so does the game's own window as it comes in front.
+    private void ShowPlaysMoment()
+    {
+        Opened += (_, _) => (DataContext as MainWindowViewModel)?.Home.Moment.MayFillTheWindow = () =>
+            Motion.GetIsOn(this) && this.TryFindResource(GildedResources.OrnamentOpacity, ActualThemeVariant, out var ornament) && ornament is > 0d;
+        Deactivated += (_, _) => Skip(null);
+        AddHandler(KeyDownEvent, (_, e) => Skip(e), RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, (_, e) => Skip(e), RoutingStrategies.Tunnel);
+
+        void Skip(RoutedEventArgs? pressed)
+        {
+            if ((DataContext as MainWindowViewModel)?.Home.Moment is { Filling: not null } moment)
+            {
+                moment.SkipCommand.Execute(null);
+                pressed?.Handled = true; // It skips, and does nothing to what is under it.
+            }
         }
     }
 }

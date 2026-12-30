@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Core.Diagnostics;
@@ -7,12 +6,11 @@ using DAORework.Core.Mods;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// Home, the first tab (ADR-0026, P2.5-25): one card with a headline, a sentence and a button (ADR-0050 §1), the last change
-/// with <i>Undo</i>, and at most three suggestions. It shows what the other tabs know; their buttons take the user there.
+/// Home, the first tab (ADR-0026, P2.5-25): one card with a headline, a sentence and a button (ADR-0050 §1), or what it
+/// says for a moment (ADR-0066 §2), the last change with <i>Undo</i>, and at most three suggestions. It shows what the other tabs know; their buttons take the user there.
 /// </summary>
 public sealed partial class HomeViewModel : ObservableObject
 {
-    private (BackupRow Row, HomeTarget Where)? _last;
     private GameCheck? _check;
     private bool _hasProfile;
     private bool _isLoading;
@@ -23,8 +21,15 @@ public sealed partial class HomeViewModel : ObservableObject
         WorthALook = new WorthALookViewModel(nextSteps);
         Guide = guide;
         Motion = motion;
-        Guide.OpenAsync = (target, token) => NavigateAsync is { } open ? open(target, null, token) : Task.CompletedTask;
+        Guide.OpenAsync = OpenAsync;
         Guide.PlayAsync = token => PlayAsync?.Invoke(token) ?? Task.FromResult(false);
+        Moment.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(HomeMomentViewModel.Card))
+            {
+                ShowCard();
+            }
+        };
         Guide.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(CozyGuideViewModel.IsShown))
@@ -42,12 +47,18 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>Gets whether the window's pictures move, such as the headline's mark (ADR-0057). Settings shows the choice.</summary>
     public MotionViewModel Motion { get; }
 
-    /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start or a change is unfinished.</summary>
-    public bool ShowsGuide => Guide.IsShown && Card.Kind != HomeHeadlineKind.NotReady && NextMove?.Kind != NextMoveKind.SettleTheLastChange;
+    /// <summary>Gets what Home says for a moment: while a change is made, once it's in, and as the game starts.</summary>
+    public HomeMomentViewModel Moment { get; } = new();
+
+    /// <summary>Gets <i>Last change</i>, with <i>Undo</i>.</summary>
+    public LastChangeViewModel Last { get; } = new();
+
+    /// <summary>Gets a value indicating whether the guide takes the card's place: not while the game can't start, a change is unfinished, or Home says something for a moment.</summary>
+    public bool ShowsGuide => Guide.IsShown && Moment.Card is null && Card.Kind is not (HomeHeadlineKind.NotReady or HomeHeadlineKind.ChangeStopped);
 
     /// <summary>
     /// Gets a value indicating whether the headline's mark may play its clip (ADR-0057): not behind the guide, nor while
-    /// a profile loads, when its library still looks empty and the headline isn't the real one yet.
+    /// a profile loads.
     /// </summary>
     public bool MarkMoves => !ShowsGuide && !_isLoading;
 
@@ -70,28 +81,22 @@ public sealed partial class HomeViewModel : ObservableObject
     public partial NewDownloadsViewModel? NewDownloads { get; private set; }
 
     /// <summary>Gets or sets what a Home button does, set by the window: switch to a tab and open the right part.</summary>
-    public Func<HomeTarget, BackupRow?, CancellationToken, Task>? NavigateAsync { get; set; }
+    public Func<HomeTarget, CancellationToken, Task>? NavigateAsync { get; set; }
 
     /// <summary>Gets or sets how the game is started, set by the window: the header's <i>Play</i>; true when it started.</summary>
     public Func<CancellationToken, Task<bool>>? PlayAsync { get; set; }
 
     /// <summary>Gets Home's one card: its headline, sentence and button (P2.10-02).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReady), nameof(HasButton), nameof(ShowsGuide), nameof(MarkMoves))]
-    public partial HomeHeadline Card { get; private set; } = HomeHeadlines.For(NextMoves.For(new NextMoveFacts(false, false, false, 0, 0, 0)), null);
-
-    public bool IsReady => Card.Kind is HomeHeadlineKind.Ready or HomeHeadlineKind.ReadyWithoutMods;
+    [NotifyPropertyChangedFor(nameof(HasButton), nameof(IsChecking), nameof(ShowsFirstSteps), nameof(ShowsGuide), nameof(MarkMoves))]
+    public partial HomeHeadline Card { get; private set; } = HomeHeadlines.For(NextMoves.For(new NextMoveFacts(false, false, false, 0, 0, 0)), null, 0);
 
     public bool HasButton => Card.Button is not null;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLastChange))]
-    public partial string? LastChange { get; set; }
+    /// <summary>Gets a value indicating whether the way to a first game may show: not for a moment, nor while a change is stopped.</summary>
+    public bool ShowsFirstSteps => !_isLoading && Moment.Card is null && Card.Kind != HomeHeadlineKind.ChangeStopped;
 
-    [ObservableProperty]
-    public partial DateTimeOffset? LastChangeAt { get; set; }
-
-    public bool HasLastChange => LastChange is not null;
+    public bool IsChecking => Card.Kind == HomeHeadlineKind.Checking;
 
     /// <summary>Follows the Mods and Fixes tabs, so the readiness strip and the last change stay current.</summary>
     public void Watch(ModsTabViewModel mods, FixesTabViewModel fixes)
@@ -110,13 +115,13 @@ public sealed partial class HomeViewModel : ObservableObject
             else if (e.PropertyName == nameof(NextMoveCard.Facts) && NextMove.Facts is { } facts)
             {
                 Guide.Follow(facts);
+                ShowCard(); // It says how many mods are on.
             }
         };
         NewDownloads = mods.NewDownloads;
         WorthALook.Watch(mods.NewDownloads, mods.Setup);
-        NotifyCollectionChangedEventHandler changed = (_, _) => ShowLastChange(mods.Changes.Backups, fixes.Status.Backups);
-        mods.Changes.Backups.CollectionChanged += changed;
-        fixes.Status.Backups.CollectionChanged += changed;
+        Moment.Watch(mods.Activation.Change);
+        Last.Watch(mods, fixes.Status);
         ShowCard();
         if (NextMove.Facts is { } known)
         {
@@ -124,15 +129,20 @@ public sealed partial class HomeViewModel : ObservableObject
         }
     }
 
-    /// <summary>Starts over for <paramref name="profileName"/>: the game is being checked, or there is nothing to check without a profile.</summary>
+    /// <summary>
+    /// Starts over for <paramref name="profileName"/>: the game is being checked, or there is nothing to check without a profile.
+    /// Until <see cref="ShowLoaded"/>, the tabs still have the last profile's mods, so nothing here speaks of them.
+    /// </summary>
     public void Show(string? profileName)
     {
         _hasProfile = profileName is not null;
         _isLoading = _hasProfile;
-        OnPropertyChanged(nameof(MarkMoves)); // Before the card: what it says next may not be true yet.
+        OnPropertyChanged(nameof(MarkMoves));
+        OnPropertyChanged(nameof(ShowsFirstSteps));
         _check = null;
         Setup?.GameReadsElsewhere = false;
         NextSteps.Clear();
+        Last.Forget();
         ShowCard();
     }
 
@@ -154,7 +164,6 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _check = null;
         ShowCard();
-        EndLoading();
     }
 
     /// <summary>Ends a check: one that showed no report couldn't run, and the card says so instead of checking for ever.</summary>
@@ -162,45 +171,51 @@ public sealed partial class HomeViewModel : ObservableObject
     {
         _check ??= GameCheck.CouldNotRun;
         ShowCard();
-        EndLoading();
     }
 
-    // After the card, so the mark never moves for the headline that was only there while the profile loaded.
-    private void EndLoading()
+    /// <summary>The profile chosen has loaded, so the card and the last change are its own from here on.</summary>
+    public void ShowLoaded()
     {
         _isLoading = false;
+        _check = null; // One that ended meanwhile may be the last profile's.
         OnPropertyChanged(nameof(MarkMoves));
+        OnPropertyChanged(nameof(ShowsFirstSteps));
+        Last.ShowLoaded();
+        ShowCard();
     }
 
     [RelayCommand]
-    private Task TakeCardAsync(CancellationToken cancellationToken) => Card.Action switch
+    private Task TakeCardAsync(CancellationToken cancellationToken)
     {
-        HomeButton.TakeNextMove when NextMove is not null => NextMove.TakeCommand.ExecuteAsync(null),
-        HomeButton.SeeProblems => OpenAsync(HomeTarget.Diagnostics, cancellationToken),
-        HomeButton.GameFolders => OpenAsync(HomeTarget.GameFolders, cancellationToken),
-        HomeButton.Play => PlayAsync?.Invoke(cancellationToken) ?? Task.CompletedTask,
-        _ => Task.CompletedTask,
-    };
+        switch (Card.Action)
+        {
+            case HomeButton.TakeNextMove when NextMove is not null:
+                return NextMove.TakeCommand.ExecuteAsync(null);
+            case HomeButton.FinishTheChange:
+                Last.AskToFinish();
+                return Task.CompletedTask;
+            case HomeButton.SeeProblems:
+                return OpenAsync(HomeTarget.Diagnostics, cancellationToken);
+            case HomeButton.GameFolders:
+                return OpenAsync(HomeTarget.GameFolders, cancellationToken);
+            case HomeButton.SeeMods:
+                return OpenAsync(HomeTarget.ModsLibrary, cancellationToken);
+            default:
+                return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>The card's other button, which only a change that stopped has: <i>Put it back</i>.</summary>
+    [RelayCommand]
+    private void TakeOther() => Last.AskToPutBack();
 
     [RelayCommand]
     private Task OpenAsync(HomeTarget target, CancellationToken cancellationToken) =>
-        NavigateAsync is { } open ? open(target, null, cancellationToken) : Task.CompletedTask;
-
-    [RelayCommand]
-    private Task UndoLastAsync(CancellationToken cancellationToken) =>
-        _last is { } last && NavigateAsync is { } open ? open(last.Where, last.Row, cancellationToken) : Task.CompletedTask;
+        NavigateAsync is { } open ? open(target, cancellationToken) : Task.CompletedTask;
 
     // Before the Mods tab is watched, only whether there is a profile is known.
-    private void ShowCard() => Card = HomeHeadlines.For(NextMove?.Move ?? NextMoves.For(new NextMoveFacts(_hasProfile, false, false, 0, 0, 0)), _check);
-
-    private void ShowLastChange(IEnumerable<BackupRow> mods, IEnumerable<BackupRow> fixes)
-    {
-        _last = mods.Select(row => (Row: row, Where: HomeTarget.ModsHistory))
-            .Concat(fixes.Select(row => (Row: row, Where: HomeTarget.FixesHistory)))
-            .OrderByDescending(entry => entry.Row.At)
-            .Select(entry => ((BackupRow Row, HomeTarget Where)?)entry)
-            .FirstOrDefault();
-        LastChange = _last?.Row.Change ?? (_last is null ? null : "A change");
-        LastChangeAt = _last?.Row.At;
-    }
+    private void ShowCard() =>
+        Card = Moment.Card ?? (_isLoading
+            ? HomeHeadlines.Checking
+            : HomeHeadlines.For(NextMove?.Move ?? NextMoves.For(new NextMoveFacts(_hasProfile, false, false, 0, 0, 0)), _check, NextMove?.Facts?.On ?? 0));
 }

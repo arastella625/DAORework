@@ -10,15 +10,6 @@
     <StackPanel Spacing="10">
       <TextBlock Classes="SectionTitle" Text="Fixes" />
       <TextBlock Classes="Secondary" Text="No fix changes yet." IsVisible="{Binding !Backups.Count}" />
-        <controls:Card Name="FixRollbackConfirm" Classes="inner" IsVisible="{Binding PendingRollback, Converter={x:Static ObjectConverters.IsNotNull}}">
-          <StackPanel Spacing="8">
-            <TextBlock Text="{Binding PendingRollback}" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Button Name="ConfirmFixRollbackButton" Classes="accent" Content="Undo" Command="{Binding ConfirmRollbackCommand}" />
-              <Button Name="CancelFixRollbackButton" Content="Cancel" Command="{Binding CancelRollbackCommand}" />
-            </StackPanel>
-          </StackPanel>
-        </controls:Card>
         <TextBlock Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
                    IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <TextBlock Classes="Label" Text="Newest first"

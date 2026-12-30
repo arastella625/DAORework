@@ -46,9 +46,12 @@ public sealed partial class ChangeInProgress : ObservableObject
     [ObservableProperty]
     public partial bool HasSteps { get; private set; }
 
+    /// <summary>Gets a value indicating whether the last change put something in place, known as <see cref="IsRunning"/> ends; an undo doesn't.</summary>
+    public bool WentIn { get; private set; }
+
     /// <summary>Applies a plan, showing <paramref name="title"/> and how far it has got.</summary>
     public Task<Result<ApplyReport>> ApplyAsync(string title, ApplyModPlanRequest request, CancellationToken cancellationToken = default) =>
-        RunAsync(title, progress => _apply.ExecuteAsync(request with { Progress = progress }, cancellationToken));
+        RunAsync(title, async progress => Note(await _apply.ExecuteAsync(request with { Progress = progress }, cancellationToken)));
 
     /// <summary>Undoes a change. Its steps aren't counted, so the window only says it is working.</summary>
     public Task<Result<RestoreReport>> UndoAsync(RollBackModChangeRequest request, CancellationToken cancellationToken = default) =>
@@ -56,7 +59,11 @@ public sealed partial class ChangeInProgress : ObservableObject
 
     /// <summary>Settles a change that did not finish. Its steps aren't counted either.</summary>
     public Task<Result<ApplyReport>> RecoverAsync(RecoverModPlanRequest request, CancellationToken cancellationToken = default) =>
-        RunAsync("Sorting out the last change", _ => _recover.ExecuteAsync(request, cancellationToken));
+        RunAsync("Sorting out the last change", async _ =>
+        {
+            var result = await _recover.ExecuteAsync(request, cancellationToken);
+            return request.Choice == RecoveryChoice.Finish ? Note(result) : result;
+        });
 
     /// <summary>Runs <paramref name="work"/> as the change in progress, however it ends.</summary>
     public async Task<T> RunAsync<T>(string title, Func<IProgress<ChangeSteps>, Task<T>> work)
@@ -66,6 +73,7 @@ public sealed partial class ChangeInProgress : ObservableObject
         Detail = StayOpen;
         Percent = 0;
         HasSteps = false;
+        WentIn = false;
         IsRunning = true;
         try
         {
@@ -81,6 +89,12 @@ public sealed partial class ChangeInProgress : ObservableObject
         {
             IsRunning = false;
         }
+    }
+
+    private Result<ApplyReport> Note(Result<ApplyReport> result)
+    {
+        WentIn = result.IsSuccess;
+        return result;
     }
 
     // A report posted just before the end can arrive after it.

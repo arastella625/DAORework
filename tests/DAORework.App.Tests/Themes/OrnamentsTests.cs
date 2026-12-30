@@ -53,7 +53,8 @@ public sealed partial class OrnamentsTests
     [AvaloniaFact]
     public void TheManifest_IsExactlyWhatTheViewsDraw_ShadedAndBare()
     {
-        var headlines = HeadlineMarks.All.Values.Select(mark => (mark.Mark, HeadlineMarks.Size));
+        var headlines = HeadlineMarks.All.Values.Select(mark => (mark.Mark, HeadlineMarks.Size)).Distinct() // The nail is on two.
+            .Append((HeadlineMarks.Doors, HeadlineMarks.DoorsSize)).Concat(HeadlineMarks.SmallDoors.Select(mark => (mark, HeadlineMarks.SmallDoorSize)));
         var crests = ModCrests.All.Values.SelectMany(mark => new[] { (mark, ModCrests.RowSize), (mark, ModCrests.PageSize) });
         var drawn = headlines.Concat(crests).SelectMany(mark => new[] { $"{mark.Item1}@{mark.Item2}", $"{mark.Item1}-bare@{mark.Item2}" });
 
@@ -63,7 +64,7 @@ public sealed partial class OrnamentsTests
         // The kit's pieces are named in the views (ADR-0067): Mask="frame-card@16", or a setter's Value.
         var kit = Directory.EnumerateFiles(Path.GetFullPath(Path.Combine(_folder, "..", "..")), "*.axaml", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .SelectMany(file => KitPieceInView().Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value).Distinct();
+            .SelectMany(file => KitPieceInView().Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value).Concat(NextStepIcons.All.Values.Select(icon => icon.Mask)).Distinct();
 
         Assert.Equal(drawn.Concat(backdrops).Concat(kit).Order(StringComparer.Ordinal), _listed.Where(name => !IsClip(name)).Order(StringComparer.Ordinal));
         Assert.All(_listed.Where(IsClip), clip => Assert.Contains(StillOf(clip), _listed)); // TintedMask looks for a clip by its still's name.
@@ -83,7 +84,8 @@ public sealed partial class OrnamentsTests
                 Assert.True(strip.Height == rest.Height && strip.Width == frames * rest.Width, $"{file} isn't whole frames of {still}.");
                 Assert.InRange(frames, 2, 48); // ADR-0057 §6, and 400 KB at 2x.
                 Assert.True(new FileInfo(Path.Combine(_folder, file)).Length <= 400_000, $"{file} is over 400 KB.");
-                if (clip.EndsWith("-arrive", StringComparison.Ordinal))
+                var rests = !clip.EndsWith("-idle", StringComparison.Ordinal); // An arrival, or the bar that lifts off.
+                if (rests)
                 {
                     Assert.True((frames - 1) / 12d <= 1.5, $"{file} takes longer than 1.5 seconds to come to rest.");
                 }
@@ -92,7 +94,7 @@ public sealed partial class OrnamentsTests
                     Assert.True(frames / 12d >= 3, $"{file} goes round in under 3 seconds.");
                 }
 
-                var resting = clip.EndsWith("-arrive", StringComparison.Ordinal) ? frames - 1 : 0;
+                var resting = rests ? frames - 1 : 0;
                 var apart = Apart(strip, resting * rest.Width, rest);
                 Assert.True(apart < 4, $"{file} rests {apart:0.0} levels from {still}, so it would jump.");
             }
@@ -179,7 +181,7 @@ public sealed partial class OrnamentsTests
     [GeneratedRegex(@"(@\d+)")]
     private static partial Regex AtSize();
 
-    [GeneratedRegex(@"-(arrive|idle)$")]
+    [GeneratedRegex(@"-(arrive|idle|undo)$")]
     private static partial Regex ClipInName();
 
     [GeneratedRegex(@"^(frame|button|scroll)-")]

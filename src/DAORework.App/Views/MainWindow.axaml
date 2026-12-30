@@ -3,6 +3,7 @@
         xmlns:vm="using:DAORework.App.ViewModels"
         xmlns:views="using:DAORework.App.Views"
         xmlns:controls="using:DAORework.App.Controls"
+        xmlns:core="using:DAORework.Core.Mods"
         x:Class="DAORework.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="DAORework"
@@ -116,7 +117,7 @@
         <Panel>
           <StackPanel Name="UndoPromise" Orientation="Horizontal" IsVisible="{Binding !ModsTab.Working.IsWorking}" IsEnabled="{Binding !Change.IsRunning}">
             <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Every change to your game can be undone in" />
-            <Button Name="OpenHistoryButton" Classes="link" AutomationProperties.Name="History" Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.ModsHistory}">
+            <Button Name="OpenHistoryButton" Classes="link" AutomationProperties.Name="History" Command="{Binding Home.OpenCommand}" CommandParameter="{x:Static vm:HomeTarget.History}">
               <TextBlock Text="History" TextDecorations="Underline" />
             </Button>
           </StackPanel>
@@ -130,5 +131,15 @@
     </Grid>
     <!-- Over the whole window, as nothing under it can be used until it's answered (ADR-0066 §4). -->
     <views:NewProfileSheet DataContext="{Binding Profiles}" />
+    <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />
+    <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
+    <ContentControl Name="PlayMoment" Content="{Binding Home.Moment.Filling}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                    IsVisible="{Binding Home.Moment.Filling, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="core:HomeHeadline">
+          <views:PlayMoment />
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
   </Panel>
 </Window>

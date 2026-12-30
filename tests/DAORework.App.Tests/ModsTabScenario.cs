@@ -5,7 +5,12 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
+using DAORework.Application.Abstractions;
+using DAORework.Application.Mods.Backups;
+using DAORework.Application.Mods.Changes;
 using DAORework.Core.Common;
+using DAORework.Core.Mods.Apply;
+using DAORework.Core.Mods.Planning;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -29,6 +34,7 @@ internal sealed class ModsTabScenario(AppTestHost host)
         }
 
         var viewModel = host.Resolve<MainWindowViewModel>();
+        viewModel.Home.Moment.CardStays = TimeSpan.Zero; // The moments have their own tests; elsewhere the headline is what's asked.
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
@@ -49,6 +55,20 @@ internal sealed class ModsTabScenario(AppTestHost host)
         SaveZip(path, files);
         await viewModel.Library.ImportPathsAsync([path], TestContext.Current.CancellationToken);
         Assert.False(viewModel.Library.IsError, viewModel.Library.StatusMessage);
+    }
+
+    /// <summary>What <c>ApplyModPlan</c> leaves when the process dies after the journal is written: the backup and the journal, no step run.</summary>
+    public async Task<string> InterruptActivationAsync(MainWindowViewModel viewModel)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var documents = DocumentsDirectory;
+        var plan = (await host.Resolve<PlanModChange>().ExecuteAsync(new PlanModChangeRequest(documents, new ModChange(ModChangeKind.Activate, [viewModel.Library.Mods[0].Id])), token)).Value;
+        var backup = (await host.Resolve<BackUpDeployment>().ExecuteAsync(new BackUpDeploymentRequest(documents, plan), token)).Value;
+        await host.Resolve<IApplyJournalStore>().StartAsync(
+            new ApplyJournal(documents, backup.Id, plan.Operations, plan.AddInsChanges, plan.NextRecord with { BackupId = backup.Id }, plan.CurrentRecord),
+            token);
+        await viewModel.ModsTab.Changes.RefreshAsync(token);
+        return backup.Id;
     }
 
     /// <summary>Saves a zip of <paramref name="files"/> at <paramref name="path"/>, as a download that has just arrived.</summary>
