@@ -1,6 +1,7 @@
 # ADR-0018: Mod safety: programs flagged, an antivirus scan at import, known downloads and signed releases
 
-- **Status:** Accepted. §1 is amended by [ADR-0033](0033-mods-that-run-inside-the-game.md) for `bin_ship` only.
+- **Status:** Accepted. §1 is amended by [ADR-0033](0033-mods-that-run-inside-the-game.md) for `bin_ship` only, and §3
+  by [ADR-0074](0074-checking-a-download-with-nexus.md) once Nexus has registered DAORework.
 - **Date:** 2026-10-29
 
 ## Context

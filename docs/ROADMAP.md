@@ -37,12 +37,13 @@ The phases below still run in order, but in this order from here, each a release
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
 | 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
-| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; P3-14 (noticing a newer download, offline); and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
-P3-12 (`nxm://` links, once Nexus answers); P3-05 (the music player); P3-02 and P3-03 (browsing the game's data); and
-the remaster track.
+P3-12 (registering with Nexus, and `nxm://` links once it answers), P3-15 (asking Nexus for newer versions, once it has registered DAORework) and
+P3-17 (checking a download with Nexus; its test build for Nexus comes once 0.9.0's window is merged); P3-05 (the music
+player); P3-02 and P3-03 (browsing the game's data); and the remaster track.
 
 **Changed on 2026-11-15 (P2.10-01):** the owner found the window hard to follow for the players it is for, so 0.8.0
 became *Makes sense*: a calmer window that shows what a player got, with pictures, and the guide. Conflicts from the
@@ -1089,7 +1090,7 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
 
 **New downloads** *(the owner's wish, 2026-11-03: a built-in browser so downloads are dealt with automatically;
 [ADR-0034](adr/0034-picking-up-new-downloads.md), accepted, meets the wish from the player's own browser)*. Not format
-work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12 decides.
+work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12, P3-15 and P3-17 decide.
 
 - P3-10 Picking up new downloads: an opt-in, asked once, off by default. When the window comes back into focus,
   DAORework looks in the player's Downloads folder, wherever it is, or a folder they name. Finished archives that look
@@ -1107,6 +1108,38 @@ work; scheduled here as P3-05 and P3-06 are. None of it goes online except what 
   *Proposed (2026-12-02), after the go-ahead and its ADR: register the link for the user only (the registry on
   Windows, a `.desktop` file on Linux), a switch in Settings, and a download that shows with the kit's progress band
   and ends in the existing import, on the New downloads card (MOCK-PASSES M9).*
+  *Registering (2026-12-28):* Nexus registers a public app in this order: a test build that works with a personal API
+  key, sent to its support team; any changes they ask for; a name, a short description and a logo; then the app's
+  *slug* for single sign-on. The build is P3-17's. DAORework has no logo yet.
+  The message that goes with the build ([draft and steps](release/nexus-app-registration.md)) asks what
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2 and
+  [ADR-0074](adr/0074-checking-a-download-with-nexus.md) leave open: whether a registered app may use Nexus's v2 API
+  without the player signing in, what a virus scan status promises, and whether a check once a day counts as the
+  player's own.
+- P3-14 A newer download, noticed *(the owner, 2026-12-28; in 0.10.0.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §1, accepted)*: when a download carries the same Nexus page
+  number and name (its version left out) as a mod in the Library, its entry and New downloads say *A newer version of Better Hair* if both names
+  carry an upload time, as files uploaded since late 2018 do, and *Another version of Better Hair* if not. One preview, one
+  History entry and one Undo turn the old one off and the new one on in its place, its options offered again. The old
+  one stays until *Remove the old one*. Offline: no opt-in, no network.
+- P3-15 Asking Nexus for newer versions *(the owner, 2026-12-28; after P3-12.
+  [ADR-0063](adr/0063-knowing-a-mod-has-a-newer-version.md) §2, accepted)*: once DAORework is registered with Nexus,
+  *Check for newer versions* on Mods, only when pressed, with a sign-in only if Nexus requires one. Each mod with a page
+  number is asked about; *A newer version is on Nexus* links to its page, and P3-14 takes the download from there.
+  Many mods are asked about in one request, because Nexus cuts off quick ones. Nothing is downloaded. Needs
+  `/security-review`.
+- P3-17 Checking a download with Nexus *(the owner, 2026-12-28; the test build before P3-12's message, the release
+  after its answer.
+  [ADR-0074](adr/0074-checking-a-download-with-nexus.md), accepted)*: *Check with Nexus* on *About this mod*, only when
+  pressed, sends the download's fingerprint and says whether Nexus holds the same file and what its virus scan found.
+  Never *safe*. Saving the fingerprint when a mod is added is offline and can land first. The test build for Nexus is this
+  check alone, once 0.9.0's window is merged, since the button lives there. Needs `/security-review`.
+- P3-18 What mods that run inside the game clash with *(proposed, for the owner, 2026-12-28, from a survey of the year's new
+  Nexus mods; offline. Saying that a plugin needs DAO Lib is P2.8-10's,
+  [#430](https://github.com/arastella625/DAORework/pull/430))*: catalog entries, each with its author's page as the source, for
+  Lyrium Memory Fix (it changes `daorigins.exe`, and DAO Lib then loads no plugin without its compatibility tool) and
+  Dragon Age Origins Online (its own `dinput8.dll`, the name DAO Lib uses). Mods with parts for both the game folder and the
+  documents folder need their own decision (ADR-0033).
 
 **Exit gate:** each reader round-trips every file in a real install without exceptions (verified by a local-only test that runs on the developer's machine against their own install; no game files are committed).
 
