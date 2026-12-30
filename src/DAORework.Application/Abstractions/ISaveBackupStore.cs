@@ -16,4 +16,7 @@ public interface ISaveBackupStore
     Task<IReadOnlyList<SaveBackup>> ListAsync(string profileName, CancellationToken cancellationToken = default);
 
     Task DeleteAsync(SaveBackup backup, CancellationToken cancellationToken = default);
+
+    /// <summary>The folder the profile's backups are kept in, which may not exist yet.</summary>
+    string FolderOf(string profileName);
 }

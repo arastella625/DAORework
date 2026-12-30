@@ -3,42 +3,79 @@
              xmlns:vm="using:DAORework.App.ViewModels"
              xmlns:views="using:DAORework.App.Views"
              xmlns:controls="using:DAORework.App.Controls"
-             xmlns:saves="using:DAORework.Core.Saves"
              x:Class="DAORework.App.Views.SavesPage"
              x:DataType="vm:SavesPageViewModel">
-  <DockPanel Margin="12">
-    <StackPanel DockPanel.Dock="Top" Spacing="8">
-      <StackPanel Spacing="6">
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <controls:KitDrawing Classes="PageTitle" Mask="emblem-saves@32" />
-          <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="Saves" />
-        </StackPanel>
-        <controls:KnotDivider />
+  <!-- How many saves aren't backed up comes first, with Back up now; then the backups, each a sealed scroll (M5). With
+       none yet, the blank ledger asks for the first. Putting saves back comes later, after its ADR (P2.11-17). -->
+  <StackPanel Margin="12" Spacing="12">
+    <StackPanel Spacing="6">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <controls:KitDrawing Classes="PageTitle" Mask="emblem-saves@32" />
+        <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="Saves" />
       </StackPanel>
-      <TextBlock TextWrapping="Wrap" Classes="Secondary"
-                 Text="Backups copy your saves into DAORework's own folder. Your saves folder is only ever read, never changed." />
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Name="BackUpButton" Content="Back up now" Classes="accent" Command="{Binding BackUpCommand}" />
-        <TextBlock VerticalAlignment="Center" Text="Keep the newest" />
-        <NumericUpDown Name="KeepLatest" Value="{Binding KeepLatest}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="130" />
-        <TextBlock VerticalAlignment="Center" Text="backups" />
-        <Button Name="RefreshButton" Content="Refresh" Command="{Binding RefreshCommand}" />
-        <TextBlock VerticalAlignment="Center" Classes="Secondary" Text="{Binding ProfileName, TargetNullValue='No profile selected'}" />
-      </StackPanel>
-      <TextBlock Name="Status" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" />
+      <controls:KnotDivider />
     </StackPanel>
-    <ScrollViewer Margin="0,12,0,0">
-      <ItemsControl Name="Backups" ItemsSource="{Binding Backups}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="saves:SaveBackup">
-            <Grid ColumnDefinitions="210,110,*" Margin="0,2">
-              <TextBlock Grid.Column="0" Text="{Binding CreatedAtUtc, Converter={x:Static views:FriendlyTimeConverter.Instance}}" />
-              <TextBlock Grid.Column="1" Text="{Binding SizeBytes, Converter={x:Static views:ByteSizeConverter.Instance}}" />
-              <SelectableTextBlock Grid.Column="2" Text="{Binding Path}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
-  </DockPanel>
+    <TextBlock Name="NoProfileLine" Classes="Secondary" TextWrapping="Wrap" Text="Choose a profile, and its saves show here."
+               IsVisible="{Binding ProfileName, Converter={x:Static ObjectConverters.IsNull}}" />
+    <TextBlock Name="Status" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <controls:Card Name="SavesStateCard" IsVisible="{Binding ShowsState}">
+      <StackPanel Spacing="8">
+        <TextBlock Name="SavesHeadline" Classes="SectionTitle" TextWrapping="Wrap" Text="{Binding Headline}" />
+        <TextBlock Name="SavesWords" TextWrapping="Wrap" Text="{Binding Words}" />
+        <ProgressBar Name="BackingUpProgress" IsIndeterminate="True" IsVisible="{Binding IsBackingUp}" HorizontalAlignment="Left" Width="320"
+                     AutomationProperties.Name="Backing up your saves" />
+        <Button Name="BackUpButton" Classes="accent" HorizontalAlignment="Left" Content="Back up now" Command="{Binding BackUpCommand}"
+                IsVisible="{Binding !IsBackingUp}" ToolTip.Tip="Copies your saves into DAORework's own folder. Your saves folder is only ever read." />
+      </StackPanel>
+    </controls:Card>
+
+    <!-- A blank ledger (Art Pass 27), quiet behind the words. A plain look has the words alone. -->
+    <controls:Card Name="NoBackupsYet" IsVisible="{Binding NoBackupsYet}">
+      <StackPanel Spacing="8">
+        <controls:TintedMask Name="NoBackupsYetPicture" Mark="place-no-backups-yet-blank-ledger" Size="120" Tint="TextSecondary"
+                             HorizontalAlignment="Left" IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="SectionTitle" Text="No backups yet" />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                   Text="Back up your saves before you change your mods. They're copied into DAORework's own folder; your saves folder is only ever read." />
+        <Button Name="FirstBackUpButton" Classes="accent" HorizontalAlignment="Left" Content="Back up now" Command="{Binding BackUpCommand}" />
+      </StackPanel>
+    </controls:Card>
+
+    <controls:Card Name="BackupsCard" IsVisible="{Binding Backups.Count, Converter={x:Static views:CountConverters.IsPositive}}">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+          <TextBlock Classes="SectionTitle" VerticalAlignment="Center" Text="Backups" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Classes="Secondary" VerticalAlignment="Center" Text="Keep the newest" />
+            <ComboBox Name="KeepLatest" ItemsSource="{x:Static vm:SavesPageViewModel.KeepChoices}" SelectedItem="{Binding KeepLatest}"
+                      AutomationProperties.Name="Keep the newest" ToolTip.Tip="Older backups go when the next one is made." />
+          </StackPanel>
+          <Button Grid.Column="2" Name="OpenBackupsFolderButton" Content="Open folder" Command="{Binding OpenFolderCommand}"
+                  ToolTip.Tip="Shows the backups in your file manager." />
+        </Grid>
+        <ItemsControl Name="Backups" ItemsSource="{Binding Backups}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="8" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SaveBackupRow">
+              <Grid ColumnDefinitions="Auto,*">
+                <!-- A sealed scroll (Art Pass 32); a plain look has the words alone, with no gap before them. -->
+                <controls:TintedMask Mark="picture-a-backup-sealed-scroll" Size="24" Tint="TextSecondary" VerticalAlignment="Center" Margin="0,0,12,0"
+                                     IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding At, Converter={x:Static views:FriendlyTimeConverter.Instance}}" />
+                  <TextBlock Classes="Secondary" Text="{Binding Says}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </controls:Card>
+  </StackPanel>
 </UserControl>
