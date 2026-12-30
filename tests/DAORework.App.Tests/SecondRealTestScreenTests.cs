@@ -29,7 +29,8 @@ public sealed class SecondRealTestScreenTests : IDisposable
     public async Task ComingBackToTheWindow_DoesNotScrollToAControlScrolledAway()
     {
         var (window, viewModel) = await new RealScaleScenario(_host).OpenAsync();
-        await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsCombined);
+        await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsLibrary);
+        viewModel.ModsTab.Filter.Kind = ModKindFilter.CombinedFiles; // A long page, with buttons below the fold.
         Settle(window);
         var page = window.GetVisualDescendants().OfType<ModsListPanel>().First().FindAncestorOfType<ScrollViewer>()!;
         Assert.True(window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "ShowEveryKindButton").Focus());
@@ -45,9 +46,10 @@ public sealed class SecondRealTestScreenTests : IDisposable
     public async Task ComingBackToTheWindow_KeepsFocusOnAControlInSight()
     {
         var (window, viewModel) = await new RealScaleScenario(_host).OpenAsync();
-        await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsCombined);
+        await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsLibrary);
+        viewModel.ModsTab.Filter.Kind = ModKindFilter.CombinedFiles; // A long page, with buttons below the fold.
         Settle(window);
-        var start = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "StartSearchButton");
+        var start = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "ArrangeOverlapsButton");
         Assert.True(start.Focus());
 
         LeaveAndComeBack(window);
@@ -59,7 +61,7 @@ public sealed class SecondRealTestScreenTests : IDisposable
     public async Task Tab_StillScrollsTheFocusIntoView()
     {
         var (window, viewModel) = await new RealScaleScenario(_host).OpenAsync();
-        await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsCombined);
+        await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.ModsLibrary); // A real library's whole list: buttons below the fold.
         Settle(window);
         var page = window.GetVisualDescendants().OfType<ModsListPanel>().First().FindAncestorOfType<ScrollViewer>()!;
         var buttons = page.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Focusable).ToList();
@@ -80,7 +82,7 @@ public sealed class SecondRealTestScreenTests : IDisposable
         var search = viewModel.ModsTab.ProblemSearch;
         await search.StartCommand.ExecuteAsync(null);
         await search.ApplyCommand.ExecuteAsync(null);
-        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
+        viewModel.SelectedPage = MainWindowViewModel.FixesPage;
         Settle(window);
         var answer = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "StillHappensButton");
         var putBack = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "PutRoundBackButton");
@@ -91,7 +93,7 @@ public sealed class SecondRealTestScreenTests : IDisposable
         await changes.ConfirmRollbackCommand.ExecuteAsync(null);
         Assert.False(changes.IsError, changes.StatusMessage);
 
-        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
+        viewModel.SelectedPage = MainWindowViewModel.FixesPage;
         Settle(window);
         Assert.False(answer.IsEffectivelyVisible);
         Assert.True(putBack.IsEffectivelyVisible);

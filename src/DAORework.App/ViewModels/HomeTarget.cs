@@ -7,6 +7,5 @@ public enum HomeTarget
     GameFolders,
     ModsLibrary,
     ModsArrange,
-    ModsCombined,
     History,
 }

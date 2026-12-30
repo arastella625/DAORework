@@ -2,7 +2,10 @@ using System.ComponentModel;
 
 namespace DAORework.App.ViewModels;
 
-/// <summary>The Fixes tab (P2.5-06): a card for each fix, with its switch, and turning it on or off through a preview.</summary>
+/// <summary>
+/// The Fixes tab (P2.5-06): a card for each fix, with its switch, and turning it on or off through a preview; then
+/// <i>When something goes wrong</i>.
+/// </summary>
 public sealed class FixesTabViewModel
 {
     public FixesTabViewModel(FixStatusViewModel status, FixChangeViewModel change, FixSwitchesViewModel switches)
@@ -22,6 +25,9 @@ public sealed class FixesTabViewModel
     public FixChangeViewModel Change { get; }
 
     public FixSwitchesViewModel Switches { get; }
+
+    /// <summary>Gets or sets <i>When something goes wrong</i>, whose parts are the Mods page's, set as the window is made.</summary>
+    public TroubleViewModel? Trouble { get; set; }
 
     /// <summary>Gets the program's last read, after the record's, which is waited for as <c>CheckingGame</c> is.</summary>
     public Task Reading { get; private set; } = Task.CompletedTask;

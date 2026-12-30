@@ -49,6 +49,17 @@ public sealed class ProblemSearchTests
     }
 
     [Fact]
+    public void Start_LeavingLooksOn_TestsOnlyTheRest_AndRemembersWhatItLeftOn()
+    {
+        var search = ProblemSearch.Start(["a", "Looks", "b"], ["looks", "not-on"]);
+
+        Assert.Equal(["Looks"], search.LeftOn);
+        Assert.Equal(["a", "b"], search.Tested());
+        Assert.Equal(["a", "b"], search.Answer(stillHappens: true).Tested());
+        Assert.Equal(["a", "Looks", "b"], ProblemSearch.Start(["a", "Looks", "b"]).Tested());
+    }
+
+    [Fact]
     public void Start_OneMod_TestsThatMod()
     {
         var search = ProblemSearch.Start(["only"]);
