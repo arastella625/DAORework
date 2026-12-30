@@ -67,21 +67,8 @@
             </ScrollViewer>
           </TabItem>
           <TabItem Header="History" Icon="emblem-history@20">
-            <!-- Every change DAORework made, from Mods and Fixes, each undoable (ADR-0026, P2.5-27). -->
             <ScrollViewer>
-              <StackPanel Spacing="12">
-                <StackPanel Margin="12,12,12,0" Spacing="6">
-                  <StackPanel Orientation="Horizontal" Spacing="10">
-                    <controls:KitDrawing Classes="PageTitle" Mask="emblem-history@32" />
-                    <TextBlock Classes="PageTitle" VerticalAlignment="Center" Text="History" />
-                  </StackPanel>
-                  <controls:KnotDivider />
-                  <TextBlock Classes="Secondary" TextWrapping="Wrap"
-                             Text="Every change DAORework made to your game, newest first. Undo goes back to just before it, and asks first." />
-                </StackPanel>
-                <views:ChangesPanel DataContext="{Binding ModsTab.Changes}" />
-                <views:FixHistoryPanel DataContext="{Binding Fixes.Status}" />
-              </StackPanel>
+              <views:HistoryPage DataContext="{Binding Home.History}" />
             </ScrollViewer>
           </TabItem>
           <TabItem Header="Settings" Icon="emblem-settings@20">

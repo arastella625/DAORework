@@ -30,6 +30,8 @@ public sealed partial class FixStatusViewModel : RecoverableChangesViewModel
 
     protected override string RollbackConsequence => "the fixes that were on before it are on again.";
 
+    protected override string OthersStay => "Your mods and saves don't change.";
+
     /// <summary>Gets or sets how a mod that runs inside the game is named: by its Library name, which the Mods tab knows.</summary>
     public Func<string, string> ModName { get; set; } = ModIds.ReadableName;
 

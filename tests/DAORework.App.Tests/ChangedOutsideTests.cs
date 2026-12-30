@@ -1,0 +1,94 @@
+using Avalonia.Headless.XUnit;
+using DAORework.App.ViewModels;
+using DAORework.Application.Abstractions;
+using DAORework.Core.Mods.Apply;
+using DAORework.Core.Mods.Planning;
+using Xunit;
+using static DAORework.App.Tests.FixesScreenTests;
+
+namespace DAORework.App.Tests;
+
+/// <summary>
+/// History after an undo changed what it shows (playtest, 2026-12-24).
+/// </summary>
+public sealed class ChangedOutsideTests : IDisposable
+{
+    private readonly AppTestHost _host = new();
+
+    public void Dispose() => _host.Dispose();
+
+    [AvaloniaFact]
+    public async Task AnUndoneFix_StaysOutOfHistory_OnceANewerChangeIsMade()
+    {
+        var (_, viewModel) = await OpenFixesTabAsync(_host, FixFixtures.Executable());
+        await TurnOnLaaAsync(viewModel);
+        await UndoNewestAsync(viewModel.Fixes.Status);
+
+        await TurnOnLaaAsync(viewModel);
+
+        Assert.Equal("Turned on 4 GB patch", Assert.Single(viewModel.Fixes.Status.Backups).Change);
+    }
+
+    /// <summary>The unfinished one isn't in the record yet, so its backup says which changes stand under it.</summary>
+    [AvaloniaFact]
+    public async Task WhileAChangeIsUnfinished_AnUndoneOneStillStaysOut()
+    {
+        var (_, viewModel) = await OpenFixesTabAsync(_host, FixFixtures.Executable());
+        var status = viewModel.Fixes.Status;
+        await TurnOnLaaAsync(viewModel);
+        await UndoNewestAsync(status);
+        await TurnOnLaaAsync(viewModel);
+        var newest = Assert.Single(status.Backups).Id;
+        var records = _host.Resolve<IDeploymentRecordStore>();
+        var target = (await records.LoadAsync(AppTestHost.InstallDirectory, TestContext.Current.CancellationToken)).Value;
+        await records.SaveAsync(AppTestHost.InstallDirectory, DeploymentRecord.Empty, TestContext.Current.CancellationToken); // As it is until the change ends.
+        await _host.Resolve<IApplyJournalStore>().StartAsync(new ApplyJournal(AppTestHost.InstallDirectory, newest, [], [], target, DeploymentRecord.Empty), TestContext.Current.CancellationToken);
+
+        await ReadAgainAsync(viewModel);
+
+        Assert.True(status.ChangeUnfinished);
+        Assert.Equal(newest, Assert.Single(status.Backups).Id);
+    }
+
+    [AvaloniaFact]
+    public async Task AnUndoneMod_StaysOutOfHistory_OnceANewerChangeIsMade()
+    {
+        var home = new HomeScenario(_host);
+        var (_, viewModel) = await home.OpenAsync();
+        var changes = viewModel.ModsTab.Changes;
+        var before = changes.Backups.Select(b => b.Change).ToList();
+        var mod = viewModel.Library.Mods.First(m => m.IsActive);
+        var activation = viewModel.ModsTab.Activation;
+
+        await activation.PlanChangeAsync(ModChangeKind.Deactivate, [mod], TestContext.Current.CancellationToken);
+        await activation.ApplyCommand.ExecuteAsync(null);
+        await UndoNewestAsync(changes);
+        Assert.Equal(before, changes.Backups.Select(b => b.Change));
+        await activation.PlanChangeAsync(ModChangeKind.Deactivate, [viewModel.Library.Mods.First(m => m.Id == mod.Id)], TestContext.Current.CancellationToken);
+        await activation.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(before.Count + 1, changes.Backups.Count);
+        Assert.StartsWith("Turned off ", changes.Backups[0].Change, StringComparison.Ordinal);
+        Assert.Equal(before, changes.Backups.Skip(1).Select(b => b.Change));
+    }
+
+    private static async Task TurnOnLaaAsync(MainWindowViewModel viewModel)
+    {
+        await viewModel.Fixes.Change.ApplyLargeAddressAwareCommand.ExecuteAsync(null);
+        await viewModel.Fixes.Change.ApplyCommand.ExecuteAsync(null);
+        Assert.True(viewModel.Fixes.Switches.LargeAddressAwareOn, viewModel.Fixes.Change.StatusMessage);
+    }
+
+    private static async Task UndoNewestAsync(RecoverableChangesViewModel changes)
+    {
+        await changes.RollBackToCommand.ExecuteAsync(changes.Backups[0]);
+        await changes.ConfirmRollbackCommand.ExecuteAsync(null);
+        Assert.False(changes.IsError, changes.StatusMessage);
+    }
+
+    private static async Task ReadAgainAsync(MainWindowViewModel viewModel)
+    {
+        await viewModel.Fixes.Status.RefreshAsync(TestContext.Current.CancellationToken);
+        await viewModel.Fixes.Reading;
+    }
+}

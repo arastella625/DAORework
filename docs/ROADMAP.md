@@ -949,6 +949,10 @@ anything is built.
   look chosen there, and your own look kept as it changes; *Motion* and the guide; Troubleshooting with what's wrong
   first, *Find the problem mod* pointing to Fixes, and the details to copy when asking for help. Its *Header* card
   waits for P2.11-15.*
+  *History is done (2026-12-18, P2.11-11): one list for mods and fixes, newest first by day, with *Show* for one kind.
+  Pointing at *Undo to here* lights the changes that go with it, the sheet names them, and their bars lift off before
+  it's undone. *Undo to here* now undoes every later change of its kind (`UndoChangesTo`), not that one alone. Saves
+  join the list with P2.11-17, as there's nothing of theirs to undo until then.*
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8). *Done
   (2026-12-19), with [ADR-0072](adr/0072-the-first-run-made.md) accepted by the owner (2026-12-20): with no profile,
   Home is *Welcome*, the open door at 128 playing its clip, *Find your game* (which makes the first profile, named
