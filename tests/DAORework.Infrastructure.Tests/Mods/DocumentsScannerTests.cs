@@ -1,6 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using DAORework.Core.Diagnostics;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
 using static DAORework.Infrastructure.Tests.Mods.ModScenario;
@@ -67,5 +68,5 @@ public sealed class DocumentsScannerTests
         Assert.Equal(DiagnosticCodes.ModScanFailed, (await Scanner().ScanAsync(Documents, ["x/locked.dds"])).Error!.Code);
     }
 
-    private DocumentsScanner Scanner() => new(_scenario.FileSystem, new RememberedHashes(_scenario.FileSystem, _clock));
+    private DocumentsScanner Scanner() => new(_scenario.FileSystem, HashMemory.Start(_scenario.FileSystem, _clock));
 }

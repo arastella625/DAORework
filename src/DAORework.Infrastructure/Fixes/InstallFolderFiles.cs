@@ -40,25 +40,18 @@ public sealed class InstallFolderFiles : IInstallFiles
 
     public async Task<Result<IReadOnlyDictionary<string, string>>> HashAsync(string installDirectory, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default)
     {
-        var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            foreach (var relative in relativePaths.Distinct(StringComparer.OrdinalIgnoreCase))
-            {
-                var path = DocumentsPaths.Resolve(_fileSystem, installDirectory, relative);
-                if (_fileSystem.File.Exists(path))
-                {
-                    hashes[relative] = await _hashes.HashAsync(path, cancellationToken); // Only to read and plan (ADR-0062).
-                }
-            }
+            return Result.Success(await _hashes.HashAllAsync(installDirectory, relativePaths, cancellationToken)); // Only to read and plan (ADR-0062).
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return Unreadable<IReadOnlyDictionary<string, string>>($"The install folder could not be read: {exception.Message}");
         }
-
-        return Result.Success<IReadOnlyDictionary<string, string>>(hashes);
     }
+
+    public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+        _hashes.ReadAgainAsync(folder, relativePaths, cancellationToken);
 
     public Task<IReadOnlyList<Error>> CheckWritableAsync(string installDirectory, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default)
     {

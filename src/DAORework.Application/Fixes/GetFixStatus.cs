@@ -1,4 +1,5 @@
 using DAORework.Application.Abstractions;
+using DAORework.Application.Mods.Changes;
 using DAORework.Core.Common;
 using DAORework.Core.Fixes;
 
@@ -37,6 +38,7 @@ public sealed class GetFixStatus
             return Result.Failure<FixStatus>(error);
         }
 
+        hashes = await RecordedCopies.ReadAgainAsync(_files, installDirectory, record, hashes, cancellationToken);
         var library = await _library.ListAsync(cancellationToken);
 
         // Mods that run inside the game share this record (ADR-0033 §4); a fix command lists only fixes.

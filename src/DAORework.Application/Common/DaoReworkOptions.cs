@@ -16,6 +16,9 @@ public sealed class DaoReworkOptions
     /// <summary>Gets the app's own preferences, such as the theme (ADR-0016, ADR-0017).</summary>
     public string PreferencesFile => Path.Combine(AppDataDirectory, "preferences.json");
 
+    /// <summary>Gets the hashes of files read before (ADR-0062 §5): a shortcut that can be deleted and is made again.</summary>
+    public string FileChecksFile => Path.Combine(AppDataDirectory, "file-checks.json");
+
     /// <summary>Gets the custom looks: <c>looks\{lookId}\look.json</c> and the look's picture beside it (ADR-0017).</summary>
     public string LooksDirectory => Path.Combine(AppDataDirectory, "looks");
 

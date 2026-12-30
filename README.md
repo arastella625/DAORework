@@ -308,6 +308,7 @@ vortex-handovers/    a move from Vortex still under way
 looks/               custom looks
 reports/             dao-runtime-report-*.json and dao-mod-inventory-*.json
 logs/                one file per day
+file-checks.json     which files were read already, so a start is quick; safe to delete
 preferences.json, new-downloads.json
 ```
 

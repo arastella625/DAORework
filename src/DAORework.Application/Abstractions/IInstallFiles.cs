@@ -4,9 +4,10 @@ namespace DAORework.Application.Abstractions;
 
 /// <summary>
 /// Reads the game's install folder for managed fixes (ADR-0013), with paths relative to it and <c>/</c> separators.
-/// It never writes there: the one write check creates and deletes a file of DAORework's own.
+/// It never writes there: the one write check creates and deletes a file of DAORework's own. Its hashes can come from
+/// memory, so a file that looks changed can be read again (ADR-0062 §3).
 /// </summary>
-public interface IInstallFiles
+public interface IInstallFiles : IFreshHashes
 {
     Task<Result<byte[]>> ReadAsync(string installDirectory, string relativePath, CancellationToken cancellationToken = default);
 

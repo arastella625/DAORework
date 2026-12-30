@@ -32,12 +32,12 @@ public sealed class JsonMigrationChain
     public int CurrentVersion { get; }
 
     /// <summary>Upgrades <paramref name="document"/> in place. Returns true when anything changed.</summary>
-    /// <exception cref="InvalidDataException">The document is from a newer schema than this build understands.</exception>
+    /// <exception cref="InvalidDataException">The document is from a newer schema than this build understands, or its version can't be read.</exception>
     public bool Upgrade(JsonObject document, string fileStem)
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        var version = ReadVersion(document);
+        var version = ReadVersion(document, fileStem);
         if (version > CurrentVersion)
         {
             throw new InvalidDataException(
@@ -56,8 +56,18 @@ public sealed class JsonMigrationChain
         return changed;
     }
 
-    private static int ReadVersion(JsonObject document) =>
-        document.TryGetPropertyValue(SchemaVersionProperty, out var node) && node is not null
-            ? node.GetValue<int>()
-            : 0;
+    private static int ReadVersion(JsonObject document, string fileStem)
+    {
+        try
+        {
+            return document.TryGetPropertyValue(SchemaVersionProperty, out var node) && node is not null
+                ? node.GetValue<int>()
+                : 0;
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or FormatException or ArgumentException)
+        {
+            // Edited by hand: not a whole number, or a name that is there twice.
+            throw new InvalidDataException($"The schema version of '{fileStem}' can't be read.", exception);
+        }
+    }
 }
