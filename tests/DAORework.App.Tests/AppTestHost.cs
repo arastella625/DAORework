@@ -44,6 +44,8 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
+        services.Replace(ServiceDescriptor.Singleton<IGameProcesses>(Game));
+        services.Replace(ServiceDescriptor.Singleton<IDiskSpace>(new RoomyDisk()));
         services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
         replace?.Invoke(services);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
@@ -78,6 +80,9 @@ internal sealed class AppTestHost : IDisposable
 
     /// <summary>Gets the clock, the system's unless a test moves it on.</summary>
     public ShiftedClock Clock { get; } = new();
+
+    /// <summary>Gets the game, closed unless a test opens it: never this machine's own.</summary>
+    public FakeGameProcesses Game { get; } = new();
 
     public string ProfilesDirectory => Path.Combine(_appData, "profiles");
 

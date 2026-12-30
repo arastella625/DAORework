@@ -25,13 +25,14 @@
           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
             <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" />
             <TextBlock Name="HistoryUnder" Classes="Secondary" Text="{Binding Under}" />
+            <TextBlock Name="HistoryNote" Classes="Secondary" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
-          <Button Grid.Column="2" Name="HistoryUndoButton" VerticalAlignment="Center" CommandParameter="{Binding}"
+          <Button Grid.Column="2" Name="HistoryUndoButton" VerticalAlignment="Center" CommandParameter="{Binding}" IsVisible="{Binding CanUndo}"
                   Command="{Binding $parent[views:HistoryPage].((vm:HistoryViewModel)DataContext).UndoCommand, FallbackValue={x:Null}}"
                   AutomationProperties.Name="{Binding UndoText}" AutomationProperties.HelpText="{Binding Text}"
                   PointerEntered="OnPointed" PointerExited="OnLeft" GotFocus="OnPointed" LostFocus="OnLeft">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <controls:KitDrawing Mask="icon-undo@16" IsVisible="{Binding IsNewest}" />
+              <controls:KitDrawing Mask="icon-undo@16" IsVisible="{Binding UndoesAlone}" />
               <TextBlock Text="{Binding UndoText}" />
             </StackPanel>
           </Button>
@@ -39,9 +40,8 @@
       </Panel>
     </DataTemplate>
   </UserControl.Resources>
-  <!-- One list for mods and fixes, newest first by day (ADR-0066 §5, M6). While it holds both, each row says which tab
-       it's from, and Show keeps to one. Each change has its
-       barred door; pointing at Undo to here lights every change that goes with it, and their bars lift before it's undone. -->
+  <!-- One list for mods, fixes and saves, newest first by day (ADR-0066 §5, M6). While it holds more than one kind, each
+       row says which tab it's from, and Show keeps to one. Each change has its barred door; pointing at Undo to here lights every change that goes with it, and their bars lift before it's undone. -->
   <StackPanel Margin="12" Spacing="12">
     <StackPanel Spacing="6">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -73,13 +73,16 @@
       </StackPanel>
     </controls:Card>
 
+    <!-- Its ways out are on Saves, where what they do is said (ADR-0068 §3). -->
+    <TextBlock Name="SettleOnSaves" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:SavesHistoryViewModel.SettleOnSaves}" IsVisible="{Binding SavesStopped}" />
+
     <TextBlock Name="HistoryStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding Message}" TextWrapping="Wrap"
                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
     <controls:Card Name="NoChangesYet" IsVisible="{Binding !HasChanges}">
       <StackPanel Spacing="6">
         <TextBlock Classes="SectionTitle" Text="No changes yet" />
-        <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="When you turn a mod or fix on or off, it shows here." />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="When you turn a mod or fix on or off, or put saves back, it shows here." />
       </StackPanel>
     </controls:Card>
 

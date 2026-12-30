@@ -15,13 +15,14 @@ public sealed partial class HistoryShowChoice(HistoryKind? kind) : ObservableObj
     public partial string Label { get; private set; } = NameOf(kind);
 
     /// <summary>Gets a new set of choices: <i>Everything</i> first, then each kind in the order of the tabs.</summary>
-    public static IReadOnlyList<HistoryShowChoice> Each() => [new(null), new(HistoryKind.Mods), new(HistoryKind.Fixes)];
+    public static IReadOnlyList<HistoryShowChoice> Each() => [new(null), new(HistoryKind.Mods), new(HistoryKind.Fixes), new(HistoryKind.Saves)];
 
     /// <summary>Gets a kind's name, as its tab has it, or <i>Everything</i> for null.</summary>
     public static string NameOf(HistoryKind? kind) => kind switch
     {
         HistoryKind.Mods => "Mods",
         HistoryKind.Fixes => "Fixes",
+        HistoryKind.Saves => "Saves",
         _ => "Everything",
     };
 

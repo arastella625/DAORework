@@ -72,7 +72,7 @@ public sealed class HistoryKeepsUpScreenTests : IDisposable
         await mods.Question!.Confirm.ExecuteAsync(null);
         await viewModel.CheckingGame;
 
-        Assert.Equal(["Turned on 4 GB patch", "Everything (1)", "Mods (0)", "Fixes (1)"], meanwhile);
+        Assert.Equal(["Turned on 4 GB patch", "Everything (1)", "Fixes (1)"], meanwhile);
         Assert.Equal("Undid 2 changes.", history.Message);
         Assert.Equal(1, built);
         Assert.Equal(["Turned on 4 GB patch"], Texts(history));

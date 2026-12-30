@@ -13,7 +13,10 @@ internal sealed class FakeSaveBackupStore : ISaveBackupStore
 
     public List<SaveBackup> Backups { get; } = [];
 
-    public Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, CancellationToken cancellationToken = default)
+    /// <summary>Gets or sets a value indicating whether something else has the zips open.</summary>
+    public bool CantDelete { get; set; }
+
+    public Task<Result<SaveBackup>> CreateAsync(string profileName, IReadOnlyList<SaveFile> files, SaveBackupManifest? putBack = null, CancellationToken cancellationToken = default)
     {
         Created.Add(files);
         var backup = new SaveBackup($"{profileName}-{_clock}.zip", DateTimeOffset.UnixEpoch.AddMinutes(_clock++), 1) { Saves = files.Count(f => SaveGames.IsSave(f.RelativePath)) };
@@ -28,6 +31,11 @@ internal sealed class FakeSaveBackupStore : ISaveBackupStore
 
     public Task DeleteAsync(SaveBackup backup, CancellationToken cancellationToken = default)
     {
+        if (CantDelete)
+        {
+            throw new IOException("It's being used by another process.");
+        }
+
         Backups.Remove(backup);
         return Task.CompletedTask;
     }

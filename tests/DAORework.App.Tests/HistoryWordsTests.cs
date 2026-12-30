@@ -62,7 +62,7 @@ public sealed class HistoryWordsTests
     {
         var choices = HistoryShowChoice.Each();
 
-        Assert.Equal(["Everything", "Mods", "Fixes"], choices.Select(c => c.ToString()));
+        Assert.Equal(["Everything", "Mods", "Fixes", "Saves"], choices.Select(c => c.ToString()));
         Assert.True(choices[0].Shows(HistoryKind.Fixes));
         Assert.True(choices[1].Shows(HistoryKind.Mods));
         Assert.False(choices[1].Shows(HistoryKind.Fixes));

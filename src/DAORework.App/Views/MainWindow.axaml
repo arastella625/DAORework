@@ -103,6 +103,7 @@
     <views:AddModsSheet DataContext="{Binding ModsTab.AddMods}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ModsTab.Activation.Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />
     <views:FixPlanSheet DataContext="{Binding Fixes.Change}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
+    <views:PutBackSheet DataContext="{Binding Saves.PutBack}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ProblemStartSheet DataContext="{Binding Fixes.Trouble}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding Fixes.Status}" />
     <views:LookQuestionSheet DataContext="{Binding Settings.Looks}" />

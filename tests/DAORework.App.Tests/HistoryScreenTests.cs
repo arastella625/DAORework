@@ -59,7 +59,7 @@ public sealed class HistoryScreenTests : IDisposable
         var (_, viewModel) = await OpenOnHistoryAsync();
 
         Assert.Equal(viewModel.Home.Last.Text, viewModel.Home.History.Days[0].Rows[0].Text);
-        Assert.Equal(viewModel.Home.Last.At, viewModel.Home.History.Days[0].Rows[0].Backup.At);
+        Assert.Equal(viewModel.Home.Last.At, viewModel.Home.History.Days[0].Rows[0].Change.At);
     }
 
     [AvaloniaTheory]

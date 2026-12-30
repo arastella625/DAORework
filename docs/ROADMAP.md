@@ -122,7 +122,9 @@ project has those copies. The record is [testing/phase-1-matrix.md](testing/phas
 
 **Exit gate:**
 - [ ] It works on Steam, GOG and EA App installs (manual test matrix recorded in `docs/testing/`). *(Steam verified on a real install, and GOG on a player's GOG Galaxy install on 2026-11-15; EA App covered by fake-registry tests only. Carried forward as [#5](https://github.com/arastella625/DAORework/issues/5).)*
-- [x] No write operation targets any path outside the app-data folder. *(Audited: every writer is rooted in `DaoReworkOptions`; the saves and the install are only read.)*
+- [x] No write operation targets any path outside the app-data folder. *(Audited: every writer is rooted in `DaoReworkOptions`; the saves and the install are only read. Since P2.11-17
+  (2026-12-22) one port writes the saves folder, only after a backup of what is there:
+  [ADR-0068](adr/0068-putting-saves-back.md).)*
 - [x] Every Phase 1 feature is reachable in the GUI.
 - [x] The headless screenshot tests are green.
 
@@ -952,7 +954,7 @@ anything is built.
   *History is done (2026-12-18, P2.11-11): one list for mods and fixes, newest first by day, with *Show* for one kind.
   Pointing at *Undo to here* lights the changes that go with it, the sheet names them, and their bars lift off before
   it's undone. *Undo to here* now undoes every later change of its kind (`UndoChangesTo`), not that one alone. Saves
-  join the list with P2.11-17, as there's nothing of theirs to undo until then.*
+  put back joined the list with P2.11-17 (2026-12-28).*
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8). *Done
   (2026-12-19), with [ADR-0072](adr/0072-the-first-run-made.md) accepted by the owner (2026-12-20): with no profile,
   Home is *Welcome*, the open door at 128 playing its clip, *Find your game* (which makes the first profile, named
@@ -969,8 +971,11 @@ anything is built.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
 - P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
   every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14.
-- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR, as the saves folder is only ever
-  read today: a preview, a backup of today's saves first, and an entry in History; before P2.11-14.
+- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR
+  ([ADR-0068](adr/0068-putting-saves-back.md), accepted 2026-12-19): a preview, a backup of today's saves first, and
+  an entry in History; before P2.11-14. *Done (2026-12-22): *Put these saves back* on each backup asks on a sheet
+  first, never while the game is open, and *Undo* in History gives exactly the saves there were. One that stops part
+  way settles both ways, held by a gate that kills it before each of its writes. A bad backup is refused whole.*
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);

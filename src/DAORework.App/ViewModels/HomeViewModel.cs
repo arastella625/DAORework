@@ -121,8 +121,8 @@ public sealed partial class HomeViewModel : ObservableObject
 
     public bool IsChecking => Card.Kind == HomeHeadlineKind.Checking;
 
-    /// <summary>Follows the Mods and Fixes tabs, so the readiness strip and the last change stay current.</summary>
-    public void Watch(ModsTabViewModel mods, FixesTabViewModel fixes)
+    /// <summary>Follows the Mods and Fixes tabs and the saves put back, so the readiness strip and the last change stay current.</summary>
+    public void Watch(ModsTabViewModel mods, FixesTabViewModel fixes, SavesHistoryViewModel saves)
     {
         ArgumentNullException.ThrowIfNull(mods);
         ArgumentNullException.ThrowIfNull(fixes);
@@ -150,8 +150,8 @@ public sealed partial class HomeViewModel : ObservableObject
         Guide.TakeOverAsync = _ => mods.NextMove.Kind == NextMoveKind.TakeOverWhatIsInTheGame ? mods.NextMove.TakeCommand.ExecuteAsync(null) : Task.CompletedTask;
         WorthALook.Watch(mods.NewDownloads, mods.Setup);
         Moment.Watch(mods.Activation.Change);
-        Last.Watch(mods, fixes.Status);
-        History.Watch(mods.Changes, fixes.Status);
+        Last.Watch(mods, fixes.Status, saves);
+        History.Watch(mods.Changes, fixes.Status, saves);
         ShowCard();
         if (NextMove.Facts is { } known)
         {

@@ -49,12 +49,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         Diagnostics.AfterReportAsync = Home.ShowReportAsync;
         NextSteps.TakeStepAsync = TakeStepAsync;
-        Home.Watch(ModsTab, Fixes);
+        Home.Watch(ModsTab, Fixes, Saves.History);
         Home.First.Watch(Profiles, Profile.Installs, Settings.Looks);
         CheckAfterEachChange();
         ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");
         ModsTab.Working.Watch(Saves, "Working on your saves");
+        ModsTab.Working.Watch(Saves.PutBack, "Working out the preview");
         AfterTheCheck.Hold(GameCheckedAsync, Change, Fixes.Change, ModsTab.Programs);
         Home.PlayAsync = async _ =>
         {
