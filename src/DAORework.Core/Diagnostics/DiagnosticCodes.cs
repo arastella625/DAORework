@@ -196,6 +196,7 @@ public static class DiagnosticCodes
     public const string ProfileNameTooLong = "DAO_PROFILE_NAME_TOO_LONG";
     public const string ProfileNameInvalidCharacters = "DAO_PROFILE_NAME_INVALID_CHARACTERS";
     public const string ProfileNameReserved = "DAO_PROFILE_NAME_RESERVED";
+    public const string ProfileNameTaken = "DAO_PROFILE_NAME_TAKEN";
 
     public const string FileReadFailed = "DAO_FILE_READ_FAILED";
     public const string ProcessStartFailed = "DAO_PROCESS_START_FAILED";

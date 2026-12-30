@@ -17,6 +17,10 @@ All notable changes to DAORework are recorded here. The format follows
 - Frames of our own (P2.11-04, [ADR-0067](docs/adr/0067-the-window-kit.md)): every card and each mod's card has a gilt frame (but not yet the ones you pick a theme or a look from), a preview on Mods comes up in smith's iron, and the header, the page titles and the bar shown while a change is being made have edges to match, all in your look's colours. *Korcari* keeps plain lines, and no longer draws the curls in its cards' corners. The border borrowed from Kenney's *Fantasy UI Borders* is gone, so no one else's art is left in the app.
 - Controls of our own to match (P2.11-05, [ADR-0067](docs/adr/0067-the-window-kit.md)): buttons, switches, fields, dropdowns, check boxes, radio buttons, tabs, the scrollbar and the progress bar are gilt on a card and smith's iron on a preview. Whatever you point at glows, a pressed button looks pushed in, and the keyboard's ring stands clear of what it's on, so it's easier to see. *Korcari* keeps its plain lines, and its main, red and on/off buttons now darken or light up when pressed instead of shrinking.
 - Each tab has an emblem before its word (P2.11-06, [ADR-0067](docs/adr/0067-the-window-kit.md)): a hall, a book, an anvil, a coffer, an hourglass and a cogwheel. *Fixes*, *Saves*, *History* and *Settings* show theirs beside the page's title too. The tick, warning, error, information and lock icons are redrawn to match. *Korcari* draws them all as plain lines.
+- A roomier header (P2.11-07, [ADR-0066](docs/adr/0066-the-window-made.md) §1): your profile on the left, *Play* on the right, and the whole scene behind them. A new profile is made from the profile menu's last entry, *New profile…*, which asks for its name on a sheet in the middle of the window. While a change is made, the bar that says how far it has got is under the tabs, and the open tab stays marked. *History* in the window's last line takes you there.
+
+### Fixed
+- Giving a new profile a name you already use no longer starts that profile over and loses the folders you chose for it (P2.11-07). DAORework says the name is taken.
 
 ## [0.8.0] - 2026-12-14
 

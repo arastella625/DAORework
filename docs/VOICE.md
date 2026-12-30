@@ -42,6 +42,7 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |
 | Play | Launch game | The one large button. |
+| New profile… | Add, create, manage profiles | The profile menu's last entry ([ADR-0066](adr/0066-the-window-made.md) §1), and the header's button while there is none. Its sheet's button is *Create*. |
 | Welcome, One thing first, Not ready yet, Ready to play | Not checked yet, Almost there, Setup incomplete | Home's one headline ([ADR-0050](adr/0050-a-calmer-window.md) §1), always with one sentence and one button. |
 | About this mod, Back to your mods | Mod details, properties, mod page | A mod's own page ([ADR-0050](adr/0050-a-calmer-window.md) §3). *Open the mod's page* stays the link to its web page. |
 | Adds 12 hairstyles, Adds to character creation, Character creation has 48 more hairstyles | Entries, morphs, resources | What a mod gave the player ([ADR-0050](adr/0050-a-calmer-window.md) §4). Only counted, never guessed: with no count, *Adds to character creation*. |

@@ -33,6 +33,20 @@
     </Style>
   </ControlTheme>
 
+  <!-- A sheet in the window's middle, over a veil (ADR-0066 §4). Taller than the window, it scrolls, so its buttons can be reached. -->
+  <ControlTheme x:Key="{x:Type controls:AskSheet}" TargetType="controls:AskSheet">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Classes="Veil">
+          <ScrollViewer>
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ScrollViewer>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
   <!-- A seal: a scalloped ring and a fine inner ring in the status color, the icon in the middle (ADR-0026 §4). -->
   <ControlTheme x:Key="{x:Type controls:Seal}" TargetType="controls:Seal">
     <Setter Property="Width" Value="36" />

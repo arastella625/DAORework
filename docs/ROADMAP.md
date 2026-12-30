@@ -924,8 +924,13 @@ anything is built.
   pages' titles, and the five small icons the window shows today. *Korcari* draws them as crisp lines, written out from
   the same drawings. Search, filter, sort, undo, opens outside, folder and close come in with the pages that show them
   (P2.11-07 to P2.11-12).*
-- P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
-  Mods (the empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
+- P2.11-07 The shell, as M1 settled it: the header, the profile menu, the change banner and the footer. *Done
+  (2026-12-16): the header is 104 tall with the profile and *Play* alone, *New profile…* is the menu's last entry and
+  asks for a name on a sheet in the window's middle, and the change banner is under the tabs. `AskSheet` holds that
+  sheet, and the pages' own move into it with their tasks. *Welcome* still says to create a profile in the header, where
+  there is a button for it until there is one (P2.11-13).*
+- P2.11-08 to P2.11-12 Screen by screen, as the mock settles them: Home (*Play*'s moment, the barred door); Mods (the
+  empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
 - P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.

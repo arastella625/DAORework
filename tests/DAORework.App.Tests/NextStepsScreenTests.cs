@@ -69,6 +69,8 @@ public sealed class NextStepsScreenTests : IDisposable
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
         viewModel.Profiles.NewProfileName = "Default";
         await viewModel.Profiles.CreateProfileCommand.ExecuteAsync(null);
+        await viewModel.SelectProfileAsync("Default", TestContext.Current.CancellationToken);
+        await viewModel.CheckingGame;
         window.UpdateLayout();
         return (window, viewModel);
     }
