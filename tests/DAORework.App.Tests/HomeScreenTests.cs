@@ -36,7 +36,7 @@ public sealed class HomeScreenTests : IDisposable
         await home.TakeCardCommand.ExecuteAsync(null);
 
         Assert.Equal(MainWindowViewModel.SettingsPage, window.SelectedPage);
-        Assert.True(window.GameFoldersOpen);
+        Assert.Equal(SettingsPart.GameFolders, window.Settings.Part);
     }
 
     [AvaloniaFact]
@@ -109,7 +109,7 @@ public sealed class HomeScreenTests : IDisposable
         await viewModel.NextSteps.TakeCommand.ExecuteAsync(step);
 
         Assert.Equal(MainWindowViewModel.SettingsPage, viewModel.SelectedPage);
-        Assert.True(viewModel.GameFoldersOpen);
+        Assert.Equal(SettingsPart.GameFolders, viewModel.Settings.Part);
         Assert.True(_host.FileSystem.Directory.Exists(_scenario.DocumentsDirectory)); // Nothing moved.
     }
 

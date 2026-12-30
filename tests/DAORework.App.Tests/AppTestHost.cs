@@ -23,7 +23,8 @@ internal sealed class AppTestHost : IDisposable
     private readonly string _appData = Path.Combine(Path.GetTempPath(), "DAORework.Tests", Guid.NewGuid().ToString("N"));
     private readonly ServiceProvider _services;
 
-    public AppTestHost()
+    /// <param name="replace">Puts a test's own services in, such as a store that holds its first save.</param>
+    public AppTestHost(Action<IServiceCollection>? replace = null)
     {
         RecycleBin = new FakeRecycleBin(FileSystem);
         var services = new ServiceCollection()
@@ -36,12 +37,14 @@ internal sealed class AppTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IProcessLauncher>(ProcessLauncher));
         services.Replace(ServiceDescriptor.Singleton<IUriLauncher>(UriLauncher));
         services.Replace(ServiceDescriptor.Singleton<IPathPicker>(Picker));
+        services.Replace(ServiceDescriptor.Singleton<IClipboardText>(Clipboard));
         services.Replace(ServiceDescriptor.Singleton<IRegistry>(new EmptyRegistry()));
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
         services.Replace(ServiceDescriptor.Singleton<ISystemAnimations>(Animations));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
         services.Replace(ServiceDescriptor.Singleton(sp => new SharedLibraryReading(LibraryReads = new CountingModLibrary(sp.GetRequiredService<FolderModLibrary>()))));
+        replace?.Invoke(services);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
     }
 
@@ -65,6 +68,8 @@ internal sealed class AppTestHost : IDisposable
 
     public FakePathPicker Picker { get; } = new();
 
+    public FakeClipboardText Clipboard { get; } = new();
+
     public FakeMalwareScanner Scanner { get; } = new();
 
     /// <summary>Gets the system's animations, off unless a test turns them on, so a screenshot is always the still.</summary>
@@ -75,6 +80,8 @@ internal sealed class AppTestHost : IDisposable
     public string PreferencesFile => Path.Combine(_appData, "preferences.json");
 
     public string LibraryDirectory => Path.Combine(_appData, "library");
+
+    public string LooksDirectory => Path.Combine(_appData, "looks");
 
     public T Resolve<T>()
         where T : notnull

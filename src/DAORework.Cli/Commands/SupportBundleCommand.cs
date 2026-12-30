@@ -23,13 +23,13 @@ public sealed class SupportBundleCommand : AsyncCommand<ProfileNameSettings>
 
     public override async Task<int> ExecuteAsync(CommandContext context, ProfileNameSettings settings, CancellationToken cancellationToken)
     {
-        if (!(await _exportSupportBundle.ExecuteAsync(new ExportSupportBundleRequest(settings.Profile), cancellationToken)).TryGetValue(out var path, out var error))
+        if (!(await _exportSupportBundle.ExecuteAsync(new ExportSupportBundleRequest(settings.Profile), cancellationToken)).TryGetValue(out var saved, out var error))
         {
             _errors.Render(error);
             return ExitCodes.Failure;
         }
 
-        _console.WriteLine($"Support bundle written to: {path}");
+        _console.WriteLine($"Support bundle written to: {saved.Path}");
         _console.WriteLine($"It holds the profile, a fresh diagnostic run, the mod inventory and the last week's logs, with your user name replaced by {PathRedactor.Placeholder}.");
         _console.WriteLine("Open it and check the contents before sharing it.");
         return ExitCodes.Success;
