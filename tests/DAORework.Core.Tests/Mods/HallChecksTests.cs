@@ -35,10 +35,41 @@ public sealed class HallChecksTests
         Assert.Equal(lantern, HallChecks.Lit(checks));
     }
 
-    [Fact]
-    public void For_AWarning_PutsNothingOut()
+    [Theory]
+    [InlineData(DiagnosticCodes.DocumentsDirectoryNotFound, 1)]
+    [InlineData(DiagnosticCodes.DocumentsDirectoryElsewhere, 1)]
+    [InlineData(DiagnosticCodes.DocumentsNotTheGames, 1)]
+    [InlineData(DiagnosticCodes.ProtonPrefixMissing, 1)]
+    [InlineData(DiagnosticCodes.DirectXRuntimeMissing, 2)]
+    [InlineData(DiagnosticCodes.VcRedistMissing, 2)]
+    [InlineData(DiagnosticCodes.SteamExecutablePatched, 2)]
+    public void For_AWarningThatMakesItUntrue_PutsOutItsLantern(string code, int lantern)
     {
-        var checks = HallChecks.For([new(DiagnosticSeverity.Warning, DiagnosticCodes.GameExecutableMissing, "Maybe.")]);
+        var checks = HallChecks.For([new(DiagnosticSeverity.Warning, code, "Missing.")]);
+
+        Assert.Equal(lantern, checks.ToList().FindIndex(check => !check.Passed));
+        Assert.Single(checks, check => !check.Passed);
+        Assert.Equal(lantern, HallChecks.Lit(checks));
+    }
+
+    [Theory]
+    [InlineData(DiagnosticCodes.DocumentsOneDriveRedirected)] // The folder is there, and the player may never clear it.
+    [InlineData(DiagnosticCodes.OverrideDirectoryNotFound)]
+    [InlineData(DiagnosticCodes.LargeAddressAwareDisabled)]
+    [InlineData(DiagnosticCodes.SavesMany)]
+    public void For_AWarningThePlayerCanPlayWith_PutsNothingOut(string code)
+    {
+        var checks = HallChecks.For([new(DiagnosticSeverity.Warning, code, "Maybe.")]);
+
+        Assert.Equal(3, HallChecks.Lit(checks));
+    }
+
+    [Theory]
+    [InlineData(DiagnosticCodes.DocumentsDirectoryNotFound)]
+    [InlineData(DiagnosticCodes.DirectXRuntimeMissing)]
+    public void For_OnlyInfo_PutsNothingOut(string code)
+    {
+        var checks = HallChecks.For([new(DiagnosticSeverity.Info, code, "Fine.")]);
 
         Assert.Equal(3, HallChecks.Lit(checks));
     }

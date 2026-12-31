@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
+using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods;
 using Xunit;
@@ -91,6 +92,38 @@ public sealed class FirstRunAgainTests : IDisposable
         await PressAsync(window, "GuideNextButton", () => guide.Current!.Kind == GuideStepKind.TurnThemOn);
         await PressAsync(window, "GuideNextButton", () => guide.Current!.Kind == GuideStepKind.Play);
         Assert.Equal("GuideButton", Focused(window)); // Next has gone on the last step.
+    }
+
+    [AvaloniaFact]
+    public async Task WithNoSavesFolderYet_TheHallIsNotReady_ButPlayWorks_AndComingBackFromTheGameLightsIt()
+    {
+        var saves = GamePaths.DefaultDocumentsDirectory(_host.KnownFolders.MyDocuments);
+        _scenario.SeedGame();
+        _host.FileSystem.Directory.Delete(saves, recursive: true);
+        var (window, viewModel) = await _scenario.OpenAsync(withGame: false); // Seeded above, without its saves folder.
+        await FindYourGameAsync(window, viewModel);
+        var first = viewModel.Home.First;
+
+        Assert.Equal((FirstRunStage.Hall, 1, "Not ready yet"), (first.Stage, first.Lit, first.HallTitle));
+        Assert.True(Find<Button>(window, "LaunchButton").IsEffectivelyEnabled); // The game makes the folder the first time it starts.
+
+        _host.FileSystem.Directory.CreateDirectory(saves);
+        FromWindows(window, "Activated"); // Back from the game, which made it.
+        await UntilAsync(() => first.Lit == 3);
+
+        Assert.Equal("All set", first.HallTitle);
+    }
+
+    [AvaloniaFact]
+    public async Task WithDirectXMissing_TheHallLightsTwo_AndIsNotReady()
+    {
+        _scenario.SeedGame();
+        _host.FileSystem.File.Delete(_host.DirectX);
+        var (window, viewModel) = await _scenario.OpenAsync(withGame: false); // Seeded above, without DirectX.
+        await FindYourGameAsync(window, viewModel);
+        var first = viewModel.Home.First;
+
+        Assert.Equal((2, "Not ready yet"), (first.Lit, first.HallTitle));
     }
 
     [AvaloniaFact]
