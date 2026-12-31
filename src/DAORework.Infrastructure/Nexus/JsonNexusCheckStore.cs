@@ -38,7 +38,7 @@ public sealed class JsonNexusCheckStore : INexusCheckStore
         }
         catch (Exception exception) when (exception is JsonException or InvalidDataException)
         {
-            return Result.Failure<NexusChecks>(new Error(DiagnosticCodes.NexusChecksUnreadable, $"{_path} could not be read: {exception.Message}"));
+            return Result.Failure<NexusChecks>(new Error(DiagnosticCodes.NexusChecksUnreadable, $"What Nexus said before is damaged. Delete {_path}, then try again."));
         }
     }
 

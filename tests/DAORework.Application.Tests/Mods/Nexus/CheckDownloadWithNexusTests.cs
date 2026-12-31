@@ -17,6 +17,7 @@ public sealed class CheckDownloadWithNexusTests : INexusFileLookup, INexusCheckS
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero));
     private readonly List<string> _asked = [];
     private readonly CheckDownloadWithNexus _check;
+    private Action _whileAsking = () => { };
     private NexusChecks _kept = new() { Allowed = true };
     private Result<NexusReply> _reply = Result.Success(new NexusReply([new NexusFile("dragonage", 664, "Dog", "1", 500, 1) { ScanStatus = "VERIFIED" }]));
 
@@ -79,6 +80,17 @@ public sealed class CheckDownloadWithNexusTests : INexusFileLookup, INexusCheckS
     }
 
     [Fact]
+    public async Task TurnedOffWhileNexusAnswers_ItStaysOff()
+    {
+        _whileAsking = () => _kept = _kept with { Allowed = false };
+
+        await _check.ExecuteAsync(_download);
+
+        Assert.False(_kept.Allowed);
+        Assert.Single(_kept.Answers);
+    }
+
+    [Fact]
     public async Task TurningItOff_KeepsTheAnswers()
     {
         await _check.ExecuteAsync(_download);
@@ -92,6 +104,7 @@ public sealed class CheckDownloadWithNexusTests : INexusFileLookup, INexusCheckS
     Task<Result<NexusReply>> INexusFileLookup.FindAsync(string md5, CancellationToken cancellationToken)
     {
         _asked.Add(md5);
+        _whileAsking();
         return Task.FromResult(_reply);
     }
 

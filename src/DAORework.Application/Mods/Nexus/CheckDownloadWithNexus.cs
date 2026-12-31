@@ -46,6 +46,17 @@ public sealed class CheckDownloadWithNexus
             return Result.Failure<NexusAnswer>(error);
         }
 
+        return await KeepAsync(download, reply, cancellationToken);
+    }
+
+    // Read again, not taken from before the question: the player may have turned this off while Nexus was answering.
+    private async Task<Result<NexusAnswer>> KeepAsync(DownloadedFile download, NexusReply reply, CancellationToken cancellationToken)
+    {
+        if (!(await _store.LoadAsync(cancellationToken)).TryGetValue(out var checks, out var error))
+        {
+            return Result.Failure<NexusAnswer>(error);
+        }
+
         var now = _clock.GetUtcNow();
         if (reply.Wait is { } asked)
         {

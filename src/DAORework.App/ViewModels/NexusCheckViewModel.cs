@@ -117,9 +117,10 @@ public sealed partial class NexusCheckViewModel : PageViewModel
                 Answer = checks.Answers.GetValueOrDefault(download.Md5);
             }
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             LogUnexpected(exception);
+            ReportFailure("Couldn't read what Nexus said before.");
         }
     }
 
