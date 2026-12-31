@@ -143,6 +143,28 @@ public sealed class NexusCheckScreenTests : IDisposable, INexusFileLookup
         Assert.False(nexus.IsAllowed);
     }
 
+    /// <summary>Someone at Nexus trying the test build may not have the game, so there's no profile either.</summary>
+    [AvaloniaFact]
+    public async Task WithoutTheGame_ADownloadCanStillBeAddedAndChecked()
+    {
+        Answers("VERIFIED");
+        var viewModel = _host.Resolve<MainWindowViewModel>();
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await new ModsTabScenario(_host).ImportHairPackAsync(viewModel);
+        var row = viewModel.Library.Mods.Single(m => m.Title == "Hair Pack");
+        _size = row.Download!.SizeBytes;
+        viewModel.Library.About.OpenCommand.Execute(row);
+
+        await viewModel.ModsTab.ModPage.Nexus!.AgreeCommand.ExecuteAsync(null);
+        Settle(window);
+
+        Assert.True(viewModel.Profiles.HasNone);
+        Assert.True(Find<Control>(window, "NexusAnswerText").IsEffectivelyVisible);
+        Assert.Equal(NexusAnswerKind.ScanPassed, viewModel.ModsTab.ModPage.Nexus.Answer!.Kind);
+    }
+
     [AvaloniaFact]
     public async Task ANormalBuild_ShowsNoneOfIt()
     {
