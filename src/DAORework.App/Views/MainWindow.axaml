@@ -19,7 +19,17 @@
   </controls:Motion.IsOn>
   <Panel>
     <Grid RowDefinitions="Auto,*,Auto">
-      <views:HeaderBar />
+      <StackPanel>
+        <!-- Only the test build for Nexus has this (ADR-0074 §7): with nothing to show, it isn't made. -->
+        <ContentControl Name="NexusTestStrip" Content="{Binding ModsTab.ModPage.Nexus}" HorizontalContentAlignment="Stretch">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:NexusCheckViewModel">
+              <views:NexusTestBar />
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+        <views:HeaderBar />
+      </StackPanel>
       <controls:Backdrop Grid.Row="1">
         <TabControl Name="Pages" Margin="8" SelectedIndex="{Binding SelectedPage}" IsEnabled="{Binding !Change.IsRunning}">
           <!-- Fluent's own, with the change banner between the tabs and the page (ADR-0066, MOCK-PASSES M1). -->
@@ -99,6 +109,14 @@
     <views:NewProfileSheet DataContext="{Binding Profiles}" />
     <!-- Off while a change is made, as the pages are: a second change would find the first one's journal. -->
     <views:AboutModPanel DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
+    <ContentControl Name="NexusQuestion" Content="{Binding ModsTab.ModPage.Nexus}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                    IsVisible="{Binding ModsTab.ModPage.Nexus.IsAsking, FallbackValue=False}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:NexusCheckViewModel">
+          <views:NexusQuestionSheet />
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
     <views:PreviewSheet DataContext="{Binding ModsTab}" IsEnabled="{Binding !Activation.Change.IsRunning}" />
     <views:AddModsSheet DataContext="{Binding ModsTab.AddMods}" IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ModsTab.Activation.Change.IsRunning}" />
     <views:ChangeQuestionSheet DataContext="{Binding ModsTab.Changes}" />

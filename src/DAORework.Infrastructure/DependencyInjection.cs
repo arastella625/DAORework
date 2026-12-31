@@ -14,6 +14,7 @@ using DAORework.Infrastructure.KnownFolders;
 using DAORework.Infrastructure.Launching;
 using DAORework.Infrastructure.Looks;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Nexus;
 using DAORework.Infrastructure.Persistence;
 using DAORework.Infrastructure.Registry;
 using DAORework.Infrastructure.Safety;
@@ -110,6 +111,15 @@ public static class DependencyInjection
         services.AddKeyedSingleton<IGameRuntime, ExperimentalRuntime>(RuntimeMode.ExperimentalRuntime);
         services.AddSingleton<IGameRuntimeResolver, KeyedGameRuntimeResolver>();
 
+        return services;
+    }
+
+    /// <summary>Registers the client that asks Nexus, and what it keeps. Only the test build for Nexus calls this (ADR-0074 §7).</summary>
+    public static IServiceCollection AddNexusClient(this IServiceCollection services)
+    {
+        services.AddSingleton<NexusPersonalKey>();
+        services.AddSingleton<INexusFileLookup, NexusModsClient>();
+        services.AddSingleton<INexusCheckStore, JsonNexusCheckStore>();
         return services;
     }
 }

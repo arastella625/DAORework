@@ -278,8 +278,14 @@ Infrastructure and Cli have no floor, but every bug fix needs a regression test.
 
 ## 12. Security, privacy and legal
 
-- No network access in Phases 0 to 2.5. If network access is ever added, it needs an ADR and user opt-in; the first
-  planned is an opt-in update check (ROADMAP P3-06).
+- No release goes online. If network access is ever added to one, it needs an ADR and user opt-in; the first planned is an
+  opt-in update check (ROADMAP P3-06).
+- The one build that does is the test build for Nexus ([ADR-0074](adr/0074-checking-a-download-with-nexus.md) §7), made only
+  by `scripts/publish-release.ps1 -NexusTest`, which compiles with `NEXUS_TEST_BUILD`. `NexusModsClient` is the only class
+  that uses the network, and only `AddNexusCheck` registers it: `NetworkRuleTests` hold both. It sends a download's MD5 when
+  the player presses *Check with Nexus*, reads known fields of a capped answer, and follows no redirect. The tester's key
+  stays in memory. The yes, the answers and any wait Nexus asked for are in `nexus-checks.json`, in that build's own data
+  folder.
 - Support reports must offer path redaction (replace `C:\Users\<name>` with `%USERPROFILE%`).
 - Mods are untrusted input ([ADR-0018](adr/0018-mod-safety.md)): DAORework never runs anything from a mod, never deploys a program file from one except the DLLs of a mod that runs inside the game, after the player's yes ([ADR-0033](adr/0033-mods-that-run-inside-the-game.md)), scans every mod through the user's antivirus (AMSI) before it enters the library and refuses it on a detection, and recognizes known downloads by their SHA-256. Its own releases carry a SHA-256 and a build provenance attestation, and are code-signed once the owner sets signing up (ADR-0018 §4).
 - The project is licensed under PolyForm Noncommercial 1.0.0 ([ADR-0020](adr/0020-license-noncommercial.md), superseding the MIT choice in [ADR-0008](adr/0008-project-license-mit.md)): free to use, change and share for any noncommercial purpose, never sold. Existing mods, fixes and tools are incorporated by the three tiers in [ADR-0009](adr/0009-third-party-mods-and-tools.md): detect and advise, manage, reuse permissively licensed code with attribution.

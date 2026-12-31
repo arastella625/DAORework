@@ -17,6 +17,7 @@ using DAORework.Application.Mods.Combining;
 using DAORework.Application.Mods.Downloads;
 using DAORework.Application.Mods.Handover;
 using DAORework.Application.Mods.Library;
+using DAORework.Application.Mods.Nexus;
 using DAORework.Application.Mods.Programs;
 using DAORework.Application.Preferences;
 using DAORework.Application.Profiles;
@@ -168,6 +169,15 @@ public static class DependencyInjection
         services.AddSingleton<GetFixStatus>();
         services.AddSingleton<ReadGameProgramState>();
 
+        return services;
+    }
+
+    /// <summary>Registers <i>Check with Nexus</i>. Only the test build for Nexus calls this (ADR-0074 §7).</summary>
+    public static IServiceCollection AddNexusUseCases(this IServiceCollection services)
+    {
+        services.AddSingleton<GetNexusChecks>();
+        services.AddSingleton<SetNexusAllowed>();
+        services.AddSingleton<CheckDownloadWithNexus>();
         return services;
     }
 }

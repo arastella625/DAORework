@@ -71,6 +71,9 @@ public sealed partial class LibraryModRow : ObservableObject
     /// <summary>Gets the page of the known item this mod's download is, or is a copy of (ADR-0034 §7).</summary>
     public string? PageLink { get; private init; }
 
+    /// <summary>Gets the download it was last added from, or null when that wasn't saved (ADR-0074 §5).</summary>
+    public DownloadedFile? Download { get; private init; }
+
     /// <summary>Gets where it stands among the library's copies of this mod, or null when it is the only one (P2.6-18).</summary>
     public ModCopy? Copy { get; private init; }
 
@@ -155,7 +158,7 @@ public sealed partial class LibraryModRow : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(other);
         return Id == other.Id && Title == other.Title && Details == other.Details && Warning == other.Warning
-            && PageLink == other.PageLink && AddedAt == other.AddedAt && Copy == other.Copy && Inside == other.Inside && Notes.SequenceEqual(other.Notes) && SaysTheSameWordsAs(other);
+            && ComesFromTheSame(other) && AddedAt == other.AddedAt && Copy == other.Copy && Inside == other.Inside && Notes.SequenceEqual(other.Notes) && SaysTheSameWordsAs(other);
     }
 
     /// <param name="entry">The library mod.</param>
@@ -196,6 +199,7 @@ public sealed partial class LibraryModRow : ObservableObject
             ModKind = entry.Mod.Kind,
             AddedAt = entry.ImportedAtUtc,
             PageLink = check.IsSuccess ? check.Value.Item?.Source : null,
+            Download = entry.Download,
             Copy = copy,
             Inside = inside,
             OnlyLooks = ChangesOnlyLooks(entry.Mod),
@@ -229,6 +233,8 @@ public sealed partial class LibraryModRow : ObservableObject
 
         return warning;
     }
+
+    private bool ComesFromTheSame(LibraryModRow other) => PageLink == other.PageLink && Download == other.Download;
 
     private bool SaysTheSameWordsAs(LibraryModRow other) =>
         Description == other.Description && Author == other.Author && Pictures.SequenceEqual(other.Pictures);

@@ -39,6 +39,9 @@ public sealed class DaoReworkOptions
     /// <summary>Gets where each documents folder's deployment record and apply journal are kept (ADR-0012, P2-05).</summary>
     public string NewDownloadsFile => Path.Combine(AppDataDirectory, "new-downloads.json");
 
+    /// <summary>Gets what Nexus said about downloads, and whether it may be asked (ADR-0074).</summary>
+    public string NexusChecksFile => Path.Combine(AppDataDirectory, "nexus-checks.json");
+
     public string VortexHandoversDirectory => Path.Combine(AppDataDirectory, "vortex-handovers");
 
     /// <summary>Gets the folder of searches for the problem mod, one for each documents folder (ADR-0042).</summary>

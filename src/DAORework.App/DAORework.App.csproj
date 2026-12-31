@@ -5,6 +5,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+  <!-- The test build for Nexus (ADR-0074 §7), made only by scripts/publish-release.ps1 -NexusTest. -->
+  <PropertyGroup Condition="'$(NexusTestBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);NEXUS_TEST_BUILD</DefineConstants>
+    <InformationalVersion>$(Version)-nexus-test</InformationalVersion>
+  </PropertyGroup>
   <ItemGroup>
     <!-- Cinzel (SIL OFL 1.1, ADR-0016) for headings. Its license ships beside it and in the release zip. -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />

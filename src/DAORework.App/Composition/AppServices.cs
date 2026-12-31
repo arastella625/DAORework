@@ -1,6 +1,8 @@
 using DAORework.App.Services;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
+using DAORework.Application;
+using DAORework.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DAORework.App.Composition;
@@ -85,4 +87,8 @@ public static class AppServices
         services.AddTransient<MainWindowViewModel>();
         return services;
     }
+
+    /// <summary>Adds <i>Check with Nexus</i>, whole: without this, nothing in the window or behind it knows how to ask (ADR-0074 §7).</summary>
+    public static IServiceCollection AddNexusCheck(this IServiceCollection services) =>
+        services.AddNexusUseCases().AddNexusClient().AddTransient<NexusCheckViewModel>();
 }
