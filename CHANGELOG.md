@@ -43,6 +43,7 @@ All notable changes to DAORework are recorded here. The format follows
 - The 4 GB patch shows as on when another program with the 4 GB flag took the place of the one DAORework patched. Fixes said it was off, and that Steam had put the original files back. When another tool's file is in DXVK's place, the card says that instead of blaming Steam, and says to move it away first instead of offering a setup that can't work.
 - A change you undid stays out of History once you make a newer one, where it came back as *Changed no mods* or *Changed no fixes*. *Undo to here* on an older change passes over it too.
 - Fixes says *Checking* until your game folder has been read, for the 4 GB patch and for DXVK. It said *Off* until then, which could be minutes on a first start. Picking another profile meanwhile no longer shows the first one's fixes.
+- Saves remembers *Keep the newest* after a restart (P2.11-10). It went back to 10, so the next *Back up now* took away older backups you had asked to keep.
 - Home no longer says *Nothing needs you* while something on Mods needs a look.
 - *About this mod* no longer shows a readme's install notes as what the mod is. It shows the next paragraph that isn't one, or nothing.
 - A mod's card shows the top of its picture, so a face isn't cut off.
