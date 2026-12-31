@@ -1,13 +1,18 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
+using DAORework.App.Services;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
 using DAORework.Application.Abstractions;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Headers;
 using DAORework.Core.Preferences;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SkiaSharp;
 using Xunit;
 using static DAORework.App.Tests.HomeScenario;
 
@@ -93,6 +98,34 @@ public sealed class OwnHeaderScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task APickMadeWhileItLoads_Stands_AndLeavesTheSavedColours()
+    {
+        var store = _host.Resolve<IPreferencesStore>();
+        await store.SaveAsync(new AppPreferences { Header = HeaderChoice.Nothing, HeaderColours = HeaderColours.Look }, TestContext.Current.CancellationToken);
+        var header = _host.Resolve<OwnHeaderViewModel>();
+
+        var loading = header.LoadAsync(TestContext.Current.CancellationToken);
+        header.Picked = (int)HeaderChoice.Own;
+        await loading;
+        await header.Saving;
+
+        var saved = (await store.LoadAsync(TestContext.Current.CancellationToken)).Value;
+        Assert.Equal((HeaderChoice.Own, HeaderColours.Look), (saved.Header, saved.HeaderColours));
+        Assert.Equal((int)HeaderColours.Look, header.PickedColours);
+    }
+
+    [AvaloniaFact]
+    public async Task ADialogThatCantOpen_IsAnErrorOnTheCard()
+    {
+        using var host = new AppTestHost(services => services.Replace(ServiceDescriptor.Singleton<IPathPicker>(_ => new BrokenPicker())));
+        var header = host.Resolve<OwnHeaderViewModel>();
+
+        await header.ChooseCommand.ExecuteAsync(null);
+
+        Assert.True(header.IsError);
+    }
+
+    [AvaloniaFact]
     public async Task AFileItCantRead_ChangesNothing_AndSaysWhy()
     {
         var (window, header) = await OpenAsync();
@@ -152,6 +185,25 @@ public sealed class OwnHeaderScreenTests : IDisposable
         Assert.Equal(label, own.WordsEnd);
     }
 
+    [AvaloniaFact]
+    public async Task AtRealScale_ItFillsAWideWindow_AtEachScaling()
+    {
+        using var host = new AppTestHost();
+        var (window, viewModel) = await new RealScaleScenario(host).OpenAsync();
+        await viewModel.Settings.Header.TryOursCommand.ExecuteAsync(null);
+        window.Width = 1400;
+        foreach (var scaling in new[] { 1, 1.5, 2 })
+        {
+            window.SetRenderScaling(scaling);
+            window.UpdateLayout();
+            using var picture = SKBitmap.Decode(Screenshots.Save(window, $"real-scale-own-header-{scaling * 100}"));
+
+            // The ground repeats past the painting's own 1024, out to both edges.
+            var (row, sky) = ((int)(95 * scaling), picture.GetPixel(picture.Width / 2, 5));
+            Assert.All([5, picture.Width - 5], x => Assert.NotEqual(sky, picture.GetPixel(x, row)));
+        }
+    }
+
     private static OwnHeaderBackdrop Own(Window window) => window.GetVisualDescendants().OfType<OwnHeaderBackdrop>().Single();
 
     private async Task<(Window Window, OwnHeaderViewModel Header)> OpenAsync()
@@ -161,5 +213,16 @@ public sealed class OwnHeaderScreenTests : IDisposable
         viewModel.Settings.Part = SettingsPart.Look;
         window.UpdateLayout();
         return (window, viewModel.Settings.Header);
+    }
+
+    private sealed class BrokenPicker : IPathPicker
+    {
+        public Task<string?> PickFolderAsync(string title, CancellationToken cancellationToken = default) => throw new InvalidOperationException();
+
+        public Task<string?> PickFileAsync(string title, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default) => throw new InvalidOperationException();
+
+        public Task<string?> PickSaveFileAsync(string title, string suggestedName, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default) => throw new InvalidOperationException();
+
+        public Task<IReadOnlyList<string>> PickFilesAsync(string title, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default) => throw new InvalidOperationException();
     }
 }

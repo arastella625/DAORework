@@ -20,6 +20,7 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
     private static readonly string[] _patterns = ["*.aseprite", "*.ase", "*.gif", "*.png"];
 
     private bool _picked;
+    private bool _pickedColours;
 
     /// <summary>Gets the choices, in <see cref="HeaderChoice"/>'s order, as Settings names them.</summary>
     public static IReadOnlyList<string> Choices { get; } = ["The look's own", "Your own", "Nothing"];
@@ -39,7 +40,7 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
         {
             if (Enum.IsDefined((HeaderChoice)value) && value != Picked)
             {
-                Choice = (HeaderChoice)value;
+                (Choice, _picked) = ((HeaderChoice)value, true);
                 Keep();
             }
         }
@@ -57,7 +58,7 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
         {
             if (Enum.IsDefined((HeaderColours)value) && value != PickedColours)
             {
-                Colours = (HeaderColours)value;
+                (Colours, _pickedColours) = ((HeaderColours)value, true);
                 Keep();
             }
         }
@@ -99,7 +100,7 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
 
     /// <summary>Reads the choice and the picture, once at the start. Without them the header is the look's own.</summary>
     public Task LoadAsync(CancellationToken cancellationToken = default) =>
-        GuardAsync(
+        Saving = GuardAsync( // A pick made meanwhile is saved after it, with what it read of the other.
             async token =>
             {
                 var read = await Task.Run(() => getPreferences.ExecuteAsync(new GetPreferencesRequest(), token), token);
@@ -114,10 +115,8 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
                 }
 
                 Own ??= own; // A pick made meanwhile stands.
-                if (!_picked)
-                {
-                    (Colours, Choice) = (preferences.HeaderColours, preferences.Header);
-                }
+                Colours = _pickedColours ? Colours : preferences.HeaderColours;
+                Choice = _picked ? Choice : preferences.Header;
             },
             cancellationToken);
 
@@ -127,7 +126,10 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
     [RelayCommand]
     private async Task ChooseAsync(CancellationToken cancellationToken)
     {
-        if (await picker.PickFileAsync("Choose a picture for the header", "Aseprite, GIF and PNG", _patterns, cancellationToken) is { } path)
+        string? path = null;
+        await GuardAsync(
+            async token => path = await picker.PickFileAsync("Choose a picture for the header", "Aseprite, GIF and PNG", _patterns, token), cancellationToken);
+        if (path is not null)
         {
             await UseAsync(path, cancellationToken);
         }
@@ -181,7 +183,6 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
     // Each save waits for the one before and saves the latest pick, so quick picks keep the last one.
     private void Keep()
     {
-        _picked = true;
         var before = Saving;
         Saving = GuardAsync(
             async token =>
