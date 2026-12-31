@@ -281,6 +281,7 @@ changes, asks, and backs up today's saves before it starts. `--dry-run` only sho
 
 For a bug report, `dotnet run --project src/DAORework.Cli -- support-bundle Default` writes one zip
 with the profile, diagnostics, mod inventory and recent logs, with your user name replaced by `<user>`.
+Folder names you chose yourself stay in, so look through it before you share it.
 
 `profile` has `list`, `show`, `set-target <profile> <Game|OfficialLauncher>` and
 `set-path <profile> <install|game|launcher|documents> <path>`. `profiles` is a shortcut for
