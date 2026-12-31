@@ -7,7 +7,7 @@
   <!-- The header (ADR-0066 §1): the profile on the left and Play on the right, 104 tall so that the look's whole backdrop shows. -->
   <Border Background="{DynamicResource SurfaceBrush}">
     <Panel MinHeight="104">
-      <controls:HeaderBackdrop Name="HeaderBackdrop" Scene="{DynamicResource HeaderScene}">
+      <controls:HeaderBackdrop Name="HeaderBackdrop" Scene="{DynamicResource HeaderScene}" IsVisible="{Binding Settings.Header.IsTheLooks}">
         <controls:HeaderBackdrop.IsUnderError>
           <MultiBinding Converter="{x:Static BoolConverters.Or}">
             <Binding Path="Profiles.IsError" />
@@ -15,13 +15,16 @@
           </MultiBinding>
         </controls:HeaderBackdrop.IsUnderError>
       </controls:HeaderBackdrop>
+      <!-- A picture of the player's own, in the look's place (ADR-0065). -->
+      <controls:OwnHeaderBackdrop Name="OwnHeaderBackdrop" Picture="{Binding Settings.Header.Drawn}" Look="{DynamicResource HeaderLook}"
+                                  InLookColours="{Binding Settings.Header.InLookColours}" IsUnderError="{Binding #HeaderBackdrop.IsUnderError}" />
       <controls:RepeatedEdge Name="HeaderEdge" Mask="edge-header@6" Height="6" VerticalAlignment="Bottom" />
       <!-- The status lines live outside the row: inside it, a long message widens it and pushes Play off-screen. There is room
            for one under the row, so nothing moves as it comes and goes. -->
       <StackPanel Margin="20,26,20,10" Spacing="4" VerticalAlignment="Top">
         <DockPanel LastChildFill="False" IsEnabled="{Binding !Change.IsRunning}">
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <PathIcon Data="{StaticResource EmblemFeather}" Width="30" Height="30" Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
+            <PathIcon Name="HeaderEmblem" Data="{StaticResource EmblemFeather}" Width="30" Height="30" Foreground="{DynamicResource HeadingBrush}" ToolTip.Tip="DAORework" />
             <!-- Beside Welcome there's no profile and nothing to label. -->
             <TextBlock Name="ProfileLabel" Text="Profile" VerticalAlignment="Center">
               <TextBlock.IsVisible>

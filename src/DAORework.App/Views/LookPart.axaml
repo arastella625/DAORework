@@ -50,6 +50,6 @@
     </controls:Card>
 
     <views:OwnLookCard DataContext="{Binding Settings}" x:DataType="vm:SettingsPageViewModel" IsVisible="{Binding Looks.WearsOwnLook}" />
-    <!-- The Header card (ADR-0065) comes here, under the look, with P2.11-15. -->
+    <views:HeaderCard DataContext="{Binding Settings.Header}" x:DataType="vm:OwnHeaderViewModel" />
   </StackPanel>
 </UserControl>

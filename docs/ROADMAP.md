@@ -977,7 +977,8 @@ anything is built.
   in the real window.
 - P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file, a GIF or a PNG.
   *Moved to 0.10.0 and back to 0.9.0 by the owner on 2026-12-31. It comes with the owner's sleeping dragon
-  (`art/header/`), for anyone to try or to paint over. P2.11-14 then looks at its card in Settings too.*
+  (`art/header/`), for anyone to try or to paint over. P2.11-14 then looks at its card in Settings too. Built
+  (2026-12-31): the reader, the kept copy, the picture behind the header and the *Header* card.*
 - P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
   every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14. *Built (2026-12-18), after
   [ADR-0069](adr/0069-naming-what-a-mod-adds.md), accepted by the owner on 2026-12-19: `ChargenMorphEntries` keeps each entry's section, groups
