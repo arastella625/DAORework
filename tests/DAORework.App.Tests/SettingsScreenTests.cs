@@ -122,6 +122,7 @@ public sealed class SettingsScreenTests : IDisposable
         await viewModel.Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
         var button = Shown<Button>(window, "CopyDetailsButton");
 
+        Assert.Equal(PathRedactor.WhatStays, Shown<TextBlock>(window, "HelpWhatStays").Text);
         Assert.Same(viewModel.Settings.Help.CopyCommand, button.Command);
         Assert.Same(viewModel.Diagnostics, button.CommandParameter);
         await viewModel.Settings.Help.CopyCommand.ExecuteAsync(viewModel.Diagnostics);
@@ -144,6 +145,7 @@ public sealed class SettingsScreenTests : IDisposable
         var (window, viewModel) = await OpenOnSettingsAsync(SettingsPart.Troubleshooting);
         var button = Shown<Button>(window, "BundleButton");
         Assert.Same(viewModel.Diagnostics.ExportSupportBundleCommand, button.Command);
+        Assert.Equal(PathRedactor.WhatStays, Shown<TextBlock>(window, "BundleWhatStays").Text);
 
         await viewModel.Diagnostics.ExportSupportBundleCommand.ExecuteAsync(null);
         Settle(window);
@@ -152,6 +154,9 @@ public sealed class SettingsScreenTests : IDisposable
         Assert.EndsWith("Look through it before you share it.", Shown<TextBlock>(window, "BundleStatus").Text, StringComparison.Ordinal); // Where: SettingsAnswersTests.
         Assert.True(Shown<Expander>(window, "BundleDetails").IsEffectivelyVisible); // The path is behind Details.
         Assert.EndsWith("DAORework sends it nowhere: you choose who gets it.", Shown<TextBlock>(window, "BundleWords").Text, StringComparison.Ordinal); // A desktop OneDrive keeps is sent on.
+        button.FindAncestorOfType<ScrollViewer>()!.ScrollToEnd();
+        Settle(window);
+        Screenshots.Save(window, "settings-troubleshooting-help");
     }
 
     [AvaloniaFact]
