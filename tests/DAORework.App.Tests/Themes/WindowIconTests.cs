@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Xml.Linq;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using DAORework.App.Views;
 using Xunit;
@@ -17,8 +18,10 @@ public sealed class WindowIconTests
     [AvaloniaFact]
     public void EveryWindow_HasTheIcon()
     {
-        Assert.NotNull(new MainWindow().Icon);
-        Assert.NotNull(new AlreadyOpenWindow().Icon);
+        var windows = typeof(MainWindow).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Window)) && !type.IsAbstract).ToArray();
+
+        Assert.Contains(typeof(MainWindow), windows);
+        Assert.All(windows, type => Assert.NotNull(((Window)Activator.CreateInstance(type)!).Icon));
     }
 
     [Fact]

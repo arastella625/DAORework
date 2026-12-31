@@ -32,11 +32,11 @@ def tinted(mask, colour):
     return Image.merge("RGBA", [grey.point([hard_light(g, part) for g in range(256)]) for part in colour] + [alpha])
 
 
-def picture(export, mark, size, colour=GILT):
+def picture(export, mark, size):
     """The mark as large as the icon allows, in its middle."""
     drawing = "128@2x" if size >= FIRST_BIG else "46@2x"
     with Image.open(os.path.join(export, f"{mark}@{drawing}.png")) as mask:
-        art = tinted(mask, colour)
+        art = tinted(mask, GILT)
     art = art.crop(art.getchannel("A").getbbox())
     scale = size / max(art.size)
     art = art.resize([max(1, round(side * scale)) for side in art.size], Image.Resampling.LANCZOS)
