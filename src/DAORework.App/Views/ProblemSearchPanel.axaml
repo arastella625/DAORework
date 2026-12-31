@@ -29,6 +29,11 @@
                  IsVisible="{Binding Search.YouSaid, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
       <StackPanel Spacing="12" IsVisible="{Binding Search.IsTesting}">
+        <!-- Above the pictures: with many mods they fill the window, and this has to be seen. -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+          <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
+          <TextBlock Grid.Column="1" Name="DontSave" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.DontSave}" />
+        </Grid>
         <ItemsControl Name="Suspects" ItemsSource="{Binding Suspects}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -60,10 +65,6 @@
             <TextBlock Classes="Secondary" Text="{Binding RuledOut}" />
           </StackPanel>
         </WrapPanel>
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-          <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" />
-          <TextBlock Grid.Column="1" Name="DontSave" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.DontSave}" />
-        </Grid>
         <TextBlock TextWrapping="Wrap" Text="{Binding Search.Body}" />
         <TextBlock Name="OutOfStep" Classes="Warning" TextWrapping="Wrap" Text="{x:Static vm:ProblemSearchViewModel.OutOfStepNote}" IsVisible="{Binding Search.IsOutOfStep}" />
         <Button Name="PutRoundBackButton" Classes="accent" Content="Put this round's mods back" Command="{Binding Search.PutRoundBackCommand}" IsVisible="{Binding Search.IsOutOfStep}" />
