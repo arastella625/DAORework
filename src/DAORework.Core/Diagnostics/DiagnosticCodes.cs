@@ -154,6 +154,11 @@ public static class DiagnosticCodes
     public const string LookImageTooLarge = "DAO_LOOK_IMAGE_TOO_LARGE";
     public const string LookBackgroundMissing = "DAO_LOOK_BACKGROUND_MISSING";
 
+    // P2.11-15: a header of the player's own (ADR-0065).
+    public const string HeaderPictureUnreadable = "DAO_HEADER_PICTURE_UNREADABLE";
+    public const string HeaderPictureTooLarge = "DAO_HEADER_PICTURE_TOO_LARGE";
+    public const string HeaderPictureLayerUnsupported = "DAO_HEADER_PICTURE_LAYER_UNSUPPORTED";
+
     // P2.10-04: a picture a mod came with, shown on its page (ADR-0049).
     public const string ModPictureUnreadable = "DAO_MOD_PICTURE_UNREADABLE";
 
