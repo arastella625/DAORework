@@ -33,6 +33,8 @@ public sealed class OwnHeaderBackdrop : Control
 
     private static readonly TimeSpan _longestStep = TimeSpan.FromMilliseconds(250); // After a stall it goes on from where it was.
 
+    private static readonly TimeSpan _shortestTick = TimeSpan.FromMilliseconds(16); // About one screen refresh; shorter frames are passed over.
+
     private readonly OwnHeaderPlayer _player = new();
     private OwnHeaderBitmaps? _bitmaps;
     private DispatcherTimer? _timer;
@@ -218,8 +220,7 @@ public sealed class OwnHeaderBackdrop : Control
         Step(elapsed < _longestStep ? elapsed : _longestStep);
         if (_timer is { IsEnabled: true } timer && Picture is { } picture)
         {
-            var left = _player.Left(picture);
-            timer.Interval = left < HeaderBackdrop.FrameTime ? left : HeaderBackdrop.FrameTime;
+            timer.Interval = TimeSpan.FromTicks(Math.Clamp(_player.Left(picture).Ticks, _shortestTick.Ticks, HeaderBackdrop.FrameTime.Ticks));
         }
     }
 
