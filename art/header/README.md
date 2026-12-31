@@ -17,4 +17,5 @@ After changing the painting, from this folder:
 
 The layers, bottom to top: `far` (the hills and smoke) and `air` (the specks) drift, `dragon` stays in the middle, and
 `ground` (the rubble) repeats and stays put. The timing is in `make_dragon.py`: one waking as the owner set it, and naps
-that bring the sleep between wakings to 30, 50, 40 and 60 seconds.
+that bring the sleep between wakings to 30, 50, 40 and 60 seconds. The script also fades the smoke in over the top 29
+rows, so it has no straight edge there; the painting keeps its own.
