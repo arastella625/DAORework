@@ -31,17 +31,20 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   proves the zip was built by this repository's release workflow from a published commit, untouched since (the same
   works for `DAORework.exe` and `dao.exe`).
 
-**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. This README describes
-`main`, so a feature marked *from 0.9.0* isn't in the 0.8.0 download.
+**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. The words and
+pictures here are of 0.9.0, which isn't out yet: the download is still 0.8.0, and its window looks different.
 
 ## What it does
 
-![Home: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
+![Home in the new window: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
 
 - **Shows what each mod gave you.** A hair, face or colour mod says *Adds 12 hairstyles*, and each mod has its own
-  page, *About this mod*, with the pictures and words it came with, or a crest when it came with none, and every
+  page, *About this mod*, with the pictures and words it came with, or a banner when it came with none, and every
   hairstyle, face and colour it adds, by name and who it's for. Mods show as a list or as cards.
-- **Walks you to your first game with mods.** A short guide on Home: find your game, add mods, turn them on, play.
+- **Walks you to your first game with mods.** One button finds your game, and a short guide on Home takes you on from
+  there: add mods, turn them on, play.
+- **Feels like part of the game.** Four looks, with art made for DAORework, and small moments that move. *Motion*
+  in Settings turns those off, and *Korcari* is plain, with no pictures.
 - **Takes over the mods you already installed by hand**, in `override` and `AddIns`, without reinstalling them.
   Official DLC is never touched.
 - **Moves your mods over from Vortex.** *Move from Vortex* takes you through it a step at a time: copy them, purge in
@@ -55,8 +58,8 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   Recycle Bin, and *Remove from Library* takes out any mod you no longer want.
 - **Asks which version you want** when a mod comes with options, such as a texture in two strengths, and puts only
   that one in your game. *Change options* on its page picks another later.
-- **Picks up new downloads, if you turn it on.** When you come back from your browser, the mods you downloaded are
-  offered on the Mods page. Nothing is added without a click.
+- **Picks up new downloads, if you turn it on.** When you come back from your browser, *Add mods*
+  lists the mods you downloaded, each ticked if it's new to you. Nothing is added without a click.
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
   exactly what will be copied, replaced or removed first, takes a backup, and can be rolled back. Backups reuse the
   files your Library already has, so they don't fill your drive.
@@ -136,9 +139,9 @@ way, the research on AI and programming, and the water question are in
 dotnet run --project src/DAORework.App
 ```
 
-Create a profile in the header: DAORework finds your install and documents folder, checks them, and **Home** says
+Press *Find your game*: DAORework finds your install and documents folder, checks them, and **Home** says
 in one card whether you can play and what to do next, with *Last change* and what is worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
-the load order and the files mods share, and *Move from Vortex* and *New downloads* when they apply; **Fixes** installs DXVK, and the 4 GB patch where the copy allows it;
+the load order and the files mods share, and *Move from Vortex* when it applies; **Fixes** has a switch for DXVK, and for the 4 GB patch where the copy allows it, and helps *When something goes wrong*;
 **Saves** says how many saves aren't backed up, backs them up, and puts a backup's saves back; **History** lists every change to mods, fixes and saves in one list, each with *Undo*; and **Settings** holds your look,
 this window, new downloads, the game folders and Troubleshooting, with the details to copy when asking for help.
 Every change shows a preview before anything is written, and **Play**
@@ -148,17 +151,19 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
 | | |
 |---|---|
 | ![The Library on the Mods tab](docs/screenshots/readme/02-library.png) | ![The plan shown before activating a mod](docs/screenshots/readme/03-activate-plan.png) |
-| **Mods:** one line each, with its switch, and its own picture when it came with one | **Turn on:** a preview first, naming what could break quests, nothing written until Apply |
-| ![Arranging the order of the mods that are on](docs/screenshots/readme/04-load-order.png) | ![Managing a mod found in the game](docs/screenshots/readme/05-adopt-plan.png) |
-| **Arrange:** whose copy of a shared file wins; drag a mod, or send it to the top or bottom | **Manage:** mods you installed by hand, taken over without reinstalling, with *Swap* for who wins |
+| **Mods:** one line each, with its switch, and its own picture when it came with one | **Turn on:** a preview first, saying what could break quests, nothing written until Apply |
+| ![Arranging the order of the mods that are on](docs/screenshots/readme/04-load-order.png) | ![The preview before managing mods found in the game](docs/screenshots/readme/05-adopt-plan.png) |
+| **Arrange:** whose copy of a shared file wins; drag a mod, or send it to the top or bottom | **Manage:** mods you installed by hand, taken over without reinstalling |
 | ![Where mods overlap, most serious first](docs/screenshots/readme/10-combined-files.png) | ![A round of Find the problem mod](docs/screenshots/readme/11-problem-search.png) |
 | **Where mods overlap:** what your mods share, what could break quests first | **Find the problem mod:** half off each round, until one is left |
-| ![The Fixes tab](docs/screenshots/readme/06-fixes.png) | ![Undoing a change in History](docs/screenshots/readme/07-rollback.png) |
-| **Fixes:** DXVK, the 4 GB patch on copies that allow it, and when Steam's Verify integrity undid one | **History:** every change, each with *Undo to here* |
-| ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a background picture, on the Mods tab](docs/screenshots/readme/09-custom-look.png) |
-| **Themes:** four dark themes | **Your looks:** your own accent and background picture |
-| ![The guide on Home, at its Turn them on step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
+| ![The Fixes tab](docs/screenshots/readme/06-fixes.png) | ![History, one list for mods, fixes and saves](docs/screenshots/readme/07-rollback.png) |
+| **Fixes:** DXVK, the 4 GB patch on copies that allow it, and when Steam's Verify integrity undid one | **History:** every change to mods, fixes and saves, each with *Undo* or *Undo to here* |
+| ![Four looks on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A look of your own with a background picture, in Settings](docs/screenshots/readme/09-custom-look.png) |
+| **Looks:** four dark ones, each with its own scene, or *Korcari*'s plain lines | **Your own look:** your colour, and a picture of yours behind it |
+| ![The guide on Home, at its Play step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
 | **The guide**: your first game with mods, one step at a time, and *Skip the guide* hides it | **About this mod**: the pictures and words it came with, and a picture of your own if you like |
+| ![Every hairstyle, face and colour a mod adds, by name](docs/screenshots/readme/14-what-it-adds.png) | ![The preview before putting a backup's saves back](docs/screenshots/readme/15-saves-put-back.png) |
+| **What it adds:** every hairstyle, face and colour, by name and who it's for | **Put these saves back:** what comes back, what is replaced and what stays, before anything changes |
 
 *Screenshots come from the automated window tests, with made-up mods.*
 
