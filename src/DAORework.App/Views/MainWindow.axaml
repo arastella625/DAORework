@@ -7,7 +7,9 @@
         x:Class="DAORework.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="DAORework"
-        Width="960" Height="640"
+        Icon="/Assets/DAORework.ico"
+        Width="1100" Height="760"
+        WindowStartupLocation="CenterScreen"
         MinWidth="720" MinHeight="480"
         Background="{DynamicResource BackgroundBrush}">
   <!-- Pictures move only as the player wants, and never while the window is in the background (ADR-0057 §3). -->
