@@ -11,6 +11,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        OpeningSize.FitToScreen(this);
         Opened += (_, _) => _ = (DataContext as MainWindowViewModel)?.InitializeAsync();
 
         // A player coming back from their browser is the moment that matters (ADR-0034 §3).
