@@ -64,7 +64,7 @@ public sealed partial class FirstRunViewModel(GetPreferences getPreferences, Set
     public string HallSentence => (Lit, Settled) switch
     {
         (3, _) => "Everything DAORework needs is here.",
-        (_, true) => "Something needs a look before the game can start. Troubleshooting says what.",
+        (_, true) => "Something needs a look first. Troubleshooting says what.",
         _ => "It's checking your game. This takes a moment.",
     };
 
@@ -90,6 +90,9 @@ public sealed partial class FirstRunViewModel(GetPreferences getPreferences, Set
 
     /// <summary>Gets or sets what <i>Start the guide</i> does after the Hall goes, set by Home.</summary>
     public Func<CancellationToken, Task>? StartGuideAsync { get; set; }
+
+    /// <summary>Gets a value indicating whether the Hall is on <i>Not ready yet</i>, so what it waits for may be there by now.</summary>
+    public bool WaitsForAFix => InHall && Settled && Lit < 3;
 
     // Every check is in and nothing more will light without another.
     private bool Settled => _checks is not null && Lit == HallChecks.Lit(_checks);

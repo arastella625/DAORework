@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
         Activated += (_, _) => (DataContext as MainWindowViewModel)?.Home.Motion.Refresh(); // Windows' setting may have changed meanwhile.
         Activated += (_, _) => RefreshHandover(); // Mid-handover, the player may have purged or deployed in Vortex meanwhile.
         Activated += (_, _) => (DataContext as MainWindowViewModel)?.Fixes.LookAgain();
+        Activated += (_, _) => LookAtTheHallAgain(); // The game may have made its saves folder, or DirectX been installed, meanwhile.
         FocusScrolling.ByKeyboardOnly(this);
         ShowPlaysMoment();
     }
@@ -27,6 +28,14 @@ public sealed partial class MainWindow : Window
         if ((DataContext as MainWindowViewModel)?.ModsTab.Handover is { IsShown: true } handover)
         {
             _ = handover.RefreshAsync();
+        }
+    }
+
+    private void LookAtTheHallAgain()
+    {
+        if (DataContext is MainWindowViewModel { Home.First.WaitsForAFix: true } window)
+        {
+            window.CheckAgain();
         }
     }
 

@@ -121,6 +121,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         await Home.Guide.LoadAsync(cancellationToken);
     }
 
+    /// <summary>Checks the game again in the background, once more if a check is running.</summary>
+    public void CheckAgain() => _recheck.Request();
+
     /// <summary>Points the launch action and every page at <paramref name="profileName"/> (null clears them), then checks the game.</summary>
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
