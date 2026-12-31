@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Application.Saves;
 using DAORework.Core.Common;
-using DAORework.Core.Saves;
 using Microsoft.Extensions.Logging;
 
 namespace DAORework.App.ViewModels;
@@ -15,15 +14,14 @@ namespace DAORework.App.ViewModels;
 /// </summary>
 public sealed partial class SavesPageViewModel : PageViewModel
 {
-    private readonly BackupSaves _backupSaves;
     private readonly SavesReading _reading;
     private readonly OpenSaveBackupsFolder _openFolder;
     private int _reads;
 
-    public SavesPageViewModel(BackupSaves backupSaves, SavesReading reading, OpenSaveBackupsFolder openFolder, SavesHistoryViewModel history, ILogger<SavesPageViewModel> logger)
+    public SavesPageViewModel(KeepNewestViewModel keep, SavesReading reading, OpenSaveBackupsFolder openFolder, SavesHistoryViewModel history, ILogger<SavesPageViewModel> logger)
         : base(logger)
     {
-        _backupSaves = backupSaves;
+        Keep = keep;
         _reading = reading;
         _openFolder = openFolder;
         History = history;
@@ -31,8 +29,8 @@ public sealed partial class SavesPageViewModel : PageViewModel
         history.PutBack.WaitForAsync = () => Task.WhenAny(BackUpCommand.ExecutionTask ?? Task.CompletedTask); // WhenAny: one that failed has still ended.
     }
 
-    /// <summary>Gets how many backups can be kept, as the mock offers them.</summary>
-    public static IReadOnlyList<int> KeepChoices { get; } = [5, SaveBackupRetention.DefaultKeepLatest, 25, 100];
+    /// <summary>Gets <i>Keep the newest</i>, which <i>Back up now</i> keeps to.</summary>
+    public KeepNewestViewModel Keep { get; }
 
     public ObservableCollection<SaveBackupRow> Backups { get; } = [];
 
@@ -44,10 +42,6 @@ public sealed partial class SavesPageViewModel : PageViewModel
 
     [ObservableProperty]
     public partial string? ProfileName { get; set; }
-
-    /// <summary>Gets or sets how many backups to keep: older ones go when the next backup is made.</summary>
-    [ObservableProperty]
-    public partial int KeepLatest { get; set; } = SaveBackupRetention.DefaultKeepLatest;
 
     /// <summary>Gets the saves counted against the newest backup, or null before they are read.</summary>
     [ObservableProperty]
@@ -89,17 +83,16 @@ public sealed partial class SavesPageViewModel : PageViewModel
         GuardAsync(
             async token =>
             {
-                if (ProfileName is null)
+                if (ProfileName is not { } profileName)
                 {
                     return;
                 }
 
-                var request = new BackupSavesRequest(ProfileName, KeepLatest);
                 IsBackingUp = true;
                 Result<SaveBackupResult> backedUp;
                 try
                 {
-                    backedUp = await Task.Run(() => _backupSaves.ExecuteAsync(request, token), token);
+                    backedUp = await Keep.BackUpAsync(profileName, token);
                 }
                 finally
                 {
@@ -142,7 +135,7 @@ public sealed partial class SavesPageViewModel : PageViewModel
 
     private void ReportBackedUp(SaveBackupResult result)
     {
-        var removed = result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {KeepLatest}.";
+        var removed = result.Deleted.Count == 0 ? string.Empty : $"Removed {Counted.Of(result.Deleted.Count, "older backup")}, to keep the newest {Keep.Latest}.";
         if (SavesWords.LeftOut(result.LeftOut) is { } leftOut)
         {
             ReportStatus($"{leftOut} {removed}".TrimEnd()); // It stays, as it names files.

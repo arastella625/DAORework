@@ -157,7 +157,7 @@ public sealed class MainWindowTests : IDisposable
         var (window, viewModel) = await OpenAsync();
         await CreateAndPointAtInstallAsync(viewModel);
         SelectTab(window, MainWindowViewModel.SavesPage);
-        viewModel.Saves.KeepLatest = 1;
+        viewModel.Saves.Keep.Latest = 1;
 
         await viewModel.Saves.BackUpCommand.ExecuteAsync(null);
         await viewModel.Saves.BackUpCommand.ExecuteAsync(null);

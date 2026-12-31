@@ -38,6 +38,12 @@ public sealed record AppPreferences
     /// <summary>Gets whether the window's pictures move (ADR-0057 §4). Missing, it follows Windows.</summary>
     public MotionChoice Motion { get; init; }
 
+    /// <summary>
+    /// Gets how many save backups Saves keeps. Null, as in an older file, means the default, so the field needs no new
+    /// schema.
+    /// </summary>
+    public int? BackupsKept { get; init; }
+
     /// <summary>Gets the look of each launch profile that has its own, by profile name (ADR-0017).</summary>
     public IReadOnlyDictionary<string, string> ProfileLooks { get; init; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
