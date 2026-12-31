@@ -14,6 +14,25 @@ internal static class FileHashes
         return Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, cancellationToken));
     }
 
+    /// <summary>The file's SHA-256, its MD5, which is what Nexus finds a file by (ADR-0074), and its length, from one read.</summary>
+    public static async Task<(string Sha256, string Md5, long Length)> ComputeWithMd5Async(IFileSystem fileSystem, string path, CancellationToken cancellationToken)
+    {
+        using var sha256 = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+        await using var stream = fileSystem.FileStream.New(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var buffer = new byte[81920];
+        long length = 0;
+        int read;
+        while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            sha256.AppendData(buffer, 0, read);
+            md5.AppendData(buffer, 0, read);
+            length += read;
+        }
+
+        return (Convert.ToHexStringLower(sha256.GetHashAndReset()), Convert.ToHexStringLower(md5.GetHashAndReset()), length);
+    }
+
     /// <summary>Writes <paramref name="input"/> to a new file at <paramref name="target"/>; returns its hash and length.</summary>
     public static async Task<(string Sha256, long Length)> WriteAsync(IFileSystem fileSystem, Stream input, string target, CancellationToken cancellationToken)
     {

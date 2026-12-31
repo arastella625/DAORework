@@ -7,9 +7,10 @@ public sealed record LibraryEntry(LibraryMod Mod, string SourceName, string Sour
 {
     /// <summary>
     /// Version 3 adds each file's <see cref="LibraryModFile.Kind"/> and the mod's <see cref="Scan"/> (ADR-0018); version 4
-    /// adds <see cref="Description"/>, <see cref="Author"/> and <see cref="Pictures"/> (ADR-0049 §6).
+    /// adds <see cref="Description"/>, <see cref="Author"/> and <see cref="Pictures"/> (ADR-0049 §6); version 5 adds
+    /// <see cref="Download"/> (ADR-0074 §5).
     /// </summary>
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
 
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
 
@@ -30,6 +31,12 @@ public sealed record LibraryEntry(LibraryMod Mod, string SourceName, string Sour
     /// looked for, which an entry from before schema 4 is when it is next read.
     /// </summary>
     public IReadOnlyList<string>? Pictures { get; init; }
+
+    /// <summary>
+    /// Gets the file it was last added from (schema 5). Null for one added before, from a folder or taken over from the
+    /// game, until its download is added again.
+    /// </summary>
+    public DownloadedFile? Download { get; init; }
 
     /// <summary>Gets the total size of the mod's files.</summary>
     public long SizeBytes => Mod.Files.Sum(f => f.SizeBytes);
