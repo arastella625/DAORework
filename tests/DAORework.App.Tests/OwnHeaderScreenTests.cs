@@ -115,6 +115,20 @@ public sealed class OwnHeaderScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task AFileItCantRead_ChosenWhileItLoads_LeavesTheSavedChoice()
+    {
+        await _host.Resolve<IPreferencesStore>().SaveAsync(new AppPreferences { Header = HeaderChoice.Nothing }, TestContext.Current.CancellationToken);
+        var header = _host.Resolve<OwnHeaderViewModel>();
+
+        var loading = header.LoadAsync(TestContext.Current.CancellationToken);
+        await header.UseAsync("gone.png", TestContext.Current.CancellationToken);
+        await loading;
+
+        Assert.True(header.IsError);
+        Assert.Equal((int)HeaderChoice.Nothing, header.Picked);
+    }
+
+    [AvaloniaFact]
     public async Task ADialogThatCantOpen_IsAnErrorOnTheCard()
     {
         using var host = new AppTestHost(services => services.Replace(ServiceDescriptor.Singleton<IPathPicker>(_ => new BrokenPicker())));

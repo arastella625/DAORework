@@ -114,7 +114,9 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
                     ReportError(error);
                 }
 
-                Own ??= own; // A pick made meanwhile stands.
+                Own = own;
+
+                // A pick made meanwhile stands.
                 Colours = _pickedColours ? Colours : preferences.HeaderColours;
                 Choice = _picked ? Choice : preferences.Header;
             },
@@ -162,8 +164,7 @@ public sealed partial class OwnHeaderViewModel(GetPreferences getPreferences, Se
 
     private Task ShowAsync(Func<CancellationToken, Task<Result<OwnHeader>>> useAsync, CancellationToken cancellationToken)
     {
-        _picked = true;
-        var before = Saving;
+        var before = Saving; // The load too, so what it read is there to keep if this fails.
         return Saving = GuardAsync(
             async token =>
             {
