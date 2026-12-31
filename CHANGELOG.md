@@ -13,6 +13,7 @@ All notable changes to DAORework are recorded here. The format follows
 - Each look has its own world behind the header (P2.11-03, [ADR-0058](docs/adr/0058-a-backdrop-for-each-look.md)): firs in mist, a burning keep, or islands adrift. It drifts slowly, holds still while Home's picture moves, and dims behind an error. *Korcari* has none, and a look with a picture of its own keeps that.
 - *Motion* in Settings: *Follow Windows* (the default, as *Animation effects* says), *On* or *Off*.
 - *About this mod* names every hairstyle, face and colour a mod adds, and who each is for, such as *Human and elf, female* (P2.11-16, [ADR-0069](docs/adr/0069-naming-what-a-mod-adds.md)). Names are tidied, so `hf_har_braid_long` reads *Braid long*; *Show them as the mod's files write them* in Settings shows them as the mod wrote them. The list is under the mod's pictures, one fold for each kind, closed until you open it, and a long list shows its first 200 names and says how many more. Turning on a mod with options shows the same list under its choices. Where DAORework can't tell what a mod adds beyond the game's own, it says *Adds to character creation* and why it can't name them.
+- DAORework has its own icon, a lantern on a shield, on the window, the taskbar and the file you start (P2.11-14).
 
 ### Changed
 - The window opens bigger, at 1100 by 760, in the middle of the screen (P2.11-14), so *Welcome* shows its looks without scrolling. On a screen without that much room, as with Windows' scaling at 150% or 200%, it opens as big as fits.
