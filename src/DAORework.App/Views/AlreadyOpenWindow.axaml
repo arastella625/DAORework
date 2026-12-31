@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DAORework.App.Views.AlreadyOpenWindow"
         Title="DAORework"
+        Icon="/Assets/DAORework.ico"
         Width="420" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}">
