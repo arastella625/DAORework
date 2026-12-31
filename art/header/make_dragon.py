@@ -15,6 +15,7 @@ PAINTED, SIZE = (4096, 256), (1024, 64)
 WAKING = [("closed", 2500), ("barely", 260), ("half", 220), ("open", 1700), ("half", 70), ("closed", 110), ("half", 70),
           ("open", 1300), ("half", 240), ("barely", 320), ("closed", 2500)]
 SLEEPS = [30_000, 50_000, 40_000, 60_000]
+FADE = 29  # The owner's pick (2026-12-31): the rows the smoke fades in over, so it has no straight top edge.
 FRAMES = [frame for sleep in SLEEPS for frame in [("closed", sleep - 5000), *WAKING]]
 
 
@@ -35,6 +36,15 @@ def behind(dragon, ground):
     kept = ground.getchannel("A").point(left + [0] * (256 - len(left)))
     dragon.putalpha(ImageChops.multiply(dragon.getchannel("A"), kept))
     return dragon
+
+
+def faded(far):
+    """The hills and smoke, fading in from clear at the top, as the looks' own scenes do. The painting itself keeps its edge."""
+    ramp = Image.new("L", SIZE, 255)
+    for y in range(FADE):
+        ramp.paste(round(255 * (y + 0.5) / FADE), (0, y, SIZE[0], y + 1))
+    far.putalpha(ImageChops.multiply(far.getchannel("A"), ramp))
+    return far
 
 
 def chunk(kind, data):
@@ -72,6 +82,7 @@ def build():
     still = {"far": small(painted("far")), "air": small(painted("air")), "ground": ground}
     dragons = {stage: behind(small(painted("dragon-" + stage)), ground) for stage in ("closed", "barely", "half", "open")}
     check(still["far"], still["air"], dragons["closed"], ground)
+    still["far"] = faded(still["far"])
     names, first, body = ["far", "air", "dragon", "ground"], {}, b""
     for at, (stage, ms) in enumerate(FRAMES):
         chunks = [layer(name) for name in names] if at == 0 else []
