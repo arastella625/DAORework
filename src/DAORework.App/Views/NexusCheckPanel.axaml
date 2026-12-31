@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:nexus="using:DAORework.Core.Mods.Nexus"
+             x:Class="DAORework.App.Views.NexusCheckPanel"
+             x:DataType="vm:NexusCheckViewModel">
+  <!-- What Nexus says about this mod's download (ADR-0074 §4). Its words are Nexus's and the author's, shown as plain text. -->
+  <StackPanel Spacing="6">
+    <Button Name="CheckWithNexusButton" Content="Check with Nexus" HorizontalAlignment="Left" IsVisible="{Binding HasDownload}"
+            ToolTip.Tip="Ask Nexus whether this is the same file it holds, and what its virus scan found." Command="{Binding CheckCommand}" />
+    <TextBlock Name="NexusAddAgain" Classes="Secondary" TextWrapping="Wrap" Text="{x:Static nexus:NexusWords.AddAgain}" IsVisible="{Binding !HasDownload}" />
+    <TextBlock Name="NexusAsking" Classes="Secondary" Text="Asking Nexus" IsVisible="{Binding IsBusy}" />
+    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Answer, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <controls:KitDrawing Classes="Warning" Mask="icon-warning@16" VerticalAlignment="Top" Margin="0,0,6,0" IsVisible="{Binding IsQuarantined}" />
+      <StackPanel Grid.Column="1" Spacing="2">
+        <TextBlock Name="NexusAnswerText" Classes.Warning="{Binding IsQuarantined}" TextWrapping="Wrap" Text="{Binding Words}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock Name="NexusCheckedAt" Classes="Secondary" Text="{Binding Answer.CheckedAtUtc, Converter={x:Static views:FriendlyTimeConverter.ByTheClock}, StringFormat='Checked with Nexus: {0}', FallbackValue={x:Null}}" />
+      </StackPanel>
+    </Grid>
+    <WrapPanel Name="NexusQuarantineButtons" IsVisible="{Binding IsQuarantined}">
+      <Button Name="NexusOpenPage" Content="Open the mod's page" Margin="0,0,8,6" CommandParameter="{Binding PageLink}"
+              Command="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).ModPage.OpenCommand}" />
+      <Button Name="NexusTurnOff" Content="Turn off" Margin="0,0,8,6"
+              IsVisible="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).Library.About.Mod.IsActive, FallbackValue=False}"
+              CommandParameter="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).Library.About.Mod}"
+              Command="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).Activation.DeactivateCommand}" />
+      <Button Name="NexusRemove" Content="Remove from Library" Margin="0,0,0,6"
+              CommandParameter="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).Library.About.Mod}"
+              Command="{Binding $parent[views:AboutModPanel].((vm:ModsTabViewModel)DataContext).RemoveMod.PlanRemoveCommand}" />
+    </WrapPanel>
+    <TextBlock Name="NexusStatus" Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </StackPanel>
+</UserControl>

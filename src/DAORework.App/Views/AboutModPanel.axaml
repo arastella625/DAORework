@@ -115,6 +115,14 @@
                       IsVisible="{Binding Library.About.Mod.PageLink, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
                       Command="{Binding ModPage.OpenCommand}" />
             </StackPanel>
+            <!-- Check with Nexus (ADR-0074), only in the test build for Nexus. -->
+            <ContentControl Name="AboutNexus" Content="{Binding ModPage.Nexus}" IsVisible="{Binding ModPage.Nexus, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:NexusCheckViewModel">
+                  <views:NexusCheckPanel />
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
             <Expander Name="AboutDetails" Header="Details" IsExpanded="{Binding Library.About.ShowsDetails}" HorizontalAlignment="Stretch">
               <StackPanel Spacing="6">
                 <TextBlock Classes="Mono Secondary" Text="{Binding Library.About.Mod.Details, FallbackValue={x:Null}}" TextWrapping="Wrap" />

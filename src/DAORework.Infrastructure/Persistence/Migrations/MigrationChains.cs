@@ -35,6 +35,9 @@ public static class MigrationChains
     /// <summary>Gets the chain for <c>new-downloads.json</c>, new at version 1 (ADR-0034).</summary>
     public static JsonMigrationChain NewDownloads { get; } = new(NewDownloadsSettings.CurrentSchemaVersion, new UnchangedMigration(0));
 
+    /// <summary>Gets the chain for <c>nexus-checks.json</c>, new at version 1 (ADR-0074).</summary>
+    public static JsonMigrationChain NexusChecks { get; } = new(Core.Mods.Nexus.NexusChecks.CurrentSchemaVersion, new UnchangedMigration(0));
+
     /// <summary>Gets the chain for <c>file-checks.json</c>, new at version 1 (ADR-0062).</summary>
     public static JsonMigrationChain FileChecks { get; } = new(Mods.FileChecks.CurrentSchemaVersion, new UnchangedMigration(0));
 

@@ -67,6 +67,7 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Placed by Vortex | Vortex-deployed | A tag on a mod Vortex installed ([ADR-0028](adr/0028-taking-over-from-vortex.md)), named as Vortex names it. |
 | Your game folder, your documents folder | install directory, `UserDocumentsDirectory` | The folder names appear only in *Game folders*. |
 | Check the game, Check again | Run diagnostics | Diagnostics are *Troubleshooting* in Settings. |
+| Check with Nexus; This is the same file as …, Nexus's virus scan found nothing | Verify, verified, safe, trusted | On *About this mod* ([ADR-0074](adr/0074-checking-a-download-with-nexus.md) §4), only in the test build for Nexus until Nexus has registered DAORework. Always *Nexus's virus scan*, so nothing reads as DAORework's promise. *Nexus doesn't have this exact file* is not a warning. The first press asks, with *Check* and *Not now*. |
 | Copy details for a bug report, Save a support bundle | Export support bundle | Copying comes with the Settings move (P2.5-27). |
 
 A wait says what it's doing in the footer, in the *-ing* form: *Reading your mods*, *Working out the preview*.

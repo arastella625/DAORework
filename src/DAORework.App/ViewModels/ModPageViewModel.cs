@@ -13,18 +13,30 @@ public sealed partial class ModPageViewModel : PageViewModel
 {
     private readonly OpenModPage _open;
 
-    public ModPageViewModel(OpenModPage open, IModThumbnails thumbnails, ModPictureChoiceViewModel pictures, ILogger<ModPageViewModel> logger)
+    public ModPageViewModel(OpenModPage open, IModThumbnails thumbnails, ModPictureChoiceViewModel pictures, ILogger<ModPageViewModel> logger, NexusCheckViewModel? nexus = null)
         : base(logger)
     {
         _open = open;
         Thumbnails = thumbnails;
         Pictures = pictures;
+        Nexus = nexus;
     }
 
     public IModThumbnails Thumbnails { get; }
 
     /// <summary>Gets <i>Add a picture</i> and picking the lead one.</summary>
     public ModPictureChoiceViewModel Pictures { get; }
+
+    /// <summary>Gets <i>Check with Nexus</i>, or null in every build but the test build for Nexus (ADR-0074 §7).</summary>
+    public NexusCheckViewModel? Nexus { get; }
+
+    /// <summary>Follows the mod whose sheet is open, so nothing said of the one before is left on it.</summary>
+    public void Follow(AboutModViewModel about)
+    {
+        ArgumentNullException.ThrowIfNull(about);
+        about.Opened += (_, _) => Pictures.Forget();
+        Nexus?.Follow(about);
+    }
 
     [RelayCommand]
     private void Open(string? link)

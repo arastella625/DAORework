@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             x:Class="DAORework.App.Views.NexusTestBar"
+             x:DataType="vm:NexusCheckViewModel">
+  <!-- Says what this build is, on every page, with the box for the tester's own key (ADR-0074 §7). The key is never saved. -->
+  <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="20,8">
+    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
+      <TextBlock Name="NexusTestTitle" FontWeight="SemiBold" VerticalAlignment="Center" Text="Test build for Nexus" />
+      <TextBlock Name="NexusKeyLabel" Grid.Column="1" VerticalAlignment="Center" Text="Personal API key" />
+      <TextBox Name="NexusKeyBox" Grid.Column="2" MaxWidth="420" HorizontalAlignment="Stretch" PasswordChar="•" MaxLength="1000"
+               Text="{Binding Key}" AutomationProperties.LabeledBy="{Binding #NexusKeyLabel}"
+               PlaceholderText="Forgotten when this window closes" />
+    </Grid>
+  </Border>
+</UserControl>

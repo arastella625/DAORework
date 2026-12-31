@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             x:Class="DAORework.App.Views.NexusSwitch"
+             x:DataType="vm:NexusCheckViewModel">
+  <!-- Settings turns asking off again (ADR-0074 §1). -->
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+    <StackPanel Spacing="2">
+      <TextBlock FontWeight="SemiBold" Text="Check with Nexus" />
+      <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                 Text="On a mod's page, ask nexusmods.com about its download when you press the button. It sends the file's fingerprint and DAORework's version, and Nexus sees your internet address." />
+      <TextBlock Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+    <Panel Grid.Column="1" VerticalAlignment="Top">
+      <Button Name="NexusOn" Classes="switch" Content="Off" AutomationProperties.Name="Turn on Check with Nexus" ToolTip.Tip="Turn on"
+              Command="{Binding TurnOnCommand}" IsVisible="{Binding !IsAllowed}" />
+      <Button Name="NexusOff" Classes="switch on" Content="On" AutomationProperties.Name="Turn off Check with Nexus" ToolTip.Tip="Turn off"
+              Command="{Binding TurnOffCommand}" IsVisible="{Binding IsAllowed}" />
+    </Panel>
+  </Grid>
+</UserControl>

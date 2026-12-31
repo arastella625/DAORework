@@ -93,6 +93,13 @@ public static class DiagnosticCodes
     public const string SavesBusy = "DAO_SAVES_BUSY";
     public const string SaveBackupUnsafeEntry = "DAO_SAVE_BACKUP_UNSAFE_ENTRY";
 
+    // P3-17: checking a download with Nexus (ADR-0074).
+    public const string NexusUnreachable = "DAO_NEXUS_UNREACHABLE";
+    public const string NexusSlowDown = "DAO_NEXUS_SLOW_DOWN";
+    public const string NexusKeyRefused = "DAO_NEXUS_KEY_REFUSED";
+    public const string NexusNotAllowed = "DAO_NEXUS_NOT_ALLOWED";
+    public const string NexusChecksUnreadable = "DAO_NEXUS_CHECKS_UNREADABLE";
+
     // P2-02: the mod library and conflict scanner (ADR-0012).
     public const string ModPathInvalid = "DAO_MOD_PATH_INVALID";
     public const string ModErfUnreadable = "DAO_MOD_ERF_UNREADABLE";
