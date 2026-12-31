@@ -22,6 +22,9 @@ public sealed class DaoReworkOptions
     /// <summary>Gets the custom looks: <c>looks\{lookId}\look.json</c> and the look's picture beside it (ADR-0017).</summary>
     public string LooksDirectory => Path.Combine(AppDataDirectory, "looks");
 
+    /// <summary>Gets the copy of the picture the player put behind the header (ADR-0065 §2).</summary>
+    public string HeaderPictureFile => Path.Combine(AppDataDirectory, "header", "picture");
+
     public string SaveBackupsDirectory => Path.Combine(AppDataDirectory, "save-backups");
 
     /// <summary>Gets the files held open while DAORework works on something no other copy of it may (ADR-0068): empty, and never in the game's folders.</summary>

@@ -38,6 +38,15 @@ public sealed record AppPreferences
     /// <summary>Gets whether the window's pictures move (ADR-0057 §4). Missing, it follows Windows.</summary>
     public MotionChoice Motion { get; init; }
 
+    /// <summary>Gets what is behind the header (ADR-0065 §1). Missing, it is the look's own.</summary>
+    public HeaderChoice Header { get; init; }
+
+    /// <summary>Gets whose colours a header of the player's own is drawn in (ADR-0065 §4). Missing, its own.</summary>
+    public HeaderColours HeaderColours { get; init; }
+
+    /// <summary>Gets what the player's own header's file was called, or null when none was ever chosen.</summary>
+    public string? HeaderName { get; init; }
+
     /// <summary>
     /// Gets how many save backups Saves keeps. Null, as in an older file, means the default, so the field needs no new
     /// schema.
