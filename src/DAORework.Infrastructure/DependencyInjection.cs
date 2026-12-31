@@ -8,6 +8,7 @@ using DAORework.Application.Profiles;
 using DAORework.Core.Launching;
 using DAORework.Infrastructure.Catalog;
 using DAORework.Infrastructure.Fixes;
+using DAORework.Infrastructure.Headers;
 using DAORework.Infrastructure.Installations;
 using DAORework.Infrastructure.Installations.Steam;
 using DAORework.Infrastructure.KnownFolders;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddSingleton<IPreferencesStore, JsonPreferencesStore>();
         services.AddSingleton<ILookStore, JsonLookStore>();
         services.AddSingleton<IBackgroundImageImporter, SkiaBackgroundImageImporter>();
+        services.AddSingleton<IHeaderPictureStore, FileHeaderPictureStore>();
         services.AddSingleton<IModThumbnails, SkiaModThumbnails>();
         services.AddSingleton<IModPictureImporter, SkiaModPictureImporter>();
         services.AddSingleton<ILibraryPictures, LibraryPictures>();

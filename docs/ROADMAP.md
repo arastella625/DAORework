@@ -36,8 +36,8 @@ The phases below still run in order, but in this order from here, each a release
 |---|---|---|
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
-| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
-| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; *Your own header* (P2.11-15, moved from 0.9.0 on 2026-12-31); P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, putting saves back from a backup, and a header of your own. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
@@ -61,7 +61,8 @@ are still asked for, and what they find is fixed in whichever release is being b
 
 **Changed on 2026-12-31 (P2.11-15):** the owner moved *Your own header*, a picture or animation of the player's own
 behind the header, from 0.9.0 to 0.10.0. It was the one part of the new window not built yet, so 0.9.0 doesn't wait for
-it, and it's still in 1.0.
+it, and it's still in 1.0. Later that day, with the sleeping dragon for it painted, the owner moved it back: it's in
+0.9.0, and 0.9.0 waits for it.
 
 **Proposed, for the owner (2026-12-02):** after 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest
 and saved sets.
@@ -956,7 +957,7 @@ anything is built.
   Settings (2026-12-18): five parts down the side, one at a time; each look a tile by its own backdrop, a profile's own
   look chosen there, and your own look kept as it changes; *Motion* and the guide; Troubleshooting with what's wrong
   first, *Find the problem mod* pointing to Fixes, and the details to copy when asking for help. Its *Header* card
-  waits for P2.11-15, in 0.10.0.*
+  comes with P2.11-15.*
   *History is done (2026-12-18, P2.11-11): one list for mods and fixes, newest first by day, with *Show* for one kind.
   Pointing at *Undo to here* lights the changes that go with it, the sheet names them, and their bars lift off before
   it's undone. *Undo to here* now undoes every later change of its kind (`UndoChangesTo`), not that one alone. Saves
@@ -974,8 +975,10 @@ anything is built.
   so the Hall says *Nothing in the way* until P2.9-17 checks the room on the drive. Renaming a profile is #421.*
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
-- P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file. *Moved to 0.10.0 by
-  the owner on 2026-12-31, before P2.9-04's keyboard and Narrator check, so that check covers its card in Settings.*
+- P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file, a GIF or a PNG.
+  *Moved to 0.10.0 and back to 0.9.0 by the owner on 2026-12-31. It comes with the owner's sleeping dragon
+  (`art/header/`), for anyone to try or to paint over. P2.11-14 then looks at its card in Settings too. Built
+  (2026-12-31): the reader, the kept copy, the picture behind the header and the *Header* card.*
 - P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
   every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14. *Built (2026-12-18), after
   [ADR-0069](adr/0069-naming-what-a-mod-adds.md), accepted by the owner on 2026-12-19: `ChargenMorphEntries` keeps each entry's section, groups
@@ -993,14 +996,12 @@ anything is built.
   first, never while the game is open, and *Undo* in History gives exactly the saves there were. One that stops part
   way settles both ways, held by a gate that kills it before each of its writes. A bad backup is refused whole.*
 
-**Not in this phase:** *Your own header* (P2.11-15, moved to 0.10.0 on 2026-12-31);
-sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
+**Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
 anything past 1.0 the mock only makes room for (M9).
 
 **Exit gate:**
-- [ ] P2.10-08 and P2.11-01 to P2.11-17 are done (except P2.11-15, moved to 0.10.0), and every screen matches
-  the mock the owner settled.
+- [ ] P2.10-08 and P2.11-01 to P2.11-17 are done, and every screen matches the mock the owner settled.
 - [ ] Every look, Korcari, *Motion: Off* and Windows' animations off checked on every screen.
 - [ ] Released as `v0.9.0`, with the roadmap page's card moved to *Out now*.
 
@@ -1045,8 +1046,7 @@ keyboard and screen reader, files that every later version reads, and real playe
 
 **Exit gate (1.0):**
 - [ ] The exit gates of Phases 2.6, 2.8 and 2.10 are met, with nothing carried forward again.
-- [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06, and *Your own header*
-  (P2.11-15, moved from 0.9.0). P3-06 too, if ADR-0035 is accepted.
+- [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06. P3-06 too, if ADR-0035 is accepted.
 - [ ] Steam, GOG and EA App copies each have a real run recorded in `docs/testing/`, and at least two players from
   outside the project complete *Manage*, *Add mods*, *Turn on*, *Undo* and *Find the problem mod* on their own installs.
   With no help, each says whether the game is ready, and what a hair mod they turned on added (moved from 0.8.0).

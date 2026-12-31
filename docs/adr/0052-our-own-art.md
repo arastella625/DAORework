@@ -33,6 +33,10 @@ The passes answered these by trying them:
    `ART-NOTES.md` and `ART-PASSES.md`.
    - `renders/`, `export/`, Blender's `*.blend1` and our `*.before-*.blend` backups are ignored.
    - Made with Blender 5.3; any later version that opens them will do.
+   - *(Amended 2026-12-31, by the owner)* A painting made in Krita lives under `art/header/`: the `.kra`, the scripts
+     that export it and the picture they write, which the App carries. It's the starter for *Your own header*
+     ([ADR-0065](0065-your-own-header.md) §7), not an ornament: it keeps its own colours, so §2, §3 and §7's grey masks
+     and `rig.blend`'s light aren't for it.
    - It's our own work, under the repository's licence. ADR-0026 §5 still holds: nothing from BioWare, nothing
      traced, nothing from a pack whose licence forbids it.
 2. **One light, one export.**

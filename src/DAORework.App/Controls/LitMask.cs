@@ -100,7 +100,7 @@ internal sealed class LitMask
     }
 
     // Hard light for every grey: 50% leaves the colour as it is, lighter lightens it and darker darkens it.
-    private static byte[] Lit(byte color)
+    internal static byte[] Lit(byte color)
     {
         var lit = new byte[256];
         for (var i = 0; i < lit.Length; i++)
@@ -112,5 +112,5 @@ internal sealed class LitMask
         return lit;
     }
 
-    private static byte Over(byte color, byte lit, byte alpha) => (byte)(((color * (255 - alpha)) + (lit * alpha) + 127) / 255);
+    internal static byte Over(byte color, byte lit, byte alpha) => (byte)(((color * (255 - alpha)) + (lit * alpha) + 127) / 255);
 }

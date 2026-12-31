@@ -73,6 +73,8 @@ public static class AppServices
         services.AddTransient<LookListViewModel>();
         services.AddTransient<LookDetailsViewModel>();
         services.AddTransient<LookPictureViewModel>();
+        services.AddTransient<HeaderFiles>();
+        services.AddTransient<OwnHeaderViewModel>();
         services.AddTransient<HelpDetailsViewModel>();
         services.AddTransient<SettingsPageViewModel>();
         services.AddTransient<NextStepsViewModel>();

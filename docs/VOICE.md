@@ -54,6 +54,7 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Adds 12 hairstyles, Adds to character creation, Character creation has 48 more hairstyles | Entries, morphs, resources | What a mod gave the player ([ADR-0050](adr/0050-a-calmer-window.md) §4). Only counted, never guessed: with no count, *Adds to character creation*. |
 | Add a picture | Upload, set thumbnail | The player's own picture for a mod ([ADR-0049](adr/0049-pictures-and-words-a-mod-brings.md)). |
 | Motion: Follow Windows, On, Off | Animations, effects, reduced motion | Whether the pictures move ([ADR-0057](adr/0057-motion.md)). |
+| Behind the header: The look's own, Your own, Nothing | Banner, custom header, disabled | What the header shows ([ADR-0065](adr/0065-your-own-header.md)). *Try it* and *Save it* are for the one DAORework comes with. |
 | List, Cards | Grid view, tiles | How *Your mods* is shown. |
 | Skip the guide, Show the guide again, You're set | Tutorial, onboarding, wizard | The cozy guide ([ADR-0051](adr/0051-the-cozy-guide.md)). Never *simply* or *just*. |
 | Add-in | addin, DAZIP mod | A packaged `.dazip` mod; the game lists it under Downloadable Content. |

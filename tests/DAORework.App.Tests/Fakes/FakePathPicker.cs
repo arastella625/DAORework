@@ -15,6 +15,8 @@ internal sealed class FakePathPicker : IPathPicker
 
     public Task<string?> PickFileAsync(string title, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default) => AnswerAsync(title);
 
+    public Task<string?> PickSaveFileAsync(string title, string suggestedName, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default) => AnswerAsync(title);
+
     /// <summary>Answers a dialog that picks several files with every queued path, in order.</summary>
     public Task<IReadOnlyList<string>> PickFilesAsync(string title, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default)
     {

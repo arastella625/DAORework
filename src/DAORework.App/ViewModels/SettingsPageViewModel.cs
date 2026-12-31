@@ -4,17 +4,18 @@ namespace DAORework.App.ViewModels;
 
 /// <summary>
 /// Settings (ADR-0066 §6, MOCK-PASSES M7): its parts listed down the side, one shown at a time. <i>Look</i> has the
-/// looks as tiles and, while one of the player's own is on, its editor and its picture (ADR-0017); the other parts
+/// looks as tiles, what is behind the header and, while one of the player's own is on, its editor and its picture (ADR-0017); the other parts
 /// show what the window already has, and <i>Troubleshooting</i> adds <see cref="Help"/>.
 /// </summary>
 public sealed partial class SettingsPageViewModel : ObservableObject
 {
-    public SettingsPageViewModel(LookListViewModel looks, LookDetailsViewModel details, LookPictureViewModel picture, HelpDetailsViewModel help)
+    public SettingsPageViewModel(LookListViewModel looks, LookDetailsViewModel details, LookPictureViewModel picture, HelpDetailsViewModel help, OwnHeaderViewModel header)
     {
         Looks = looks;
         Details = details;
         Picture = picture;
         Help = help;
+        Header = header;
         looks.WornChanged += (_, look) =>
         {
             details.Edit(look);
@@ -52,6 +53,9 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     public HelpDetailsViewModel Help { get; }
 
+    /// <summary>Gets what is behind the header (ADR-0065), which the header itself shows too.</summary>
+    public OwnHeaderViewModel Header { get; }
+
     /// <summary>Gets or sets the part shown.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PartIndex))]
@@ -78,5 +82,6 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         }
     }
 
-    public Task LoadAsync(CancellationToken cancellationToken = default) => Looks.LoadAsync(cancellationToken);
+    public Task LoadAsync(CancellationToken cancellationToken = default) =>
+        Task.WhenAll(Looks.LoadAsync(cancellationToken), Header.LoadAsync(cancellationToken));
 }
