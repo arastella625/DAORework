@@ -110,7 +110,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Loads the profile list and the custom looks once; the first profile becomes selected and the pages follow.</summary>
     public Task InitializeAsync(CancellationToken cancellationToken = default) =>
-        _initialization ??= Task.WhenAll(LoadProfilesThenGuideAsync(cancellationToken), Settings.LoadAsync(cancellationToken), ModsTab.Layout.LoadAsync(cancellationToken), Home.Motion.LoadAsync(cancellationToken), ModsTab.ChargenAdds.Names.LoadAsync(cancellationToken));
+        _initialization ??= Task.WhenAll(LoadProfilesThenGuideAsync(cancellationToken), Settings.LoadAsync(cancellationToken), ModsTab.Layout.LoadAsync(cancellationToken), Home.Motion.LoadAsync(cancellationToken), Saves.Keep.LoadAsync(cancellationToken), ModsTab.ChargenAdds.Names.LoadAsync(cancellationToken));
 
     // The guide waits for the selected profile, so it opens on where the player is and never shows to one with mods on.
     private async Task LoadProfilesThenGuideAsync(CancellationToken cancellationToken)
@@ -120,6 +120,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         await _selecting;
         await Home.Guide.LoadAsync(cancellationToken);
     }
+
+    /// <summary>Checks the game again in the background, once more if a check is running.</summary>
+    public void CheckAgain() => _recheck.Request();
 
     /// <summary>Points the launch action and every page at <paramref name="profileName"/> (null clears them), then checks the game.</summary>
     public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)

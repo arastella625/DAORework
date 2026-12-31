@@ -33,6 +33,13 @@ public sealed class PathRedactorTests
     }
 
     [Fact]
+    public void Redact_ANameInAFolderTheUserChose_StaysIn_AsWhatStaysSays()
+    {
+        Assert.Equal(@"D:\Robin\Games\Dragon Age", _redactor.Redact(@"D:\Robin\Games\Dragon Age"));
+        Assert.Contains("Folder names you chose yourself stay in.", PathRedactor.WhatStays, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Redact_IsIdempotent()
     {
         var once = _redactor.Redact(@"C:\Users\player\a");

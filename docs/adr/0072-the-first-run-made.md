@@ -32,6 +32,12 @@ give, as the mock's game is made up and the App's is real:
      checks yet, so it isn't said. When P2.9-17 checks the room on the drive before copying, the third lantern becomes
      *Room for backups*.
 
+   *(Clarified 2026-12-30:)* a warning puts its lantern out too when it makes the lantern's words untrue and the player
+   can put it right: a saves folder that is missing or isn't the game's, or something the game needs that isn't
+   installed. It stays a warning, so *Play* still works, as the game makes its folder the first time it starts.
+   OneDrive keeping the folder doesn't count: the folder was found, and a player may keep it there for good.
+   The Hall checks again when the player comes back to the window, as both are put right outside it.
+
    They light one after another, 1.7 seconds apart as the mock has them, once the check is in; at once with motion off
    or in *Korcari*, which the window decides as it does for *Play*'s moment (ADR-0066 §2). All three lit says *All
    set*, with *Start the guide*. One that doesn't light says *Not ready yet* and *See what's wrong*, and the Hall

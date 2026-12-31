@@ -100,7 +100,11 @@ public sealed class SavesScreenTests : IDisposable
         Assert.Equal([5, 10, 25, 100], keep.Items.Cast<int>());
         Assert.Equal(10, keep.SelectedItem);
         keep.SelectedItem = 25;
-        Assert.Equal(25, viewModel.Saves.KeepLatest);
+        Assert.Equal(25, viewModel.Saves.Keep.Latest);
+        await viewModel.Saves.Keep.Saving;
+        var again = _host.Resolve<MainWindowViewModel>();
+        await again.InitializeAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(25, again.Saves.Keep.Latest); // As after a restart.
 
         Assert.Same(viewModel.Saves.OpenFolderCommand, Shown<Button>(window, "OpenBackupsFolderButton").Command);
         await viewModel.Saves.OpenFolderCommand.ExecuteAsync(null);

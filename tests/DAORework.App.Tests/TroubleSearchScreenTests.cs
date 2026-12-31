@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -64,6 +65,9 @@ public sealed class TroubleSearchScreenTests : IDisposable
 
         Assert.True(trouble.Suspects.Count > 40, $"{trouble.Suspects.Count} pictures.");
         Assert.Equal(trouble.Suspects.Count, Shown<ItemsControl>(window, "Suspects").GetVisualDescendants().OfType<ModThumb>().Count());
+        var warning = Shown<TextBlock>(window, "DontSave");
+        var foot = warning.TranslatePoint(new Point(0, warning.Bounds.Height), window)!.Value.Y;
+        Assert.InRange(foot, 0, window.ClientSize.Height * 0.75); // In sight without scrolling, however many pictures there are.
         Screenshots.Save(window, "fixes-find-round-real-scale");
     }
 }

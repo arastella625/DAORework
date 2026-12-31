@@ -5,6 +5,7 @@ using DAORework.App.Services;
 using DAORework.App.Tests.Fakes;
 using DAORework.Application;
 using DAORework.Application.Abstractions;
+using DAORework.Application.Diagnostics.Rules;
 using DAORework.Core.Common;
 using DAORework.Infrastructure;
 using DAORework.Infrastructure.Mods;
@@ -92,15 +93,21 @@ internal sealed class AppTestHost : IDisposable
 
     public string LooksDirectory => Path.Combine(_appData, "looks");
 
+    /// <summary>Gets the file that says DirectX 9 is installed.</summary>
+    public string DirectX => Path.Combine(KnownFolders.SystemX86, PrerequisitesRule.DirectXProbeDll);
+
     public T Resolve<T>()
         where T : notnull
         => _services.GetRequiredService<T>();
 
-    /// <summary>A complete install and a documents folder with a few mod files, so screens have something to show.</summary>
+    /// <summary>A complete install, with the runtimes it needs, and a documents folder with a few mod files, so screens have something to show.</summary>
     public void SeedRealisticInstall()
     {
         FileSystem.AddFile(GamePaths.GameExecutable(InstallDirectory), new MockFileData([0x4D, 0x5A]));
         FileSystem.AddFile(GamePaths.LauncherExecutable(InstallDirectory), new MockFileData([0x4D, 0x5A]));
+
+        FileSystem.AddFile(DirectX, new MockFileData([0x4D, 0x5A]));
+        FileSystem.Directory.CreateDirectory(Path.Combine(KnownFolders.Windows, "WinSxS", PrerequisitesRule.VcRedistSxsPrefix + "made-up"));
 
         // Steam under Program Files (x86) with a library list that names the second drive.
         var steam = Path.Combine(KnownFolders.ProgramFilesX86, "Steam");

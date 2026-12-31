@@ -31,6 +31,7 @@ public sealed class SupportBundleCommand : AsyncCommand<ProfileNameSettings>
 
         _console.WriteLine($"Support bundle written to: {saved.Path}");
         _console.WriteLine($"It holds the profile, a fresh diagnostic run, the mod inventory and the last week's logs, with your user name replaced by {PathRedactor.Placeholder}.");
+        _console.WriteLine("Folder names you chose yourself stay in.");
         _console.WriteLine("Open it and check the contents before sharing it.");
         return ExitCodes.Success;
     }
