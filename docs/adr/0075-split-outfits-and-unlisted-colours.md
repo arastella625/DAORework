@@ -1,6 +1,6 @@
 # ADR-0075: Saying when an outfit is split between mods, and when a mod's colours aren't listed
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-31, with all five recommendations)
 - **Date:** 2026-12-31
 
 ## Context
@@ -139,7 +139,7 @@ eye colours. This is a task of its own after §6, and is built only once P3-22 h
   a hair colour added to one alone could put the three out of step. Other lists need their own check and an amendment.
 
 ### 8. Not before 0.10.0
-Neither problem is new in 0.9.0, and both can be fixed by hand today. No code is written until this is accepted.
+Neither problem is new in 0.9.0, and both can be fixed by hand today. No code was written before this was accepted.
 
 ## Consequences
 - The two problems the owner hit are said in plain words, with a way out, where the player already looks.
@@ -152,10 +152,10 @@ Neither problem is new in 0.9.0, and both can be fixed by hand today. No code is
 - With §7, DAORework writes a file holding the game's own list for the first time, on the player's PC only.
 - [VOICE.md](../VOICE.md) gains these words when they are built. Tests use made-up names and made-up files.
 
-## Open choices for the owner
-Each has a recommendation, which is what the text above says.
+## The owner's choices
+The owner took all five recommendations on 2026-12-31, which is what the text above says.
 
-| # | Choice | Recommended | If not |
+| # | Choice | Chosen | What the other way meant |
 |---|---|---|---|
 | 1 | Where split outfits are said | Arrange, *Who wins each file* and the preview (§5) | Without the preview, only players who open Arrange hear of it |
 | 2 | *They look fine* (§3) | Yes, remembered for the two mods in that profile | The card stays as long as both mods are on |
