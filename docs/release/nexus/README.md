@@ -39,23 +39,24 @@ in order, each with its line from [captions.txt](captions.txt). Replace the gall
 shows the window that can be downloaded. (Or use your own screenshots from a real install, which show Windows paths,
 real mod names and a real antivirus result.)
 
-Where the pictures come from (retaken for 0.8.0, all from the App tests with made-up mods):
-- `01` to `07` and `11` to `14` are copies of the README's pictures (`docs/screenshots/readme/`), mostly the real-scale
+Where the pictures come from (retaken for 0.9.0, all from the App tests with made-up mods):
+- `01` to `07` and `11` to `16` are copies of the README's pictures (`docs/screenshots/readme/`), mostly the real-scale
   library: `01-next-steps`, `02-library`, `05-adopt-plan`, `03-activate-plan`, `04-load-order`, `06-fixes`,
-  `07-rollback`, `10-combined-files`, `11-problem-search`, `12-cozy-guide` and `13-about-this-mod`. Copy them again
+  `07-rollback`, `10-combined-files`, `11-problem-search`, `12-cozy-guide`, `13-about-this-mod`,
+  `14-what-it-adds` and `15-saves-put-back`. Copy them again
   when those are retaken.
 - `08-your-look.png` is the README's `09-custom-look.png`.
-- `09` and `10` are the App tests' `38-move-from-vortex` and `39-new-downloads` (`dotnet test
+- `09` and `10` are the App tests' `38-move-from-vortex` and `add-mods` (`dotnet test
   tests/DAORework.App.Tests`, with `DAOREWORK_SCREENSHOT_DIR` set to a folder).
 - `00-cover.png` is [cover.html](cover.html) at 1920x1080 (headless Edge: `msedge --headless --window-size=1920,1080
   --screenshot=<file> <cover.html>`). It puts `cover-home.png`, the App tests' `31-home` (Home at the guide's *Play*
   step), in front of `02-mods.png`. The website's link preview, `site/public/images/00-cover.png`, is the same picture.
 
-After merging new pictures and description to `main`, open `13-guide.png` and `14-about-this-mod.png` (or any new
+After merging new pictures and description to `main`, open `15-what-it-adds.png` and `16-saves-put-back.png` (or any new
 picture) on the website. The *Nexus page* workflow sends the description within seconds, but the website may still be
 building: if a picture doesn't load on the Nexus page once the site is up, run *Nexus page* again by hand.
 
-They show the gilded-tome style (P2.5-28). If the window's look changes again, retake them as above.
+They show the made window (Phase 2.11, ADR-0066). If the window's look changes again, retake them as above.
 
 ## On upload day
 

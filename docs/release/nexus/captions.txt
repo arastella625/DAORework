@@ -3,15 +3,17 @@ Nexus image captions (paste each into the image's description when uploading). T
 00-cover.png        DAORework: mod manager, launcher and troubleshooter for Dragon Age: Origins. (Set as the main image.)
 01-home.png         Home: one next step, your last change with Undo, and what's worth a look.
 02-mods.png         Mods: one line for each mod, with its switch, and its own picture when it came with one. Search, sort, and turn many on at once. Add .dazip, .zip, .7z or .rar files, or drop them on the window.
-03-manage.png       Already modded by hand? Mods found in your game are managed without reinstalling anything, and you choose who wins a shared file.
+03-manage.png       Already modded by hand? Mods found in your game are managed without reinstalling anything, after a preview.
 04-preview.png      A preview before every change: what it copies, what was left out and why, and what could break quests.
 05-arrange.png      Arrange: when two mods change the same file, the lower one wins. Drag a mod, or send it to the top or bottom.
-06-fixes.png        Fixes: DXVK, and the 4 GB patch where your copy allows it. DAORework notices when Steam's Verify integrity has undone one.
-07-history.png      History: every change DAORework made, with Undo. It asks first.
-08-your-look.png    Four dark themes, or your own accent colour and background picture.
+06-fixes.png        Fixes: DXVK, and the 4 GB patch where your copy allows it, each with its switch, and help when something goes wrong.
+07-history.png      History: every change to mods, fixes and saves, with Undo. It asks first.
+08-your-look.png    Four dark looks, or one of your own with your colour and a background picture.
 09-move-from-vortex.png    Move from Vortex: copy your mods, purge in Vortex, then turn them on in the same order.
-10-new-downloads.png       New downloads: mods you downloaded, ready to add. It stays off until you say yes.
+10-new-downloads.png       Add mods: the mods you downloaded, ready to add. DAORework only looks in your downloads folder if you say yes.
 11-combined-files.png      Where mods overlap, most serious first: what could break quests, then what only changes how things look.
 12-problem-search.png      Find the problem mod: play, say whether it still happens, and it narrows it down to one mod.
 13-guide.png               New to mods? A guide on Home takes you from finding your game to Play, one step at a time, and Skip the guide hides it.
 14-about-this-mod.png      About this mod: the pictures and words a mod came with, and a picture of your own if you like.
+15-what-it-adds.png     What it adds: every hairstyle, face and colour a mod adds, by name and who it's for.
+16-saves-put-back.png   Put these saves back: what comes back, what is replaced and what stays, before anything changes.
