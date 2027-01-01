@@ -40,10 +40,11 @@ internal static class FolderState
     public static IReadOnlyList<string> With(IReadOnlyList<string> state, IReadOnlyList<string> files)
     {
         var paths = files.Select(PathOf).ToHashSet(StringComparer.Ordinal);
-        return [.. state.Where(l => !paths.Contains(PathOf(l))).Concat(files)
+        var lines = state.Where(l => !paths.Contains(PathOf(l))).Concat(files)
             .OrderBy(l => l.StartsWith("install", StringComparison.Ordinal))
             .ThenBy(l => l.Contains(" active: ", StringComparison.Ordinal))
-            .ThenBy(l => l, StringComparer.Ordinal)];
+            .ThenBy(l => l, StringComparer.Ordinal);
+        return [.. lines];
     }
 
     private static string PathOf(string line) => line[..Math.Max(line.LastIndexOf('='), 0)];
