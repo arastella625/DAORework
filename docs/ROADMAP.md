@@ -1156,6 +1156,24 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
   changes. Combining tables whose changes do not overlap is its own ADR, with the M2DA mechanism as the first answer.
 - P3-09 Talk table string ids two mods both use, over the P3-01 reader.
 
+**Files that don't belong together, and colours nobody lists** *(proposed, 2026-12-31, for 0.10.0 or later;
+[ADR-0075](adr/0075-split-outfits-and-unlisted-colours.md))*. From the owner's own game that day: a retexture pack's
+colours on other mods' clothes, and 30 eye colours that never showed. Nothing is built until the ADR is accepted. The PR
+that records it also adds these tasks to 0.10.0's row in [the road to 1.0](#the-road-to-10) and to the players' page
+(ADR-0047). None of it needs the P3-01 readers.
+
+- P3-19 Count before building: the toolset wiki's pages on materials and naming read at the source, and, with the
+  owner's go-ahead, the ADR's rule run over the names in their library, read-only. It records in the ADR how meshes and
+  textures are really named, how many outfits are split, and how many of those are recolours that look right.
+- P3-20 Split outfits, the rules: `SplitOutfits` and `OutfitOrder` in Core, over the `ConflictReport` a plan already
+  has and the names inside archives, and the use case that gives both to the window and `mods plan`. After P3-19.
+- P3-21 Split outfits, in the window: the card in *Arrange* with the move that sorts it out and *They look fine*, the
+  line in *Who wins each file*, and the warning in the preview and `mods plan`. After P3-20, checked at real scale.
+- P3-22 Colours no list names: `UnlistedTints` in Core and the note on *About this mod*. It ends with a check in the
+  real game that eye colours added to the whole list show, with every other choice still there.
+- P3-23 *List them as eye colours…*: the player ticks the names, and they join the combined `chargenmorphcfg.xml`.
+  Only if the owner accepts that part of the ADR, which amends ADR-0025, and after P3-22's check in the game.
+
 **New downloads** *(the owner's wish, 2026-11-03: a built-in browser so downloads are dealt with automatically;
 [ADR-0034](adr/0034-picking-up-new-downloads.md), accepted, meets the wish from the player's own browser)*. Not format
 work; scheduled here as P3-05 and P3-06 are. None of it goes online except what P3-12 decides.
