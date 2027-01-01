@@ -85,7 +85,7 @@ internal sealed class WrappedDazipUnwrapper
             temporary.Position = 0;
             var sha = Convert.ToHexStringLower(await SHA256.HashDataAsync(temporary, cancellationToken));
             temporary.Position = 0;
-            ModSource inner = new ZipModSource(dazip[(dazip.LastIndexOf('/') + 1)..], sha, temporary);
+            ModSource inner = new ZipModSource(dazip[(dazip.LastIndexOf('/') + 1)..], sha, temporary) { Download = outer.Download };
             return Result.Success((inner, new Budget(budget.Layers - 1, budget.Bytes - bytes)));
         }
         catch

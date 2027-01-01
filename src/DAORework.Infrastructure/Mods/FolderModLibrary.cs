@@ -116,12 +116,13 @@ public sealed class FolderModLibrary : IModLibrary
             return Unsupported(path);
         }
 
-        var sha = await FileHashes.ComputeAsync(_fileSystem, path, cancellationToken);
         var name = _fileSystem.Path.GetFileName(path);
+        var (sha, md5, size) = await FileHashes.ComputeWithMd5Async(_fileSystem, path, cancellationToken);
+        var download = new DownloadedFile(name, md5, size);
         var stream = _fileSystem.File.OpenRead(path);
         try
         {
-            return Result.Success<ModSource>(extension is ".7z" or ".rar" ? new CompressedModSource(name, sha, stream) : new ZipModSource(name, sha, stream));
+            return Result.Success<ModSource>(extension is ".7z" or ".rar" ? new CompressedModSource(name, sha, stream) { Download = download } : new ZipModSource(name, sha, stream) { Download = download });
         }
         catch
         {

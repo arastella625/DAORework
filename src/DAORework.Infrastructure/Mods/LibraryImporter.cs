@@ -82,7 +82,7 @@ internal sealed class LibraryImporter
         var kind = KindOf(shape.Shape, uid, origin);
         if (await ReadAsync(MetadataPath(id), cancellationToken) is { } existing)
         {
-            return Result.Success(new LibraryImport(await RecognisedAgainAsync(existing, kind, cancellationToken), AlreadyInLibrary: true));
+            return Result.Success(new LibraryImport(await AddedAgainAsync(existing, kind, source.Download, cancellationToken), AlreadyInLibrary: true));
         }
 
         var (files, staging) = await ExtractAsync(source, id, cancellationToken);
@@ -99,22 +99,31 @@ internal sealed class LibraryImporter
 
         _fileSystem.Directory.Move(staging, _fileSystem.Path.Combine(_root, id));
         var entry = await _words.WithWordsAsync(
-            new LibraryEntry(new LibraryMod(id, name, kind, files, uid), source.Name, source.Sha256, _clock.GetUtcNow()) { Origin = origin, Scan = scan },
+            new LibraryEntry(new LibraryMod(id, name, kind, files, uid), source.Name, source.Sha256, _clock.GetUtcNow()) { Origin = origin, Scan = scan, Download = source.Download },
             kept,
             cancellationToken);
         await AtomicWrite.TextAsync(_fileSystem, MetadataPath(id), JsonSerializer.Serialize(entry, JsonDefaults.Options), cancellationToken);
         return Result.Success(new LibraryImport(entry, AlreadyInLibrary: false));
     }
 
-    /// <summary>A mod added before DAORework knew mods that run inside the game becomes one when it is added again (ADR-0033).</summary>
-    private async Task<LibraryEntry> RecognisedAgainAsync(LibraryEntry existing, ModKind kind, CancellationToken cancellationToken)
+    /// <summary>
+    /// What adding a mod again changes. One added before DAORework knew mods that run inside the game becomes one
+    /// (ADR-0033), and the file it was added from this time is the one it says it came from (ADR-0074 §5): one added
+    /// before that was saved gets it, and the page's own zip takes the place of the bare <c>.dazip</c> from inside it.
+    /// </summary>
+    private async Task<LibraryEntry> AddedAgainAsync(LibraryEntry existing, ModKind kind, DownloadedFile? download, CancellationToken cancellationToken)
     {
-        if (kind != ModKind.GameProgram || existing.Mod.Kind != ModKind.Override || existing.Origin.Kind != ModOriginKind.Download)
+        var becomesProgram = kind == ModKind.GameProgram && existing.Mod.Kind == ModKind.Override && existing.Origin.Kind == ModOriginKind.Download;
+        var entry = existing with
+        {
+            Mod = becomesProgram ? existing.Mod with { Kind = kind } : existing.Mod,
+            Download = download ?? existing.Download,
+        };
+        if (!becomesProgram && entry.Download == existing.Download)
         {
             return existing;
         }
 
-        var entry = existing with { Mod = existing.Mod with { Kind = kind } };
         await AtomicWrite.TextAsync(_fileSystem, MetadataPath(existing.Mod.Id), JsonSerializer.Serialize(entry, JsonDefaults.Options), cancellationToken);
         return entry;
     }

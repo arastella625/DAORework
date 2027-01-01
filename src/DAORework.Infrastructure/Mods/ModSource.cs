@@ -1,3 +1,5 @@
+using DAORework.Core.Mods.Library;
+
 namespace DAORework.Infrastructure.Mods;
 
 /// <summary>A download being imported (P2-07): its display name, the SHA-256 that identifies it, and its files by <c>/</c> path.</summary>
@@ -15,6 +17,9 @@ internal abstract class ModSource : IDisposable
     public virtual string Stem => Path.GetFileNameWithoutExtension(Name);
 
     public string Sha256 { get; }
+
+    /// <summary>Gets the file the player downloaded, which is the outer one for a wrapped <c>.dazip</c>; null for a folder or files from the game.</summary>
+    public DownloadedFile? Download { get; init; }
 
     public abstract IReadOnlyList<string> Files { get; }
 
