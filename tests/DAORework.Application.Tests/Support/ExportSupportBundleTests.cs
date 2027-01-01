@@ -37,7 +37,8 @@ public sealed class ExportSupportBundleTests
 
         var result = await CreateUseCase().ExecuteAsync(new ExportSupportBundleRequest("A"));
 
-        Assert.Equal(CapturingWriter.Path, result.Value);
+        Assert.Equal(CapturingWriter.Path, result.Value.Path);
+        Assert.Null(_writer.Folder); // The command line's: the reports folder.
         var bundle = _writer.Bundle!;
         Assert.Equal("A", bundle.Profile.Name);
         Assert.Equal("A", bundle.Diagnostics.ProfileName);
@@ -46,6 +47,29 @@ public sealed class ExportSupportBundleTests
         Assert.False(bundle.Inventory.IncludesHashes);
         Assert.Null(bundle.InventoryError);
         Assert.Contains(PathRedactor.Placeholder, bundle.Redactor.Redact(_knownFolders.UserProfile), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ToTheDesktop_AsksForTheDesktopTheShellReports()
+    {
+        _repository.Profiles["A"] = new RuntimeProfile { Name = "A", UserDocumentsDirectory = TestPaths.Root("Docs") };
+        _knownFolders.Desktop = TestPaths.Root("Moved", "Desktop");
+
+        var result = await CreateUseCase().ExecuteAsync(new ExportSupportBundleRequest("A", ToDesktop: true));
+
+        Assert.Equal(_knownFolders.Desktop, _writer.Folder);
+        Assert.True(result.Value.InFolderAsked);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ToTheDesktop_WhenTheShellReportsNone_SavesInTheReportsFolder()
+    {
+        _repository.Profiles["A"] = new RuntimeProfile { Name = "A", UserDocumentsDirectory = TestPaths.Root("Docs") };
+
+        var result = await CreateUseCase().ExecuteAsync(new ExportSupportBundleRequest("A", ToDesktop: true));
+
+        Assert.Null(_writer.Folder);
+        Assert.False(result.Value.InFolderAsked);
     }
 
     private ExportSupportBundle CreateUseCase()
@@ -65,10 +89,13 @@ public sealed class ExportSupportBundleTests
 
         public SupportBundle? Bundle { get; private set; }
 
-        public Task<string> WriteAsync(SupportBundle bundle, CancellationToken cancellationToken = default)
+        public string? Folder { get; private set; }
+
+        public Task<SavedSupportBundle> WriteAsync(SupportBundle bundle, string? folder = null, CancellationToken cancellationToken = default)
         {
             Bundle = bundle;
-            return Task.FromResult(Path);
+            Folder = folder;
+            return Task.FromResult(new SavedSupportBundle(Path, folder is not null));
         }
     }
 }

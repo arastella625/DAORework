@@ -176,5 +176,8 @@ public sealed class PlanAdoptionTests
     {
         public Task<Result<DocumentsSnapshot>> ScanAsync(string documentsDirectory, IReadOnlyCollection<string> paths, CancellationToken cancellationToken = default) =>
             Task.FromResult(Result.Success(new DocumentsSnapshot(new Dictionary<string, string> { ["packages/core/override/Better Hair/hair.dds"] = "h" }, ["Better Hair/hair.dds"], [])));
+
+        public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

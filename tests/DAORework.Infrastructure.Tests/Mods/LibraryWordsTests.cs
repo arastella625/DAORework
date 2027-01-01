@@ -64,6 +64,19 @@ public sealed class LibraryWordsTests
         Assert.Null(listed.Description);
     }
 
+    [Theory]
+    [InlineData("INSTALLATION: Place all the textures into your override folder.", "Brighter eyes.")]
+    [InlineData("Words of its own.", "Words of its own.")]
+    public async Task List_AnInstallNoteSavedAsTheDescription_IsFoundAgain_AndNothingElseIs(string saved, string expected)
+    {
+        var entry = (await _library.ImportAsync(_download, cancellationToken: CancellationToken.None)).Value.Entry;
+        var json = JsonNode.Parse(_fileSystem.File.ReadAllText(MetadataPath(entry)))!.AsObject();
+        json["description"] = saved;
+        _fileSystem.File.WriteAllText(MetadataPath(entry), json.ToJsonString());
+
+        Assert.Equal(expected, Assert.Single(await _library.ListAsync()).Description);
+    }
+
     private async Task<LibraryEntry> ImportAsVersionThreeAsync(Action<JsonObject>? change = null)
     {
         var entry = (await _library.ImportAsync(_download, cancellationToken: CancellationToken.None)).Value.Entry;

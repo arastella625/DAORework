@@ -3,6 +3,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DAORework.Core.Common;
 using DAORework.Core.Mods.AddIns;
+using DAORework.Core.Mods.Combining;
 using DAORework.Core.Mods.Library;
 using DAORework.Core.Mods.Safety;
 
@@ -39,6 +40,12 @@ public sealed partial class LibraryModRow : ObservableObject
 
     /// <summary>Gets a value indicating whether it runs inside the game, so it is turned on by itself (ADR-0033 §3).</summary>
     public bool RunsInGame { get; private init; }
+
+    /// <summary>Gets which of the tiles on Mods counts it.</summary>
+    public ModKindFilter Tile => RunsInGame ? ModKindFilter.RunsInGame : IsAddIn ? ModKindFilter.AddIns : ModKindFilter.OverrideMods;
+
+    /// <summary>Gets a value indicating whether its row has a warning or a mark the player should see to.</summary>
+    public bool NeedsALook => Warning is not null || HasMark;
 
     /// <summary>Gets what kind of mod it is, as its <i>Details</i> says it (P2.10-05).</summary>
     public ModKind ModKind { get; private init; }
@@ -90,7 +97,7 @@ public sealed partial class LibraryModRow : ObservableObject
 
     /// <summary>Gets or sets a value indicating whether a file it shares is of the kind a quest can depend on (P2.6-54), which its row says.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMark))]
+    [NotifyPropertyChangedFor(nameof(HasMark), nameof(NeedsALook))]
     public partial bool CouldBreakQuests { get; set; }
 
     /// <summary>
@@ -98,7 +105,7 @@ public sealed partial class LibraryModRow : ObservableObject
     /// (ADR-0033 §4, P2.8-09), naming the files; null when all are as placed, or it isn't such a mod.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMark))]
+    [NotifyPropertyChangedFor(nameof(HasMark), nameof(NeedsALook))]
     public partial string? NotInEffect { get; set; }
 
     /// <summary>Gets a value indicating whether its row has a line of marks, under the name.</summary>
@@ -112,6 +119,14 @@ public sealed partial class LibraryModRow : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Glance))]
     public partial string? Adds { get; set; }
+
+    /// <summary>Gets or sets each kind it adds to character creation, by name and who it's for; none when uncounted (P2.11-16, ADR-0069).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ChargenMorphKindNames> Added { get; set; } = [];
+
+    /// <summary>Gets or sets why nothing it adds is named, when it couldn't be counted; else null (ADR-0069 §1).</summary>
+    [ObservableProperty]
+    public partial string? CantName { get; set; }
 
     /// <summary>Gets what its row says under the name: what it adds, and whether it is in the game already (ADR-0050 §2). Its kind and copies are on its page.</summary>
     public string Glance => string.Join(" · ", new[] { Adds, IsInGame ? "Already in your game" : null }.OfType<string>());
@@ -166,20 +181,7 @@ public sealed partial class LibraryModRow : ObservableObject
             notes.Add(related);
         }
 
-        string? warning = null;
-        if (check.TryGetValue(out var download, out var error))
-        {
-            warning = LibraryEntryNotes.DownloadWarning(entry, download) is { } issue ? $"{issue.Message} {issue.Recommendation} ({issue.Code})" : null;
-            if (LibraryEntryNotes.Download(download) is { } note)
-            {
-                notes.Add(note);
-            }
-        }
-        else
-        {
-            notes.Add($"It could not be compared with the known downloads: {error.Message}");
-        }
-
+        var warning = NoteDownload(entry, check, notes);
         return new LibraryModRow(
             entry.Mod.Id,
             ModDisplayName.For(entry.Mod.Name),
@@ -201,6 +203,31 @@ public sealed partial class LibraryModRow : ObservableObject
             Author = entry.Author,
             Pictures = entry.Pictures ?? [],
         };
+    }
+
+    /// <summary>Adds to <paramref name="notes"/> how the download compares with the known ones.</summary>
+    /// <returns>What to warn of, or null.</returns>
+    private static string? NoteDownload(LibraryEntry entry, Result<DownloadCheck> check, List<string> notes)
+    {
+        if (!check.TryGetValue(out var download, out var error))
+        {
+            notes.Add($"It could not be compared with the known downloads: {error.Message}");
+            return null;
+        }
+
+        string? warning = null;
+        if (LibraryEntryNotes.DownloadWarning(entry, download) is { } issue)
+        {
+            warning = $"{issue.Message} {issue.Recommendation}";
+            notes.Add($"Its download differs from the known ones ({issue.Code})."); // A code is for Details only (docs/VOICE.md rule 2).
+        }
+
+        if (LibraryEntryNotes.Download(download) is { } note)
+        {
+            notes.Add(note);
+        }
+
+        return warning;
     }
 
     private bool SaysTheSameWordsAs(LibraryModRow other) =>

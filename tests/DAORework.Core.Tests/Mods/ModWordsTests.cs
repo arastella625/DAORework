@@ -50,6 +50,20 @@ public sealed class ModWordsTests
         Assert.Equal("More.", ModWords.FirstParagraph("# Long Hair\n## v1.2\n\nMore.")); // A title is the mod's name again.
     }
 
+    [Theory]
+    [InlineData("INSTALLATION:\nPlace all the textures into your override folder.\n\nUNINSTALLATION:\nRemove them.\n\nA red robe for the witch.", "A red robe for the witch.")]
+    [InlineData("Install:\n--------\n\nExtract the files into\n\\packages\\core\\override\n\nNew eyes.", "New eyes.")]
+    [InlineData("Drag and drop folders into the game's main folder.", null)]
+    [InlineData("Installs a new quest in the camp.", "Installs a new quest in the camp.")]
+    [InlineData("Removes the helmet from every portrait.", "Removes the helmet from every portrait.")]
+    [InlineData("Place a chest anywhere you like.", "Place a chest anywhere you like.")]
+    [InlineData("Install this mod to get longer hair for every elf.", "Install this mod to get longer hair for every elf.")]
+    [InlineData("Install this mod to add it to your override folder.\n\nNew eyes.", "New eyes.")]
+    [InlineData("Install with your mod manager.\n\nNew eyes.", "New eyes.")]
+    [InlineData("To install this mod to get new eyes, run the file.\n\nNew eyes.", "New eyes.")]
+    public void FirstParagraph_PassesOverInstallNotes(string readme, string? expected) =>
+        Assert.Equal(expected, ModWords.FirstParagraph(readme));
+
     [Fact]
     public void FirstParagraph_IsCutAtAWord_AfterAboutFourHundredCharacters()
     {

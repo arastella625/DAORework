@@ -7,7 +7,7 @@ using DAORework.Core.Mods.Planning;
 namespace DAORework.App.ViewModels;
 
 /// <summary>The Mods tab's panels, grouped so the pages stay within five dependencies (ENGINEERING_STANDARDS §3).</summary>
-public sealed class ModsTabViewModel
+public sealed partial class ModsTabViewModel
 {
     private readonly PanelRefreshes _refreshes;
 
@@ -46,9 +46,9 @@ public sealed class ModsTabViewModel
         Handover = deployed.Handover;
         Handover.AfterCopyAsync = library.LoadAsync;
         ModPage.Pictures.AfterChangeAsync = library.LoadAsync;
-        library.About.OpenedOrClosed += (_, _) => ModPage.Pictures.Forget();
+        library.About.Opened += (_, _) => ModPage.Pictures.Forget();
         NewDownloads = deployed.NewDownloads;
-        NewDownloads.AddAsync = library.AddPathsAsync;
+        AddMods = WireAddMods(deployed.AddMods, library);
         library.LookFirstAsync = (paths, token) => LookFirst.HoldBackAsync(paths, FoundInGame(), token);
         LookFirst.AddAsync = library.ImportPathsAsync;
         LookFirst.ManageAsync = ManageHeldAsync;
@@ -71,6 +71,8 @@ public sealed class ModsTabViewModel
                 Filter.AddInMarks = AddIns.Marks;
             }
         };
+        library.About.GoThrough(Filter.VisibleMods);
+        Said = new AboutModWords(library.About, Activation, Programs, KeepCopy, RemoveMod, ModPage);
         Selection = new LibrarySelectionViewModel(library.Mods, Filter.VisibleMods, Activation);
         Cards = new ModCardRows(Filter.VisibleMods, Layout);
         Setup = new SetupSummary(this);
@@ -95,6 +97,9 @@ public sealed class ModsTabViewModel
 
     /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7), and the small copies of a mod's pictures (ADR-0049).</summary>
     public ModPageViewModel ModPage { get; }
+
+    /// <summary>Gets what was just said about the mod whose sheet is open.</summary>
+    public AboutModWords Said { get; }
 
     /// <summary>Gets <i>List | Cards</i> (ADR-0050 §5).</summary>
     public ModsLayoutViewModel Layout { get; }
@@ -156,13 +161,13 @@ public sealed class ModsTabViewModel
     /// <summary>Gets the <i>Move from Vortex</i> card (ADR-0028 §3).</summary>
     public VortexHandoverViewModel Handover { get; }
 
-    /// <summary>Gets the <i>New downloads</i> card (ADR-0034 §5).</summary>
+    /// <summary>Gets what's new in the downloads folder (ADR-0034 §5), which the <i>Add mods</i> sheet offers.</summary>
     public NewDownloadsViewModel NewDownloads { get; }
 
-    /// <summary>Gets the kind cards, the chips and Arrange, which filter the page (ADR-0026, P2.5-26).</summary>
+    /// <summary>Gets the tiles, <i>Show</i> and Arrange, which filter the page (ADR-0026, P2.5-26).</summary>
     public ModListFilter Filter { get; }
 
-    /// <summary>Gets the three kinds of mod with what is on and whether each is ready; the cards here and on Home.</summary>
+    /// <summary>Gets the tiles: each kind of mod and where mods overlap, with what is on and whether it is ready.</summary>
     public SetupSummary Setup { get; }
 
     /// <summary>Gets the one next step, here and on Home (P2.6-27).</summary>
@@ -176,6 +181,7 @@ public sealed class ModsTabViewModel
         KeepEach.Load(profileName);
         RemoveMod.Load(profileName);
         LookFirst.CancelCommand.Execute(null);
+        AddMods.CloseCommand.Execute(null);
         HandInstalled.Load(profileName);
         ChargenAdds.Load(profileName);
         await Activation.LoadAsync(profileName, cancellationToken); // First, so a listed mod's state is known as it is read.
@@ -253,7 +259,7 @@ public sealed class ModsTabViewModel
 
     private Task TurnOnAsync(IReadOnlyList<string> modIds, IReadOnlyList<AddInsListChange> restoredAddIns, CancellationToken cancellationToken)
     {
-        Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which a chip may be hiding.
+        Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which Show may be hiding.
         var rows = modIds.Select(id => Library.Mods.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))).OfType<LibraryModRow>().ToList();
         return Activation.PlanChangeAsync(ModChangeKind.Activate, rows, restoredAddIns, cancellationToken);
     }

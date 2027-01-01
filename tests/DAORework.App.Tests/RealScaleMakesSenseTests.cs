@@ -3,6 +3,7 @@ using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
+using DAORework.App.Controls;
 using DAORework.App.Tests.Fakes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
@@ -76,8 +77,8 @@ public sealed class RealScaleMakesSenseTests : IDisposable
 
     private static LibraryModRow Row(MainWindowViewModel viewModel, string title) => viewModel.Library.Mods.Single(m => m.Title == title);
 
-    private static Border Card(MainWindow window, LibraryModRow row) =>
-        window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "CardName" && b.DataContext == row).FindLogicalAncestorOfType<Border>()!;
+    private static Card Card(MainWindow window, LibraryModRow row) =>
+        window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "CardName" && b.DataContext == row).FindLogicalAncestorOfType<Card>()!;
 
     private static T Named<T>(MainWindow window, string name)
         where T : Control => window.GetLogicalDescendants().OfType<T>().First(c => c.Name == name);

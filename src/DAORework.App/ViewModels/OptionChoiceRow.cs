@@ -32,6 +32,11 @@ public sealed partial class OptionChoiceRow : ObservableObject
     [ObservableProperty]
     public partial ModOption? Pick { get; set; }
 
+    /// <summary>Says whether this is the same choice, with the same options and the same one picked.</summary>
+    internal bool Shows(PlanChoice choice) =>
+        ModId == choice.ModId && Key == choice.Choice.Key && Options.SequenceEqual(choice.Choice.Options)
+        && string.Equals(Pick?.Folder, choice.Picked, StringComparison.OrdinalIgnoreCase);
+
     partial void OnPickChanged(ModOption? value)
     {
         if (value is not null)

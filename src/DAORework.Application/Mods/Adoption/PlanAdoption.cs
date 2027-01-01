@@ -1,4 +1,5 @@
 using DAORework.Application.Abstractions;
+using DAORework.Application.Mods.Changes;
 using DAORework.Application.Mods.Combining;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
@@ -103,7 +104,7 @@ public sealed class PlanAdoption
             .Concat(combine.TargetPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        if (!(await _scanner.ScanAsync(documents, paths, cancellationToken)).TryGetValue(out var disk, out error))
+        if (!(await RecordedCopies.ScanAsync(_scanner, documents, record, paths, cancellationToken)).TryGetValue(out var disk, out error))
         {
             return Failure(error);
         }

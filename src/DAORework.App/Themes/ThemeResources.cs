@@ -46,6 +46,8 @@ internal static class ThemeResources
         {
             theme[fluentKey] = theme[ThemeTokens.BrushKey(token)];
         }
+
+        KitControlResources.Add(theme, isPlain: GlowRadiusOf(theme) <= 0);
     }
 
     /// <summary>A missing token is a bug in a theme file, which the theme tests catch, not a user error.</summary>
@@ -56,11 +58,9 @@ internal static class ThemeResources
 
     private static void AddDerivedBrushes(ResourceDictionary theme)
     {
-        var border = ColorOf(theme, "Border");
         theme[ThemeTokens.EmphasisBrush] = Horizontal(ColorOf(theme, "EmphasisStart"), ColorOf(theme, "EmphasisEnd"));
-        theme["BorderFadeInBrush"] = Horizontal(WithAlpha(border, 0), border);
-        theme["BorderFadeOutBrush"] = Horizontal(border, WithAlpha(border, 0));
         theme["VeilBrush"] = new SolidColorBrush(WithAlpha(ColorOf(theme, "Background"), 0xBF));
+        theme["SideVeilBrush"] = new SolidColorBrush(WithAlpha(ColorOf(theme, "Background"), 0x80));
 
         var smoke = ColorOf(theme, "EmphasisStart");
         theme["SmokeBrush"] = new RadialGradientBrush

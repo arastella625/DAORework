@@ -100,6 +100,8 @@ public sealed class PickOptionsScreenTests : IDisposable
 
         Assert.False(activation.IsError, activation.StatusMessage);
         Assert.Equal("full", _scenario.DeployedContent("rules_core.ncs"));
+        Assert.Equal("Changed the options of Two Handed Weapons", viewModel.Home.Last.Text); // It said "Changed no mods".
+        Assert.Equal(Title, viewModel.Home.Last.Mod?.Title);
         Assert.Equal("vanilla talent", _scenario.DeployedContent("talent_singletarget.ncs"));
         await activation.ChangeOptionsCommand.ExecuteAsync(Weapons(viewModel));
         Assert.Equal(["Combat Tweaks / Full Abilities", "Vanilla"], activation.Options.Choices.Select(c => c.Pick?.Name));

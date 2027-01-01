@@ -8,6 +8,7 @@ using DAORework.Application.Profiles;
 using DAORework.Core.Launching;
 using DAORework.Infrastructure.Catalog;
 using DAORework.Infrastructure.Fixes;
+using DAORework.Infrastructure.Headers;
 using DAORework.Infrastructure.Installations;
 using DAORework.Infrastructure.Installations.Steam;
 using DAORework.Infrastructure.KnownFolders;
@@ -35,6 +36,8 @@ public static class DependencyInjection
         services.AddSingleton<IKnownFolders, EnvironmentKnownFolders>();
         services.AddSingleton<IProcessLauncher, ProcessLauncher>();
         services.AddSingleton<IUriLauncher, ShellUriLauncher>();
+        services.AddSingleton<IGameProcesses, GameProcesses>();
+        services.AddSingleton<IDiskSpace, DriveSpace>();
         services.AddSingleton<IFileHasher, Sha256FileHasher>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IRegistry, WindowsRegistry>();
@@ -45,6 +48,7 @@ public static class DependencyInjection
         services.AddSingleton<IPreferencesStore, JsonPreferencesStore>();
         services.AddSingleton<ILookStore, JsonLookStore>();
         services.AddSingleton<IBackgroundImageImporter, SkiaBackgroundImageImporter>();
+        services.AddSingleton<IHeaderPictureStore, FileHeaderPictureStore>();
         services.AddSingleton<IModThumbnails, SkiaModThumbnails>();
         services.AddSingleton<IModPictureImporter, SkiaModPictureImporter>();
         services.AddSingleton<ILibraryPictures, LibraryPictures>();
@@ -53,6 +57,10 @@ public static class DependencyInjection
         services.AddSingleton<IDaoModProfileService, JsonDaoModProfileService>();
         services.AddSingleton<ISupportBundleWriter, ZipSupportBundleWriter>();
         services.AddSingleton<ISaveBackupStore, ZipSaveBackupStore>();
+        services.AddSingleton<ISaveBackupReader, ZipSaveBackupReader>();
+        services.AddSingleton<ISavesFolderWriter, SavesFolderWriter>();
+        services.AddSingleton<ISavesPutBackJournalStore, FileSavesPutBackJournalStore>();
+        services.AddSingleton<ISavesFolderLock, FileSavesFolderLock>();
         services.AddSingleton<IKnownItemsCatalogSource, EmbeddedKnownItemsCatalogSource>();
         services.AddSingleton<IDeploymentBackupStore, FolderDeploymentBackupStore>();
         services.AddSingleton<IDeploymentRecordStore, JsonDeploymentRecordStore>();
@@ -66,6 +74,7 @@ public static class DependencyInjection
         services.AddSingleton<IModRemover, LibraryRemover>();
         services.AddSingleton<IRecycleBin, ShellRecycleBin>();
         services.AddSingleton<IWindowLock, DataFolderWindowLock>();
+        services.AddSingleton<SavedHashes>();
         services.AddSingleton<RememberedHashes>();
         services.AddSingleton<IFreshHashes>(sp => sp.GetRequiredService<RememberedHashes>());
         services.AddSingleton<IDocumentsScanner, DocumentsScanner>();

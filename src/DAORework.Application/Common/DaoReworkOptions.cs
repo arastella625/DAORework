@@ -16,10 +16,19 @@ public sealed class DaoReworkOptions
     /// <summary>Gets the app's own preferences, such as the theme (ADR-0016, ADR-0017).</summary>
     public string PreferencesFile => Path.Combine(AppDataDirectory, "preferences.json");
 
+    /// <summary>Gets the hashes of files read before (ADR-0062 §5): a shortcut that can be deleted and is made again.</summary>
+    public string FileChecksFile => Path.Combine(AppDataDirectory, "file-checks.json");
+
     /// <summary>Gets the custom looks: <c>looks\{lookId}\look.json</c> and the look's picture beside it (ADR-0017).</summary>
     public string LooksDirectory => Path.Combine(AppDataDirectory, "looks");
 
+    /// <summary>Gets the copy of the picture the player put behind the header (ADR-0065 §2).</summary>
+    public string HeaderPictureFile => Path.Combine(AppDataDirectory, "header", "picture");
+
     public string SaveBackupsDirectory => Path.Combine(AppDataDirectory, "save-backups");
+
+    /// <summary>Gets the files held open while DAORework works on something no other copy of it may (ADR-0068): empty, and never in the game's folders.</summary>
+    public string LocksDirectory => Path.Combine(AppDataDirectory, "locks");
 
     /// <summary>Gets where the backups of mod changes go, one folder per documents folder (ADR-0012, P2-04).</summary>
     public string DeploymentBackupsDirectory => Path.Combine(AppDataDirectory, "deployment-backups");

@@ -123,6 +123,7 @@ public sealed class CliCommandTests : IDisposable
         var path = result.Output.Split('\n').Single(l => l.StartsWith("Support bundle written to:", StringComparison.Ordinal))["Support bundle written to:".Length..].Trim();
         Assert.True(_host.FileSystem.File.Exists(path), path);
         Assert.EndsWith(".zip", path, StringComparison.Ordinal);
+        Assert.Contains("Folder names you chose yourself stay in.", result.Output, StringComparison.Ordinal);
     }
 
     [Fact]
