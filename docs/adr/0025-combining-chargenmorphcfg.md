@@ -53,6 +53,9 @@ a `name` (hairs also a `cut`; the same hair with two cuts is two entries the gam
   there is nothing to count against, so it only says it adds to character creation. Nothing from the game's copy is
   written, combined or shipped. Checked on the owner's Steam install on 2026-12-11: its only copy is in `misc.erf`,
   version 2.0 and plain data, and none of the five `packages/core/patch` archives or the add-ins' holds another.)*
+  *(Amended 2026-12-31 by the owner, [ADR-0075](0075-split-outfits-and-unlisted-colours.md) §7: when a player lists a
+  mod's eye colours and the active mods' copies don't hold everything in the game's own, the game's own is the first
+  copy combined. That file stays on the player's PC and is never shipped or sent. Not built yet: P3-23.)*
 
 ## Consequences
 - Hair, head and colour mods work together without hand-merging, and the combined file goes away with the mods.

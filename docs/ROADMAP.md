@@ -37,7 +37,7 @@ The phases below still run in order, but in this order from here, each a release
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
 | 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, putting saves back from a backup, and a header of your own. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
-| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; split outfits and colours nobody lists (P3-19 to P3-23, [ADR-0075](adr/0075-split-outfits-and-unlisted-colours.md)); P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
@@ -1155,6 +1155,22 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
 - P3-08 `.gda` tables row by row, over the P3-01 reader: when two mods ship the same table, which rows each
   changes. Combining tables whose changes do not overlap is its own ADR, with the M2DA mechanism as the first answer.
 - P3-09 Talk table string ids two mods both use, over the P3-01 reader.
+
+**Files that don't belong together, and colours nobody lists** *(for 0.10.0; accepted by the owner, 2026-12-31,
+[ADR-0075](adr/0075-split-outfits-and-unlisted-colours.md))*. From the owner's own game that day: a retexture pack's
+colours on other mods' clothes, and 30 eye colours that never showed. None of it needs the P3-01 readers.
+
+- P3-19 Count before building: the toolset wiki's pages on materials and naming read at the source, and, with the
+  owner's go-ahead, the ADR's rule run over the names in their library, read-only. It records in the ADR how meshes and
+  textures are really named, how many outfits are split, and how many of those are recolours that look right.
+- P3-20 Split outfits, the rules: `SplitOutfits` and `OutfitOrder` in Core, over the `ConflictReport` a plan already
+  has and the names inside archives, and the use case that gives both to the window and `mods plan`. After P3-19.
+- P3-21 Split outfits, in the window: the card in *Arrange* with the move that sorts it out and *They look fine*, the
+  line in *Who wins each file*, and the warning in the preview and `mods plan`. After P3-20, checked at real scale.
+- P3-22 Colours no list names: `UnlistedTints` in Core and the note on *About this mod*. It ends with a check in the
+  real game that eye colours added to the whole list show, with every other choice still there.
+- P3-23 *List them as eye colours…*: the player ticks the names, and they join the combined `chargenmorphcfg.xml`.
+  It amends ADR-0025, and comes after P3-22's check in the game.
 
 **New downloads** *(the owner's wish, 2026-11-03: a built-in browser so downloads are dealt with automatically;
 [ADR-0034](adr/0034-picking-up-new-downloads.md), accepted, meets the wish from the player's own browser)*. Not format
