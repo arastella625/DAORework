@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
@@ -32,6 +31,20 @@ public sealed class SixTabsScreenTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task EachTab_HasItsOwnEmblem_AndAllSixFitOneRow_AtTheWindowsSmallest()
+    {
+        var (window, _) = await _scenario.OpenAsync();
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        window.UpdateLayout();
+
+        var tabs = window.FindControl<TabControl>("Pages")!.Items.OfType<TabItem>().ToList();
+        Assert.All(tabs, tab => Assert.Equal($"emblem-{((string)tab.Header!).ToLowerInvariant()}@20", tab.Icon));
+        Assert.Single(tabs.Select(tab => tab.Bounds.Y).Distinct());
+        Assert.True(tabs[^1].Bounds.Right <= window.MinWidth - 16, $"The tabs end at {tabs[^1].Bounds.Right:0}.");
+        Screenshots.Save(window, "p2.11-06-smallest");
+    }
+
+    [AvaloniaFact]
     public async Task History_ShowsTheModsChanges_WithUndo()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
@@ -42,8 +55,7 @@ public sealed class SixTabsScreenTests : IDisposable
         window.UpdateLayout();
 
         Assert.Equal("Turned on Hair Pack", Assert.Single(viewModel.ModsTab.Changes.Backups).Change);
-        Assert.Single(window.GetLogicalDescendants().OfType<ChangesPanel>().Distinct());
-        Assert.Single(window.GetLogicalDescendants().OfType<FixHistoryPanel>().Distinct());
+        Assert.Single(window.GetLogicalDescendants().OfType<HistoryPage>().Distinct()); // One list for mods and fixes (ADR-0066 §5).
         Screenshots.Save(window, "33-history");
     }
 
@@ -54,12 +66,10 @@ public sealed class SixTabsScreenTests : IDisposable
 
         await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.GameFolders);
         Assert.Equal(MainWindowViewModel.SettingsPage, viewModel.SelectedPage);
-        Assert.True(viewModel.GameFoldersOpen);
+        Assert.Equal(SettingsPart.GameFolders, viewModel.Settings.Part);
 
         await viewModel.Home.OpenCommand.ExecuteAsync(HomeTarget.Diagnostics);
-        Assert.True(viewModel.TroubleshootingOpen);
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs(); // The opened section scrolls itself into view.
+        Assert.Equal(SettingsPart.Troubleshooting, viewModel.Settings.Part);
         window.UpdateLayout();
         Screenshots.Save(window, "34-settings-sections");
     }

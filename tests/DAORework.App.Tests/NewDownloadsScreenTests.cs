@@ -2,12 +2,11 @@ using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
 using Avalonia.Headless.XUnit;
 using DAORework.App.ViewModels;
-using DAORework.App.Views;
 using Xunit;
 
 namespace DAORework.App.Tests;
 
-/// <summary>The question on Home and the <i>New downloads</i> card (ADR-0034).</summary>
+/// <summary>The question on Home, and what <i>New downloads</i> finds for the <i>Add mods</i> sheet (ADR-0034).</summary>
 public sealed class NewDownloadsScreenTests : IDisposable
 {
     private readonly AppTestHost _host = new();
@@ -42,7 +41,7 @@ public sealed class NewDownloadsScreenTests : IDisposable
     public async Task On_OnlyFilesThatArriveAfterward_AreOffered()
     {
         Seed("Old Hair-1-1-0.zip", "old.erf", DateTime.UtcNow.AddDays(-1));
-        var (window, viewModel) = await _scenario.OpenAsync();
+        var (_, viewModel) = await _scenario.OpenAsync();
         var downloads = viewModel.ModsTab.NewDownloads;
         await downloads.Settings.TurnOnCommand.ExecuteAsync(null);
         Assert.Empty(downloads.Rows);
@@ -55,35 +54,15 @@ public sealed class NewDownloadsScreenTests : IDisposable
         Assert.Equal(["Blue Hair", "Red Hair"], downloads.Rows.Select(r => r.Title).Order());
         Assert.Equal("2 new mods in your downloads", downloads.HomeLine);
         Assert.Empty(viewModel.Library.Mods);
-        ModsTabScenario.Show<NewDownloadsPanel>(window);
-        Screenshots.Save(window, "39-new-downloads");
 
+        // Worth a look fills once Home's check of the game, which runs on its own, has ended too.
+        await HomeScenario.UntilAsync(() => viewModel.Home.WorthALook.Steps.Any(s => s.Kind == NextStepKind.SeeNewDownloads));
         var step = Assert.Single(viewModel.Home.WorthALook.Steps, s => s.Kind == NextStepKind.SeeNewDownloads); // A step in Worth a look (ADR-0050 §1).
         Assert.Equal("2 new mods in your downloads", step.Title);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         await viewModel.Home.WorthALook.TakeCommand.ExecuteAsync(step);
         Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
-    }
-
-    [AvaloniaFact]
-    public async Task Add_IsTheUsualImport_AndNotThisOne_SetsItAside_AndNeitherComesBack()
-    {
-        var (_, viewModel) = await _scenario.OpenAsync();
-        var downloads = viewModel.ModsTab.NewDownloads;
-        await downloads.Settings.TurnOnCommand.ExecuteAsync(null);
-        Seed("Blue Hair-1-1-0.zip", "hair.erf");
-        Seed("Red Hair-2-1-0.zip", "red.erf");
-        await downloads.LookAsync(TestContext.Current.CancellationToken);
-        var files = _host.FileSystem.AllFiles.Where(f => f.StartsWith(_folder, StringComparison.OrdinalIgnoreCase)).ToList();
-
-        await downloads.AddOneCommand.ExecuteAsync(downloads.Rows.Single(r => r.Title == "Blue Hair"));
-        await downloads.NotThisOneCommand.ExecuteAsync(downloads.Rows.Single());
-
-        Assert.Equal("Blue Hair", Assert.Single(viewModel.Library.Mods).Title);
-        Assert.Empty(downloads.Rows);
-        await downloads.LookAsync(TestContext.Current.CancellationToken);
-        Assert.Empty(downloads.Rows);
-        Assert.Equal(files, _host.FileSystem.AllFiles.Where(f => f.StartsWith(_folder, StringComparison.OrdinalIgnoreCase)));
+        Assert.True(viewModel.ModsTab.AddMods.IsOpen); // Straight to the sheet that adds them (M10).
     }
 
     [AvaloniaFact]
@@ -95,7 +74,6 @@ public sealed class NewDownloadsScreenTests : IDisposable
         await downloads.Settings.TurnOnCommand.ExecuteAsync(null);
 
         Assert.True(downloads.IsError);
-        Assert.True(downloads.IsShown);
         Assert.Contains("isn't there", downloads.StatusMessage, StringComparison.Ordinal);
 
         _host.FileSystem.AddDirectory(MockUnixSupport.Path(@"F:\Mine"));

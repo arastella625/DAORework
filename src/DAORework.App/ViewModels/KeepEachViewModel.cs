@@ -53,7 +53,7 @@ public sealed partial class KeepEachViewModel : PageViewModel
         ReportSuccess(string.Empty);
     }
 
-    /// <summary>Opens the preview. Pressed again while it is open, it leaves the player's picks alone.</summary>
+    /// <summary>Opens the preview. Asked for while it is open, it leaves the player's picks alone.</summary>
     [RelayCommand]
     private Task PlanAsync(CancellationToken cancellationToken) => GuardAsync(
         token =>
@@ -166,6 +166,7 @@ public sealed partial class KeepEachViewModel : PageViewModel
         }
 
         ShowSets(plan);
+        ReportSuccess(string.Empty); // Why the last pick couldn't be planned.
         _pending = (preview, documents);
         RemoveLabel = KeepEachWords.Button(plan);
         CanRemove = plan.Clearing.Count > 0 && plan.Problems.Count == 0 && preview.Swap is not { IsBlocked: true };

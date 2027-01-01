@@ -1,9 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DAORework.Application.Abstractions;
 using DAORework.Application.Diagnostics;
-using DAORework.Application.Profiles;
 using DAORework.Application.Support;
 using DAORework.Core.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -13,22 +11,13 @@ namespace DAORework.App.ViewModels;
 /// <summary>The diagnostics page: runs the rules for the selected profile and lists the issues; the report goes to disk as in the CLI.</summary>
 public sealed partial class DiagnosticsPageViewModel : PageViewModel
 {
-    private readonly GetProfile _getProfile;
-    private readonly RunDiagnostics _runDiagnostics;
-    private readonly IDiagnosticReportWriter _reportWriter;
+    private readonly CheckGame _checkGame;
     private readonly ExportSupportBundle _exportSupportBundle;
 
-    public DiagnosticsPageViewModel(
-        GetProfile getProfile,
-        RunDiagnostics runDiagnostics,
-        IDiagnosticReportWriter reportWriter,
-        ExportSupportBundle exportSupportBundle,
-        ILogger<DiagnosticsPageViewModel> logger)
+    public DiagnosticsPageViewModel(CheckGame checkGame, ExportSupportBundle exportSupportBundle, ILogger<DiagnosticsPageViewModel> logger)
         : base(logger)
     {
-        _getProfile = getProfile;
-        _runDiagnostics = runDiagnostics;
-        _reportWriter = reportWriter;
+        _checkGame = checkGame;
         _exportSupportBundle = exportSupportBundle;
     }
 
@@ -52,14 +41,27 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? BundlePath { get; set; }
 
+    /// <summary>Gets what saving the bug-report file did, said by its button rather than with the check.</summary>
+    [ObservableProperty]
+    public partial string? BundleMessage { get; private set; }
+
+    [ObservableProperty]
+    public partial bool BundleFailed { get; private set; }
+
+    /// <summary>Gets what the last check found, what's wrong first; null until a check has run.</summary>
+    [ObservableProperty]
+    public partial CheckOutcome? Outcome { get; private set; }
+
     public void Load(string? profileName)
     {
         ProfileName = profileName;
         Issues.Clear();
         HasReport = false;
+        Outcome = null;
         CanLaunch = false;
         ReportPath = null;
         BundlePath = null;
+        BundleMessage = null;
         ReportSuccess(string.Empty);
     }
 
@@ -73,16 +75,16 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var request = new ExportSupportBundleRequest(ProfileName); // Read here, on the window's thread.
+                var request = new ExportSupportBundleRequest(ProfileName, ToDesktop: true); // Read here, on the window's thread.
                 var result = await Task.Run(() => _exportSupportBundle.ExecuteAsync(request, token), token);
-                if (!result.TryGetValue(out var path, out var error))
+                BundleFailed = !result.TryGetValue(out var saved, out var error);
+                BundlePath = saved?.Path;
+                BundleMessage = (saved, error) switch
                 {
-                    ReportError(error);
-                    return;
-                }
-
-                BundlePath = path;
-                ReportStatus("Support bundle written. Your user name is replaced with <user>; check the contents before sharing it.");
+                    ({ InFolderAsked: true }, _) => "Saved to your desktop. Look through it before you share it.",
+                    (not null, _) => "Your desktop couldn't take it, so it's in DAORework's own folder: Details says where. Look through it before you share it.",
+                    _ => Describe(error!), // Not saved, so there's an error.
+                };
             },
             cancellationToken);
 
@@ -96,15 +98,14 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                     return;
                 }
 
-                var profileResult = await Task.Run(() => _getProfile.ExecuteAsync(new GetProfileRequest(profileName), token), token);
-                if (!profileResult.TryGetValue(out var profile, out var error))
+                if (!(await Task.Run(() => _checkGame.ExecuteAsync(new CheckGameRequest(profileName), token), token)).TryGetValue(out var check, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
-                var report = (await Task.Run(() => _runDiagnostics.ExecuteAsync(new RunDiagnosticsRequest(profile), token), token)).Value;
-                ReportPath = await Task.Run(() => _reportWriter.WriteAsync(report, token), token);
+                var report = check.Report;
+                ReportPath = check.ReportPath;
                 if (profileName != ProfileName)
                 {
                     return; // Another profile was chosen while this one was checked; its own check follows.
@@ -117,6 +118,7 @@ public sealed partial class DiagnosticsPageViewModel : PageViewModel
                 }
 
                 CanLaunch = report.CanLaunch;
+                Outcome = CheckOutcome.From(check.Shown); // On the player's screen, where a path can be selected and pasted.
                 HasReport = true;
                 ReportStatus(report.CanLaunch ? "The profile can launch." : "The profile cannot launch until the errors are fixed.");
                 if (AfterReportAsync is not null)

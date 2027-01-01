@@ -1,5 +1,8 @@
 using System.IO.Abstractions.TestingHelpers;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using DAORework.App.Tests.Themes;
 using DAORework.App.Views;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
@@ -73,6 +76,7 @@ public sealed class ModAdoptionScreenTests : IDisposable
         Assert.True(row.CanSwap);
         ModsTabScenario.Show<HandInstalledPanel>(window);
         Screenshots.Save(window, "adopt-who-wins");
+        Assert.Empty(KeyboardRing.CutOff(window, window.GetVisualDescendants().OfType<Button>().Single(button => button.Content is "Swap")));
 
         await adoption.SwapCommand.ExecuteAsync(row);
 

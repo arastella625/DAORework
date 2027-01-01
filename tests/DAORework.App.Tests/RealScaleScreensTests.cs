@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Mods;
@@ -37,7 +39,7 @@ public sealed class RealScaleScreensTests : IDisposable
         window.UpdateLayout();
         var order = viewModel.ModsTab.LoadOrder;
 
-        await order.MoveToBottomCommand.ExecuteAsync(order.Order[0]);
+        await order.MoveToPlaceAsync(order.Order[0], order.Order.Count - 1);
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
@@ -51,7 +53,7 @@ public sealed class RealScaleScreensTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task ModRows_AreOneLine_AndTheNameOpensTheModsPage()
+    public async Task ModRows_AreOneLine_AndTheNameOpensTheModsSheetBesideThem()
     {
         var (window, viewModel) = await _scenario.OpenAsync();
         ModsTabScenario.Show<LibraryPanel>(window);
@@ -63,10 +65,9 @@ public sealed class RealScaleScreensTests : IDisposable
         window.UpdateLayout();
         Screenshots.Save(window, "real-scale-about");
 
-        Assert.False(list.IsEffectivelyVisible); // The page stands in for the list...
-        viewModel.ModsTab.Library.About.BackCommand.Execute(null);
-        window.UpdateLayout();
-        Assert.True(list.IsEffectivelyVisible); // ...until Back to your mods.
+        Assert.True(list.IsEffectivelyVisible); // Still there beside it.
+        var sheet = window.GetVisualDescendants().OfType<Card>().Single(card => card.Name == "AboutSheet");
+        Assert.Equal(new Rect(window.Width - 520, 0, 520, window.Height), new Rect(sheet.TranslatePoint(default, window)!.Value, sheet.Bounds.Size));
     }
 
     [AvaloniaFact]
@@ -91,14 +92,14 @@ public sealed class RealScaleScreensTests : IDisposable
         Screenshots.Save(window, "real-scale-screen-combined");
         ModsTabScenario.Show<LoadOrderPanel>(window);
         Screenshots.Save(window, "real-scale-screen-arrange");
-        ModsTabScenario.Show<ChangesPanel>(window);
+        ModsTabScenario.Show<HistoryPage>(window);
         Screenshots.Save(window, "real-scale-screen-history");
 
         await viewModel.CheckingGame; // Checked again after the change, in the background (ADR-0050 §1).
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
 
-        // The guide was on Home when the window opened, so with mods on it's at its last step (ADR-0051 §3).
+        // The guide was on Home when the window opened, and went on by itself as its steps were done (ADR-0072 §4).
         Assert.Equal(GuideStepKind.Play, viewModel.Home.Guide.Current!.Kind);
         Assert.Single(VisibleButtons(window, "GuideButton"));
         Assert.Empty(VisibleButtons(window, "HeadlineButton"));
@@ -110,6 +111,7 @@ public sealed class RealScaleScreensTests : IDisposable
         Screenshots.Save(window, "real-scale-screen-home");
     }
 
+    // On screen: a card never shown has its content in the logical tree only, where nothing above it is hidden.
     private static List<Button> VisibleButtons(Window window, string name) =>
-        [.. window.GetLogicalDescendants().OfType<Button>().Where(b => b.Name == name && b.IsEffectivelyVisible).Distinct()];
+        [.. window.GetLogicalDescendants().OfType<Button>().Where(b => b.Name == name && b.IsEffectivelyVisible && TopLevel.GetTopLevel(b) == window).Distinct()];
 }

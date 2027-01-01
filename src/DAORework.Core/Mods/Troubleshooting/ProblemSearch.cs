@@ -9,7 +9,7 @@ namespace DAORework.Core.Mods.Troubleshooting;
 /// <param name="Off">The suspects turned off this round.</param>
 public sealed record ProblemSearch(IReadOnlyList<string> Original, IReadOnlyList<string> Suspects, IReadOnlyList<string> Off)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     private static readonly StringComparer _ids = StringComparer.OrdinalIgnoreCase;
 
@@ -33,13 +33,16 @@ public sealed record ProblemSearch(IReadOnlyList<string> Original, IReadOnlyList
     /// <summary>Gets the mod it came down to, once found.</summary>
     public string? Culprit { get; init; }
 
+    /// <summary>Gets what was on but left out of it, such as mods that only change looks: never tested, so never ruled out.</summary>
+    public IReadOnlyList<string> LeftOn { get; init; } = [];
+
     /// <param name="on">What is on now, in its order.</param>
     /// <param name="leaveOn">What stays out of it, such as mods that only change looks.</param>
     public static ProblemSearch Start(IReadOnlyList<string> on, IReadOnlyList<string>? leaveOn = null)
     {
         ArgumentNullException.ThrowIfNull(on);
         List<string> suspects = [.. on.Except(leaveOn ?? [], _ids)];
-        return new ProblemSearch(on, suspects, Half(suspects));
+        return new ProblemSearch(on, suspects, Half(suspects)) { LeftOn = [.. on.Intersect(leaveOn ?? [], _ids)] };
     }
 
     /// <summary>The check that comes first if the player wants it: everything off, to learn whether it's a mod at all.</summary>
@@ -47,6 +50,9 @@ public sealed record ProblemSearch(IReadOnlyList<string> Original, IReadOnlyList
     /// <param name="leaveOn">What the rounds after it leave out.</param>
     public static ProblemSearch WithPlainCheck(IReadOnlyList<string> on, IReadOnlyList<string>? leaveOn = null) =>
         Start(on, leaveOn) with { Off = [.. on], PlainCheck = true };
+
+    /// <summary>What the search tests: what was on, but for what it left out. A method, so it isn't saved.</summary>
+    public IReadOnlyList<string> Tested() => [.. Original.Except(LeftOn, _ids)];
 
     /// <summary>What is on this round: everything but the half being tested, in the player's own order.</summary>
     public IReadOnlyList<string> Keeping() => [.. Original.Except(Off, _ids)];

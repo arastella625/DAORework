@@ -1,4 +1,5 @@
 using DAORework.Application.Abstractions;
+using DAORework.Application.Mods.Changes;
 using DAORework.Core.Common;
 using DAORework.Core.Fixes;
 using DAORework.Core.Mods.Library;
@@ -48,6 +49,7 @@ public sealed class FindProgramsNotInEffect
             return Result.Failure<IReadOnlyDictionary<string, IReadOnlyList<string>>>(error);
         }
 
+        hashes = await RecordedCopies.ReadAgainAsync(_files, installDirectory, record, hashes, cancellationToken);
         return Result.Success<IReadOnlyDictionary<string, IReadOnlyList<string>>>(programs
             .Where(f => !hashes.TryGetValue(f.TargetPath, out var sha) || !string.Equals(sha, f.Sha256, StringComparison.OrdinalIgnoreCase))
             .GroupBy(f => f.ModId, StringComparer.OrdinalIgnoreCase)

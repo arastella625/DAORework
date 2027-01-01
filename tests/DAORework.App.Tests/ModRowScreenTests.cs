@@ -64,6 +64,27 @@ public sealed class ModRowScreenTests : IDisposable
         Assert.Equal(0, CrestsShown<AboutModPanel>(window));
     }
 
+    [AvaloniaTheory]
+    [InlineData(600, 900)] // Tall: a face near the top would be cut off.
+    [InlineData(1600, 500)] // Wide: it still fills the card.
+    public async Task ACardsPicture_FillsIt_AndKeepsItsTop(int width, int height)
+    {
+        var (window, viewModel) = await _scenario.OpenAsync();
+        await ImportAsync(viewModel, "Ashen Braids", ("braids.mmh", "model"u8.ToArray()), ("front.png", Picture(width, height)));
+        await viewModel.Library.RowPictures.FillCommand.ExecutionTask!;
+        viewModel.SelectedPage = MainWindowViewModel.ModsPage;
+        await viewModel.ModsTab.Layout.ShowCardsCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+        Screenshots.Save(window, $"card-picture-{width}x{height}");
+
+        var picture = window.GetVisualDescendants().OfType<Image>().Single(image => image.Name == "CardPicture");
+        var room = picture.GetVisualParent()!;
+        Assert.Equal((0, room.Bounds.Width), (picture.Bounds.Top, picture.Bounds.Width));
+        Assert.True(room.Bounds.Width > 150);
+        Assert.Equal(128, room.Bounds.Height);
+        Assert.Equal(Math.Max(128, room.Bounds.Width * height / width), picture.Bounds.Height, tolerance: 3);
+    }
+
     [AvaloniaFact]
     public async Task ReadingTheLibraryAgain_KeepsARowsPicture()
     {

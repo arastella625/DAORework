@@ -41,7 +41,7 @@ public sealed class LoadOrderScreenTests : IDisposable
         Assert.Equal("Also in Red Hair, whose copy is not used. It is a texture or model, so only that mod's look shows.", conflict.Detail);
         Assert.Equal("blue", _scenario.DeployedContent("hair.dds"));
 
-        await order.MoveUpCommand.ExecuteAsync(order.Order[1]);
+        await order.MoveToPlaceAsync(order.Order[1], 0);
 
         Assert.True(order.IsReordered);
         Assert.Equal(["1. Blue Hair", "2. Red Hair"], order.Order.Select(r => r.Label));
@@ -75,7 +75,7 @@ public sealed class LoadOrderScreenTests : IDisposable
         Assert.Equal("loses", mods.Single(m => m.Title == "Red Hair").ConflictMark);
 
         var order = viewModel.ModsTab.LoadOrder;
-        await order.MoveUpCommand.ExecuteAsync(order.Order[1]);
+        await order.MoveToPlaceAsync(order.Order[1], 0);
 
         Assert.Equal("wins", mods.Single(m => m.Title == "Blue Hair").ConflictMark);
 
@@ -90,13 +90,14 @@ public sealed class LoadOrderScreenTests : IDisposable
         var (window, viewModel) = await _scenario.OpenAsync();
         foreach (var name in new[] { "Eyes", "Lips", "Nails", "Teeth" })
         {
-            await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, $"{name}.zip"), ($"{name}.dds", name));
+            await _scenario.ImportAsync(viewModel, Path.Combine(_downloads, $"{name}.zip"), ($"{name}.dds", name), ("face.dds", name)); // Arrange lists only mods that share a file.
             await _scenario.ActivateAsync(viewModel, name);
         }
 
         var order = viewModel.ModsTab.LoadOrder;
         ModsTabScenario.Show<LoadOrderPanel>(window);
-        window.UpdateLayout();
+        window.Height = 900; // Each row has its picture: all four in sight.
+        window.CaptureRenderedFrame(); // The pictures come in after the first layout and move the rows down; a press finds what was drawn.
         var grips = window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("dragGrip")).ToList();
         var start = grips[0].TranslatePoint(new Point(4, 4), window)!.Value;
         var end = grips[2].TranslatePoint(new Point(4, grips[2].Bounds.Height), window)!.Value + new Point(0, 6);
@@ -135,7 +136,7 @@ public sealed class LoadOrderScreenTests : IDisposable
     {
         var (_, viewModel) = await OpenWithTwoHairModsAsync();
         var order = viewModel.ModsTab.LoadOrder;
-        await order.MoveDownCommand.ExecuteAsync(order.Order[0]);
+        await order.MoveToPlaceAsync(order.Order[0], 1);
 
         await order.ResetCommand.ExecuteAsync(null);
 
@@ -158,19 +159,21 @@ public sealed class LoadOrderScreenTests : IDisposable
         }
 
         var order = viewModel.ModsTab.LoadOrder;
+        var arrange = viewModel.ModsTab.Arrange;
+        arrange.ToggleShowAllCommand.Execute(null); // None of them shares a file, so Arrange lists them only when asked.
 
-        await order.MoveToBottomCommand.ExecuteAsync(order.Order[0]);
+        await arrange.MoveToBottomCommand.ExecuteAsync(arrange.Shown[0]);
 
         Assert.Equal(["1. Lips", "2. Nails", "3. Teeth", "4. Eyes"], order.Order.Select(r => r.Label));
         Assert.True(order.IsReordered);
 
-        await order.MoveToTopCommand.ExecuteAsync(order.Order[3]);
+        await arrange.MoveToTopCommand.ExecuteAsync(arrange.Shown[3]);
 
         Assert.Equal(["1. Eyes", "2. Lips", "3. Nails", "4. Teeth"], order.Order.Select(r => r.Label));
         Assert.False(order.IsReordered);
 
-        await order.MoveToTopCommand.ExecuteAsync(order.Order[0]);
-        await order.MoveToBottomCommand.ExecuteAsync(order.Order[3]);
+        await arrange.MoveToTopCommand.ExecuteAsync(arrange.Shown[0]);
+        await arrange.MoveToBottomCommand.ExecuteAsync(arrange.Shown[3]);
 
         Assert.False(order.IsReordered);
     }
@@ -186,10 +189,10 @@ public sealed class LoadOrderScreenTests : IDisposable
         var order = viewModel.ModsTab.LoadOrder;
         Assert.Empty(order.Conflicts);
 
-        await order.MoveUpCommand.ExecuteAsync(order.Order[1]);
+        await order.MoveToPlaceAsync(order.Order[1], 0);
 
         Assert.True(order.IsReordered);
-        Assert.Equal("No file changes: none of these mods ships a file another one does, so their order makes no difference.", order.Preview.Summary);
+        Assert.Equal("No file changes: the game would get the same copy of every file as it does now.", order.Preview.Summary);
         Assert.False(order.ApplyCommand.CanExecute(null));
     }
 

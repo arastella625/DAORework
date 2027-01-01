@@ -8,6 +8,8 @@ internal sealed class FakeKnownFolders : IKnownFolders
 
     public string Downloads { get; set; } = string.Empty;
 
+    public string Desktop { get; set; } = string.Empty;
+
     public string UserProfile { get; init; } = TestPaths.Root("Users", "Me");
 
     public string? OneDrive { get; init; }

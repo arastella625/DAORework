@@ -32,21 +32,29 @@ summary follows these rules. The command line keeps its own words; see the end.
 | Could break quests, Only looks | High risk, cosmetic | How a shared file is ranked by its kind (P2.6-54). Always *could*: a kind of file can't prove it. |
 | Also in, Keep ZDF Complete | Subset, contained mod | A mod inside a bigger one ([ADR-0041](adr/0041-mods-inside-mods.md)). *Looks to be in* when an archive was compared by name. |
 | Find the problem mod, Round, Still happening, It's gone, Put everything back | Bisect, binary search, a bare Yes / No | Finding which mod causes a problem ([ADR-0042](adr/0042-finding-the-problem-mod.md)). Each answer says what it means: *Yes, still happening. The problem is in the 44 still on*. |
-| What changed, If your game last worked | Last known good, snapshot | The last game with other mods ([ADR-0043](adr/0043-last-known-good.md)). Always *if*: DAORework can't see whether it worked. |
+| Since your game last worked, If your game last worked | Last known good, snapshot | The last game with other mods ([ADR-0043](adr/0043-last-known-good.md)), on Fixes under *When something goes wrong* ([ADR-0066](adr/0066-the-window-made.md) §3). The card's title is the player's own question; what it says is always *if*, as DAORework can't see whether that game worked. |
 | Options, Pick one, As it comes | Variants, installer, FOMOD | A mod that ships several versions of a file ([ADR-0053](adr/0053-options-inside-a-mod.md)). Each choice is named by its folder, and each option by its folder below that, as the author named them. *As it comes* is the option in the folder they share. |
 | Who wins, Swap | Conflict resolution | Mods with different files of the same name, in a *Manage* preview. |
 | Found in your game | Installed by hand, unmanaged | A tag on the mod, and a filter. |
 | Undo, Undo to here | Roll back, Roll back to before this | *Undo* is always confirmed first. |
 | History | Changes, backups | The list of changes. A save backup stays a *backup*. |
+| Put these saves back, Put them back, The saves you had before | Restore, overwrite, revert | A backup's saves, back in the game ([ADR-0068](adr/0068-putting-saves-back.md)). It *goes back to this backup's* for the quick save and autosave, as the game writes those again and again. An undone one leaves History, and the undo's own line there says *Put back the saves you had before*. An undo with no save to change offers *Remove from History*. *Put everything back* stays *Find the problem mod*'s. |
+| Putting saves back didn't finish; Finish putting them back | Interrupted restore, recovery | One that stopped part way ([ADR-0068](adr/0068-putting-saves-back.md) §3). Both ways out are asked first. |
+| Keep my saves as they are | Discard, clear, reset the journal | The one way on when a put-back that stopped can be neither finished nor taken back ([ADR-0068](adr/0068-putting-saves-back.md), amended). It changes no save, and asks first. |
 | Preview | Plan | What a change will do, shown before *Apply*. |
 | Arrange | Load order, priority | *When two mods change the same file, the lower one wins.* |
 | Add mods | Import | Adding never changes the game. |
 | Play | Launch game | The one large button. |
+| New profile… | Add, create, manage profiles | The profile menu's last entry ([ADR-0066](adr/0066-the-window-made.md) §1). Its sheet's button is *Create*. With none, *Welcome*'s *Find your game* makes the first, named *Default* ([ADR-0072](adr/0072-the-first-run-made.md) §1), and the header shows no *New profile…* beside it. |
 | Welcome, One thing first, Not ready yet, Ready to play | Not checked yet, Almost there, Setup incomplete | Home's one headline ([ADR-0050](adr/0050-a-calmer-window.md) §1), always with one sentence and one button. |
-| About this mod, Back to your mods | Mod details, properties, mod page | A mod's own page ([ADR-0050](adr/0050-a-calmer-window.md) §3). *Open the mod's page* stays the link to its web page. |
+| A change stopped; Finish it, Put it back | Interrupted apply, recovery, roll back | A change cut short part way ([ADR-0066](adr/0066-the-window-made.md) §2). Both ways out are asked first. |
+| Making your changes, Done, Starting your game | Applying, deploying, success, launching | What Home says for a moment ([ADR-0066](adr/0066-the-window-made.md) §2). |
+| Last change; Undone: Turned on Blue Hair | Latest backup, rolled back | Beside Home's headline, with *Undo* until it's undone. |
+| About this mod, Previous, Next, Close | Mod details, properties, mod page | A mod's own sheet, beside the list ([ADR-0066](adr/0066-the-window-made.md) §3). *Open the mod's page* stays the link to its web page. |
 | Adds 12 hairstyles, Adds to character creation, Character creation has 48 more hairstyles | Entries, morphs, resources | What a mod gave the player ([ADR-0050](adr/0050-a-calmer-window.md) §4). Only counted, never guessed: with no count, *Adds to character creation*. |
 | Add a picture | Upload, set thumbnail | The player's own picture for a mod ([ADR-0049](adr/0049-pictures-and-words-a-mod-brings.md)). |
 | Motion: Follow Windows, On, Off | Animations, effects, reduced motion | Whether the pictures move ([ADR-0057](adr/0057-motion.md)). |
+| Behind the header: The look's own, Your own, Nothing | Banner, custom header, disabled | What the header shows ([ADR-0065](adr/0065-your-own-header.md)). *Try it* and *Save it* are for the one DAORework comes with. |
 | List, Cards | Grid view, tiles | How *Your mods* is shown. |
 | Skip the guide, Show the guide again, You're set | Tutorial, onboarding, wizard | The cozy guide ([ADR-0051](adr/0051-the-cozy-guide.md)). Never *simply* or *just*. |
 | Add-in | addin, DAZIP mod | A packaged `.dazip` mod; the game lists it under Downloadable Content. |
@@ -90,7 +98,7 @@ Warnings are grouped by the mods involved, and every file is behind *Show detail
 > Details: `DAO_LAA_UNREADABLE`
 
 **An empty list**: what will appear here, and how to get it.
-> No changes yet. When you turn a mod or fix on or off, it shows here.
+> No changes yet. When you turn a mod or fix on or off, or put saves back, it shows here.
 
 **A confirmation**: the question names the thing; the buttons name the choices.
 > Undo back to before "Turned on Long Hair and Short Hair"? · [Undo] [Keep it]
