@@ -131,5 +131,5 @@ public sealed class DxvkFixTests
         new PlanFix(_stores, _stores, _library, new ReadInstallState(_files), [new DxvkFix(_files, _sources, _catalog)]).ExecuteAsync(new PlanFixRequest(Install, "dxvk", kind, source));
 
     private ApplyFix ApplyFix() =>
-        new(_library, new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)), _stores);
+        new(_library, new ApplyModPlan(new PlanHashesCheck(_files), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)), _stores, new PlanHashesCheck(_files));
 }

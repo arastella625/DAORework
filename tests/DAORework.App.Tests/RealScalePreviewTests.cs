@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using DAORework.App.Controls;
 using DAORework.App.Views;
 using DAORework.Core.Mods.Library;
 using Xunit;
@@ -77,7 +78,7 @@ public sealed class RealScalePreviewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
 
-        var border = window.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "PlanPreview");
+        var border = window.GetLogicalDescendants().OfType<Card>().First(b => b.Name == "PlanPreview");
         var top = border.TranslatePoint(default, window)!.Value.Y;
         Assert.True(border.IsVisible);
         Assert.InRange(top, 0, window.Bounds.Height);

@@ -7,28 +7,37 @@ using DAORework.Core.Mods.Planning;
 namespace DAORework.App.ViewModels;
 
 /// <summary>The Mods tab's panels, grouped so the pages stay within five dependencies (ENGINEERING_STANDARDS §3).</summary>
-public sealed class ModsTabViewModel
+public sealed partial class ModsTabViewModel
 {
+    private readonly PanelRefreshes _refreshes;
+
     public ModsTabViewModel(
         ModsPageViewModel folders,
-        HandInstalledViewModel handInstalled,
-        LibraryViewModel library,
+        ModListsViewModel lists,
         DeployedModsViewModel deployed,
-        LibraryActionsViewModel actions)
+        LibraryActionsViewModel actions,
+        ModsLayoutViewModel layout)
     {
-        ArgumentNullException.ThrowIfNull(handInstalled);
+        ArgumentNullException.ThrowIfNull(lists);
         ArgumentNullException.ThrowIfNull(deployed);
-        ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(actions);
+        var (library, handInstalled) = (lists.Library, lists.HandInstalled);
+        _refreshes = lists.Refreshes;
         Folders = folders;
+        Layout = layout;
         ModPage = actions.ModPage;
+        library.About.Pictures.Thumbnails = library.RowPictures.Thumbnails = ModPage.Thumbnails;
         LookFirst = actions.LookFirst;
         KeepCopy = actions.KeepCopy;
         library.FindInside = KeepCopy.FindInside;
         KeepEach = actions.KeepEach;
+        RemoveMod = actions.RemoveMod;
         ProblemSearch = actions.Troubleshooting.ProblemSearch;
         Programs = actions.Programs;
         LastGame = actions.Troubleshooting.LastGame;
+        AddIns = actions.Troubleshooting.AddIns;
+        ChargenAdds = actions.Troubleshooting.ChargenAdds;
+        ChargenAdds.Attach(library, deployed.Activation, deployed.LoadOrder);
         HandInstalled = handInstalled;
         Library = library;
         Activation = deployed.Activation;
@@ -36,8 +45,10 @@ public sealed class ModsTabViewModel
         LoadOrder = deployed.LoadOrder;
         Handover = deployed.Handover;
         Handover.AfterCopyAsync = library.LoadAsync;
+        ModPage.Pictures.AfterChangeAsync = library.LoadAsync;
+        library.About.Opened += (_, _) => ModPage.Pictures.Forget();
         NewDownloads = deployed.NewDownloads;
-        NewDownloads.AddAsync = library.AddPathsAsync;
+        AddMods = WireAddMods(deployed.AddMods, library);
         library.LookFirstAsync = (paths, token) => LookFirst.HoldBackAsync(paths, FoundInGame(), token);
         LookFirst.AddAsync = library.ImportPathsAsync;
         LookFirst.ManageAsync = ManageHeldAsync;
@@ -51,9 +62,19 @@ public sealed class ModsTabViewModel
                 library.ShowConflicts(LoadOrder.ConflictMarks);
             }
         };
-        Working = WorkingOn();
+        Working = ModsTabWork.Line(this);
         Filter = new ModListFilter(library.Mods, handInstalled.Candidates);
+        AddIns.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AddInPriorityViewModel.Marks))
+            {
+                Filter.AddInMarks = AddIns.Marks;
+            }
+        };
+        library.About.GoThrough(Filter.VisibleMods);
+        Said = new AboutModWords(library.About, Activation, Programs, KeepCopy, RemoveMod, ModPage);
         Selection = new LibrarySelectionViewModel(library.Mods, Filter.VisibleMods, Activation);
+        Cards = new ModCardRows(Filter.VisibleMods, Layout);
         Setup = new SetupSummary(this);
         NextMove = new NextMoveCard(this);
 
@@ -63,6 +84,7 @@ public sealed class ModsTabViewModel
         Changes.AfterChangeAsync = RefreshAfterChangeAsync;
         LoadOrder.AfterChangeAsync = RefreshAfterChangeAsync;
         handInstalled.Adoption.AfterChangeAsync = RefreshAfterChangeAsync;
+        handInstalled.AfterScanAsync = AddIns.RefreshAsync;
         WireKeepPreviews();
         WirePrograms();
         handInstalled.Adoption.AfterPlanAsync = library.LoadAsync;
@@ -73,8 +95,17 @@ public sealed class ModsTabViewModel
         Changes.NameOf = NameOf;
     }
 
-    /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7).</summary>
+    /// <summary>Gets opening a known mod's page in the browser (ADR-0034 §7), and the small copies of a mod's pictures (ADR-0049).</summary>
     public ModPageViewModel ModPage { get; }
+
+    /// <summary>Gets what was just said about the mod whose sheet is open.</summary>
+    public AboutModWords Said { get; }
+
+    /// <summary>Gets <i>List | Cards</i> (ADR-0050 §5).</summary>
+    public ModsLayoutViewModel Layout { get; }
+
+    /// <summary>Gets the cards, a row at a time.</summary>
+    public ModCardRows Cards { get; }
 
     /// <summary>Gets what the window is working on, for its footer (P2.6-45).</summary>
     public WorkingLine Working { get; }
@@ -88,8 +119,17 @@ public sealed class ModsTabViewModel
     /// <summary>Gets <i>Keep one of each</i> (ADR-0039).</summary>
     public KeepEachViewModel KeepEach { get; }
 
+    /// <summary>Gets <i>Remove from Library</i>, for any mod (ADR-0039, P2.6-81).</summary>
+    public RemoveModViewModel RemoveMod { get; }
+
     /// <summary>Gets what changed since the last game with other mods (ADR-0043).</summary>
     public LastGameViewModel LastGame { get; }
+
+    /// <summary>Gets each add-in's Priority and the files it shares with other add-ins (P2.5-23).</summary>
+    public AddInPriorityViewModel AddIns { get; }
+
+    /// <summary>Gets what each mod adds to character creation (P2.10-03).</summary>
+    public ChargenMorphAddsViewModel ChargenAdds { get; }
 
     /// <summary>Gets <i>Find the problem mod</i> (ADR-0042).</summary>
     public ProblemSearchViewModel ProblemSearch { get; }
@@ -121,43 +161,48 @@ public sealed class ModsTabViewModel
     /// <summary>Gets the <i>Move from Vortex</i> card (ADR-0028 §3).</summary>
     public VortexHandoverViewModel Handover { get; }
 
-    /// <summary>Gets the <i>New downloads</i> card (ADR-0034 §5).</summary>
+    /// <summary>Gets what's new in the downloads folder (ADR-0034 §5), which the <i>Add mods</i> sheet offers.</summary>
     public NewDownloadsViewModel NewDownloads { get; }
 
-    /// <summary>Gets the kind cards, the chips and Arrange, which filter the page (ADR-0026, P2.5-26).</summary>
+    /// <summary>Gets the tiles, <i>Show</i> and Arrange, which filter the page (ADR-0026, P2.5-26).</summary>
     public ModListFilter Filter { get; }
 
-    /// <summary>Gets the three kinds of mod with what is on and whether each is ready; the cards here and on Home.</summary>
+    /// <summary>Gets the tiles: each kind of mod and where mods overlap, with what is on and whether it is ready.</summary>
     public SetupSummary Setup { get; }
 
     /// <summary>Gets the one next step, here and on Home (P2.6-27).</summary>
     public NextMoveCard NextMove { get; }
 
-    /// <summary>Points the panels at <paramref name="profileName"/> and reads the library, which every profile shares.</summary>
-    public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
+    /// <summary>Points the panels at <paramref name="profileName"/> and reads the library, which every profile shares, after any refresh before it (ADR-0061).</summary>
+    public Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default) => _refreshes.RunAsync(async () =>
     {
         Folders.Load(profileName);
         KeepCopy.Load(profileName);
         KeepEach.Load(profileName);
+        RemoveMod.Load(profileName);
         LookFirst.CancelCommand.Execute(null);
+        AddMods.CloseCommand.Execute(null);
         HandInstalled.Load(profileName);
+        ChargenAdds.Load(profileName);
         await Activation.LoadAsync(profileName, cancellationToken); // First, so a listed mod's state is known as it is read.
         await Programs.LoadAsync(profileName, cancellationToken);
         await Library.LoadAsync(cancellationToken);
         await Changes.LoadAsync(profileName, cancellationToken);
         await LoadOrder.LoadAsync(profileName, cancellationToken);
+        await AddIns.LoadAsync(profileName, cancellationToken); // First, so the found rows never show the last profile's marks.
         await HandInstalled.RefreshAsync(cancellationToken);
         await Handover.LoadAsync(profileName, cancellationToken);
         await NewDownloads.LoadAsync(cancellationToken);
         await ProblemSearch.LoadAsync(profileName, cancellationToken);
         await LastGame.LoadAsync(profileName, cancellationToken);
-    }
+    });
 
-    /// <summary>Only one can be open: a preview made before the other ran could remove the copy the other keeps (ADR-0039).</summary>
+    /// <summary>Only one can be open: a preview made before another ran could remove the copy the other keeps (ADR-0039).</summary>
     private void WireKeepPreviews()
     {
         KeepCopy.AfterChangeAsync = RefreshAfterChangeAsync;
         KeepEach.AfterChangeAsync = RefreshAfterChangeAsync;
+        RemoveMod.AfterChangeAsync = RefreshAfterChangeAsync;
         ProblemSearch.AfterChangeAsync = RefreshAfterChangeAsync;
         ProblemSearch.ActiveMods = () => Activation.ActiveModIds;
         ProblemSearch.LooksOnly = () => [.. Library.Mods.Where(m => m.OnlyLooks).Select(m => m.Id)];
@@ -167,14 +212,26 @@ public sealed class ModsTabViewModel
         LastGame.InLibrary = id => Library.Mods.Any(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
         KeepCopy.Preview.NameOf = NameOf;
         KeepEach.Preview.NameOf = NameOf;
-        CloseWhenOpened(KeepCopy.Preview, KeepEach.CancelCommand);
-        CloseWhenOpened(KeepEach.Preview, KeepCopy.CancelCommand);
+        RemoveMod.Preview.NameOf = NameOf;
+        (PlanPreview Preview, IRelayCommand Cancel)[] sheets =
+            [(KeepCopy.Preview, KeepCopy.CancelCommand), (KeepEach.Preview, KeepEach.CancelCommand), (RemoveMod.Preview, RemoveMod.CancelCommand)];
+        foreach (var (opened, _) in sheets)
+        {
+            CloseWhenOpened(opened, [.. sheets.Where(s => s.Preview != opened).Select(s => s.Cancel)]);
+        }
 
-        static void CloseWhenOpened(PlanPreview opened, IRelayCommand close) => opened.PropertyChanged += (_, e) =>
+        // A turn-on preview left open could be applied after its mod had gone.
+        CloseWhenOpened(RemoveMod.Preview, [Activation.CancelPlanCommand, Programs.CancelPlanCommand]);
+        CloseWhenOpened(Activation.Preview, [RemoveMod.CancelCommand]);
+
+        static void CloseWhenOpened(PlanPreview opened, IReadOnlyList<IRelayCommand> close) => opened.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PlanPreview.Title) && opened.Title is not null)
             {
-                close.Execute(null);
+                foreach (var command in close)
+                {
+                    command.Execute(null);
+                }
             }
         };
     }
@@ -198,31 +255,13 @@ public sealed class ModsTabViewModel
         };
     }
 
-    private void ShowActive() => Library.ShowActive([.. Activation.ActiveModIds, .. Programs.ActiveModIds]);
+    private void ShowActive() => Library.ShowActive([.. Activation.ActiveModIds, .. Programs.ActiveModIds], Programs.NotInEffect);
 
     private Task TurnOnAsync(IReadOnlyList<string> modIds, IReadOnlyList<AddInsListChange> restoredAddIns, CancellationToken cancellationToken)
     {
-        Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which a chip may be hiding.
+        Filter.ShowOnlyCommand.Execute(ModShowFilter.All); // The preview shows with your mods, which Show may be hiding.
         var rows = modIds.Select(id => Library.Mods.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))).OfType<LibraryModRow>().ToList();
         return Activation.PlanChangeAsync(ModChangeKind.Activate, rows, restoredAddIns, cancellationToken);
-    }
-
-    private WorkingLine WorkingOn()
-    {
-        var line = new WorkingLine(Activation.Change);
-        line.Watch(Library, "Reading your mods");
-        line.Watch(HandInstalled, "Looking at what's in your game");
-        line.Watch(LoadOrder, "Working out which mods win");
-        line.Watch(Activation, "Working out the preview");
-        line.Watch(Programs, "Checking the mod and working out the preview");
-        line.Watch(HandInstalled.Adoption, "Copying to your Library and working out the preview");
-        line.Watch(LookFirst, "Looking at what you added");
-        line.Watch(Handover, "Working on your mods from Vortex");
-        line.Watch(KeepCopy, "Working out what to keep");
-        line.Watch(KeepEach, "Working out what to keep");
-        line.Watch(ProblemSearch, "Working out the next round");
-        line.Watch(LastGame, "Working out what changed");
-        return line;
     }
 
     private List<AdoptionCandidate> FoundInGame() => [.. HandInstalled.Candidates.Select(c => c.Candidate).OfType<AdoptionCandidate>()];
@@ -243,7 +282,7 @@ public sealed class ModsTabViewModel
     private string NameOf(string modId) =>
         Library.Mods.FirstOrDefault(m => string.Equals(m.Id, modId, StringComparison.OrdinalIgnoreCase))?.Title ?? ModIds.ReadableName(modId);
 
-    private async Task RefreshAfterChangeAsync(CancellationToken cancellationToken)
+    private Task RefreshAfterChangeAsync(CancellationToken cancellationToken) => _refreshes.RunAsync(async () =>
     {
         await Activation.RefreshActiveAsync(cancellationToken); // First, since what is on decides which mods are parts of others.
         await Programs.RefreshActiveAsync(cancellationToken);
@@ -251,8 +290,9 @@ public sealed class ModsTabViewModel
         await Changes.RefreshAsync(cancellationToken);
         await LoadOrder.RefreshAsync(cancellationToken);
         await HandInstalled.RefreshAsync(cancellationToken);
+        await AddIns.RefreshAsync(cancellationToken);
         await Handover.RefreshAsync(cancellationToken);
         await LastGame.RefreshAsync(cancellationToken);
         ProblemSearch.Recheck();
-    }
+    });
 }

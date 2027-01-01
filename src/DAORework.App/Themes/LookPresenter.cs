@@ -1,4 +1,3 @@
-using Avalonia.Media;
 using DAORework.Application.Looks;
 using DAORework.Application.Preferences;
 using DAORework.Core.Looks;
@@ -29,7 +28,7 @@ public sealed class LookPresenter
     /// <summary>Shows <paramref name="profileName"/>'s own look, or the app-wide one when it has none (or no profile is selected).</summary>
     public async Task ShowForProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
-        if (!(await _getPreferences.ExecuteAsync(new GetPreferencesRequest(), cancellationToken)).TryGetValue(out var preferences, out var error))
+        if (!(await Task.Run(() => _getPreferences.ExecuteAsync(new GetPreferencesRequest(), cancellationToken), cancellationToken)).TryGetValue(out var preferences, out var error))
         {
             _logger.LogWarning("Using the default theme: {Code} {Message}", error.Code, error.Message);
             _switcher.Apply(AppThemes.Default);
@@ -60,7 +59,7 @@ public sealed class LookPresenter
             return;
         }
 
-        if (!(await _loadLook.ExecuteAsync(new LoadLookRequest(lookId), cancellationToken)).TryGetValue(out var loaded, out var error))
+        if (!(await Task.Run(() => _loadLook.ExecuteAsync(new LoadLookRequest(lookId), cancellationToken), cancellationToken)).TryGetValue(out var loaded, out var error))
         {
             _logger.LogWarning("The look {Look} cannot be shown; using the default: {Code} {Message}", lookId, error.Code, error.Message);
             _switcher.Apply(AppThemes.Default);
@@ -90,7 +89,7 @@ public sealed class LookPresenter
         {
             try
             {
-                layer = Layer(bytes, background, dictionary);
+                layer = LookPictureBlend.Of(background, dictionary).Render(bytes);
             }
             catch (InvalidDataException exception)
             {
@@ -99,15 +98,5 @@ public sealed class LookPresenter
         }
 
         _switcher.ApplyLook(look.Id, baseTheme, dictionary, layer);
-    }
-
-    private static LookPictureLayer Layer(byte[] bytes, LookBackground background, Avalonia.Controls.ResourceDictionary dictionary)
-    {
-        var dark = LookAppearance.ToLook(dictionary, "Background");
-        var accent = LookAppearance.ToLook(dictionary, "Accent");
-        var floor = PictureFloor.Of(background, background.Tint, dictionary);
-        var picture = LookPictureRenderer.Render(bytes, dark, accent, background.Tint);
-        var stretch = background.Fit == BackgroundFit.Fit ? Stretch.Uniform : Stretch.UniformToFill;
-        return new LookPictureLayer(picture, stretch, background.Blur, Math.Max(background.Dim, floor) / 100d);
     }
 }

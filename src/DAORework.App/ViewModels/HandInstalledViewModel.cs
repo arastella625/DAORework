@@ -52,6 +52,9 @@ public sealed partial class HandInstalledViewModel : PageViewModel
     [ObservableProperty]
     public partial string? OfficialSummary { get; set; }
 
+    /// <summary>Gets or sets what else <i>Look again</i> reads, such as the add-ins' priorities (P2.5-23).</summary>
+    public Func<CancellationToken, Task>? AfterScanAsync { get; set; }
+
     public void Load(string? profileName)
     {
         ProfileName = profileName;
@@ -80,7 +83,14 @@ public sealed partial class HandInstalledViewModel : PageViewModel
     private void ClearSelection() => SetSelected(false);
 
     [RelayCommand]
-    private Task ScanAsync(CancellationToken cancellationToken) => GuardAsync(token => ReadAsync(quiet: false, token), cancellationToken);
+    private async Task ScanAsync(CancellationToken cancellationToken)
+    {
+        await GuardAsync(token => ReadAsync(quiet: false, token), cancellationToken);
+        if (AfterScanAsync is { } afterScan)
+        {
+            await afterScan(cancellationToken);
+        }
+    }
 
     private async Task ReadAsync(bool quiet, CancellationToken cancellationToken)
     {
@@ -89,7 +99,8 @@ public sealed partial class HandInstalledViewModel : PageViewModel
             return;
         }
 
-        if (!(await _getProfile.ExecuteAsync(new GetProfileRequest(ProfileName), cancellationToken)).TryGetValue(out var profile, out var error))
+        var request = new GetProfileRequest(ProfileName); // Read here, on the window's thread.
+        if (!(await Task.Run(() => _getProfile.ExecuteAsync(request, cancellationToken), cancellationToken)).TryGetValue(out var profile, out var error))
         {
             ReportError(error);
         }
@@ -100,14 +111,15 @@ public sealed partial class HandInstalledViewModel : PageViewModel
                 ReportError(new Error(DiagnosticCodes.ModDocumentsNotSet, $"Profile '{ProfileName}' has no documents folder.", "Set it on the Profile page."));
             }
         }
-        else if (!(await _scan.ExecuteAsync(profile.UserDocumentsDirectory, cancellationToken)).TryGetValue(out var scan, out error))
+        else if (!(await Task.Run(() => _scan.ExecuteAsync(profile.UserDocumentsDirectory, cancellationToken), cancellationToken)).TryGetValue(out var scan, out error))
         {
             ReportError(error);
         }
         else
         {
+            var gameFolder = await Task.Run(() => _installOverride.Execute(profile.InstallDirectory), cancellationToken);
             Show(scan);
-            ShowGameFolder(profile.InstallDirectory);
+            ShowGameFolder(gameFolder);
         }
     }
 
@@ -173,9 +185,9 @@ public sealed partial class HandInstalledViewModel : PageViewModel
     }
 
     /// <summary>Adds what the game folder's override holds (P2.5-22): listed, and only moved by the player.</summary>
-    private void ShowGameFolder(string? installDirectory)
+    private void ShowGameFolder(Result<InstallOverrideContents> gameFolder)
     {
-        if (!_installOverride.Execute(installDirectory).TryGetValue(out var contents, out var error))
+        if (!gameFolder.TryGetValue(out var contents, out var error))
         {
             ReportError(error);
             return;

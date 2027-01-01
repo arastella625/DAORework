@@ -108,6 +108,7 @@ public sealed class ProblemSearchScreenTests : IDisposable
 
         Assert.True(search.IsTesting);
         Assert.Equal(saved.Off, search.Search!.Off);
+        viewModel.SelectedPage = MainWindowViewModel.FixesPage;
         window.UpdateLayout();
         Assert.True(window.GetVisualDescendants().OfType<ProblemSearchPanel>().Single().IsEffectivelyVisible);
         Screenshots.Save(window, "problem-search-round");
@@ -141,7 +142,7 @@ public sealed class ProblemSearchScreenTests : IDisposable
         Assert.Equal("Round 1 of about 2: 4 mods could be the one", search.Headline);
         Assert.Equal("Yes, still happening. The problem is in the 2 still on", search.StillHappensLabel);
         Assert.Equal("No, it's gone. The problem is in the 2 we turned off", search.ItsGoneLabel);
-        Assert.Equal("0 ruled out, 4 still suspects", search.Progress);
+        Assert.Equal("2 still on, 2 off this round, 0 ruled out", string.Join(", ", viewModel.Fixes.Trouble!.StillOn, viewModel.Fixes.Trouble.OffNow, viewModel.Fixes.Trouble.RuledOut));
     }
 
     [AvaloniaFact]

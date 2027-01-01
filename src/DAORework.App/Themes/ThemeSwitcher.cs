@@ -33,8 +33,8 @@ public sealed class ThemeSwitcher
         Apply(AppThemes.Default);
     }
 
-    /// <summary>Raised after a built-in theme is applied, so a picker can show it.</summary>
-    public event EventHandler<AppTheme>? Applied;
+    /// <summary>Raised after any theme or custom look is shown, so what names the look that's on can follow it.</summary>
+    public event EventHandler? Shown;
 
     public AppTheme Current { get; private set; } = AppThemes.Default;
 
@@ -47,9 +47,11 @@ public sealed class ThemeSwitcher
     {
         Show(theme.Variant, _dictionaries[theme]);
         ShowPicture(null);
+        _application.Resources[HeaderScene.Key] = HeaderScene.For(theme, _dictionaries[theme]);
+        _application.Resources[HeaderLook.Key] = HeaderLook.For(theme, _dictionaries[theme]);
         Current = theme;
         CurrentLookId = null;
-        Applied?.Invoke(this, theme);
+        Shown?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Shows a custom look: its own color dictionary (made by <see cref="LookAppearance"/>) and, if any, its picture.</summary>
@@ -65,8 +67,11 @@ public sealed class ThemeSwitcher
         _lookVariant = variant;
         Show(variant, dictionary);
         ShowPicture(picture);
+        _application.Resources[HeaderScene.Key] = picture is null ? HeaderScene.For(baseTheme, dictionary) : null; // A look's own picture is its backdrop (ADR-0058 §1).
+        _application.Resources[HeaderLook.Key] = HeaderLook.For(baseTheme, dictionary);
         Current = baseTheme;
         CurrentLookId = lookId;
+        Shown?.Invoke(this, EventArgs.Empty);
     }
 
     private void Show(ThemeVariant variant, ResourceDictionary dictionary)

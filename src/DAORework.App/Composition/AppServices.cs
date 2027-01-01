@@ -11,12 +11,14 @@ public static class AppServices
     public static IServiceCollection AddAppViewModels(this IServiceCollection services)
     {
         services.AddSingleton<IPathPicker, StorageProviderPathPicker>();
+        services.AddSingleton<IClipboardText, TopLevelClipboardText>();
 
         // The switcher belongs to the running App, which creates it before any window (ADR-0016).
         services.AddSingleton(_ => ((App)Avalonia.Application.Current!).Themes);
         services.AddSingleton<LookPresenter>();
         services.AddSingleton<ThemePreference>();
         services.AddTransient<LookPictureEditor>();
+        services.AddTransient<LookTiles>();
         services.AddTransient<ProfileListViewModel>();
         services.AddTransient<ProfilePathsViewModel>();
         services.AddTransient<InstallsViewModel>();
@@ -27,6 +29,8 @@ public static class AppServices
         services.AddTransient<ModAdoptionViewModel>();
         services.AddTransient<HandInstalledViewModel>();
         services.AddTransient<LibraryViewModel>();
+        services.AddTransient<PanelRefreshes>();
+        services.AddTransient<ModListsViewModel>();
         services.AddSingleton<ChangeInProgress>();
         services.AddSingleton<StallWatch>();
         services.AddTransient<ModActivationViewModel>();
@@ -35,28 +39,49 @@ public static class AppServices
         services.AddTransient<VortexHandoverViewModel>();
         services.AddTransient<NewDownloadsSettingsViewModel>();
         services.AddTransient<NewDownloadsViewModel>();
+        services.AddTransient<AddModsViewModel>();
         services.AddTransient<DeployedModsViewModel>();
         services.AddTransient<ModPageViewModel>();
+        services.AddTransient<ModPictureChoiceViewModel>();
         services.AddTransient<LookFirstViewModel>();
         services.AddTransient<CopyRemoval>();
         services.AddTransient<KeepCopyViewModel>();
+        services.AddTransient<RemoveModViewModel>();
         services.AddTransient<KeepEachViewModel>();
         services.AddTransient<ProblemSearchViewModel>();
         services.AddTransient<LastGameViewModel>();
         services.AddTransient<TroubleshootingViewModel>();
+        services.AddTransient<AddInPriorityViewModel>();
+        services.AddTransient<ChargenMorphAddsViewModel>();
+        services.AddTransient<AddedNamesStyleViewModel>();
         services.AddTransient<KeepActionsViewModel>();
         services.AddTransient<GameProgramChangeViewModel>();
         services.AddTransient<LibraryActionsViewModel>();
+        services.AddTransient<ModsLayoutViewModel>();
         services.AddTransient<ModsTabViewModel>();
+        services.AddTransient<SavesReading>();
+        services.AddTransient<KeepNewestViewModel>();
+        services.AddTransient<SavesSettling>();
+        services.AddTransient<SavesPutBackViewModel>();
+        services.AddTransient<SavesHistoryViewModel>();
         services.AddTransient<SavesPageViewModel>();
         services.AddTransient<FixStatusViewModel>();
         services.AddTransient<FixChangeViewModel>();
+        services.AddTransient<DxvkSetupViewModel>();
+        services.AddTransient<FixSwitchesViewModel>();
         services.AddTransient<FixesTabViewModel>();
         services.AddTransient<LookListViewModel>();
         services.AddTransient<LookDetailsViewModel>();
         services.AddTransient<LookPictureViewModel>();
+        services.AddTransient<HeaderFiles>();
+        services.AddTransient<OwnHeaderViewModel>();
+        services.AddTransient<HelpDetailsViewModel>();
         services.AddTransient<SettingsPageViewModel>();
         services.AddTransient<NextStepsViewModel>();
+        services.AddTransient<CozyGuideViewModel>();
+        services.AddTransient<MotionViewModel>();
+        services.AddTransient<FirstRunViewModel>();
+        services.AddTransient<HistoryViewModel>();
         services.AddTransient<HomeViewModel>();
         services.AddTransient<PagesViewModel>();
         services.AddTransient<LaunchViewModel>();

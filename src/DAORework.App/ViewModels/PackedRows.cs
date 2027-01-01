@@ -3,7 +3,7 @@ using DAORework.Core.Mods.Conflicts;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// What <i>Combined files</i> lists for files inside archives (P2.6-65). One real pair of mods shared 41 files that could break
+/// What <i>Where mods overlap</i> lists for files inside archives (P2.6-65). One real pair of mods shared 41 files that could break
 /// quests, which read as 41 rows saying the same thing, so many files with the same mods and the same risk are one row.
 /// </summary>
 public static class PackedRows
@@ -28,6 +28,14 @@ public static class PackedRows
             .ToList();
         return rows.Count <= MaxRows
             ? rows
-            : [.. rows.Take(MaxRows), new FileConflictRow($"{rows.Count - MaxRows} more", "Inside an archive", "More of what these mods share inside their archives.")];
+            : [.. rows.Take(MaxRows), Rest([.. rows.Skip(MaxRows)])];
     }
+
+    // The rows come the most serious first, so the first of the rest is the worst of them.
+    private static FileConflictRow Rest(IReadOnlyList<FileConflictRow> rows) =>
+        new($"{rows.Count} more", "Inside an archive", "More of what these mods share inside their archives.")
+        {
+            Impact = rows[0].Impact,
+            FileCount = rows.Sum(r => r.FileCount),
+        };
 }

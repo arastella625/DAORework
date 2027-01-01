@@ -11,4 +11,11 @@ internal sealed record PlannedChange(
     ModChangeKind Kind,
     IReadOnlyList<LibraryModRow> Mods,
     IReadOnlyList<AddInsListChange> RestoredAddIns,
-    IReadOnlyList<LeftOutMod> LeftOut);
+    IReadOnlyList<LeftOutMod> LeftOut)
+{
+    /// <summary>Gets the options picked in the preview so far (ADR-0053 §5).</summary>
+    public IReadOnlyList<ModPick> Picks { get; init; } = [];
+
+    /// <summary>Gets a value indicating whether it changes the options of a mod already on (ADR-0053 §7).</summary>
+    public bool ChangesOptions { get; init; }
+}

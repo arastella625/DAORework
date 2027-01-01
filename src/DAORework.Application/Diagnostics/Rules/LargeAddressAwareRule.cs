@@ -55,11 +55,13 @@ public sealed class LargeAddressAwareRule : IDiagnosticRule
 
         return enabled
             ? [new DiagnosticIssue(DiagnosticSeverity.Info, DiagnosticCodes.LargeAddressAwareEnabled, "The game executable can use 4 GB of memory (large-address-aware).")]
-            : [new DiagnosticIssue(
-                DiagnosticSeverity.Warning,
-                DiagnosticCodes.LargeAddressAwareDisabled,
-                "The game executable is limited to 2 GB of memory (large-address-aware flag not set).",
-                "The game is 32-bit; with texture mods or long sessions it can run out of memory and crash. The community 4 GB patch sets this flag. DAORework applies it with a backup: fixes apply laa (and fixes remove laa undoes it).")];
+            : [
+                new DiagnosticIssue(
+                    DiagnosticSeverity.Warning,
+                    DiagnosticCodes.LargeAddressAwareDisabled,
+                    "The game executable is limited to 2 GB of memory (large-address-aware flag not set).",
+                    "The game is 32-bit; with texture mods or long sessions it can run out of memory and crash. The community 4 GB patch sets this flag. DAORework applies it with a backup: fixes apply laa (and fixes remove laa undoes it).")
+              ];
     }
 
     private static DiagnosticIssue Unreadable(string reason) => new(

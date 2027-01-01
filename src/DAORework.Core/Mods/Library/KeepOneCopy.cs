@@ -57,7 +57,8 @@ public static class KeepOneCopy
         return order;
     }
 
-    private static List<PlanProblem> Problems(IReadOnlyList<LibraryEntry> others, FolderMods? selected, IReadOnlyList<FolderMods> folders)
+    /// <summary>What stops removing <paramref name="others"/>: a change that didn't finish, or one of them on outside the selected folder.</summary>
+    internal static List<PlanProblem> Problems(IReadOnlyList<LibraryEntry> others, FolderMods? selected, IReadOnlyList<FolderMods> folders)
     {
         var problems = Unfinished(folders);
         foreach (var folder in folders.Where(f => !ReferenceEquals(f, selected)))

@@ -32,6 +32,7 @@ public static class ModActivationPlanText
         {
             lines.Add("Warnings:");
             lines.AddRange(warnings.Select(w => $"  ! {w}"));
+            lines.AddRange(plan.LeftAsChanged.Select(p => $"  Left as you changed it: {p}"));
         }
 
         if (plan.IsBlocked)

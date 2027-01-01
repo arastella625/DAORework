@@ -25,4 +25,7 @@ public enum PlanBlockerKind
 
     /// <summary>A file the plan changes is open in another program, usually the running game.</summary>
     FileInUse,
+
+    /// <summary>A mod being turned on comes with options, and one of its choices has no pick yet (ADR-0053 §5).</summary>
+    OptionNotPicked,
 }

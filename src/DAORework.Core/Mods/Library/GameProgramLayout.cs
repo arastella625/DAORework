@@ -41,9 +41,11 @@ public static class GameProgramLayout
         var folder = root + BinShip + "/";
         var hasFolder = files.Any(f => f.RelativePath.StartsWith(folder, StringComparison.OrdinalIgnoreCase));
         var strip = hasFolder ? folder.Length : root.Length;
-        return [.. files
-            .Where(f => !hasFolder || f.RelativePath.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
-            .Select(f => new GameProgramFile(f, BinShip + "/" + f.RelativePath[strip..]))];
+        return [
+            .. files
+                .Where(f => !hasFolder || f.RelativePath.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+                .Select(f => new GameProgramFile(f, BinShip + "/" + f.RelativePath[strip..]))
+        ];
     }
 
     /// <summary>The one folder every file sits under, with its slash, or nothing. <c>bin_ship</c> is never a wrapper.</summary>

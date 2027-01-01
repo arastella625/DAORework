@@ -117,6 +117,10 @@ backup and journal beside it, `DAO_FIX_INSTALL_NOT_WRITABLE`, and `DAO_FIX_FILE_
   Files the mod wrote while running are not in the record: they stay, and folders are removed only when empty. This
   is common: Luma compiles shaders into its own folder, 137 files on a real install from fewer than 80 in its zip.
 - The mod counts as on while its **program files** match the record, so editing an `.ini` does not read as *undone*.
+  *(Amended 2026-12-09, P2.8-09, owner's call: the switch follows the record. When a program file is gone or another
+  file took its place, the row stays on and is marked "changed outside DAORework", naming the file, as the Fixes page
+  does. Shown off, a DLL another tool replaced would leave the player stuck: turning on is refused by §2, and turning
+  off would not be offered.)*
 - *History* lists these changes with the rest. The mod sits on the *Mods* tab, tagged *Runs in the game*. There is no
   new tab ([ADR-0026](0026-workflow-first-layout.md)).
 

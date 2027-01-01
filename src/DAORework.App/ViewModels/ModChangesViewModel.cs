@@ -33,6 +33,8 @@ public sealed partial class ModChangesViewModel : RecoverableChangesViewModel
 
     protected override string RollbackConsequence => "the mods that were on before it are on again.";
 
+    protected override string OthersStay => "Your fixes and saves don't change.";
+
     protected override Task<Result<string>> FolderAsync(CancellationToken cancellationToken) => ProfileDocuments.ForAsync(_getProfile, ProfileName, cancellationToken);
 
     /// <summary>What <c>mods status</c> shows.</summary>
@@ -46,7 +48,7 @@ public sealed partial class ModChangesViewModel : RecoverableChangesViewModel
             return;
         }
 
-        if (!(await _status.ExecuteAsync(documents, cancellationToken)).TryGetValue(out var status, out var error))
+        if (!(await Task.Run(() => _status.ExecuteAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var status, out var error))
         {
             ReportError(error);
             return;

@@ -43,6 +43,7 @@ public static class CliConfiguration
             mods.AddCommand<ModsStatusCommand>("status").WithDescription("Show the mods DAORework has activated in the profile's documents folder, and its backups");
             mods.AddCommand<ModsActivateCommand>("activate").WithDescription("Install library mods into the documents folder: shows the plan, asks, backs up, applies. A mod that runs in the game goes in by itself, with --allow-programs <id>");
             mods.AddCommand<ModsDeactivateCommand>("deactivate").WithDescription("Remove mods DAORework installed: shows the plan, asks, backs up, applies");
+            mods.AddCommand<ModsRemoveCommand>("remove").WithDescription("Take mods out of the library, to the Recycle Bin: shows what goes, turns a mod that is on off first, asks, then removes");
             mods.AddCommand<ModsRollbackCommand>("rollback").WithDescription("Undo the most recent mod change (or --backup <id>) from its backup");
             mods.AddCommand<ModsAdoptCommand>("adopt").WithDescription("Take over mods installed by hand: lists them, or with ids shows the plan, asks, backs up, applies");
             mods.AddBranch<ModsProfileSettings>("vortex", vortex =>
@@ -65,9 +66,11 @@ public static class CliConfiguration
         });
         config.AddBranch("saves", saves =>
         {
-            saves.SetDescription("Back up saved games (copied out of the saves folder, never changed)");
+            saves.SetDescription("Back up saved games, and put them back");
             saves.AddCommand<SavesBackupCommand>("backup").WithDescription("Copy the profile's saves into a new backup and keep the newest ones");
             saves.AddCommand<SavesListCommand>("list").WithDescription("List the profile's save backups, newest first");
+            saves.AddCommand<SavesPutBackCommand>("put-back").WithDescription("Put a backup's saves back in the game, after backing up the ones there now");
+            saves.AddCommand<SavesRecoverCommand>("recover").WithDescription("Settle putting saves back when it stopped part way: --finish, --rollback or --keep");
         });
 
         // Parse errors happen before the type resolver exists, so fall back to the console the app was configured with.

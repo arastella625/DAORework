@@ -54,6 +54,12 @@ public sealed record ModActivationPlan(
     /// <summary>Gets what an adoption went on without, and why (P2.6-53).</summary>
     public IReadOnlyList<SkippedCandidate> SkippedCandidates { get; init; } = [];
 
+    /// <summary>Gets the choices of the mods being turned on, which the preview asks the player to pick (ADR-0053 §5).</summary>
+    public IReadOnlyList<PlanChoice> Choices { get; init; } = [];
+
+    /// <summary>Gets files DAORework placed that were changed afterwards, of mods the plan leaves as they are: they stay as the player has them.</summary>
+    public IReadOnlyList<string> LeftAsChanged { get; init; } = [];
+
     /// <summary>Gets a value indicating whether the plan must not be applied until its blockers are resolved.</summary>
     public bool IsBlocked => Blockers.Count > 0;
 

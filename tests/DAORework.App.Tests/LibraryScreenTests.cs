@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Core.Diagnostics;
+using DAORework.Core.Mods.Adoption;
 using Xunit;
 
 namespace DAORework.App.Tests;
@@ -25,7 +26,14 @@ public sealed class LibraryScreenTests : IDisposable
         var (window, viewModel) = await OpenModsTabAsync();
 
         Assert.Empty(viewModel.Library.Mods);
-        Assert.True(Panel(window).FindControl<TextBlock>("LibraryEmpty")!.IsVisible);
+        Assert.Equal((true, false), WhatItSays());
+
+        viewModel.ModsTab.HandInstalled.Candidates.Add(HandInstalledModRow.From(new InstallOverrideMod("Old Hair", 1, 64)));
+        viewModel.ModsTab.Filter.ShowOnlyCommand.Execute(ModShowFilter.On);
+        Assert.Equal((false, true), WhatItSays()); // One or the other, never both.
+
+        (bool NoneYet, bool NoneMatch) WhatItSays() =>
+            (Panel(window).FindControl<StackPanel>("LibraryEmpty")!.IsVisible, Panel(window).FindControl<TextBlock>("NothingMatches")!.IsVisible);
     }
 
     [AvaloniaFact]
@@ -47,10 +55,11 @@ public sealed class LibraryScreenTests : IDisposable
         Assert.Contains("add-in Extra_Dog_Slot · 2 files", row.Details, StringComparison.Ordinal);
         Assert.Contains("Not scanned: The Windows antimalware scan (AMSI) is only on Windows.", row.Notes);
         Assert.Equal(
-            $"Extra Dog Slot.dazip differs from the known downloads of Extra Dog Slot. Unless it is a newer version, get it from https://www.nexusmods.com/dragonage/mods/664 ({DiagnosticCodes.ModSafetyDownloadDiffers})",
+            "Extra Dog Slot.dazip differs from the known downloads of Extra Dog Slot. Unless it is a newer version, get it from https://www.nexusmods.com/dragonage/mods/664",
             row.Warning);
+        Assert.Contains($"Its download differs from the known ones ({DiagnosticCodes.ModSafetyDownloadDiffers}).", row.Notes); // The code is for Details.
         Assert.Equal("Add mods", Assert.Single(_host.Picker.Titles));
-        Assert.False(Panel(window).FindControl<TextBlock>("LibraryEmpty")!.IsVisible);
+        Assert.False(Panel(window).FindControl<StackPanel>("LibraryEmpty")!.IsVisible);
         viewModel.ModsTab.ModPage.OpenCommand.Execute(row.PageLink);
         Assert.Equal("https://www.nexusmods.com/dragonage/mods/664", _host.UriLauncher.LastUri?.AbsoluteUri);
         viewModel.ModsTab.ModPage.OpenCommand.Execute("calc.exe");
@@ -103,7 +112,7 @@ public sealed class LibraryScreenTests : IDisposable
         Assert.True(viewModel.Library.IsError);
         Assert.StartsWith("Added 1 mod. Broken.rar needs a look: ", viewModel.Library.StatusMessage, StringComparison.Ordinal);
         var row = Assert.Single(viewModel.Library.Mods);
-        Assert.Contains("It holds 1 program file(s) (tools/setup.exe). They stay in the library and are never installed into the game's folders.", row.Notes);
+        Assert.Contains("It holds 1 program file(s) (tools/setup.exe). They stay in the library: a mod like this never installs them.", row.Notes);
         Assert.Null(row.Warning);
     }
 

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DAORework Window Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/*CSS*/
+</style>
+
+<div class="mockbar">
+  <h1>The window, mocked<small>Made-up mods and words, drawn with our own art. Nothing here is the app itself.</small></h1>
+  <label class="ctl" for="look">Look <select id="look"></select></label>
+  <span class="ctl custom" id="custom" hidden>Custom look
+    <span><input type="color" id="c-tint" value="#7fb3a1" aria-label="The custom look's heading colour">
+      <input type="color" id="c-surface" value="#1b2622" aria-label="The custom look's surface colour"></span></span>
+  <label class="ctl" for="state">Home shows <select id="state"></select></label>
+  <label class="ctl" for="library">Mods <select id="library"></select></label>
+  <label class="ctl" for="motion">Motion <select id="motion"></select></label>
+  <label class="ctl" for="game">The game is <select id="game"></select></label>
+  <label class="ctl" for="system">Runs on <select id="system"></select></label>
+  <label class="ctl" for="later">After 1.0 <select id="later"></select></label>
+  <label class="ctl" for="scale">Display scale <select id="scale"></select></label>
+</div>
+
+<div class="stage"><div class="app" id="app">
+  <div class="behind" id="behind" aria-hidden="true" hidden><img alt=""><i></i><i></i></div>
+  <header class="hdr">
+    <div class="drop" id="drop" aria-hidden="true"></div>
+    <div class="bar" id="bar"></div>
+    <i class="ink edge m-edge-header-6" aria-hidden="true"></i>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <div class="banner" id="banner" hidden></div>
+  <main id="view"></main>
+  <footer class="foot">Every change to your game can be undone in <a href="#history">History</a>.</footer>
+  <div id="sheet"></div>
+</div></div>
+
+<script>
+/*JS*/
+</script>

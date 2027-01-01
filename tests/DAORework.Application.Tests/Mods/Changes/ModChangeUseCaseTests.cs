@@ -43,6 +43,31 @@ public sealed class ModChangeUseCaseTests
         Assert.Equal(PlanBlockerKind.UnmanagedFileInTheWay, Assert.Single(plan.Blockers).Kind);
     }
 
+    /// <summary>A remembered hash can be wrong, and a blocked plan never gets to the check before a change (ADR-0062 §3).</summary>
+    [Fact]
+    public async Task Plan_ARecordedFileThatOnlyLooksChanged_IsReadAgain_AndDoesNotBlock()
+    {
+        await _stores.SaveAsync(Documents, new DeploymentRecord(["hair"], [new RecordedFile(HairPath, "h1", "hair")], []));
+        _scanner.Hashes[HairPath] = "remembered";
+        _scanner.Fresh[HairPath] = "h1";
+
+        var plan = (await Plan(ModChangeKind.Deactivate, "hair")).Value;
+
+        Assert.Empty(plan.Blockers);
+        Assert.Equal(PlanAction.Delete, Assert.Single(plan.Operations).Action);
+    }
+
+    [Fact]
+    public async Task Plan_ARecordedFileThatIsChanged_StillBlocks()
+    {
+        await _stores.SaveAsync(Documents, new DeploymentRecord(["hair"], [new RecordedFile(HairPath, "h1", "hair")], []));
+        _scanner.Hashes[HairPath] = "the-players";
+
+        var plan = (await Plan(ModChangeKind.Deactivate, "hair")).Value;
+
+        Assert.Equal(PlanBlockerKind.ChangedSinceDeployed, Assert.Single(plan.Blockers).Kind);
+    }
+
     [Fact]
     public async Task Plan_WithAnInstallFolder_WarnsAboutAFileItsOverrideHasToo()
     {
@@ -91,7 +116,7 @@ public sealed class ModChangeUseCaseTests
     public async Task RollBack_RestoresTheNewestChangeAndPutsItsPreviousRecordBack()
     {
         var plan = (await Plan(ModChangeKind.Activate, "hair")).Value;
-        await new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
+        await new ApplyModPlan(new PlanHashesCheck(_scanner), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
         Assert.Equal(["hair"], _stores.Saved!.ActiveModIds);
 
         var report = await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents));
@@ -105,7 +130,7 @@ public sealed class ModChangeUseCaseTests
     public async Task RollBack_IgnoresTheBackupOfAChangeThatDiedBeforeItsJournal()
     {
         var plan = (await Plan(ModChangeKind.Activate, "hair")).Value;
-        await new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
+        await new ApplyModPlan(new PlanHashesCheck(_scanner), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
         await _backups.SaveAsync(Documents, [], _stores.Saved);
 
         var report = await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents));
@@ -119,7 +144,7 @@ public sealed class ModChangeUseCaseTests
     public async Task RollBack_BackAtTheStart_HasNothingMoreToUndo()
     {
         var plan = (await Plan(ModChangeKind.Activate, "hair")).Value;
-        await new ApplyModPlan(new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
+        await new ApplyModPlan(new PlanHashesCheck(_scanner), new BackUpDeployment(_backups), _stores, new JournaledApplyRunner(_stores, _stores, _stores)).ExecuteAsync(new(Documents, plan));
         await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents));
 
         Assert.Equal(DiagnosticCodes.ModBackupNotFound, (await RollBack().ExecuteAsync(new RollBackModChangeRequest(Documents))).Error!.Code);
@@ -186,9 +211,12 @@ public sealed class ModChangeUseCaseTests
             throw new NotSupportedException();
     }
 
-    private sealed class FakeScanner : IDocumentsScanner
+    private sealed class FakeScanner : IDocumentsScanner, IFreshHashes
     {
         public Dictionary<string, string> Hashes { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Gets what a file really holds, where <see cref="Hashes"/> remembers something else.</summary>
+        public Dictionary<string, string> Fresh { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public List<string> AskedFor { get; } = [];
 
@@ -201,5 +229,8 @@ public sealed class ModChangeUseCaseTests
                 ? Result.Failure<DocumentsSnapshot>(new Error(DiagnosticCodes.ModScanFailed, "locked"))
                 : Result.Success(new DocumentsSnapshot(Hashes, [], [])));
         }
+
+        public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result.Success<IReadOnlyDictionary<string, string>>(relativePaths.Where(Hashes.ContainsKey).ToDictionary(p => p, p => Fresh.GetValueOrDefault(p, Hashes[p]))));
     }
 }

@@ -44,8 +44,15 @@ public sealed class RealScaleBatchTests : IDisposable
         await activation.ApplyCommand.ExecuteAsync(null);
 
         Assert.False(activation.IsError, activation.StatusMessage);
-        Assert.StartsWith("Turned on 58 mods. 4 need a look.", activation.StatusMessage, StringComparison.Ordinal);
+        Assert.Equal("Turned on 58 mods. 4 need a look.", activation.StatusMessage); // One line; why is behind Details (ADR-0050 §2).
+        Assert.Equal(4, activation.Reasons.Count);
+        activation.ShowsReasons = true;
+        Assert.Contains(activation.Reasons, r => r.StartsWith($"{failing.Title}: One of its files couldn't be placed.", StringComparison.Ordinal));
         Assert.False(viewModel.ModsTab.Changes.ChangeUnfinished);
+
+        activation.CancelPlanCommand.Execute(null);
+        Assert.False(activation.ShowsReasons);
+        Assert.False(activation.HasReasons); // They go with the message they belong to.
     }
 
     [AvaloniaFact]

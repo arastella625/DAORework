@@ -67,6 +67,18 @@ public sealed class AdoptionPlannerTests
     }
 
     [Fact]
+    public void Plan_AFoundFileChangedSinceItWasFound_BlocksAndIsNotSaidToBeDAOReworks()
+    {
+        _disk["AddIns/Mod/a.erf"] = "changed since";
+        var mod = Adopt(Mod("mod-1", ModKind.AddIn, ("Manifest.xml", "m"), ("Contents/addins/Mod/a.erf", "a")) with { AddInUid = "Mod" }, ("Contents/addins/Mod/a.erf", "AddIns/Mod/a.erf"));
+
+        var plan = Plan(DeploymentRecord.Empty, mod, registered: "Mod");
+
+        Assert.Empty(plan.LeftAsChanged);
+        Assert.Contains("changed after it was found", Assert.Single(plan.Blockers).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Plan_TwoAdoptedFoldersWithTheSameFileName_LaterWinsAndTheEarlierCopyIsDeletedWhereItIs()
     {
         var first = Adopt(Mod("first-1", ModKind.Override, ("hair.dds", "one")), ("hair.dds", Override + "First/hair.dds"));

@@ -51,7 +51,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
     public partial string? ProfileName { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsTesting), nameof(IsFinished), nameof(Found), nameof(Headline), nameof(Body), nameof(PutBackWithoutLabel), nameof(YouSaid), nameof(StillHappensLabel), nameof(ItsGoneLabel), nameof(Progress), nameof(RuledOut), nameof(IsOutOfStep), nameof(CanAnswer))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsTesting), nameof(IsFinished), nameof(Found), nameof(Headline), nameof(Body), nameof(PutBackWithoutLabel), nameof(YouSaid), nameof(StillHappensLabel), nameof(ItsGoneLabel), nameof(IsOutOfStep), nameof(CanAnswer))]
     public partial ProblemSearch? Search { get; private set; }
 
     [ObservableProperty]
@@ -84,10 +84,6 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
     public string StillHappensLabel => ProblemSearchWords.StillHappens(Search);
 
     public string ItsGoneLabel => ProblemSearchWords.ItsGone(Search);
-
-    public string Progress => ProblemSearchWords.Progress(Search);
-
-    public double RuledOut => Search is { Original.Count: > 0 } search ? 100.0 * (search.Original.Count - search.Suspects.Count) / search.Original.Count : 0;
 
     public string? PutBackWithoutLabel => Search?.Culprit is { } mod ? $"Put everything back without {Preview.NameOf(mod)}" : null;
 
@@ -236,7 +232,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         ClearPlan();
         ReportSuccess(string.Empty);
         if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error)
-            || !(await _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, new ModChange(ModChangeKind.Set, ids), folders.Install), cancellationToken)).TryGetValue(out var plan, out error))
+            || !(await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(folders.Documents, new ModChange(ModChangeKind.Set, ids), folders.Install), cancellationToken), cancellationToken)).TryGetValue(out var plan, out error))
         {
             ReportError(error);
             return;
@@ -249,6 +245,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         }
 
         Preview.Show(title, plan);
+        BackIsBlocked = next is null && plan.IsBlocked;
         _pending = (folders.Documents, plan, next, done);
         CanApply = !plan.IsBlocked;
     }
@@ -262,10 +259,11 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         }
         else
         {
-            await _store.SaveAsync(documents, next, cancellationToken);
+            await Task.Run(() => _store.SaveAsync(documents, next, cancellationToken), cancellationToken);
         }
 
         Search = next;
+        BackIsBlocked = false;
         ReportSuccess(done);
     }
 
@@ -274,7 +272,7 @@ public sealed partial class ProblemSearchViewModel : PageViewModel
         Search = null;
         if ((await ProfileDocuments.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var documents, out _))
         {
-            if ((await _store.LoadAsync(documents, cancellationToken)).TryGetValue(out var search, out var error))
+            if ((await Task.Run(() => _store.LoadAsync(documents, cancellationToken), cancellationToken)).TryGetValue(out var search, out var error))
             {
                 Search = search;
             }

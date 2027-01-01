@@ -1,3 +1,4 @@
+using System.IO.Abstractions.TestingHelpers;
 using Avalonia.Headless.XUnit;
 using DAORework.App.Views;
 using DAORework.Application.Profiles;
@@ -48,6 +49,7 @@ public sealed class ModActivationScreenTests : IDisposable
         await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single());
 
         Assert.Contains("Working out the preview", said);
+        await viewModel.CheckingGame; // The game may still be being checked behind it (ADR-0050 §1).
         Assert.False(working.IsWorking);
     }
 
@@ -105,6 +107,27 @@ public sealed class ModActivationScreenTests : IDisposable
 
         Assert.False(viewModel.Library.Mods[0].IsActive);
         Assert.Empty(_scenario.DeployedHair());
+    }
+
+    [AvaloniaFact]
+    public async Task AFileThePlayerChanged_OfAModThatStaysOn_DoesNotStopTurningOnAnother()
+    {
+        // A player's report on 0.7.0: two changed add-in files stopped an unrelated override mod.
+        var (_, viewModel) = await _scenario.OpenAsync();
+        await _scenario.ImportHairPackAsync(viewModel);
+        await _scenario.ActivateHairPackAsync(viewModel);
+        var hair = Assert.Single(_scenario.DeployedHair());
+        _host.FileSystem.File.WriteAllText(hair, "DDS hair, edited by the player");
+        await _scenario.ImportAsync(viewModel, MockUnixSupport.Path(@"C:\Users\Me\Downloads\Eyes.zip"), ("eyes.dds", "DDS eyes"));
+
+        await viewModel.ModsTab.Activation.ActivateCommand.ExecuteAsync(viewModel.Library.Mods.Single(m => m.Title == "Eyes"));
+
+        Assert.True(viewModel.ModsTab.Activation.CanApply);
+        Assert.Contains(viewModel.ModsTab.Activation.Preview.Notes, l => l.Contains("changed afterwards, so it's left as it is", StringComparison.Ordinal));
+        await viewModel.ModsTab.Activation.ApplyCommand.ExecuteAsync(null);
+        Assert.False(viewModel.ModsTab.Activation.IsError, viewModel.ModsTab.Activation.StatusMessage);
+        Assert.Equal("DDS eyes", _scenario.DeployedContent("eyes.dds"));
+        Assert.Equal("DDS hair, edited by the player", _host.FileSystem.File.ReadAllText(hair));
     }
 
     [AvaloniaFact]

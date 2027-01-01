@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using Xunit;
 
@@ -62,7 +63,7 @@ public sealed class ReloadWorkTests : IDisposable
     {
         var (_, viewModel) = await new RealScaleScenario(_host).OpenAsync(withCopies: true);
         var first = viewModel.Library.Mods[0];
-        first.IsExpanded = true;
+        viewModel.ModsTab.Library.About.OpenCommand.Execute(first);
         first.IsSelected = true;
         var listChanges = 0;
         viewModel.ModsTab.Filter.VisibleMods.CollectionChanged += (_, _) => listChanges++;
@@ -70,7 +71,7 @@ public sealed class ReloadWorkTests : IDisposable
         await viewModel.Library.LoadAsync(TestContext.Current.CancellationToken);
 
         Assert.Same(first, viewModel.Library.Mods[0]);
-        Assert.False(first.IsExpanded);
+        Assert.Same(first, viewModel.ModsTab.Library.About.Mod); // The page stays on the same mod.
         Assert.False(first.IsSelected);
         Assert.Equal(0, listChanges);
     }
@@ -95,7 +96,7 @@ public sealed class ReloadWorkTests : IDisposable
         var filter = viewModel.ModsTab.Filter;
         var row = viewModel.Library.Mods.First(m => !m.IsActive);
         var labelChanges = 0;
-        filter.PropertyChanged += (_, e) => labelChanges += e.PropertyName == nameof(filter.OnLabel) ? 1 : 0;
+        filter.ShowChoices[ModShowFilter.On].PropertyChanged += (_, e) => labelChanges += e.PropertyName == nameof(ModShowChoice.Label) ? 1 : 0;
 
         row.IsActive = true;
 
@@ -126,5 +127,31 @@ public sealed class ReloadWorkTests : IDisposable
         await handInstalled.RefreshAsync(TestContext.Current.CancellationToken);
 
         Assert.InRange(changes, 1, 1 + handInstalled.Candidates.Count(c => c.IsInGameFolder));
+    }
+
+    [AvaloniaFact]
+    public async Task TurningAModOn_ReadsTheLibraryOnceForTheBackup_AndOnceForEveryPanel()
+    {
+        var (_, viewModel) = await new RealScaleScenario(_host).OpenAsync(withCopies: true);
+        var tab = viewModel.ModsTab;
+        tab.Library.Mods.First(m => !m.IsActive && m.Copy is null).IsSelected = true;
+        await tab.Selection.ActivateSelectedCommand.ExecuteAsync(null);
+        _host.LibraryReads!.Reads = 0;
+
+        await tab.Activation.ApplyCommand.ExecuteAsync(null);
+
+        Assert.False(tab.Activation.IsError, tab.Activation.StatusMessage);
+        Assert.Equal(2, _host.LibraryReads.Reads);
+    }
+
+    [AvaloniaFact]
+    public async Task PickingAProfile_ReadsTheLibraryOnceForEveryPanel()
+    {
+        var (_, viewModel) = await new RealScaleScenario(_host).OpenAsync(withCopies: true);
+        _host.LibraryReads!.Reads = 0;
+
+        await viewModel.SelectProfileAsync("Default", TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, _host.LibraryReads.Reads);
     }
 }

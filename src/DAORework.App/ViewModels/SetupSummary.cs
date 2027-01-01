@@ -1,12 +1,11 @@
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// Home's readiness strip (ADR-0026): add-ins, override mods and combined files, each with what is on and whether it is
+/// The tiles at the top of Mods (ADR-0066 §3): each kind of mod and where mods overlap, with what is on and whether it is
 /// ready. Worked out from the Mods tab's own lists as they change, so it reads nothing itself.
 /// </summary>
 public sealed partial class SetupSummary : ObservableObject
@@ -17,9 +16,7 @@ public sealed partial class SetupSummary : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(mods);
         _mods = mods;
-        NotifyCollectionChangedEventHandler changed = (_, _) => Update();
-        mods.Library.Mods.CollectionChanged += changed;
-        mods.HandInstalled.Candidates.CollectionChanged += changed;
+        mods.Filter.Updated += (_, _) => Update(); // It watches both lists, and each mod's marks.
         mods.LoadOrder.PropertyChanged += OnLoadOrderChanged;
         Update();
     }
@@ -58,38 +55,46 @@ public sealed partial class SetupSummary : ObservableObject
         var check = HasModsOn ? _mods.LoadOrder.SharedCheck : SharedFilesCheck.Done; // With nothing on, nothing can be shared.
         SetupPart[] parts =
         [
-            new("Add-ins", Count(library.Count(m => m.IsAddIn && m.IsActive), found.Count(m => m.IsAddIn)), "Ready", true, HomeTarget.ModsLibrary, ModKindFilter.AddIns),
-            OverrideMods(Count(library.Count(m => !m.IsAddIn && m.IsActive), found.Count(m => !m.IsAddIn)), check),
+            OfKind("Add-ins", ModKindFilter.AddIns, found.Count(m => m.IsAddIn)),
+            OverrideMods(OfKind("Override mods", ModKindFilter.OverrideMods, found.Count(m => !m.IsAddIn)), check),
+            OfKind("Runs in the game", ModKindFilter.RunsInGame, 0),
             CombinedFiles(check),
         ];
-        Parts.Clear();
-        foreach (var part in parts)
+        for (var i = 0; i < parts.Length; i++)
         {
-            Parts.Add(part);
+            if (i == Parts.Count)
+            {
+                Parts.Add(parts[i]);
+            }
+            else if (Parts[i] != parts[i])
+            {
+                Parts[i] = parts[i]; // Only a tile that says something new is made again, so the one just pressed keeps the keyboard.
+            }
         }
 
         Say(parts.All(p => p.IsReady), found.Count > 0, library.Count == 0 && found.Count == 0, check);
     }
 
-    private SetupPart OverrideMods(string count, SharedFilesCheck check)
+    private SetupPart OfKind(string title, ModKindFilter kind, int found)
     {
-        var overlaps = _mods.LoadOrder.OverlapCount;
-        return new(
-            "Override mods",
-            count,
-            Unknown(check) ?? (overlaps == 0 ? "Ready" : Counted.Of(overlaps, "overlap")),
-            check == SharedFilesCheck.Done && overlaps == 0,
-            overlaps == 0 ? HomeTarget.ModsLibrary : HomeTarget.ModsArrange,
-            ModKindFilter.OverrideMods,
-            check == SharedFilesCheck.Checking);
+        var on = _mods.Library.Mods.Where(m => m.Tile == kind && m.IsActive).ToList();
+        var looks = on.Any(m => m.NeedsALook);
+        return new(title, Count(on.Count, found), looks ? "Needs a look" : "Ready", !looks, kind);
     }
 
+    // Override mods are ready only once the files they share are known, and none is left to settle.
+    private SetupPart OverrideMods(SetupPart mods, SharedFilesCheck check) => (Unknown(check), _mods.LoadOrder.OverlapCount) switch
+    {
+        ({ } unknown, _) => mods with { Status = unknown, IsReady = false, IsChecking = check == SharedFilesCheck.Checking },
+        (_, > 0 and var overlaps) => mods with { Status = Counted.Of(overlaps, "overlap"), IsReady = false },
+        _ => mods,
+    };
+
     private SetupPart CombinedFiles(SharedFilesCheck check) => new(
-        "Combined files",
+        "Where mods overlap",
         check == SharedFilesCheck.Done ? CombinedCount(_mods.LoadOrder.CombinedCount, _mods.LoadOrder.SharedCount) : "Not known yet",
         Unknown(check) ?? "Ready",
         check == SharedFilesCheck.Done,
-        HomeTarget.ModsCombined,
         ModKindFilter.CombinedFiles,
         check == SharedFilesCheck.Checking);
 
@@ -103,9 +108,9 @@ public sealed partial class SetupSummary : ObservableObject
             (true, _, _) => "Your mods will show here once you've added some.",
             _ when elsewhere => "Your mods are in a documents folder the game doesn't read. Worth a look says which.",
             (_, _, true) => "Some mods in your game aren't looked after by DAORework yet.",
-            (_, true, _) => "Your add-ins, override mods and combined files are all set.",
+            (_, true, _) => "Your add-ins and override mods are all set.",
             _ when checking => "Seeing which files your mods share. This can take a minute.",
-            _ when check == SharedFilesCheck.Failed => "DAORework couldn't check which files your mods share. Combined files says why.",
+            _ when check == SharedFilesCheck.Failed => "DAORework couldn't check which files your mods share. Where mods overlap says why.",
             _ => "Some mods change the same file. Arrange them to choose which one wins.",
         };
     }
@@ -118,10 +123,10 @@ public sealed partial class SetupSummary : ObservableObject
         _ => null,
     };
 
-    /// <summary>The card lists files mods share as well as merged ones, so "None needed" is only true of neither.</summary>
+    /// <summary>The card lists files mods share as well as merged ones, so "None" is only true of neither.</summary>
     private static string CombinedCount(int combined, int shared) => (combined, shared) switch
     {
-        (0, 0) => "None needed",
+        (0, 0) => "None",
         (0, _) => $"{shared} shared",
         (_, 0) => $"{combined} combined",
         _ => $"{combined} combined · {shared} shared",

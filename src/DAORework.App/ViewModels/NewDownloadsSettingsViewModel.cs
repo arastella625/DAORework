@@ -31,7 +31,7 @@ public sealed partial class NewDownloadsSettingsViewModel : PageViewModel
     public partial bool Enabled { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FolderText))]
+    [NotifyPropertyChangedFor(nameof(FolderText), nameof(FolderWords))]
     public partial string? Folder { get; set; }
 
     [ObservableProperty]
@@ -39,10 +39,13 @@ public sealed partial class NewDownloadsSettingsViewModel : PageViewModel
 
     public string FolderText => Folder ?? "Your Downloads folder";
 
+    /// <summary>Gets which folder, in words: the path itself is behind its tip (docs/VOICE.md rule 2).</summary>
+    public string FolderWords => Folder is null ? "Your Downloads folder" : "A folder you chose";
+
     public Task LoadAsync(CancellationToken cancellationToken = default) => GuardAsync(
         async token =>
         {
-            if ((await _get.ExecuteAsync(token)).TryGetValue(out var settings, out var error))
+            if ((await Task.Run(() => _get.ExecuteAsync(token), token)).TryGetValue(out var settings, out var error))
             {
                 Enabled = settings.Enabled;
                 Folder = settings.Folder;
@@ -73,7 +76,7 @@ public sealed partial class NewDownloadsSettingsViewModel : PageViewModel
     private Task SetAsync(bool enabled, string? folder, CancellationToken cancellationToken) => GuardAsync(
         async token =>
         {
-            if (!(await _set.ExecuteAsync(enabled, folder, token)).TryGetValue(out var settings, out var error))
+            if (!(await Task.Run(() => _set.ExecuteAsync(enabled, folder, token), token)).TryGetValue(out var settings, out var error))
             {
                 ReportError(error);
                 return;

@@ -178,6 +178,22 @@ public sealed class DocumentsDeploymentWriterTests
         Assert.Contains("has no AddInItem some_other_uid", result.Error!.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("<!DOCTYPE Manifest [<!ENTITY a \"aaaaaaaaaa\">]><Manifest Type=\"AddIn\"><AddInsList><AddInItem UID=\"qwinn_fixpack_3\" Name=\"&a;\" /></AddInsList></Manifest>", "has a DOCTYPE")]
+    [InlineData("<Manifest Type=\"AddIn\"><AddInsList>", "is not valid XML")]
+    public async Task EditAddInsList_LibraryManifestThatCantBeRead_FailsAndLeavesAddInsAlone(string manifest, string message)
+    {
+        // A mod added before #279 can still hold a manifest with a DOCTYPE: its entities are never expanded into AddIns.xml.
+        _scenario.Write(Path.Combine(AppData, "library", "fixpack"), "Manifest.xml", manifest);
+        var before = ReadAddIns();
+
+        var result = await Edit(new AddInsListChange("qwinn_fixpack_3", "fixpack", Add: true));
+
+        Assert.Equal(DiagnosticCodes.ModApplyFailed, result.Error!.Code);
+        Assert.Contains($"The library copy of fixpack {message}", result.Error.Message, StringComparison.Ordinal);
+        Assert.Equal(before, ReadAddIns());
+    }
+
     private static PlanOperation Copy() =>
         new(PlanAction.Copy, Hair, "hair", new DeployedFile("hair", new LibraryModFile("textures/hair.dds", 4, Sha("hair")), Hair, IsOverride: true), null);
 

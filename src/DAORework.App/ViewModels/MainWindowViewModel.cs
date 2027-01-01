@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace DAORework.App.ViewModels;
@@ -20,11 +21,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The index of the History tab.</summary>
     public const int HistoryPage = 4;
 
-    /// <summary>The index of the Settings tab, which also holds the game folders and Troubleshooting.</summary>
+    /// <summary>The index of the Settings tab, whose parts include the game folders and Troubleshooting.</summary>
     public const int SettingsPage = 5;
 
+    private readonly GameRecheck _recheck;
     private Task? _initialization;
     private Task _selecting = Task.CompletedTask;
+    private int _loadingProfiles;
 
     public MainWindowViewModel(ProfileListViewModel profiles, LaunchViewModel launch, PagesViewModel pages, SettingsPageViewModel settings, HomeViewModel home)
     {
@@ -34,24 +37,33 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Pages = pages;
         Settings = settings;
         Home = home;
-        Profiles.SelectionChanged += (_, name) => _selecting = SelectProfileAsync(name);
-        Settings.Looks.ListChanged += (_, _) => _ = Pages.Profile.Look.RefreshAsync(); // The Profile page offers the looks made in Settings.
-
-        // The first-run flow (P2.5-07): the first profile is diagnosed at once, and the diagnosis ends in next steps.
-        Profiles.AfterFirstProfileAsync = async _ =>
+        Launch.GameStarted += (_, _) =>
         {
-            await _selecting; // The check reads the profile, so every page has to be pointed at it first.
-            await Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+            SelectedPage = HomePage; // Its card says so, once the doors have opened over the window (ADR-0066 §2).
+            _ = Home.Moment.StartAsync();
         };
+        _recheck = new GameRecheck(CheckTheGameAsync);
+        Profiles.SelectionChanged += (_, name) => _selecting = SelectProfileAsync(name);
+        Settings.Looks.ListChanged += (_, _) => _ = Pages.Profile.Look.RefreshAsync(); // A profile's own look can be one made a moment ago.
+        Settings.Looks.ForProfile = Pages.Profile.Look;
+
         Diagnostics.AfterReportAsync = Home.ShowReportAsync;
         NextSteps.TakeStepAsync = TakeStepAsync;
-        Home.Watch(ModsTab, Fixes);
-        ModsTab.Working.Watch(Diagnostics, "Checking your game");
+        Home.Watch(ModsTab, Fixes, Saves.History);
+        Home.First.Watch(Profiles, Profile.Installs, Settings.Looks);
+        CheckAfterEachChange();
+        ModsTab.Working.Watch(Diagnostics, "Checking your game", background: true);
         ModsTab.Working.Watch(Fixes.Change, "Working out the preview");
         ModsTab.Working.Watch(Saves, "Working on your saves");
-        Home.CheckAsync = _ => Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+        ModsTab.Working.Watch(Saves.PutBack, "Working out the preview");
+        AfterTheCheck.Hold(GameCheckedAsync, Change, Fixes.Change, ModsTab.Programs);
+        Home.PlayAsync = async _ =>
+        {
+            await Launch.LaunchCommand.ExecuteAsync(null);
+            return Launch.ProfileName is not null && !Launch.IsError;
+        };
         Home.NavigateAsync = OpenFromHomeAsync;
-        ModsTab.NextMove.OpenAsync = (target, token) => OpenFromHomeAsync(target, null, token);
+        ModsTab.NextMove.OpenAsync = OpenFromHomeAsync;
         ShareTheGameFolderRecord();
     }
 
@@ -59,13 +71,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial int SelectedPage { get; set; }
 
-    /// <summary>Gets or sets whether Settings shows the profile's game folders (P2.5-27).</summary>
-    [ObservableProperty]
-    public partial bool GameFoldersOpen { get; set; }
-
-    /// <summary>Gets or sets whether Settings shows Troubleshooting: the diagnostics and the folder figures.</summary>
-    [ObservableProperty]
-    public partial bool TroubleshootingOpen { get; set; }
+    /// <summary>Gets the game's checks running in the background, done when the last one asked for has ended (ADR-0050 §1).</summary>
+    public Task CheckingGame => _recheck.Running;
 
     /// <summary>Gets Home, the first tab (P2.5-25).</summary>
     public HomeViewModel Home { get; }
@@ -103,14 +110,51 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Loads the profile list and the custom looks once; the first profile becomes selected and the pages follow.</summary>
     public Task InitializeAsync(CancellationToken cancellationToken = default) =>
-        _initialization ??= Task.WhenAll(Profiles.LoadAsync(cancellationToken), Settings.LoadAsync(cancellationToken));
+        _initialization ??= Task.WhenAll(LoadProfilesThenGuideAsync(cancellationToken), Settings.LoadAsync(cancellationToken), ModsTab.Layout.LoadAsync(cancellationToken), Home.Motion.LoadAsync(cancellationToken), Saves.Keep.LoadAsync(cancellationToken), ModsTab.ChargenAdds.Names.LoadAsync(cancellationToken));
 
-    /// <summary>Points the launch action and every page at <paramref name="profileName"/> (null clears them).</summary>
-    public Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
+    // The guide waits for the selected profile, so it opens on where the player is and never shows to one with mods on.
+    private async Task LoadProfilesThenGuideAsync(CancellationToken cancellationToken)
+    {
+        await Home.First.LoadAsync(cancellationToken); // Before the profile's check, which lights the Hall if it's open.
+        await Profiles.LoadAsync(cancellationToken);
+        await _selecting;
+        await Home.Guide.LoadAsync(cancellationToken);
+    }
+
+    /// <summary>Checks the game again in the background, once more if a check is running.</summary>
+    public void CheckAgain() => _recheck.Request();
+
+    /// <summary>Points the launch action and every page at <paramref name="profileName"/> (null clears them), then checks the game.</summary>
+    public async Task SelectProfileAsync(string? profileName, CancellationToken cancellationToken = default)
     {
         Launch.ProfileName = profileName;
         Home.Show(profileName);
-        return Pages.SelectProfileAsync(profileName, cancellationToken);
+        _loadingProfiles++;
+        try
+        {
+            await Pages.SelectProfileAsync(profileName, cancellationToken);
+        }
+        finally
+        {
+            if (--_loadingProfiles == 0)
+            {
+                Home.ShowLoaded(); // Not before the last one chosen: an earlier one's load can still be running.
+            }
+        }
+
+        if (_loadingProfiles == 0 && Launch.ProfileName is not null)
+        {
+            _recheck.Request(); // In the background: Home says Checking your game until it's done (ADR-0050 §1).
+        }
+    }
+
+    /// <summary>Leaving Home after finishing the guide: <i>You're set</i> has been said once (ADR-0051 §3).</summary>
+    partial void OnSelectedPageChanged(int value)
+    {
+        if (value != HomePage)
+        {
+            Home.Guide.JustFinished = false;
+        }
     }
 
     /// <summary>Shows the tab a step belongs on and opens its plan or list there; nothing is applied until the user applies it.</summary>
@@ -124,10 +168,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 break;
             case NextStepKind.InstallDxvk:
                 SelectedPage = FixesPage;
-                await Fixes.Change.InstallDxvkCommand.ExecuteAsync(null);
+                Fixes.Change.InstallDxvkCommand.Execute(null);
                 break;
             case NextStepKind.ChooseGameDocumentsFolder:
-                await OpenFromHomeAsync(HomeTarget.GameFolders, null, cancellationToken);
+                await OpenFromHomeAsync(HomeTarget.GameFolders, cancellationToken);
+                break;
+            case NextStepKind.SeeNewDownloads:
+                await OpenFromHomeAsync(HomeTarget.ModsLibrary, cancellationToken);
+                await ModsTab.AddMods.OpenCommand.ExecuteAsync(null);
+                break;
+            case NextStepKind.FindProblemMod:
+                SelectedPage = FixesPage;
+                Fixes.Trouble?.AskCommand.Execute(null);
                 break;
             default:
                 SelectedPage = ModsPage;
@@ -136,32 +188,77 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    // A Home button: the tab and section it names, and for the last change, its Undo asked in History, confirmed first.
-    private async Task OpenFromHomeAsync(HomeTarget target, BackupRow? change, CancellationToken cancellationToken)
+    // A Home button: the tab and section it names.
+    private Task OpenFromHomeAsync(HomeTarget target, CancellationToken cancellationToken)
     {
         switch (target)
         {
             case HomeTarget.Diagnostics:
                 SelectedPage = SettingsPage;
-                TroubleshootingOpen = true;
+                Settings.Part = SettingsPart.Troubleshooting;
                 break;
             case HomeTarget.GameFolders:
                 SelectedPage = SettingsPage;
-                GameFoldersOpen = true;
+                Settings.Part = SettingsPart.GameFolders;
                 break;
-            case HomeTarget.ModsHistory or HomeTarget.FixesHistory:
+            case HomeTarget.Fixes:
+                SelectedPage = FixesPage;
+                break;
+            case HomeTarget.History:
                 SelectedPage = HistoryPage;
-                if (change is not null)
-                {
-                    var changes = target == HomeTarget.ModsHistory ? (RecoverableChangesViewModel)ModsTab.Changes : Fixes.Status;
-                    await changes.RollBackToCommand.ExecuteAsync(change);
-                }
-
                 break;
             default:
                 SelectedPage = ModsPage;
                 ShowOnModsPage(target);
                 break;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // Every change to mods or fixes records a backup, so a new one means the game is checked again, as does a new game
+    // folder. Loading a profile fills the same lists, and is checked once when it's done instead.
+    private void CheckAfterEachChange()
+    {
+        void Changed()
+        {
+            if (_loadingProfiles == 0 && Diagnostics.ProfileName is not null)
+            {
+                Home.ShowChecking();
+                _recheck.Request();
+            }
+        }
+
+        NotifyCollectionChangedEventHandler backups = (_, _) => Changed();
+        ModsTab.Changes.Backups.CollectionChanged += backups;
+        Fixes.Status.Backups.CollectionChanged += backups;
+        Profile.Paths.AfterSave = () =>
+        {
+            Changed();
+            _ = Fixes.Status.RefreshAsync(); // The fixes' cards are of the game folder now named.
+        };
+        Profile.Installs.Applied += (_, _) => Changed();
+    }
+
+    // The check running now, whether in the background or started from Troubleshooting. WhenAny: one that failed has still ended.
+    private Task GameCheckedAsync() =>
+        Task.WhenAny(Task.WhenAll(CheckingGame, Diagnostics.RunDiagnosticsCommand.ExecutionTask ?? Task.CompletedTask));
+
+    // Waits for a check started from Troubleshooting first, so two never run at once. A check for a profile no longer
+    // chosen ends quietly: the new profile's own check follows.
+    private async Task CheckTheGameAsync()
+    {
+        if (Diagnostics.RunDiagnosticsCommand.ExecutionTask is { IsCompleted: false } running)
+        {
+            await running;
+        }
+
+        var profileName = Diagnostics.ProfileName;
+        Home.ShowChecking();
+        await Diagnostics.RunDiagnosticsCommand.ExecuteAsync(null);
+        if (profileName == Diagnostics.ProfileName)
+        {
+            Home.ShowCheckEnded();
         }
     }
 
@@ -183,14 +280,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await Fixes.Status.RefreshAsync(token);
         };
         Fixes.Status.AfterChangeAsync = programs.RefreshActiveAsync;
+        Fixes.Watch(programs);
         Fixes.Status.ModName = id => ModsTab.Changes.NameOf(id);
+        Fixes.Trouble = new TroubleViewModel(ModsTab.ProblemSearch, ModsTab.LastGame, ModsTab.Library.Mods);
     }
 
-    // Home's cards open the Mods page as they say: Arrange for an overlap, the combined files, or every mod.
+    // Home's cards open the Mods page as they say: Arrange for an overlap, or every mod.
     private void ShowOnModsPage(HomeTarget target)
     {
+        ModsTab.Library.About.CloseCommand.Execute(null); // A mod's sheet is over the list, so what Home opens would stay hidden.
         var filter = ModsTab.Filter;
-        filter.Kind = target == HomeTarget.ModsCombined ? ModKindFilter.CombinedFiles : ModKindFilter.All;
+        filter.Kind = ModKindFilter.All;
         filter.Show = ModShowFilter.All;
         filter.Arranging = target == HomeTarget.ModsArrange;
         filter.NoteOpenedFromHome();

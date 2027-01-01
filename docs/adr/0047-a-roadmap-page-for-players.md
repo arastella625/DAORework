@@ -15,8 +15,9 @@ limits the website to one page.
   Policy.
 - It says, in players' words ([VOICE.md](../VOICE.md)): what 1.0 will mean, each release on the road with what it
   brings a player, what comes after 1.0, and how to help (testing on a GOG or EA App copy first).
-- **No dates and no task IDs.** Each release reads *Out now*, *Next*, *Planned*, *The goal* or *Later*. The page says
-  plans can change and that it changes with each release.
+- **No dates and no task IDs.** Each release reads *Out now*, *Being built*, *Next*, *Planned*, *The goal* or *Later*.
+  *Being built* is the release whose work is going onto `main`, and its card marks what is done in it *(added by the
+  owner on 2026-12-02, P2.6-87)*. The page says plans can change and that it changes with each release.
 - **ROADMAP.md stays the source.** A PR that changes *The road to 1.0* changes the page in the same PR, and each release
   moves its card to *Out now*. A plan that is only proposed (an ADR not yet accepted) is worded as *where it's safe* or
   *if*, never as a promise.

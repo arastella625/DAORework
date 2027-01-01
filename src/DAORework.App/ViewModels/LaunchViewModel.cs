@@ -22,6 +22,9 @@ public sealed partial class LaunchViewModel : PageViewModel
         _recordPlay = recordPlay;
     }
 
+    /// <summary>Raised as soon as the game has started, or Steam was asked to start it.</summary>
+    public event EventHandler? GameStarted;
+
     /// <summary>Gets or sets what runs once a game has started, such as saying what changed since the last one.</summary>
     public Func<CancellationToken, Task>? AfterPlayAsync { get; set; }
 
@@ -39,13 +42,15 @@ public sealed partial class LaunchViewModel : PageViewModel
                     return;
                 }
 
-                var result = await _launchGame.ExecuteAsync(new LaunchGameRequest(ProfileName), token);
+                var request = new LaunchGameRequest(ProfileName); // Read here, on the window's thread.
+                var result = await Task.Run(() => _launchGame.ExecuteAsync(request, token), token);
                 if (!result.TryGetValue(out var launched, out var error))
                 {
                     ReportError(error);
                     return;
                 }
 
+                GameStarted?.Invoke(this, EventArgs.Empty);
                 await NotePlayAsync(token);
                 ReportSuccess(launched.StartedBySteam
                     ? "Steam was asked to start the game. If Steam is closed, it opens first."
@@ -59,7 +64,7 @@ public sealed partial class LaunchViewModel : PageViewModel
         if ((await ProfileDocuments.ForAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var documents, out _))
         {
             // Logged there. The game has started, and this only helps later, so it isn't the player's problem now.
-            _ = await _recordPlay.ExecuteAsync(documents, cancellationToken);
+            _ = await Task.Run(() => _recordPlay.ExecuteAsync(documents, cancellationToken), cancellationToken);
             if (AfterPlayAsync is { } after)
             {
                 await after(cancellationToken);

@@ -27,6 +27,7 @@ public sealed partial class NextMoveCard : ObservableObject
         mods.Changes.PropertyChanged += stateChanged;
         mods.Handover.PropertyChanged += stateChanged;
         mods.Activation.ActiveModsChanged += (_, _) => Update();
+        mods.Programs.ActiveModsChanged += (_, _) => Update();
         Update();
     }
 
@@ -35,6 +36,14 @@ public sealed partial class NextMoveCard : ObservableObject
 
     [ObservableProperty]
     public partial NextMoveKind Kind { get; private set; }
+
+    /// <summary>Gets where the player is, for the cozy guide (P2.9-03).</summary>
+    [ObservableProperty]
+    public partial NextMoveFacts? Facts { get; private set; }
+
+    /// <summary>Gets the step as <see cref="NextMoves"/> said it, for Home's headline (P2.10-02).</summary>
+    [ObservableProperty]
+    public partial NextMove? Move { get; private set; }
 
     [ObservableProperty]
     public partial string Title { get; private set; } = string.Empty;
@@ -71,7 +80,7 @@ public sealed partial class NextMoveCard : ObservableObject
                 await OpenTargetAsync(HomeTarget.GameFolders, cancellationToken);
                 break;
             case NextMoveKind.SettleTheLastChange:
-                await OpenTargetAsync(_mods.Changes.ChangeUnfinished ? HomeTarget.ModsHistory : HomeTarget.FixesHistory, cancellationToken);
+                await OpenTargetAsync(HomeTarget.History, cancellationToken);
                 break;
             case NextMoveKind.TakeOverWhatIsInTheGame:
                 await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
@@ -90,7 +99,10 @@ public sealed partial class NextMoveCard : ObservableObject
                 break;
             case NextMoveKind.AddMods:
                 await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken);
-                await _mods.Library.ImportFileCommand.ExecuteAsync(null);
+                await _mods.AddMods.OpenCommand.ExecuteAsync(null);
+                break;
+            case NextMoveKind.TurnOnMods or NextMoveKind.FinishVortexMove:
+                await OpenTargetAsync(HomeTarget.ModsLibrary, cancellationToken); // Home's button; on Mods these have none.
                 break;
             default:
                 break;
@@ -108,9 +120,11 @@ public sealed partial class NextMoveCard : ObservableObject
             _mods.Handover.IsShown,
             _mods.HandInstalled.Candidates.Count(c => c.CanManage && c.Candidate!.Files.Count > c.Candidate.Programs.Count),
             _mods.Library.Mods.Count,
-            _mods.Activation.ActiveModIds.Count,
+            _mods.Activation.ActiveModIds.Count + _mods.Programs.ActiveModIds.Count,
             _mods.Library.CopiesToClear);
         var move = NextMoves.For(facts);
+        Facts = facts;
+        Move = move;
         Kind = move.Kind;
         Title = move.Title;
         Body = move.Body;

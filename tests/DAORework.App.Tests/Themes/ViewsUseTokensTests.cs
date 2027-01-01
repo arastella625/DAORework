@@ -23,7 +23,7 @@ public sealed partial class ViewsUseTokensTests
         Assert.True(offenders.Count == 0, "Use a theme token instead:\n" + string.Join('\n', offenders));
     }
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {

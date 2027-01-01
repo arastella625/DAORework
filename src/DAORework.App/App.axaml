@@ -8,15 +8,22 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://DAORework.App/Themes/Shared.axaml" />
         <ResourceInclude Source="avares://DAORework.App/Themes/Controls.axaml" />
+        <ResourceInclude Source="avares://DAORework.App/Views/LookTileTemplate.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Buttons.axaml" />
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Text.axaml" />
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Status.axaml" />
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Dialogs.axaml" />
+    <!-- The window kit (ADR-0067): what every piece shares, then each control, then iron over gilt. -->
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Frames.axaml" />
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Buttons.axaml" />
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Fields.axaml" />
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Checks.axaml" />
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Bars.axaml" />
     <StyleInclude Source="avares://DAORework.App/Themes/Styles/Tabs.axaml" />
+    <StyleInclude Source="avares://DAORework.App/Themes/Styles/Iron.axaml" />
   </Application.Styles>
 </Application>

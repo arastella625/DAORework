@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Planning;
+using DAORework.Core.Mods.Safety;
 
 namespace DAORework.Infrastructure.Mods;
 
@@ -40,13 +41,13 @@ internal sealed class AddInsListEditor(IFileSystem fileSystem, string library)
 
                 if (existing.Count == 0)
                 {
-                    var item = change.Item is { } kept ? XElement.Parse(kept) : await ManifestItemAsync(change, cancellationToken);
-                    if (item is null)
+                    var item = change.Item is { } kept ? Result.Success(XElement.Parse(kept)) : await ManifestItemAsync(change, cancellationToken);
+                    if (!item.TryGetValue(out var added, out var error))
                     {
-                        return Failed($"The library copy of {change.ModId} has no AddInItem {change.Uid} in its Manifest.xml.");
+                        return Result.Failure(error);
                     }
 
-                    root.Add(item);
+                    root.Add(added);
                 }
             }
 
@@ -91,18 +92,37 @@ internal sealed class AddInsListEditor(IFileSystem fileSystem, string library)
         return (XDocument.Load(stream, LoadOptions.PreserveWhitespace), new FileFormat(bom, newLine, DeclarationOf(bytes, bom)));
     }
 
-    private async Task<XElement?> ManifestItemAsync(AddInsListChange change, CancellationToken cancellationToken)
+    /// <summary>The mod's own entry from the <c>Manifest.xml</c> in its library folder, read as a mod's XML is (<see cref="ModXml"/>).</summary>
+    private async Task<Result<XElement>> ManifestItemAsync(AddInsListChange change, CancellationToken cancellationToken)
     {
         var manifest = fileSystem.Path.Combine(library, change.ModId, "Manifest.xml");
-        if (!fileSystem.File.Exists(manifest))
+        XElement? item = null;
+        if (fileSystem.File.Exists(manifest))
         {
-            return null;
+            // Read from the stream, so the file's own encoding declaration is honoured, and without whitespace, as
+            // XDocument.LoadAsync(stream) did, so the entry copied into AddIns.xml is written as before.
+            var settings = ModXml.Settings();
+            settings.Async = true;
+            settings.IgnoreWhitespace = true;
+            try
+            {
+                await using var stream = fileSystem.File.OpenRead(manifest);
+                using var reader = XmlReader.Create(stream, settings);
+                var document = await XDocument.LoadAsync(reader, LoadOptions.None, cancellationToken);
+                item = document.Descendants(ItemName).FirstOrDefault(e => SameUid(e, change.Uid));
+            }
+            catch (XmlException exception)
+            {
+                // A mod added before #279 can still hold a DOCTYPE; it is refused here too, and the player's AddIns.xml is left alone.
+                var text = await fileSystem.File.ReadAllTextAsync(manifest, cancellationToken);
+                var reason = ModXml.HasDoctype(text) ? ModXml.DoctypeReason : $"is not valid XML ({exception.Message})";
+                return Result.Failure<XElement>(new Error(DiagnosticCodes.ModApplyFailed, $"The library copy of {change.ModId} {reason}, so it isn't added to Settings/AddIns.xml."));
+            }
         }
 
-        await using var stream = fileSystem.File.OpenRead(manifest);
-        var document = await XDocument.LoadAsync(stream, LoadOptions.None, cancellationToken);
-        var item = document.Descendants(ItemName).FirstOrDefault(e => SameUid(e, change.Uid));
-        return item is null ? null : new XElement(item);
+        return item is null
+            ? Result.Failure<XElement>(new Error(DiagnosticCodes.ModApplyFailed, $"The library copy of {change.ModId} has no AddInItem {change.Uid} in its Manifest.xml."))
+            : Result.Success(new XElement(item));
     }
 
     private async Task SaveAsync(string path, XDocument document, FileFormat format, CancellationToken cancellationToken)

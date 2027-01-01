@@ -42,8 +42,14 @@ public static class PlanProblems
         PlanBlockerKind.UnmanagedFileInTheWay => [InTheWay(blockers, nameOf)],
         PlanBlockerKind.ChangedSinceDeployed => [Changed(blockers.Count)],
         PlanBlockerKind.AddInAlreadyRegistered => [Registered(blockers, nameOf)],
+        PlanBlockerKind.OptionNotPicked => NotPicked(blockers, nameOf),
         _ => blockers.Select(b => new PlanProblem(b.Message, string.Empty)),
     };
+
+    /// <summary>One problem for each mod, however many of its choices wait: the preview lists them under it (ADR-0053 §5).</summary>
+    private static IEnumerable<PlanProblem> NotPicked(List<PlanBlocker> blockers, Func<string, string> nameOf) =>
+        blockers.Select(b => b.Subject).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(id => new PlanProblem($"{nameOf(id)} comes with options.", "Pick one for each choice below."));
 
     /// <summary>One problem for each set of mods, which is what the player chooses between.</summary>
     private static IEnumerable<PlanProblem> SameFiles(List<PlanBlocker> blockers, Func<string, string> nameOf) =>

@@ -52,8 +52,12 @@ The game reads two kinds of mod, both under the documents folder (`Documents\Bio
   normalized path. Profiles that share a documents folder share its record.
 - DAORework deletes or overwrites **only files in the record whose current hash still matches it**. A recorded file
   that has since changed stops the plan as a conflict, and the user chooses to keep it or replace it (backed up
-  first). A file that is not in the record is never modified, moved or deleted. When such a file has the same name as
-  a managed one, it is reported as a conflict the game will resolve on its own. *(Amended 2026-11-05, P2.6-20: only for
+  first). *(Amended 2026-12-14, after a player's report on 0.7.0: such a file stops only a plan that would replace or
+  remove it. When its mod stays on and would put the same content there, the player's copy stays, the preview says how
+  many, and Details names them, as [ADR-0062](0062-a-files-hash-is-remembered.md)'s check already allows. The choice to
+  keep it or replace it is still to build: #358.)*
+  A file that is not in the record is never modified, moved or deleted. When such a file has the same name as a managed
+  one, it is reported as a conflict the game will resolve on its own. *(Amended 2026-11-05, P2.6-20: only for
   a mod the change adds, and not when the file has the same content, since then nothing depends on which copy the game
   picks. On a real run all 551 files warned about were the same as Vortex's copies.)* *(Amended again 2026-11-05: a file with the same content is taken over when the mod is turned on, [ADR-0037](0037-a-mod-is-one-thing.md).)*
 - The record is written last, atomically, after the applied changes are verified (P2-05). A crash before that point

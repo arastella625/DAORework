@@ -9,14 +9,19 @@ using DAORework.Core.Mods.Planning;
 
 namespace DAORework.Infrastructure.Mods;
 
-/// <summary>Reads the documents folder for the planner (ROADMAP P2-06): hashes, hand-placed override files, registered add-ins. Never writes.</summary>
+/// <summary>
+/// Reads the documents folder for the planner (ROADMAP P2-06): hashes, hand-placed override files, registered add-ins.
+/// Never writes. A hash is remembered while the file's size and time stay the same (ADR-0062).
+/// </summary>
 public sealed class DocumentsScanner : IDocumentsScanner
 {
     private readonly IFileSystem _fileSystem;
+    private readonly RememberedHashes _hashes;
 
-    public DocumentsScanner(IFileSystem fileSystem)
+    public DocumentsScanner(IFileSystem fileSystem, RememberedHashes hashes)
     {
         _fileSystem = fileSystem;
+        _hashes = hashes;
     }
 
     public async Task<Result<DocumentsSnapshot>> ScanAsync(string documentsDirectory, IReadOnlyCollection<string> paths, CancellationToken cancellationToken = default)
@@ -24,16 +29,7 @@ public sealed class DocumentsScanner : IDocumentsScanner
         ArgumentNullException.ThrowIfNull(paths);
         try
         {
-            var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var relative in paths)
-            {
-                var full = DocumentsPaths.Resolve(_fileSystem, documentsDirectory, relative);
-                if (_fileSystem.File.Exists(full))
-                {
-                    hashes[relative] = await FileHashes.ComputeAsync(_fileSystem, full, cancellationToken);
-                }
-            }
-
+            var hashes = await _hashes.HashAllAsync(documentsDirectory, paths, cancellationToken); // Only to read and plan (ADR-0062).
             return Result.Success(new DocumentsSnapshot(hashes, UnmanagedOverrideFiles(documentsDirectory), await RegisteredAddInsAsync(documentsDirectory, cancellationToken)));
         }
         catch (XmlException exception)
@@ -45,6 +41,9 @@ public sealed class DocumentsScanner : IDocumentsScanner
             return Failed(exception.Message);
         }
     }
+
+    public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+        _hashes.ReadAgainAsync(folder, relativePaths, cancellationToken);
 
     private static Result<DocumentsSnapshot> Failed(string reason) =>
         Result.Failure<DocumentsSnapshot>(new Error(DiagnosticCodes.ModScanFailed, $"The documents folder could not be read: {reason}", "Close the game and try again."));

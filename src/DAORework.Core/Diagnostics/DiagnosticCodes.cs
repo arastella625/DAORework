@@ -35,6 +35,11 @@ public static class DiagnosticCodes
     public const string AddInsDirectoryFound = "DAO_ADDINS_DIRECTORY_FOUND";
     public const string AddInsDirectoryNotFound = "DAO_ADDINS_DIRECTORY_NOT_FOUND";
 
+    // P2.5-23: add-ins against each other. The game uses the copy from the add-in with the lower Priority.
+    public const string AddInsShareFile = "DAO_ADDINS_SHARE_FILE";
+    public const string AddInsListUnreadable = "DAO_ADDINS_LIST_UNREADABLE";
+    public const string AddInsArchiveUnreadable = "DAO_ADDINS_ARCHIVE_UNREADABLE";
+
     public const string ProfileValid = "DAO_PROFILE_VALID";
 
     // P1-03: the extended rule set. Every code below is report-only; none blocks a launch.
@@ -76,6 +81,17 @@ public static class DiagnosticCodes
     public const string SaveBackupNothingToBackUp = "DAO_SAVE_BACKUP_NOTHING_TO_BACK_UP";
     public const string SaveBackupFailed = "DAO_SAVE_BACKUP_FAILED";
     public const string SaveBackupRetentionInvalid = "DAO_SAVE_BACKUP_RETENTION_INVALID";
+    public const string SaveBackupFolderMissing = "DAO_SAVE_BACKUP_FOLDER_MISSING";
+    public const string SaveBackupFolderNotOpened = "DAO_SAVE_BACKUP_FOLDER_NOT_OPENED";
+    public const string SavesUnreadable = "DAO_SAVES_UNREADABLE";
+
+    // P2.11-17: putting saves back from a backup (ADR-0068).
+    public const string SavePutBackGameRunning = "DAO_SAVE_PUT_BACK_GAME_RUNNING";
+    public const string SavePutBackFailed = "DAO_SAVE_PUT_BACK_FAILED";
+    public const string SavePutBackUnfinished = "DAO_SAVE_PUT_BACK_UNFINISHED";
+    public const string SavePutBackChanged = "DAO_SAVE_PUT_BACK_CHANGED";
+    public const string SavesBusy = "DAO_SAVES_BUSY";
+    public const string SaveBackupUnsafeEntry = "DAO_SAVE_BACKUP_UNSAFE_ENTRY";
 
     // P2-02: the mod library and conflict scanner (ADR-0012).
     public const string ModPathInvalid = "DAO_MOD_PATH_INVALID";
@@ -114,8 +130,15 @@ public static class DiagnosticCodes
     public const string ModDocumentsNotSet = "DAO_MOD_DOCUMENTS_NOT_SET";
     public const string ModScanFailed = "DAO_MOD_SCAN_FAILED";
 
+    // P2.6-86: mods activate --option, for a mod that comes with options (ADR-0053).
+    public const string ModOptionUnknown = "DAO_MOD_OPTION_UNKNOWN";
+    public const string ModOptionTwice = "DAO_MOD_OPTION_TWICE";
+
     // P2.5-20: combining chargenmorphcfg.xml from several mods (ADR-0025).
     public const string ModChargenMorphUnreadable = "DAO_MOD_CHARGENMORPH_UNREADABLE";
+
+    // P2.10-03: the game's own chargenmorphcfg.xml, read to count what mods add (ADR-0025, amended 2026-11-22).
+    public const string GameChargenMorphUnreadable = "DAO_GAME_CHARGENMORPH_UNREADABLE";
 
     // P2.5-10: the app's own preferences, such as the theme (ADR-0016, ADR-0017).
     public const string PreferencesUnreadable = "DAO_PREFERENCES_UNREADABLE";
@@ -130,6 +153,15 @@ public static class DiagnosticCodes
     public const string LookImageUnreadable = "DAO_LOOK_IMAGE_UNREADABLE";
     public const string LookImageTooLarge = "DAO_LOOK_IMAGE_TOO_LARGE";
     public const string LookBackgroundMissing = "DAO_LOOK_BACKGROUND_MISSING";
+
+    // P2.11-15: a header of the player's own (ADR-0065).
+    public const string HeaderPictureUnreadable = "DAO_HEADER_PICTURE_UNREADABLE";
+    public const string HeaderPictureTooLarge = "DAO_HEADER_PICTURE_TOO_LARGE";
+    public const string HeaderPictureLayerUnsupported = "DAO_HEADER_PICTURE_LAYER_UNSUPPORTED";
+    public const string HeaderStarterNotSaved = "DAO_HEADER_STARTER_NOT_SAVED";
+
+    // P2.10-04: a picture a mod came with, shown on its page (ADR-0049).
+    public const string ModPictureUnreadable = "DAO_MOD_PICTURE_UNREADABLE";
 
     // P2.5-02: the scan for hand-installed mods to adopt (ADR-0015).
     public const string ModAdoptScanFailed = "DAO_MOD_ADOPT_SCAN_FAILED";
@@ -181,6 +213,7 @@ public static class DiagnosticCodes
     public const string ProfileNameTooLong = "DAO_PROFILE_NAME_TOO_LONG";
     public const string ProfileNameInvalidCharacters = "DAO_PROFILE_NAME_INVALID_CHARACTERS";
     public const string ProfileNameReserved = "DAO_PROFILE_NAME_RESERVED";
+    public const string ProfileNameTaken = "DAO_PROFILE_NAME_TAKEN";
 
     public const string FileReadFailed = "DAO_FILE_READ_FAILED";
     public const string ProcessStartFailed = "DAO_PROCESS_START_FAILED";

@@ -40,6 +40,9 @@ public sealed partial class LoadOrderViewModel : PageViewModel
     /// <summary>Gets or sets what runs after a new order was applied, such as reading the other panels again.</summary>
     public Func<CancellationToken, Task>? AfterChangeAsync { get; set; }
 
+    /// <summary>Gets or sets what a combined <c>chargenmorphcfg.xml</c>'s mods add to character creation, by mod id (P2.10-03).</summary>
+    public Func<IReadOnlyList<string>, string?>? DescribeCombined { get; set; }
+
     /// <summary>Gets the active mods, lowest priority first, in the order being edited.</summary>
     public ObservableCollection<LoadOrderRow> Order { get; } = [];
 
@@ -49,12 +52,12 @@ public sealed partial class LoadOrderViewModel : PageViewModel
     /// <summary>Gets the override files more than one mod in <see cref="Order"/> ships.</summary>
     public ObservableCollection<FileConflictRow> Conflicts { get; } = [];
 
-    /// <summary>Gets what <i>Combined files</i> lists: each shared file, or a row for each set of mods once there are too many to read.</summary>
+    /// <summary>Gets each shared file, or a row for each set of mods once there are too many to read.</summary>
     public ObservableCollection<FileConflictRow> SharedRows { get; } = [];
 
     /// <summary>Gets what each mod's row says about its shared files in the saved order (P2.6-33).</summary>
     [ObservableProperty]
-    public partial IReadOnlyDictionary<string, string> ConflictMarks { get; private set; } = new Dictionary<string, string>();
+    public partial IReadOnlyDictionary<string, ModOverlap> ConflictMarks { get; private set; } = new Dictionary<string, ModOverlap>();
 
     /// <summary>Gets what can go wrong with the shared files, such as <i>3 could break quests, 47 only change how things look</i> (P2.6-54).</summary>
     [ObservableProperty]
@@ -71,7 +74,9 @@ public sealed partial class LoadOrderViewModel : PageViewModel
     /// <summary>Gets the files combined from several mods' copies, each with the mods it came from.</summary>
     public ObservableCollection<FileConflictRow> CombinedFiles { get; } = [];
 
-    /// <summary>Gets the plan for the edited order, empty while it is the saved one.</summary>
+    /// <summary>Gets what <i>Where mods overlap</i> lists, the most serious first (ADR-0050 §5).</summary>
+    public OverlapSections Overlaps { get; } = new();
+
     /// <summary>Gets the plan for the new order: a summary, its warnings, and its full text behind Show details (P2.5-18).</summary>
     public PlanPreview Preview { get; } = new();
 
@@ -97,20 +102,6 @@ public sealed partial class LoadOrderViewModel : PageViewModel
 
     /// <summary>Moves a mod to <paramref name="place"/>, counted from 0, as dropping it does (ADR-0038). One move, one preview.</summary>
     public Task MoveToPlaceAsync(LoadOrderRow mod, int place, CancellationToken cancellationToken = default) => MoveToAsync(mod, place, cancellationToken);
-
-    [RelayCommand]
-    private Task MoveUpAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, mod.Position - 2, cancellationToken);
-
-    [RelayCommand]
-    private Task MoveDownAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, mod.Position, cancellationToken);
-
-    /// <summary>Moves a mod to the top in one step and one preview (P2.6-19), where the others' copies of its files win.</summary>
-    [RelayCommand]
-    private Task MoveToTopAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, 0, cancellationToken);
-
-    /// <summary>Moves a mod to the bottom in one step and one preview (P2.6-19), where its copies of files win.</summary>
-    [RelayCommand]
-    private Task MoveToBottomAsync(LoadOrderRow mod, CancellationToken cancellationToken) => MoveToAsync(mod, Order.Count - 1, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private Task ApplyAsync(CancellationToken cancellationToken) =>
@@ -177,6 +168,9 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         if (!(await ProfileDocuments.FoldersAsync(_getProfile, ProfileName, cancellationToken)).TryGetValue(out var folders, out var error))
         {
             Show([], null);
+            PackedConflicts.Clear();
+            Overlaps.Show([]);
+            ConflictMarks = new Dictionary<string, ModOverlap>();
             SharedCount = 0;
             SharedCheck = SharedFilesCheck.Done;
             return;
@@ -184,7 +178,7 @@ public sealed partial class LoadOrderViewModel : PageViewModel
 
         var documents = folders.Documents;
         var change = order is null ? new ModChange(ModChangeKind.Activate, []) : new ModChange(ModChangeKind.Set, order);
-        if (!(await _plan.ExecuteAsync(new PlanModChangeRequest(documents, change, folders.Install), cancellationToken)).TryGetValue(out var plan, out error))
+        if (!(await Task.Run(() => _plan.ExecuteAsync(new PlanModChangeRequest(documents, change, folders.Install), cancellationToken), cancellationToken)).TryGetValue(out var plan, out error))
         {
             ReportError(error);
             return;
@@ -193,13 +187,14 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         if (order is null)
         {
             _saved = plan.TargetModIds;
-            ConflictMarks = Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods);
         }
 
-        var details = await _details.ExecuteAsync(plan.TargetModIds, cancellationToken);
+        var details = await Task.Run(() => _details.ExecuteAsync(plan.TargetModIds, cancellationToken), cancellationToken);
+        ConflictMarks = order is null ? Core.Mods.Conflicts.ConflictMarks.For(plan.Conflicts.BetweenMods, details.Packed) : ConflictMarks;
         var names = details.Names.ToDictionary(n => n.Key, n => ModDisplayName.For(n.Value), StringComparer.OrdinalIgnoreCase);
-        Show(plan.TargetModIds.Select((id, i) => new LoadOrderRow(id, names.TryGetValue(id, out var name) ? name : id, i + 1)).ToList(), plan, names);
+        Show(plan.TargetModIds.Select((id, i) => RowFor(id, i + 1, names)).ToList(), plan, names);
         ShowPacked(details, names);
+        Overlaps.Show([.. CombinedFiles, .. PackedConflicts, .. SharedRows]);
         SharedSummary = SharedFileRank.Summary([.. plan.Conflicts.BetweenMods.Where(c => !c.SameContent).Select(c => c.FileName), .. details.Packed.Select(p => p.FileName)]);
         IsReordered = !plan.TargetModIds.SequenceEqual(_saved, StringComparer.OrdinalIgnoreCase);
         SharedCheck = order is null ? SharedFilesCheck.Done : SharedCheck;
@@ -214,13 +209,17 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         }
     }
 
+    // Which mods share a file doesn't change with their order, so the saved order's marks hold for any order planned.
+    private LoadOrderRow RowFor(string id, int position, Dictionary<string, string> names) =>
+        new(id, names.TryGetValue(id, out var name) ? name : id, position) { SharesFiles = ConflictMarks.TryGetValue(id, out var overlap) && overlap.Mark is not null };
+
     private void ShowPlan(ModActivationPlan plan, Dictionary<string, string> names)
     {
         Preview.NameOf = id => names.TryGetValue(id, out var name) ? name : id;
         Preview.Show(
             "The plan for the new order",
             plan,
-            plan.IsEmpty && !plan.IsBlocked ? "No file changes: none of these mods ships a file another one does, so their order makes no difference." : null);
+            plan.IsEmpty && !plan.IsBlocked ? "No file changes: the game would get the same copy of every file as it does now." : null);
     }
 
     private void Show(IReadOnlyList<LoadOrderRow> rows, ModActivationPlan? plan, Dictionary<string, string>? names = null)
@@ -275,7 +274,8 @@ public sealed partial class LoadOrderViewModel : PageViewModel
         foreach (var file in combined)
         {
             var from = string.Join(", ", file.FromModIds.Select(nameOf));
-            CombinedFiles.Add(new FileConflictRow(file.FileName, "Combined", $"Merged from {from}, so every mod's part works."));
+            var gain = DescribeCombined?.Invoke(file.FromModIds) is { } gained ? $" {gained}." : string.Empty;
+            CombinedFiles.Add(new FileConflictRow(file.FileName, string.Empty, $"Merged from {from}, so every mod's part works.{gain}") { IsCombined = true });
         }
 
         CombinedCount = CombinedFiles.Count;

@@ -1,9 +1,10 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Core.Mods.Troubleshooting;
 
 namespace DAORework.App.ViewModels;
 
-/// <summary>Keeps the search in step with what is on (P2.6-69): a change made outside it, such as <i>Undo</i>, stops the answers.</summary>
+/// <content>Keeps the search in step with what is on (P2.6-69): a change made outside it, such as <i>Undo</i>, stops the answers.</content>
 public sealed partial class ProblemSearchViewModel
 {
     /// <summary>What a round says when its mods aren't the ones on.</summary>
@@ -11,6 +12,13 @@ public sealed partial class ProblemSearchViewModel
 
     /// <summary>Gets a value indicating whether the mods on now aren't the ones this round tests.</summary>
     public bool IsOutOfStep => Search is { End: ProblemSearchEnd.None } search && ActiveMods is { } active && !ProblemSearchStep.InStep(search, active());
+
+    /// <summary>
+    /// Gets a value indicating whether going back was planned but can't be made, such as with a file DAORework placed
+    /// changed since: <i>Forget this search</i> shows then, as when it can't be planned at all (ADR-0042, M4).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool BackIsBlocked { get; private set; }
 
     /// <summary>Gets a value indicating whether the player can say what happened this round.</summary>
     public bool CanAnswer => IsTesting && !IsOutOfStep;

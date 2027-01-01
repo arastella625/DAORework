@@ -79,8 +79,23 @@ public sealed class PlanNotesTests
         Assert.Equal("1 file is in more than one mod. The mod lower in the order wins.", PlanNotes.For(plan, id => id)[0]);
     }
 
+    [Theory]
+    [InlineData(1, "1 file DAORework placed was changed afterwards, so it's left as it is. Show details names it.")]
+    [InlineData(2, "2 files DAORework placed were changed afterwards, so they're left as they are. Show details names them.")]
+    public void For_FilesThePlayerChanged_SaysSo_InASmallPlanAndALargeOne(int count, string sentence)
+    {
+        var changed = Enumerable.Range(0, count).Select(i => $"AddIns/a/{i}.ini").ToList();
+        var small = Plan() with { LeftAsChanged = changed };
+        var large = Plan(Mods.Override("pack", Textures(300, "a")), Mods.Override("armor", Textures(300, "b"))) with { LeftAsChanged = changed };
+
+        Assert.Equal([sentence], PlanNotes.For(small, id => id));
+        Assert.Contains(sentence, PlanNotes.For(large, id => id)); // Grouped, as the player who reported it had.
+    }
+
     private static string[] Textures(int count, string content) => [.. Enumerable.Range(0, count).Select(i => $"t{i}.dds#{content}")];
 
-    private static IReadOnlyList<string> Notes(params LibraryMod[] mods) =>
-        PlanNotes.For(ModActivationPlanner.Plan(new PlanInput(DeploymentRecord.Empty, mods, [], new Dictionary<string, string>(), [])).Value, id => id);
+    private static IReadOnlyList<string> Notes(params LibraryMod[] mods) => PlanNotes.For(Plan(mods), id => id);
+
+    private static ModActivationPlan Plan(params LibraryMod[] mods) =>
+        ModActivationPlanner.Plan(new PlanInput(DeploymentRecord.Empty, mods, [], new Dictionary<string, string>(), [])).Value;
 }

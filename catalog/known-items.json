@@ -30,7 +30,8 @@
       "license": "GPL-3.0 (https://github.com/Whocares66-Dev/DAOLib)",
       "fingerprints": [
         { "kind": "GameFile", "value": "bin_ship/daolib/addresses/daoaddresses-code.index" },
-        { "kind": "DownloadSha256", "value": "a1d5083afe99d3d39b6819f843ad9e872897980491ae6f69a7fa9048dbc1f0c1", "version": "0.11.0" }
+        { "kind": "DownloadSha256", "value": "a1d5083afe99d3d39b6819f843ad9e872897980491ae6f69a7fa9048dbc1f0c1", "version": "0.11.0" },
+        { "kind": "DownloadSha256", "value": "aad95e7626fffef11c606115cc2458c00b7494369e41466b91a52d852d2733f9", "version": "0.12.0" }
       ]
     },
     {

@@ -26,6 +26,7 @@ public static class ModActivationPlanner
         state.Blockers.AddRange(conflicts.PathCollisions.Select(PathCollisionBlocker));
 
         state.Blockers.AddRange(input.Mods.Where(m => m.Kind == ModKind.GameProgram).Select(m => GameProgramBlocker(m, input.Current)));
+        state.Blockers.AddRange(input.Choices.Where(c => c.Picked is null).Select(c => ModPicks.NotPicked(c, input.Mods)));
 
         // A path collision leaves two files on one path; it already blocks the plan, so each path is planned once.
         var desired = conflicts.Deploy.DistinctBy(f => f.TargetPath, _paths).ToList();
@@ -59,6 +60,8 @@ public static class ModActivationPlanner
             InstallOverrideShadows = InstallOverrideOverlap.Find(conflicts.Deploy, input.InstallOverridePaths),
             InstallOverrideProblem = input.InstallOverrideProblem,
             SameUnmanagedCopies = ShadowsThatMatter.Same(conflicts.UnmanagedShadows, input.Current.ActiveModIds, input.DiskHashes),
+            Choices = input.Choices,
+            LeftAsChanged = state.LeftAsChanged,
         });
     }
 
@@ -108,7 +111,10 @@ public static class ModActivationPlanner
         return new DeploymentRecord(
             input.Mods.Select(m => m.Id).ToList(),
             desired.Select(f => new RecordedFile(f.TargetPath, f.Source.Sha256, f.ModId)).ToList(),
-            addIns);
+            addIns)
+        {
+            Picks = input.Picks ?? input.Current.Picks,
+        };
     }
 
     private static void PlanDesired(PlanState state, DeployedFile file)
@@ -139,7 +145,15 @@ public static class ModActivationPlanner
         }
         else if (!SameHash(onDisk, recorded.Sha256))
         {
-            state.Block(PlanBlockerKind.ChangedSinceDeployed, file.TargetPath, $"{file.TargetPath} was changed after DAORework placed it; it would be replaced.");
+            if (SameHash(recorded.Sha256, file.Source.Sha256) && _paths.Equals(recorded.ModId, file.ModId))
+            {
+                // Its mod stays on with nothing new to put there, so the player's change stays (ADR-0012, amended; ADR-0062).
+                state.LeftAsChanged.Add(file.TargetPath);
+            }
+            else
+            {
+                state.Block(PlanBlockerKind.ChangedSinceDeployed, file.TargetPath, $"{file.TargetPath} was changed after DAORework placed it; it would be replaced.");
+            }
         }
         else
         {
@@ -205,6 +219,8 @@ public static class ModActivationPlanner
         public List<PlanBlocker> Blockers { get; } = [];
 
         public List<string> Missing { get; } = [];
+
+        public List<string> LeftAsChanged { get; } = [];
 
         public int Unchanged { get; set; }
 
