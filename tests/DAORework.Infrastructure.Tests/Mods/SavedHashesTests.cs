@@ -152,7 +152,7 @@ public sealed class SavedHashesTests
     public async Task AFolderThatIsNotThere_AsWhenItsDriveIsUnplugged_KeepsItsHashes()
     {
         Write(Hair, "hair v1", _anHourAgo);
-        _fileSystem.AddFile(Full("locked.dds"), new MockFileData("x") { AllowedFileShare = FileShare.None });
+        _fileSystem.AddFile(Full("locked.dds"), new MockFileData("x") { AllowedFileShare = FileShare.Delete }); // Not readable, but the folder can still go.
         var hashes = Start();
         await Assert.ThrowsAnyAsync<IOException>(() => hashes.HashAllAsync(_folder, [Hair, "locked.dds"], CancellationToken.None));
         _fileSystem.Directory.Delete(_folder, recursive: true);
