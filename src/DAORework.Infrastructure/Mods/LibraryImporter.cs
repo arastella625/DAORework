@@ -78,7 +78,7 @@ internal sealed class LibraryImporter
         }
 
         var (name, uid) = mod;
-        var id = ModIds.Create(name, source.Sha256);
+        var id = ModIds.Create(uid is null ? ModIds.IdNameFromFileName(source.Stem) : name, source.Sha256);
         var kind = KindOf(shape.Shape, uid, origin);
         if (await ReadAsync(MetadataPath(id), cancellationToken) is { } existing)
         {
@@ -132,7 +132,7 @@ internal sealed class LibraryImporter
         try
         {
             var entry = await MigratingJsonFile.ReadAsync<LibraryEntry>(_fileSystem, metadata, MigrationChains.LibraryEntries, cancellationToken);
-            return entry is null ? null : await _words.FillAsync(await _classifier.ClassifyUnclassifiedAsync(entry, metadata, cancellationToken), metadata, cancellationToken);
+            return entry is null ? null : WithPlainName(await _words.FillAsync(await _classifier.ClassifyUnclassifiedAsync(entry, metadata, cancellationToken), metadata, cancellationToken));
         }
         catch (InvalidDataException exception) when (exception.InnerException is JsonException)
         {
@@ -143,6 +143,10 @@ internal sealed class LibraryImporter
             return null;
         }
     }
+
+    /// <summary>A mod added before <see cref="NexusFileNames"/> was saved with the whole file name: it is shortened each time it is read, and keeps its id. An add-in's name is its own.</summary>
+    private static LibraryEntry WithPlainName(LibraryEntry entry) =>
+        entry.Mod.AddInUid is null && NexusFileNames.NameOf(entry.Mod.Name) is { } name ? entry with { Mod = entry.Mod with { Name = name } } : entry;
 
     /// <summary>Only a download is a mod that runs inside the game: files adopted from override stay override files (ADR-0033 §1).</summary>
     private static ModKind KindOf(ArchiveShape shape, string? uid, ModOrigin origin)

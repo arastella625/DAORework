@@ -41,6 +41,15 @@ public sealed class FindNewDownloadsTests
     }
 
     [Fact]
+    public async Task Execute_ADownloadNamedAsNexusDoesSince2026_IsOfferedByItsName()
+    {
+        TurnOn();
+        _folder.Files = [_mod with { Path = "E:/Get/DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD.dazip" }];
+
+        Assert.Equal("DAOLib 0.11.0", Assert.Single((await Find.ExecuteAsync(new FindNewDownloadsRequest())).Value).Name);
+    }
+
+    [Fact]
     public async Task Execute_AnArchiveThatIsNoMod_IsOpenedOnce()
     {
         TurnOn();
@@ -140,6 +149,8 @@ public sealed class FindNewDownloadsTests
 
     private sealed class FakeFolder : IDownloadsFolder
     {
+        public IReadOnlyList<DownloadFile> Files { get; set; } = [_mod, _photos];
+
         public int Listed { get; private set; }
 
         public string? LastFolder { get; private set; }
@@ -152,7 +163,7 @@ public sealed class FindNewDownloadsTests
         {
             Listed++;
             LastFolder = folder;
-            return Result.Success<IReadOnlyList<DownloadFile>>([_mod, _photos]);
+            return Result.Success(Files);
         }
 
         public Result<IReadOnlyList<string>> ReadEntryNames(string path)

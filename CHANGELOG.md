@@ -58,6 +58,10 @@ All notable changes to DAORework are recorded here. The format follows
 - A screen reader can tell the search field, *Show*, the sort list and each mod's tick box apart (P2.11-09).
 - Giving a new profile a name you already use no longer starts that profile over and loses the folders you chose for it (P2.11-07). DAORework says the name is taken.
 
+### Fixed
+- A mod downloaded from Nexus Mods since about June 2026 shows its own name again: *DAOLib 0.11.0*, not *DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD*. Nexus had changed how it names downloads. Mods already in your Library, and those Vortex placed, read the short name too, and nothing needs adding again.
+- An extracted folder with a dot in its name, such as *Hair v1.2*, is named whole when DAORework asks about one you may already have.
+
 ## [0.8.0] - 2026-12-14
 
 A calmer window that says what each mod gave you. Home has one card that says whether you can play and what to do next. Each mod has a page with the pictures and words it came with, and a hair, face or colour mod says what it adds to character creation. Mods can show as a list or as cards, and a guide walks a new player to their first game with mods. A file you changed no longer stops other mods. Nothing else changes in how mods are installed, backed up or undone, and there is still no Linux download.

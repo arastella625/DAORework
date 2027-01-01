@@ -1,5 +1,6 @@
 using DAORework.Application.Abstractions;
 using DAORework.Core.Mods.Adoption;
+using DAORework.Core.Mods.Downloads;
 using DAORework.Core.Mods.Library;
 
 namespace DAORework.Application.Mods.Library;
@@ -33,10 +34,13 @@ public sealed class LookBeforeAdding
             cancellationToken.ThrowIfCancellationRequested();
             if (_downloads.ReadEntryNames(path).TryGetValue(out var names, out _) && AlreadyHeld.Find(names, found, library) is { } match)
             {
-                held.Add(new HeldDownload(path, ModIds.NameFromFileName(Path.GetFileNameWithoutExtension(path)), match));
+                held.Add(new HeldDownload(path, ModIds.NameFromFileName(Stem(path)), match));
             }
         }
 
         return held;
     }
+
+    /// <summary>A folder has no extension: what follows its last dot is part of its name ("Hair v1.2").</summary>
+    private static string Stem(string path) => ModDownloadRule.IsDownload(path) ? Path.GetFileNameWithoutExtension(path) : Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
 }

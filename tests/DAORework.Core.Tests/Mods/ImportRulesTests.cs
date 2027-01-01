@@ -178,4 +178,43 @@ public sealed class ImportRulesTests
     {
         Assert.Equal(name, ModIds.NameFromFileName(stem));
     }
+
+    [Theory]
+    [InlineData("DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD", "DAOLib 0.11.0")]
+    [InlineData("DAOLib 0.12.0 7052 0.12.0 2026-11-13T22-11Z CcZDlyQF", "DAOLib 0.12.0")]
+    [InlineData("Dragon Age - Native Controller Framework v2.2.1b 7051 2.2.1b 2026-11-10T20-45Z ZJU7TXc5", "Dragon Age - Native Controller Framework v2.2.1b")]
+    [InlineData("Better Hair 1234 1.0 beta 2 2026-11-10T23-35Z h5CLGYWD", "Better Hair")] // A version with spaces.
+    [InlineData("Better Hair 1234 2026-11-10T23-35Z h5CLGYWD", "Better Hair")] // No version.
+    [InlineData("Better Hair 1234 2 2026-11-10T23-35Z h5CLGYWD", "Better Hair")]
+    [InlineData("Better Hair 1234 1.0 2026-11-10T23-35Z h5CLGYWD (1)", "Better Hair")]
+    [InlineData("Better Hair 1234 1.0 2026-11-10T23-35Z h5CLGYWD(2)", "Better Hair")]
+    [InlineData("Dragon Age 2 Hair 1234 1.0 2026-11-10T23-35Z h5CLGYWD", "Dragon Age 2 Hair")]
+    [InlineData("Armor 2048 1234 1.0 2026-11-10T23-35Z h5CLGYWD", "Armor 2048")]
+    [InlineData("300 1234 1.0 2026-11-10T23-35Z h5CLGYWD", "300")]
+    [InlineData("300 45 1.0 2026-11-10T23-35Z h5CLGYWD", "300")]
+    [InlineData("Better Hair 45 1.0 2026-11-10T23-35Z h5CLGYWD", "Better Hair")] // An old mod's page.
+    [InlineData("Better Hair-2 1234 1.0 2026-11-10T23-35Z h5CLGYWD", "Better Hair-2")] // Only one suffix goes.
+    public void ModIds_NameFromFileName_DropsWhatNexusAddsSince2026(string stem, string name)
+    {
+        Assert.Equal(name, ModIds.NameFromFileName(stem));
+    }
+
+    [Theory]
+    [InlineData("Better Hair 1.0 2026-11-10T23-35Z h5CLGYWD")] // No page number.
+    [InlineData("1234 1.0 2026-11-10T23-35Z h5CLGYWD")] // No name.
+    [InlineData("Better Hair 1234 1.0 2026-11-10T23-35Z")] // No file id.
+    [InlineData("Screenshots 2026")]
+    [InlineData("Loose Mod (1)")]
+    public void ModIds_NameFromFileName_KeepsANameNexusDidNotEnd(string stem)
+    {
+        Assert.Equal(stem, ModIds.NameFromFileName(stem));
+    }
+
+    [Theory]
+    [InlineData("Better Hair-1234-1-0-1600000000", "Better Hair")]
+    [InlineData("DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD", "DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD")]
+    public void ModIds_IdNameFromFileName_NeverChanges_SoADownloadKeepsItsId(string stem, string name)
+    {
+        Assert.Equal(name, ModIds.IdNameFromFileName(stem));
+    }
 }

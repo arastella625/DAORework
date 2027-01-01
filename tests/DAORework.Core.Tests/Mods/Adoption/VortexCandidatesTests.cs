@@ -21,6 +21,7 @@ public sealed class VortexCandidatesTests
     [InlineData("Eyeshadow-4868--10", "Eyeshadow")]
     [InlineData("Fantasy-3500-1a", "Fantasy")]
     [InlineData("FrostyModManager", "FrostyModManager")]
+    [InlineData("DAOLib 0.11.0 7052 0.11.0 2026-11-10T23-35Z h5CLGYWD", "DAOLib 0.11.0")]
     public void Display_LeavesOffTheNexusIdAndVersion(string folder, string name) =>
         Assert.Equal(name, VortexModNames.Display(folder));
 
