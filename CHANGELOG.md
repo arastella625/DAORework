@@ -6,6 +6,10 @@ All notable changes to DAORework are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
+A window that feels like part of the game. Every page is drawn afresh in gilt and iron, with art made for DAORework, a scene behind the header for each look, and small moments that move, which you can turn off. You can put a picture or an animation of your own behind the header, or try the sleeping dragon that comes with it. The first time you open it, one button finds your game and a guide takes you to your first game with mods. *About this mod* names every hairstyle, face and colour a mod adds to character creation, and any backup of your saves can be put back, with a preview first and *Undo* after. Your Library, profiles and backups carry over. There is still no Linux download.
+
 ### Added
 - A first run that shows the way (P2.11-13, [ADR-0072](docs/adr/0072-the-first-run-made.md)): *Welcome* opens a door, offers the four looks and finds your game. The Hall lights a lantern for each thing it finds, or shows a compass and Steam's own words when it finds no game yet, and *Play* waits until there's one. The guide then goes a step at a time, with a lantern for each: drop downloads on its bookcase, which fills with a book for each mod and shows you the first before it goes on, turn each one on with its switch, and the doors play. With *Motion* off, or in *Korcari*, the pictures keep still.
 - *Copy details* in Settings › *Troubleshooting* puts what to paste when you ask for help on the clipboard (P2.11-12): DAORework's version, your folders with your user name taken out, the mods on in order, and what the last check found. It says that folder names you chose yourself stay in, as does *Save the file*. Nothing is sent anywhere. *Save the file* still makes the one file for a bug report.
@@ -351,7 +355,8 @@ CLI does what it did before, with the fixes listed under *Fixed*.
 - Report JSON uses one consistent camelCase naming (P0-06).
 - The README tree and command list are correct again (P0-14).
 
-[Unreleased]: https://github.com/arastella625/DAORework/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/arastella625/DAORework/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/arastella625/DAORework/releases/tag/v0.9.0
 [0.8.0]: https://github.com/arastella625/DAORework/releases/tag/v0.8.0
 [0.7.0]: https://github.com/arastella625/DAORework/releases/tag/v0.7.0
 [0.6.0]: https://github.com/arastella625/DAORework/releases/tag/v0.6.0

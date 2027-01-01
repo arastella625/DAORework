@@ -31,8 +31,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   proves the zip was built by this repository's release workflow from a published commit, untouched since (the same
   works for `DAORework.exe` and `dao.exe`).
 
-**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. The words and
-pictures here are of 0.9.0, which isn't out yet: the download is still 0.8.0, and its window looks different.
+**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*.
 
 ## What it does
 
@@ -99,13 +98,15 @@ Vortex, and in 0.6.0 finding the mod behind a problem and keeping one copy of ea
 mods that run inside the game, such as DAO Lib, once you say you trust them, and 0.7.0 also brings what players
 asked for on 0.6.0: *Remove from Library* and options inside a mod. Phase 2.10 (release 0.8.0) makes the window
 calmer: one card on Home that says whether you can play, a page for each mod with the pictures it came with, what
-each mod adds to character creation, and a guide to your first game with mods. 0.5.0 also carries the first parts of
+each mod adds to character creation, and a guide to your first game with mods. Phase 2.11 (release 0.9.0) draws the
+whole window with DAORework's own art, names every hairstyle, face and colour a mod adds, puts your saves back from a
+backup, and takes a header picture of your own. 0.5.0 also carries the first parts of
 three later pieces of work: mods that run inside the game, Steam on Linux (there is no Linux download yet) and the
 file-format toolkit.
 
-**Being built now: 0.9.0.** The window, drawn with DAORework's own art, with every hairstyle, face and colour a mod
-adds listed by name, and putting your saves back from a backup. What's on `main` already is in [CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the
-[roadmap page](https://daorework.dilly-world.net/roadmap).
+**Being built now: 0.10.0.** Which lines two mods change in the same game table, combining them where that's safe, and
+a window you can use entirely from the keyboard or with a screen reader. What's on `main` already is in
+[CHANGELOG.md](CHANGELOG.md), and the way to 1.0 is on the [roadmap page](https://daorework.dilly-world.net/roadmap).
 
 ## How it is built
 
