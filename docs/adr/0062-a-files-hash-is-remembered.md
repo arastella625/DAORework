@@ -1,6 +1,6 @@
 # ADR-0062: A file's hash is remembered while it stays the same
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-12-08, merging #297; confirmed 2026-12-19)
 - **Date:** 2026-12-08, amended 2026-12-22: hashes are saved between starts (§5), on the owner's yes
 
 ## Context
