@@ -27,6 +27,8 @@ internal static class FaultHost
         services.Replace(ServiceDescriptor.Singleton<IFileSystem>(fileSystem));
         services.Replace(ServiceDescriptor.Singleton<IDocumentsFolderSearch, NoDocumentsFolderSearch>());
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner, CleanScan>());
+        services.Replace(ServiceDescriptor.Singleton<IGameProcesses, ClosedGame>());
+        SettledFiles.Use(services);
 
         var app = new CommandApp(new MicrosoftDependencyInjectionRegistrar(services));
         app.Configure(config =>

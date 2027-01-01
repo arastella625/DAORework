@@ -36,8 +36,8 @@ The phases below still run in order, but in this order from here, each a release
 |---|---|---|
 | 0.7.0 | Mods that run inside the game, add-ins, and what players asked for on 0.6.0 | Phase 2.8 (P2.8-04 to P2.8-09), P2.5-23 ([#72](https://github.com/arastella625/DAORework/issues/72)), *Remove from Library* ([#265](https://github.com/arastella625/DAORework/issues/265)) and options inside a mod ([#266](https://github.com/arastella625/DAORework/issues/266)), with 0.6.x's fixes: [#204](https://github.com/arastella625/DAORework/issues/204), [#205](https://github.com/arastella625/DAORework/issues/205), [#107](https://github.com/arastella625/DAORework/issues/107), [#98](https://github.com/arastella625/DAORework/issues/98), P2.5-37 and P2.5-38. P2.5-31's add-ins ([#116](https://github.com/arastella625/DAORework/issues/116)) are carried forward until a real `.dazip` deployment by Vortex can be checked |
 | 0.8.0 | Makes sense | Phase 2.10 (P2.10-02 to P2.10-07), with P2.9-03 (the cozy guide) moved in |
-| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, and putting saves back from a backup. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
-| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
+| 0.9.0 | The window, made | Phase 2.11: the whole window drawn with DAORework's own art, from the mock the owner settled, with small moments that move (which you can turn off), *See what it adds* on a mod, putting saves back from a backup, and a header of your own. Its tasks are in [Phase 2.11](#phase-211-the-window-made), and its plan is [ADR-0066](adr/0066-the-window-made.md) |
+| 0.10.0 | Conflicts from the inside, and the release candidate | P3-01's GFF and TLK readers, P3-08, P3-09, and combining tables whose changes don't overlap once [ADR-0040](adr/0040-combining-more-than-one-file.md) is decided; split outfits and colours nobody lists (P3-19 to P3-23, [ADR-0075](adr/0075-split-outfits-and-unlisted-colours.md)); P2.9-04 and P2.9-05; and P3-06 if [ADR-0035](adr/0035-opt-in-update-check.md) is accepted |
 | 1.0.0 | Ready for everyone | P2.9-07: Phase 2.9's exit gate |
 
 **After 1.0:** Phase 2.7 (Steam on Linux), unless a Linux player with real Steam and Proton can run P2.7-09 sooner;
@@ -58,6 +58,11 @@ check runs on the window players will use.
 **Changed on 2026-12-11 (P2.9-06):** the owner chose to keep moving without waiting for a playtest by players from outside
 the project. Their runs are checked once, at 1.0 (Phase 2.9's exit gate), instead of before and after 0.8.0. Testers
 are still asked for, and what they find is fixed in whichever release is being built.
+
+**Changed on 2026-12-31 (P2.11-15):** the owner moved *Your own header*, a picture or animation of the player's own
+behind the header, from 0.9.0 to 0.10.0. It was the one part of the new window not built yet, so 0.9.0 doesn't wait for
+it, and it's still in 1.0. Later that day, with the sleeping dragon for it painted, the owner moved it back: it's in
+0.9.0, and 0.9.0 waits for it.
 
 **Proposed, for the owner (2026-12-02):** after 1.0, [Phase 2.12](#phase-212-yours-to-keep-proposed) adds your crest
 and saved sets.
@@ -122,7 +127,9 @@ project has those copies. The record is [testing/phase-1-matrix.md](testing/phas
 
 **Exit gate:**
 - [ ] It works on Steam, GOG and EA App installs (manual test matrix recorded in `docs/testing/`). *(Steam verified on a real install, and GOG on a player's GOG Galaxy install on 2026-11-15; EA App covered by fake-registry tests only. Carried forward as [#5](https://github.com/arastella625/DAORework/issues/5).)*
-- [x] No write operation targets any path outside the app-data folder. *(Audited: every writer is rooted in `DaoReworkOptions`; the saves and the install are only read.)*
+- [x] No write operation targets any path outside the app-data folder. *(Audited: every writer is rooted in `DaoReworkOptions`; the saves and the install are only read. Since P2.11-17
+  (2026-12-22) one port writes the saves folder, only after a backup of what is there:
+  [ADR-0068](adr/0068-putting-saves-back.md).)*
 - [x] Every Phase 1 feature is reachable in the GUI.
 - [x] The headless screenshot tests are green.
 
@@ -671,6 +678,8 @@ Each stage is worth having alone, and they go in this order, so the wait is expl
   starts, and every write still hashes fresh. At real scale, picking a profile again and planning one mod each read
   none of the 258 files they used to, and picking a profile after turning that mod on read only the 63 files the change
   had just written. A swap still copies and backs up.*
+  *Kept between starts too (2026-12-22, the owner's yes): each start read all 6,437 files on in the owner's game, 7.8 GB,
+  and took 3 min 47 s. Now only the first start does.*
 
 **Done when:** with 140 mods, a press shows a response within 0.1 s, the window's thread is never held for over 0.2 s, and
 a search keystroke takes under 0.05 s, on `RealScaleLibrary` and on the owner's library.
@@ -913,18 +922,79 @@ anything is built.
   while a status line shows an error. *Done (2026-12-15): `HeaderBackdrop` draws it behind today's header, which cuts
   the band's top until the header is 104 tall (P2.11-07).*
 - P2.11-04 The kit's frames on `Card` and `NineSliceFrame`; the Kenney pack, its notice and its licence file go.
-- P2.11-05 The kit's controls, in every state.
-- P2.11-06 The page emblems and small icons.
-- P2.11-07 to P2.11-12 Screen by screen, as the mock settles them: the shell; Home (*Play*'s moment, the barred door);
-  Mods (the empty places, a mod's sheet, crossed banners); Fixes and Saves; History; Settings (*Motion*).
-- P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8).
+  *Done (2026-12-15): all six pieces are in. Every card and each mod's card wears gilt, a question inside a card one
+  rule, every preview sheet on Mods iron; the header, the change banner and the page titles have their edges and
+  divider; and *Korcari* has hairlines alone. The cards you pick a theme or a look from keep their lines until Settings' own task.*
+- P2.11-05 The kit's controls, in every state. *Done (2026-12-15): buttons, switches, fields, dropdowns, check boxes,
+  radio buttons, tabs, the scrollbar's thumb and the progress band, gilt on a card and iron on a sheet and the change
+  banner. Each state is told apart by 30c's bar in every look with art, and *Korcari* keeps the lines it had. Sliders,
+  lists and *Details* keep theirs, as ADR-0067 §6 doesn't draw them.*
+- P2.11-06 The page emblems and small icons. *Done (2026-12-15): an emblem before each tab's word and beside the four
+  pages' titles, and the five small icons the window shows today. *Korcari* draws them as crisp lines, written out from
+  the same drawings. Search, filter, sort, undo, opens outside, folder and close come in with the pages that show them
+  (P2.11-07 to P2.11-12).*
+- P2.11-07 The shell, as M1 settled it: the header, the profile menu, the change banner and the footer. *Done
+  (2026-12-16): the header is 104 tall with the profile and *Play* alone, *New profile…* is the menu's last entry and
+  asks for a name on a sheet in the window's middle, and the change banner is under the tabs. `AskSheet` holds that
+  sheet, and the pages' own move into it with their tasks. *Welcome* still says to create a profile in the header, where
+  there is a button for it until there is one (P2.11-13).*
+- P2.11-08 Home, as M2 settled it. *Done (2026-12-16): the last change stands beside the headline, with its mod's picture
+  or crest, and its *Undo* asks right there. A change that stopped has a headline of its own, *Finish it* and *Put it
+  back*, each asked first. The card says while a change is being made and once it's in, and *Play* opens its doors over
+  the window. The 128 *Welcome* and the first run stay with P2.11-13. Undoing a change is asked on a sheet everywhere.*
+- P2.11-09 Mods, as M3 settled it, in four parts. *The sheets are done (2026-12-16): every preview is in the window's
+  middle, and a mod opens down the right with *Previous* and *Next*. So is the list: four tiles, one toolbar with *Show*
+  in place of the chips, how many are ticked on the buttons that turn them on and off, and Tab through every mod. So are
+  *Arrange*, *Where mods overlap* and the empty places (2026-12-17): only the mods that share files, each with its
+  picture, the crossed banners and Pass 27's bookcase and keys. So are the *Add mods* sheet and the Vortex card
+  (2026-12-17): every new download ticked, with what each one is, and the three steps from Vortex with one button.*
+- P2.11-10 to P2.11-12 Screen by screen, as the mock settles them: Fixes and Saves; History; Settings (*Motion*).
+  *Fixes' two cards are done (2026-12-18): each fix with its switch and its preview in the window's middle, the 4 GB
+  patch locked on Steam's copy, and DXVK set up on one sheet. So is *When something goes wrong* (2026-12-18): *Find the
+  problem mod*, started from a sheet and showing every mod it tests as its picture, and what's new since your game last
+  worked, both moved from Mods. So is Saves (2026-12-18): how many saves aren't backed up, *Back up now*, and the
+  backups with how many saves each holds, or the blank ledger before the first. Putting saves back is P2.11-17. So is
+  Settings (2026-12-18): five parts down the side, one at a time; each look a tile by its own backdrop, a profile's own
+  look chosen there, and your own look kept as it changes; *Motion* and the guide; Troubleshooting with what's wrong
+  first, *Find the problem mod* pointing to Fixes, and the details to copy when asking for help. Its *Header* card
+  comes with P2.11-15.*
+  *History is done (2026-12-18, P2.11-11): one list for mods and fixes, newest first by day, with *Show* for one kind.
+  Pointing at *Undo to here* lights the changes that go with it, the sheet names them, and their bars lift off before
+  it's undone. *Undo to here* now undoes every later change of its kind (`UndoChangesTo`), not that one alone. Saves
+  put back joined the list with P2.11-17 (2026-12-28).*
+- P2.11-13 The first run: the Hall's lanterns and the guide, done by hand with the finished art (M8). *Done
+  (2026-12-19), with [ADR-0072](adr/0072-the-first-run-made.md) accepted by the owner (2026-12-20): with no profile,
+  Home is *Welcome*, the open door at 128 playing its clip, *Find your game* (which makes the first profile, named
+  *Default*) and the four looks, each worn as it's pressed. Any first profile opens the Hall, whose three lanterns
+  light 1.7 seconds apart as the first check finds the game, the saves and mods folders and nothing in the way (at
+  once with motion off or in *Korcari*), then *Start the guide*; it's still there after a restart. With no game found
+  yet it's the compass, *Choose the folder* and *Look again*, and *Play* waits. The guide is a card of its own that
+  goes on by itself as each step is done: new downloads are cards to press or drag onto the bookcase, the bookcase
+  fills with a book for each mod (amended 2026-12-28), *Turn them on* shows six crests and *See them all on Mods*, a crest lifts as its switch turns its mod on (or, with mods only in the
+  game, *Take them over*), the doors play, and four lanterns go to their steps. *Room for backups* isn't checked yet,
+  so the Hall says *Nothing in the way* until P2.9-17 checks the room on the drive. Renaming a profile is #421.*
 - P2.11-14 Measured: headless screenshots at real scale (70 mods) at 100%, 150% and 200%, and the owner looks at each
   in the real window.
-- P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file; before P2.11-14.
+- P2.11-15 Your own header ([ADR-0065](adr/0065-your-own-header.md)), from an Aseprite file, a GIF or a PNG.
+  *Moved to 0.10.0 and back to 0.9.0 by the owner on 2026-12-31. It comes with the owner's sleeping dragon
+  (`art/header/`), for anyone to try or to paint over. P2.11-14 then looks at its card in Settings too. Built
+  (2026-12-31): the reader, the kept copy, the picture behind the header and the *Header* card.*
 - P2.11-16 *See what it adds*, brought forward from *Try it on* (P2.12-16) by the owner, 2026-12-09: on a mod's sheet,
-  every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14.
-- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR, as the saves folder is only ever
-  read today: a preview, a backup of today's saves first, and an entry in History; before P2.11-14.
+  every hairstyle, face and colour it adds, by name and who it's for; before P2.11-14. *Built (2026-12-18), after
+  [ADR-0069](adr/0069-naming-what-a-mod-adds.md), accepted by the owner on 2026-12-19: `ChargenMorphEntries` keeps each entry's section, groups
+  and `name` from the same read *What you got* counts, `ChargenMorphNames` names the entries counted, by kind, and
+  `ChargenMorphFor` says who each is for from the groups above it. *About this mod* shows them under the pictures,
+  one fold for each kind, and the *Turn on* preview under a mod's choices (`OptionModAdds`)
+  ([screenshot](screenshots/p2.11-16/what-it-adds.png), [options](screenshots/p2.11-16/what-it-adds-options.png)).
+  The owner's answers (2026-12-19): names are tidied by a fixed rule (`ChargenMorphNameTidy`), Settings can show them
+  as the files write them (`namesAsWritten`; in *This window*), the list stays where it is, and
+  a mod that can't be counted says why ([setting](screenshots/p2.11-16/what-it-adds-setting.png),
+  [why](screenshots/p2.11-16/what-it-adds-cant-name.png)).*
+- P2.11-17 Putting saves back from a backup (the owner, 2026-12-09), after its ADR
+  ([ADR-0068](adr/0068-putting-saves-back.md), accepted 2026-12-19): a preview, a backup of today's saves first, and
+  an entry in History; before P2.11-14. *Done (2026-12-22): *Put these saves back* on each backup asks on a sheet
+  first, never while the game is open, and *Undo* in History gives exactly the saves there were. One that stops part
+  way settles both ways, held by a gate that kills it before each of its writes. A bad backup is refused whole.*
 
 **Not in this phase:** sound (its ADR comes from Art Pass 34, and the audio library is shared with P3-05, after 1.0);
 the companions (Phase 2.12, after 1.0: the owner, 2026-12-09);
@@ -976,8 +1046,7 @@ keyboard and screen reader, files that every later version reads, and real playe
 
 **Exit gate (1.0):**
 - [ ] The exit gates of Phases 2.6, 2.8 and 2.10 are met, with nothing carried forward again.
-- [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06. P3-06 too, if ADR-0035 is
-  accepted.
+- [ ] P3-01's GFF and TLK readers, P3-08 and P3-09 are done, and P2.9-03 to P2.9-06. P3-06 too, if ADR-0035 is accepted.
 - [ ] Steam, GOG and EA App copies each have a real run recorded in `docs/testing/`, and at least two players from
   outside the project complete *Manage*, *Add mods*, *Turn on*, *Undo* and *Find the problem mod* on their own installs.
   With no help, each says whether the game is ready, and what a hair mod they turned on added (moved from 0.8.0).
@@ -1086,6 +1155,22 @@ accepted. P3-02, P3-03, P3-05 and P3-12 come after 1.0. This phase's exit gate i
 - P3-08 `.gda` tables row by row, over the P3-01 reader: when two mods ship the same table, which rows each
   changes. Combining tables whose changes do not overlap is its own ADR, with the M2DA mechanism as the first answer.
 - P3-09 Talk table string ids two mods both use, over the P3-01 reader.
+
+**Files that don't belong together, and colours nobody lists** *(for 0.10.0; accepted by the owner, 2026-12-31,
+[ADR-0075](adr/0075-split-outfits-and-unlisted-colours.md))*. From the owner's own game that day: a retexture pack's
+colours on other mods' clothes, and 30 eye colours that never showed. None of it needs the P3-01 readers.
+
+- P3-19 Count before building: the toolset wiki's pages on materials and naming read at the source, and, with the
+  owner's go-ahead, the ADR's rule run over the names in their library, read-only. It records in the ADR how meshes and
+  textures are really named, how many outfits are split, and how many of those are recolours that look right.
+- P3-20 Split outfits, the rules: `SplitOutfits` and `OutfitOrder` in Core, over the `ConflictReport` a plan already
+  has and the names inside archives, and the use case that gives both to the window and `mods plan`. After P3-19.
+- P3-21 Split outfits, in the window: the card in *Arrange* with the move that sorts it out and *They look fine*, the
+  line in *Who wins each file*, and the warning in the preview and `mods plan`. After P3-20, checked at real scale.
+- P3-22 Colours no list names: `UnlistedTints` in Core and the note on *About this mod*. It ends with a check in the
+  real game that eye colours added to the whole list show, with every other choice still there.
+- P3-23 *List them as eye colours…*: the player ticks the names, and they join the combined `chargenmorphcfg.xml`.
+  It amends ADR-0025, and comes after P3-22's check in the game.
 
 **New downloads** *(the owner's wish, 2026-11-03: a built-in browser so downloads are dealt with automatically;
 [ADR-0034](adr/0034-picking-up-new-downloads.md), accepted, meets the wish from the player's own browser)*. Not format

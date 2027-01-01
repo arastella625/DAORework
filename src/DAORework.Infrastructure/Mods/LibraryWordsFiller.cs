@@ -10,7 +10,8 @@ namespace DAORework.Infrastructure.Mods;
 /// now gets them before its <c>mod.json</c> is first written; one from before schema 4 gets them once, when it is next
 /// read, and is saved again. Words are optional: a manifest or readme that can't be read, or is over 1 MB, gives none.
 /// Pictures found before #356 may name a texture saved as a picture: it is left out each time they are read, and the
-/// next change to the pictures saves the list without it.
+/// next change to the pictures saves the list without it. A description saved before install notes were passed over is
+/// found again the same way.
 /// </summary>
 internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClassifier files)
 {
@@ -22,7 +23,10 @@ internal sealed class LibraryWordsFiller(IFileSystem fileSystem, LibraryFileClas
     {
         if (entry.Pictures is not null)
         {
-            return entry with { Pictures = [.. entry.Pictures.Where(ModWords.IsPicture)] };
+            var description = entry.Description is { } saved && ModWords.IsInstallNote(saved)
+                ? (await WithWordsAsync(entry, [], cancellationToken)).Description
+                : entry.Description;
+            return entry with { Description = description, Pictures = [.. entry.Pictures.Where(ModWords.IsPicture)] };
         }
 
         var filled = await WithWordsAsync(entry, [], cancellationToken);

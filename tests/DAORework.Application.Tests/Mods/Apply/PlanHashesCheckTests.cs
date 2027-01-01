@@ -84,6 +84,27 @@ public sealed class PlanHashesCheckTests
         Assert.Equal(DiagnosticCodes.ModApplyFailed, (await new PlanHashesCheck(_disk).ExecuteAsync(Documents, plan)).Error!.Code);
     }
 
+    /// <summary>DXVK looked replaced from a remembered hash, so the plan forgot its file and left it in the game folder.</summary>
+    [Theory]
+    [InlineData("DXVK", false)]
+    [InlineData("another-tools", true)]
+    [InlineData(null, true)]
+    public async Task AFileThePlanDropsFromTheRecord_MustReallyBeChangedOrGone(string? onDisk, bool goesAhead)
+    {
+        const string Dxvk = "bin_ship/d3d9.dll";
+        if (onDisk is not null)
+        {
+            _disk.Hashes[Dxvk] = onDisk;
+        }
+
+        var plan = Plan([]) with { CurrentRecord = new DeploymentRecord(["fixes/dxvk"], [new RecordedFile(Dxvk, "dxvk", "fixes/dxvk")], []) };
+
+        var result = await new PlanHashesCheck(_disk).ExecuteAsync(Documents, plan);
+
+        Assert.Equal(goesAhead, result.IsSuccess);
+        Assert.Equal([Dxvk], _disk.AskedFor);
+    }
+
     [Fact]
     public async Task EveryFileThePlanReliedOn_IsReadAgain_SoWhatIsRememberedIsPutRight()
     {

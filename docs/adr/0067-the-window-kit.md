@@ -142,15 +142,31 @@ states, what the tabs and icons look like, or what happens to the Kenney pack.
     display scale; `Card` and the sheets use it, and the edge and divider pieces get a control or template each;
   - the masks join the asset manifest and its test (P2.10-08): grey with alpha, a 1x/2x pair;
   - headless tests: no seam at 100, 150 and 200%, and *Korcari* draws hairlines, no masks.
+  - As built (2026-12-15): not a tiled brush, but one strip per edge, its period copied end to end, lit once in the
+    look's colour and shared by every frame. Avalonia can't blend a tiled brush, makes it anew at every drawing, and
+    leaves a gap in each tile at a scale such as 110%. A strip holds 128 repeats at most, and a longer edge's strips
+    meet on a whole screen pixel. Also measured at 110, 125 and 135%.
 - App, when P2.11-05 takes this: each control's template draws its masks (a nine-slice, the divider's knot and rule,
   or a three-slice, which `NineSliceFrame` gains), turns its edge half round when pressed, and glows when pointed at;
   a headless test held to 30c's bar (§8) for being pointed at, pressed from pointed at, the keyboard's ring and
   can't be used, in every look with art; *Korcari*, which draws none, is held to today's values.
+  - As built (2026-12-15): the styles replace each of Fluent's templates and keep its part names, so Fluent still runs
+    the states. Pressed puts the glow out and gives the edge its resting colour back, as 30c's page drew it, or it
+    fails the bar. The keyboard's ring stands 2 px clear of the control: over the gilt, where Fluent draws it, it
+    falls under 3:1. The three-slice is a class of its own, `ThreeSlice`. A thumb at rest is no longer squeezed to a
+    line. Fluent's shrink of a pressed button is gone in every look, *Korcari* too, as no state moves. It was all that
+    showed its main button, its danger button and its switches pressed, so there their fill changes instead. What
+    scrolls keeps 4 px round a focused control for its ring, and a preview's words stop short of the scrollbar's rod.
 - App, when P2.11-06 takes this: each tab draws its emblem left of its word, a page's title its emblem at 32, and
   the `PathIcon`s drawn from `Shared.axaml`'s eight `Icon*` geometries draw the masks instead, picking 1x or 2x by
   the display scale. *Korcari* draws the same drawings as lines: the export gains writing them as path data from
   the lists in `rig_emblems.py`, so the lines and the masks can't drift apart. A headless test held to 31c's bar
   (§10).
+  - As built (2026-12-15): one control, `KitDrawing`, in the colour of the words it stands with. The drawing's soft
+    edges cover twice, as if laid down twice over: 31c's page drew them so, by the way a browser blends inside a group,
+    and drawn once the warning kept only 79% of its lines at 100%, under the bar of 90%. `export_lines.py` writes the
+    lines as `lines.txt`, and `copy_to_app.py` copies the App's share. Shield, move and minus are let go until something
+    in the window shows them.
 - Art: `materials.blend`'s *Smith's iron* gains *Dents follow the Coordinates*, which moves its dents and its fine
   grain (0 keeps every piece as before; the kit's repeating iron sets 1). `frames.blend` (its frames, controls,
   emblems and icons, built by `rig_frames.py`, `rig_controls.py` and `rig_emblems.py`), `export_frames.py` and

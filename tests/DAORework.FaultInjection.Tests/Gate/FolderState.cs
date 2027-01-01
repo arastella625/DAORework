@@ -15,14 +15,16 @@ internal static class FolderState
         var lines = new List<string>();
         foreach (var (label, folder) in new[] { ("documents", folders.Documents), ("install", folders.Install) })
         {
-            lines.AddRange(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-                .Select(f => $"{label}/{Path.GetRelativePath(folder, f).Replace('\\', '/')}={Sha(f)}")
-                .Order(StringComparer.Ordinal));
+            lines.AddRange(FilesIn(folder).Select(line => $"{label}/{line}"));
             lines.Add($"{label} active: {string.Join(", ", ActiveIds(folders, folder))}");
         }
 
         return lines;
     }
+
+    /// <summary>Every file in a folder with its SHA-256, in one order.</summary>
+    public static IReadOnlyList<string> FilesIn(string folder) =>
+        [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => $"{Path.GetRelativePath(folder, f).Replace('\\', '/')}={Sha(f)}").Order(StringComparer.Ordinal)];
 
     public static bool HasJournal(GateFolders folders, string folder) =>
         File.Exists(Path.Combine(folders.AppData, "deployments", DocumentsKey.For(folder) + ".journal.json"));

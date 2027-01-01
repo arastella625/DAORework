@@ -39,6 +39,9 @@ internal sealed class CliTestHost : IDisposable
     /// <summary>Gets the Recycle Bin: never the machine's, whose shell would be asked about paths that exist only in memory.</summary>
     public FakeRecycleBin RecycleBin { get; }
 
+    /// <summary>Gets the game, closed unless a test opens it: never this machine's own.</summary>
+    public FakeGameProcesses Game { get; } = new();
+
     public CommandAppResult Run(params string[] args)
     {
         var services = new ServiceCollection()
@@ -54,6 +57,8 @@ internal sealed class CliTestHost : IDisposable
         services.Replace(ServiceDescriptor.Singleton<IHostPlatform>(new WindowsHost()));
         services.Replace(ServiceDescriptor.Singleton<IMalwareScanner>(Scanner));
         services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
+        services.Replace(ServiceDescriptor.Singleton<IGameProcesses>(Game));
+        services.Replace(ServiceDescriptor.Singleton<IDiskSpace>(new RoomyDisk()));
 
         var tester = new CommandAppTester(new MicrosoftDependencyInjectionRegistrar(services));
         tester.Configure(CliConfiguration.Configure);

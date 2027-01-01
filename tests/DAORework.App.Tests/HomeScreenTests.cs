@@ -23,20 +23,29 @@ public sealed class HomeScreenTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [AvaloniaFact]
-    public async Task NoProfile_SaysWelcome_AndOpensGameFolders()
+    public async Task NoProfile_SaysWelcome_AndFindYourGameMakesOne()
     {
         var window = _host.Resolve<MainWindowViewModel>();
         var home = window.Home;
 
         Assert.Equal(MainWindowViewModel.HomePage, window.SelectedPage); // Home opens first.
-        Assert.Equal("Welcome", home.Card.Title);
-        Assert.Equal("Game folders", home.Card.Button);
-        Assert.False(home.HasLastChange);
-
+        Assert.False(home.ShowsFirst); // Not before the list is read: a returning player never sees Welcome flash by.
+        Assert.Equal(("Welcome", "Find your game"), (home.Card.Title, home.Card.Button));
         await home.TakeCardCommand.ExecuteAsync(null);
+        Assert.True(window.Profiles.IsNaming); // Before the list is read a name might be taken, so it asks.
+        window.Profiles.CancelNewProfileCommand.Execute(null);
 
-        Assert.Equal(MainWindowViewModel.SettingsPage, window.SelectedPage);
-        Assert.True(window.GameFoldersOpen);
+        await window.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(home.ShowsFirst); // Welcome's own card stands in the headline's place (ADR-0072 §1).
+        Assert.False(home.ShowsHeadline);
+        Assert.False(home.Last.HasOne);
+
+        await home.First.FindYourGameCommand.ExecuteAsync(null);
+
+        Assert.False(window.Profiles.IsNaming); // Named for the player (ADR-0072 §1), and it looks for the game.
+        Assert.Equal("Default", window.Profiles.SelectedProfile);
+        Assert.Equal(FirstRunStage.Hall, home.First.Stage);
     }
 
     [AvaloniaFact]
@@ -48,12 +57,12 @@ public sealed class HomeScreenTests : IDisposable
 
         Assert.True(viewModel.Diagnostics.HasReport); // Checked on open, with no button pressed.
         Assert.Equal("One thing first", viewModel.Home.Card.Title);
-        Assert.Equal("4 mods are in your game.", viewModel.Home.Card.Sentence); // The seeded install's hand-placed mods.
+        Assert.Equal("4 mods are in your game. Take them over, and you can turn them off or undo them like any other.", viewModel.Home.Card.Sentence); // The seeded install's hand-placed mods.
         Assert.Equal("Take them over", viewModel.Home.Card.Button);
     }
 
     [AvaloniaFact]
-    public async Task TurningOnAMod_ChecksAgain_SaysReady_AndUndoFromHomeAsksInHistory()
+    public async Task TurningOnAMod_ChecksAgain_SaysReady_AndOffersYourMods()
     {
         _host.SeedRealisticInstall();
         _host.FileSystem.Directory.Delete(GamePaths.OverrideDirectory(_scenario.DocumentsDirectory), recursive: true); // Nothing to take over first.
@@ -73,19 +82,22 @@ public sealed class HomeScreenTests : IDisposable
 
         var home = viewModel.Home;
         Assert.Equal("Ready to play", home.Card.Title);
-        Assert.Equal("Play", home.Card.Button);
-        Assert.True(home.IsReady);
+        Assert.Equal("1 mod is on, and the game has been checked. Nothing needs you. Enjoy the game.", home.Card.Sentence);
+        Assert.Equal("See your mods", home.Card.Button); // Play is the header's.
+        var mod = viewModel.Library.Mods.Single();
+        mod.CouldBreakQuests = true;
+        Assert.EndsWith("Something on Mods needs a look.", home.Card.Sentence, StringComparison.Ordinal); // As its tile there says.
+        mod.CouldBreakQuests = false;
+        Assert.EndsWith("Nothing needs you. Enjoy the game.", home.Card.Sentence, StringComparison.Ordinal);
         Assert.True(checks > 0); // The change was checked, with no button pressed.
-        Assert.Equal("Turned on Hair Pack", home.LastChange);
+        Assert.Equal("Turned on Hair Pack", home.Last.Text);
         viewModel.SelectedPage = MainWindowViewModel.HomePage;
         window.UpdateLayout();
         Screenshots.Save(window, "31-home");
 
-        await home.UndoLastCommand.ExecuteAsync(null);
+        await home.TakeCardCommand.ExecuteAsync(null);
 
-        Assert.Equal(MainWindowViewModel.HistoryPage, viewModel.SelectedPage);
-        Assert.StartsWith("Undo back to before “Turned on Hair Pack”?", viewModel.ModsTab.Changes.PendingRollback, StringComparison.Ordinal);
-        Assert.Single(_scenario.DeployedHair()); // Nothing is undone until it is confirmed there.
+        Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
     }
 
     [AvaloniaFact]
@@ -111,7 +123,7 @@ public sealed class HomeScreenTests : IDisposable
         await viewModel.NextSteps.TakeCommand.ExecuteAsync(step);
 
         Assert.Equal(MainWindowViewModel.SettingsPage, viewModel.SelectedPage);
-        Assert.True(viewModel.GameFoldersOpen);
+        Assert.Equal(SettingsPart.GameFolders, viewModel.Settings.Part);
         Assert.True(_host.FileSystem.Directory.Exists(_scenario.DocumentsDirectory)); // Nothing moved.
     }
 

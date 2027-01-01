@@ -46,7 +46,7 @@ public sealed partial class WorthALookViewModel : ObservableObject
         (_downloads, _setup) = (downloads, setup);
         downloads.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(NewDownloadsViewModel.HomeLine) or nameof(NewDownloadsViewModel.IsBusy))
+            if (e.PropertyName is nameof(NewDownloadsViewModel.HomeLine) or nameof(NewDownloadsViewModel.IsBusy) or nameof(NewDownloadsViewModel.IsError))
             {
                 Fill();
             }
@@ -61,12 +61,19 @@ public sealed partial class WorthALookViewModel : ObservableObject
         Fill();
     }
 
-    /// <summary>The steps to show: the check's, then mods waiting in the downloads, then <i>Find the problem mod</i>.</summary>
-    public static IReadOnlyList<NextStep> Compose(IReadOnlyList<NextStep> check, string? waiting, bool modsOn)
+    /// <summary>
+    /// The steps to show: the check's, then mods waiting in the downloads (or that DAORework couldn't look there), then
+    /// <i>Find the problem mod</i>.
+    /// </summary>
+    public static IReadOnlyList<NextStep> Compose(IReadOnlyList<NextStep> check, string? waiting, bool modsOn, bool couldNotLook = false)
     {
         ArgumentNullException.ThrowIfNull(check);
         IEnumerable<NextStep> steps = check;
-        if (waiting is not null)
+        if (couldNotLook)
+        {
+            steps = steps.Append(new NextStep(NextStepKind.SeeNewDownloads, "DAORework couldn't look in your downloads", "Add mods says why, and lets you choose the folder.", "See why"));
+        }
+        else if (waiting is not null)
         {
             steps = steps.Append(new NextStep(NextStepKind.SeeNewDownloads, waiting, "They're on Mods, ready to add. Nothing changes in your game until you turn one on.", "See them"));
         }
@@ -87,7 +94,8 @@ public sealed partial class WorthALookViewModel : ObservableObject
             return;
         }
 
-        var steps = Compose([.. Check.Steps], _downloads?.HomeLine, _setup?.HasModsOn == true);
+        var (waiting, couldNotLook) = _downloads is { } downloads ? (downloads.HomeLine, downloads.IsError) : (null, false);
+        var steps = Compose([.. Check.Steps], waiting, _setup?.HasModsOn == true, couldNotLook);
         if (!steps.SequenceEqual(Steps))
         {
             Steps.ReplaceAll(steps);

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using DAORework.App.Controls;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
 using DAORework.Application.Abstractions;
@@ -38,7 +39,7 @@ public sealed class ModCardsScreenTests : IDisposable
         Assert.True(cards.IsEffectivelyVisible);
         Assert.False(Named<ItemsControl>(window, "LibraryMods").IsEffectivelyVisible);
         Assert.Equal(viewModel.ModsTab.Filter.VisibleMods, viewModel.ModsTab.Cards.Rows.SelectMany(r => r.Mods)); // The search narrows the cards too.
-        Assert.False(Named<StackPanel>(window, "LibrarySelectionBar").IsVisible);
+        Assert.False(Named<WrapPanel>(window, "LibrarySelectionBar").IsVisible);
         Assert.True((await _host.Resolve<IPreferencesStore>().LoadAsync(TestContext.Current.CancellationToken)).Value.ModsAsCards);
 
         await layout.LoadAsync(TestContext.Current.CancellationToken);
@@ -46,7 +47,7 @@ public sealed class ModCardsScreenTests : IDisposable
 
         await layout.ShowListCommand.ExecuteAsync(null);
         window.UpdateLayout();
-        Assert.True(Named<StackPanel>(window, "LibrarySelectionBar").IsVisible);
+        Assert.True(Named<WrapPanel>(window, "LibrarySelectionBar").IsVisible);
         Assert.False((await _host.Resolve<IPreferencesStore>().LoadAsync(TestContext.Current.CancellationToken)).Value.ModsAsCards);
     }
 
@@ -61,7 +62,7 @@ public sealed class ModCardsScreenTests : IDisposable
         Assert.True(viewModel.ModsTab.Layout.AsCards);
 
         var off = viewModel.ModsTab.Filter.VisibleMods.First(m => !m.IsActive && !m.RunsInGame);
-        var card = window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "CardName" && b.DataContext == off).FindLogicalAncestorOfType<Border>()!;
+        var card = window.GetLogicalDescendants().OfType<Button>().First(b => b.Name == "CardName" && b.DataContext == off).FindLogicalAncestorOfType<Card>()!;
         var turnOn = card.GetLogicalDescendants().OfType<Button>().First(b => b.Classes.Contains("switch") && b.IsVisible);
         Press(turnOn);
         await viewModel.ModsTab.Activation.ActivateCommand.ExecutionTask!;
@@ -97,7 +98,7 @@ public sealed class ModCardsScreenTests : IDisposable
 
         viewModel.ModsTab.Library.About.OpenCommand.Execute(mod);
         Dispatcher.UIThread.RunJobs();
-        viewModel.ModsTab.Library.About.BackCommand.Execute(null);
+        viewModel.ModsTab.Library.About.CloseCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();

@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             xmlns:profiles="using:DAORework.Core.Profiles"
+             x:Class="DAORework.App.Views.NewProfileSheet"
+             x:DataType="vm:ProfileListViewModel">
+  <!-- The profile menu's New profile… (ADR-0066 §1). Made once in a while, so it doesn't take a third of a header seen every day. -->
+  <controls:AskSheet Name="Sheet" IsVisible="{Binding IsNaming}" CancelCommand="{Binding CancelNewProfileCommand}">
+    <controls:Card Classes="sheet" Width="460" AutomationProperties.Name="New profile">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="SectionTitle" Text="New profile" />
+        <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                   Text="A profile keeps its own folders, and a look if you give it one. Two that use the same documents folder have the same mods on." />
+        <TextBlock Name="NameLabel" Text="Name" />
+        <TextBox Name="NewProfileName" Text="{Binding NewProfileName}" MaxLength="{x:Static profiles:ProfileName.MaxLength}"
+                 AutomationProperties.LabeledBy="{Binding #NameLabel}" />
+        <TextBlock Name="NewProfileStatus" Classes="Status" Classes.Error="{Binding IsError}" TextWrapping="Wrap" Text="{Binding StatusMessage}"
+                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,6,0,0">
+          <Button Name="CreateProfileButton" Classes="accent" Content="Create" IsDefault="True" Command="{Binding CreateProfileCommand}" />
+          <Button Name="CancelNewProfileButton" Content="Cancel" Command="{Binding CancelNewProfileCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </controls:Card>
+  </controls:AskSheet>
+</UserControl>

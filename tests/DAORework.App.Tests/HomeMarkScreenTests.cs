@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DAORework.App.Controls;
+using DAORework.App.Tests.Themes;
 using DAORework.App.Themes;
 using DAORework.App.ViewModels;
 using DAORework.App.Views;
@@ -55,6 +56,9 @@ public sealed class HomeMarkScreenTests : IDisposable
             Assert.Equal(((ISolidColorBrush)accent!).Color, ((ISolidColorBrush)mark.Brush!).Color);
             Screenshots.Save(window, $"p2.10-08-home-{look.Id}");
         }
+
+        Switcher.Apply(AppThemes.Default);
+        Assert.Empty(KeyboardRing.CutOff(window, "HeadlineButton"));
     }
 
     [AvaloniaFact]
@@ -64,7 +68,7 @@ public sealed class HomeMarkScreenTests : IDisposable
         (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
         var ready = NextMoves.For(new NextMoveFacts(true, false, false, 0, 1, 1));
         var title = Find<TextBlock>(window, "HeadlineTitle");
-        title.SetCurrentValue(TextBlock.TextProperty, HomeHeadlines.For(ready, new GameCheck(0, ModsElsewhere: true)).Title);
+        title.SetCurrentValue(TextBlock.TextProperty, HomeHeadlines.For(ready, new GameCheck(0, ModsElsewhere: true), 1).Title);
         Dispatcher.UIThread.RunJobs(); // The new size reaches the layout through the dispatcher.
         window.UpdateLayout();
 

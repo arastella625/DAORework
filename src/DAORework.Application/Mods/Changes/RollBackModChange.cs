@@ -71,7 +71,7 @@ public sealed class RollBackModChange
     /// Names the mods as a person reads them, and says what to look for in the Recycle Bin: each mod's folder and
     /// <c>.mod.json</c>, both named by its id (ADR-0039). The window puts "Couldn't undo it:" before the message.
     /// </summary>
-    private static Error NeedsRemoved(IReadOnlyList<string> ids)
+    internal static Error NeedsRemoved(IReadOnlyList<string> ids)
     {
         var names = string.Join(", ", ids.Select(ModIds.ReadableName));
         var items = string.Join(", ", ids.Select(id => $"{id} and {id}.mod.json"));

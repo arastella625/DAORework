@@ -65,7 +65,7 @@ public sealed class PlanModChange
             .Concat(combine.TargetPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        if (!(await _scanner.ScanAsync(documents, paths, cancellationToken)).TryGetValue(out var disk, out error))
+        if (!(await RecordedCopies.ScanAsync(_scanner, documents, record, paths, cancellationToken)).TryGetValue(out var disk, out error))
         {
             return Result.Failure<ModActivationPlan>(error);
         }

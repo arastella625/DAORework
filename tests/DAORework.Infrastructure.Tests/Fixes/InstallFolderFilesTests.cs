@@ -1,7 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using DAORework.Core.Diagnostics;
 using DAORework.Infrastructure.Fixes;
-using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
@@ -19,7 +19,7 @@ public sealed class InstallFolderFilesTests
     public InstallFolderFilesTests()
     {
         _fileSystem.AddFile(Full(Exe), new MockFileData("exe"));
-        _files = new InstallFolderFiles(_fileSystem, new RememberedHashes(_fileSystem, new FakeTimeProvider(DateTimeOffset.UtcNow.AddHours(1))));
+        _files = new InstallFolderFiles(_fileSystem, HashMemory.Start(_fileSystem, new FakeTimeProvider(DateTimeOffset.UtcNow.AddHours(1))));
     }
 
     [Fact]
