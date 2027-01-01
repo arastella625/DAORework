@@ -23,6 +23,18 @@ public sealed class StorageProviderPathPicker : IPathPicker
     public Task<IReadOnlyList<string>> PickFilesAsync(string title, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default) =>
         OpenFilesAsync(title, filterName, patterns, allowMultiple: true);
 
+    public async Task<string?> PickSaveFileAsync(string title, string suggestedName, string filterName, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default)
+    {
+        var options = new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            FileTypeChoices = [new FilePickerFileType(filterName) { Patterns = patterns }],
+            ShowOverwritePrompt = true,
+        };
+        return (await RequireProvider().SaveFilePickerAsync(options))?.TryGetLocalPath();
+    }
+
     private static async Task<IReadOnlyList<string>> OpenFilesAsync(string title, string filterName, IReadOnlyList<string> patterns, bool allowMultiple)
     {
         var options = new FilePickerOpenOptions

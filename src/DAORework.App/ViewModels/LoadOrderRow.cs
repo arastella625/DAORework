@@ -4,4 +4,7 @@ namespace DAORework.App.ViewModels;
 public sealed record LoadOrderRow(string Id, string Name, int Position)
 {
     public string Label => $"{Position}. {Name}";
+
+    /// <summary>Gets a value indicating whether the mod ships a file another one does, with its own copy, so its place matters.</summary>
+    public bool SharesFiles { get; init; }
 }

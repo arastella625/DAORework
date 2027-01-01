@@ -12,7 +12,8 @@ namespace DAORework.Application.Mods.Apply;
 /// longer has its hash stops the change before anything is backed up or written. Reading again also corrects what is
 /// remembered, so a plan made after a refused change sees each file as it is. A file the plan only carries over from
 /// the record, as it was, the plan never read: one changed outside DAORework, such as a <c>d3d9.dll</c> another tool
-/// replaced, doesn't stop a change that leaves it alone.
+/// replaced, doesn't stop a change that leaves it alone. One the plan drops from the record without touching it, as changed or
+/// gone, must really be so: else it would stay in the folder with nothing left to say DAORework put it there.
 /// </summary>
 public sealed class PlanHashesCheck(IFreshHashes hashes)
 {
@@ -21,12 +22,8 @@ public sealed class PlanHashesCheck(IFreshHashes hashes)
     public async Task<Result> ExecuteAsync(string folder, ModActivationPlan plan, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var touched = plan.Operations.Select(o => o.TargetPath).ToHashSet(_paths);
-        var carried = plan.CurrentRecord.Files.DistinctBy(f => f.TargetPath, _paths).ToDictionary(f => f.TargetPath, _paths);
-        var untouched = plan.NextRecord.Files
-            .Where(f => !touched.Contains(f.TargetPath) && !(carried.TryGetValue(f.TargetPath, out var was) && SameEntry(was, f)))
-            .ToList();
-        var relied = untouched.Select(f => f.TargetPath)
+        var (untouched, dropped) = OnlyRecorded(plan);
+        var relied = untouched.Concat(dropped).Select(f => f.TargetPath)
             .Concat(plan.Operations.Where(o => o.ExpectedSha256 is not null).Select(o => o.MovedFrom ?? o.TargetPath))
             .Distinct(_paths)
             .ToList();
@@ -40,13 +37,29 @@ public sealed class PlanHashesCheck(IFreshHashes hashes)
             return Result.Failure(error);
         }
 
-        var changed = untouched.FirstOrDefault(f => !found.TryGetValue(f.TargetPath, out var sha256) || !string.Equals(sha256, f.Sha256, StringComparison.OrdinalIgnoreCase));
+        var changed = untouched.Find(f => !IsAsRecorded(f)) ?? dropped.Find(IsAsRecorded);
         return changed is null
             ? Result.Success()
             : Result.Failure(new Error(
                 DiagnosticCodes.ModApplyFailed,
                 $"{changed.TargetPath} changed after the plan was made, so nothing was changed.",
                 "Look at the change again, then apply it."));
+
+        bool IsAsRecorded(RecordedFile file) =>
+            found.TryGetValue(file.TargetPath, out var sha256) && string.Equals(sha256, file.Sha256, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The files the plan touches none of: those the next record has anew, and those it no longer has.</summary>
+    private static (List<RecordedFile> Untouched, List<RecordedFile> Dropped) OnlyRecorded(ModActivationPlan plan)
+    {
+        var touched = plan.Operations.SelectMany(o => new[] { o.TargetPath, o.MovedFrom ?? o.TargetPath }).ToHashSet(_paths);
+        var carried = plan.CurrentRecord.Files.DistinctBy(f => f.TargetPath, _paths).ToDictionary(f => f.TargetPath, _paths);
+        var untouched = plan.NextRecord.Files
+            .Where(f => !touched.Contains(f.TargetPath) && !(carried.TryGetValue(f.TargetPath, out var was) && SameEntry(was, f)))
+            .ToList();
+        var next = plan.NextRecord.Files.Select(f => f.TargetPath).ToHashSet(_paths);
+        var dropped = plan.CurrentRecord.Files.Where(f => !touched.Contains(f.TargetPath) && !next.Contains(f.TargetPath)).ToList();
+        return (untouched, dropped);
     }
 
     private static bool SameEntry(RecordedFile was, RecordedFile next) =>

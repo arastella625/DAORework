@@ -54,6 +54,36 @@
     </Setter>
   </Style>
 
+  <!-- Two or three choices side by side as one control, such as List | Cards: radio buttons to the keyboard and a screen reader. -->
+  <Style Selector="Border.segments">
+    <Setter Property="BorderBrush" Value="{DynamicResource PlainBorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="1" />
+  </Style>
+  <Style Selector="RadioButton.segment">
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="RadioButton">
+        <Border Name="Segment" Background="Transparent" CornerRadius="2">
+          <ContentPresenter Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.segment:pointerover /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource BorderSoftBrush}" />
+  </Style>
+  <Style Selector="RadioButton.segment:checked /template/ Border#Segment">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="RadioButton.segment:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+  </Style>
+
   <Style Selector="CheckBox:pointerover:not(:pressed) /template/ Border#NormalRectangle, RadioButton:pointerover:not(:pressed) /template/ Border#Glow">
     <Setter Property="BoxShadow" Value="{DynamicResource GlowShadow}" />
   </Style>

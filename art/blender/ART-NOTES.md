@@ -17,6 +17,7 @@ Starting shapes for the medieval touch, to shape however you like. Nothing here 
 | `export_all.py` | Renders every piece, then writes the shading masks the app tints to `export/` (`<piece>@<size>.png` and `@<size>@2x.png`, size in device-independent pixels) | `blender -b --factory-startup --python-exit-code 1 --python export_all.py` |
 | `export_lines.py` | Writes the emblems and small icons as lines, from *rig_emblems.py*'s lists in `frames.blend`, for *Korcari*: `export/lines.txt`. `export_all.py` runs it last | `blender -b --factory-startup --python-exit-code 1 --python export_lines.py` |
 | `copy_to_app.py` | Copies the masks the App draws from `export/` into `src/DAORework.App/Assets/Ornaments/`, exactly as that folder's `manifest.txt` lists them (and `lines.txt`, the emblems' and icons' lines), each with its `@2x` copy, and the clips it lists (`@96-arrive`, `@96-idle`; ADR-0057 §5) (ADR-0052 §2). Add a line there for a new mask the App draws | `python -B copy_to_app.py`, after `export_all.py` |
+| `export_icon.py` | Makes the App's Windows icon, `src/DAORework.App/Assets/DAORework.ico`, from the lantern on its shield, in one fixed gilt, as Windows can't tint it by look. Change `MARK` in it for another mark | `python -B export_icon.py` (needs Pillow), after `export_all.py` |
 
 To run one: open the Scripting tab, pick the script in the text editor's list, then Run Script. Renders land in
 `renders/` next to each file. F12 is fine for a quick look, but it only shows the render, it doesn't save it. These

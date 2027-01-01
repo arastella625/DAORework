@@ -3,11 +3,16 @@
     <OutputType>WinExe</OutputType>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\DAORework.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Our own lantern, for the windows; ApplicationIcon puts it on the .exe (art/blender/export_icon.py). -->
+    <AvaloniaResource Include="Assets\DAORework.ico" />
     <!-- Cinzel (SIL OFL 1.1, ADR-0016) for headings. Its license ships beside it and in the release zip. -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <!-- The header to try or paint over (ADR-0065 §7), from the owner's painting. -->
+    <AvaloniaResource Include="..\..\art\header\sleeping-ridge.aseprite" Link="Assets\Header\sleeping-ridge.aseprite" />
     <AvaloniaResource Include="Assets\Ornaments\*.png;Assets\Ornaments\lines.txt" />
   </ItemGroup>
   <ItemGroup>

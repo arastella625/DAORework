@@ -106,7 +106,7 @@ public sealed class HandInstalledScreenTests : IDisposable
         Assert.All(rows, r => Assert.False(r.CanManage));
         Assert.Contains("in your game folder", rows[0].Details, StringComparison.Ordinal);
         Assert.True(filter.HasGameFolder);
-        Assert.Equal("In your game folder (2)", filter.GameFolderLabel);
+        Assert.Equal("In your game folder (2)", filter.ShowChoices[ModShowFilter.GameFolder].Label);
 
         viewModel.HandInstalled.SelectAllCommand.Execute(null);
         Assert.All(rows, r => Assert.False(r.IsSelected));
@@ -115,7 +115,7 @@ public sealed class HandInstalledScreenTests : IDisposable
         Assert.Equal(rows, filter.VisibleFound);
         Assert.False(filter.ShowsMods);
         ShowPanel(window);
-        Assert.False(window.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "SelectionBar").IsVisible);
+        Assert.False(window.GetVisualDescendants().OfType<Grid>().Single(p => p.Name == "SelectionBar").IsVisible);
         Screenshots.Save(window, "36-game-folder-override");
 
         filter.PickKindCommand.Execute(ModKindFilter.AddIns);

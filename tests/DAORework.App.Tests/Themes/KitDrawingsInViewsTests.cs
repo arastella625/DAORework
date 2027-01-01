@@ -14,9 +14,11 @@ public sealed class KitDrawingsInViewsTests
     {
         ["icon-ok@16"] = "Ok",
         ["icon-info@16"] = "Info",
+        ["icon-folder@20"] = "Muted",
         ["icon-warning@16"] = "Warning",
         ["icon-error@16"] = "Error",
         ["icon-lock@16"] = "Muted",
+        ["icon-undo@16"] = string.Empty, // In a button, so it has its words' colour.
     };
 
     private static readonly XElement[] _drawings = Directory
@@ -39,7 +41,7 @@ public sealed class KitDrawingsInViewsTests
     [Fact]
     public void EachTitlesEmblem_IsItsOwnPages()
     {
-        var emblems = _drawings.Where(drawing => Of(drawing, "Mask").StartsWith("emblem-", StringComparison.Ordinal)).ToList();
+        var emblems = _drawings.Where(drawing => Of(drawing, "Mask").StartsWith("emblem-", StringComparison.Ordinal) && Of(drawing, "Name") != "CheckingEmblem").ToList(); // Home's stands for a check.
 
         Assert.NotEmpty(emblems);
         Assert.All(emblems, emblem =>

@@ -11,3 +11,9 @@ artifacts/
 .wrangler/
 
 .sonar/
+
+# What art/header/export_layers.py writes on the way, and what Krita keeps beside a file.
+art/header/layers/
+art/header/__pycache__/
+*.kra~
+*-autosave.kra

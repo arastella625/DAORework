@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 using DAORework.Application.Fixes;
 using DAORework.Application.Profiles;
 using DAORework.Core.Common;
@@ -29,10 +28,9 @@ public sealed partial class FixStatusViewModel : RecoverableChangesViewModel
 
     public ObservableCollection<AppliedFixRow> Applied { get; } = [];
 
-    [ObservableProperty]
-    public partial string? Summary { get; set; }
-
     protected override string RollbackConsequence => "the fixes that were on before it are on again.";
+
+    protected override string OthersStay => "Your mods and saves don't change.";
 
     /// <summary>Gets or sets how a mod that runs inside the game is named: by its Library name, which the Mods tab knows.</summary>
     public Func<string, string> ModName { get; set; } = ModIds.ReadableName;
@@ -44,7 +42,6 @@ public sealed partial class FixStatusViewModel : RecoverableChangesViewModel
     {
         Applied.Clear();
         Backups.Clear();
-        Summary = null;
         ChangeUnfinished = false;
         if (!(await FolderAsync(cancellationToken)).TryGetValue(out var install, out _))
         {
@@ -57,12 +54,12 @@ public sealed partial class FixStatusViewModel : RecoverableChangesViewModel
             return;
         }
 
+        Applied.Clear(); // Another read may have filled it meanwhile.
         foreach (var fix in status.Applied)
         {
             Applied.Add(AppliedFixRow.From(fix));
         }
 
-        Summary = status.Applied.Count == 0 ? $"No fixes are applied through DAORework in {install}." : $"Install folder: {install}";
         ChangeUnfinished = status.ChangeUnfinished;
 
         // What is on now includes mods that run inside the game, which share this record (ADR-0033 §4).
@@ -81,8 +78,7 @@ public sealed partial class FixStatusViewModel : RecoverableChangesViewModel
             return ModName(libraryId);
         }
 
-        string[] known = [FixIds.LargeAddressAware, FixIds.Dxvk];
-        return known.FirstOrDefault(fix => FixIds.IsEntryOf(libraryId, fix)) is { } fix
+        return FixIds.KnownFixOf(libraryId) is { } fix
             ? FixIds.DisplayName(fix)
             : libraryId[(libraryId.LastIndexOf('/') + 1)..];
     }

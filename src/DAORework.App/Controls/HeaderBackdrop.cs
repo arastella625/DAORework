@@ -21,8 +21,6 @@ public sealed class HeaderBackdrop : Control
 
     public static readonly TimeSpan FrameTime = TimeSpan.FromMilliseconds(50);
 
-    private const double SecondsToEase = 0.5;
-
     // Out at the top and in at the bottom, for what rises through the band.
     private static readonly LinearGradientBrush _rising = new()
     {
@@ -32,9 +30,9 @@ public sealed class HeaderBackdrop : Control
     };
 
     private readonly List<(HeaderLayer Layer, Bitmap Tile)> _tiles = [];
+    private readonly EasedDrift _drift = new();
     private DispatcherTimer? _timer;
     private TopLevel? _topLevel;
-    private double _pace;
 
     static HeaderBackdrop()
     {
@@ -56,7 +54,7 @@ public sealed class HeaderBackdrop : Control
     }
 
     /// <summary>Gets how long the layers have drifted, in seconds at full pace; 0 is the still.</summary>
-    public double Drifted { get; private set; }
+    public double Drifted => _drift.Seconds;
 
     /// <summary>Gets a value indicating whether it is moving, or about to.</summary>
     public bool IsDrifting => _timer is { IsEnabled: true };
@@ -94,16 +92,12 @@ public sealed class HeaderBackdrop : Control
     /// <summary>Moves the layers on by one frame, as each tick does.</summary>
     public void Step()
     {
-        var most = FrameTime.TotalSeconds / SecondsToEase;
-        var wanted = Motion.GetClipsPlaying(this) > 0 ? 0 : 1;
-        _pace = Math.Clamp(wanted, _pace - most, _pace + most);
-        if (_pace <= 0)
+        if (!_drift.Step(FrameTime, holds: Motion.GetClipsPlaying(this) > 0))
         {
             _timer?.Stop(); // It holds until the clip ends.
             return;
         }
 
-        Drifted += _pace * FrameTime.TotalSeconds;
         InvalidateVisual();
     }
 
@@ -142,7 +136,7 @@ public sealed class HeaderBackdrop : Control
             Load();
             Move();
         }
-        else if (change.Property == Motion.IsOnProperty || change.Property == Motion.ClipsPlayingProperty)
+        else if (change.Property == Motion.IsOnProperty || change.Property == Motion.ClipsPlayingProperty || change.Property == IsVisibleProperty)
         {
             Move();
         }
@@ -172,7 +166,7 @@ public sealed class HeaderBackdrop : Control
 
     private void Move()
     {
-        if (_tiles.Count > 0 && Motion.GetIsOn(this))
+        if (_tiles.Count > 0 && IsVisible && Motion.GetIsOn(this))
         {
             _timer ??= new DispatcherTimer(FrameTime, DispatcherPriority.Render, (_, _) => Step());
             _timer.Start();
@@ -180,7 +174,7 @@ public sealed class HeaderBackdrop : Control
         }
 
         _timer?.Stop();
-        (Drifted, _pace) = (0, 0);
+        _drift.Reset();
         InvalidateVisual();
     }
 }

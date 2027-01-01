@@ -27,17 +27,23 @@ public sealed class CopyRemoval(RemoveCopies remove, RecordSwap recordSwap, Chan
 
     private async Task<Error?> SwapAsync(string title, ModActivationPlan swap, string documents, CancellationToken cancellationToken)
     {
-        if ((await Task.Run(() => recordSwap.CheckAsync(documents, swap, cancellationToken), cancellationToken)).Error is { } stale)
-        {
-            return stale;
-        }
-
+        // The check is part of the change: it can read for a while, and one made meanwhile would drop out of the record.
         if (!swap.IsEmpty)
         {
-            return (await change.ApplyAsync(title, new ApplyModPlanRequest(documents, swap), cancellationToken)).Error;
+            return (await change.ApplyAsync(title, new ApplyModPlanRequest(documents, swap), CheckAsync, cancellationToken)).Error;
         }
 
-        await Task.Run(() => recordSwap.ExecuteAsync(documents, swap, cancellationToken), cancellationToken);
-        return null;
+        return (await change.RunAsync(title, async _ =>
+        {
+            var check = await CheckAsync();
+            if (check.IsSuccess)
+            {
+                await recordSwap.ExecuteAsync(documents, swap, cancellationToken);
+            }
+
+            return check;
+        })).Error;
+
+        Task<Result> CheckAsync() => recordSwap.CheckAsync(documents, swap, cancellationToken);
     }
 }

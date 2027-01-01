@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DAORework.Application.Mods.Downloads;
 using Microsoft.Extensions.Logging;
@@ -7,9 +6,9 @@ using Microsoft.Extensions.Logging;
 namespace DAORework.App.ViewModels;
 
 /// <summary>
-/// The <i>New downloads</i> card on the Mods page (ADR-0034 §3 and §5). It looks when the window comes back into focus and
-/// when the Mods page shows, off the calling thread. Looks and clicks take turns, so a look can't undo what a click just
-/// noted. A file is added only on a click, through the same import as <i>Add mods</i>, and is then not offered again.
+/// What's new in the downloads folder (ADR-0034 §3 and §5), which the <i>Add mods</i> sheet offers. It looks when the
+/// window comes back into focus and when the Mods page shows, off the calling thread. Looks and clicks take turns, so a
+/// look can't undo what a click just noted. A file is added only from the sheet, and is then not offered again.
 /// One that couldn't be added stays to try again (#181), and one held back to ask about stays until the player answers (#189).
 /// </summary>
 public sealed partial class NewDownloadsViewModel : PageViewModel
@@ -26,17 +25,11 @@ public sealed partial class NewDownloadsViewModel : PageViewModel
         Settings = settings;
         Settings.AfterChangeAsync = LookAsync;
         Rows.CollectionChanged += (_, _) => Changed();
-        PropertyChanged += OnPropertyChanged;
     }
-
-    /// <summary>Gets or sets how a file is added: the Library's import, as <i>Add mods</i> does.</summary>
-    public Func<IReadOnlyList<string>, CancellationToken, Task<IReadOnlyList<string>>>? AddAsync { get; set; }
 
     public NewDownloadsSettingsViewModel Settings { get; }
 
     public ObservableCollection<NewDownloadRow> Rows { get; } = [];
-
-    public bool IsShown => Rows.Count > 0 || IsError;
 
     /// <summary>Gets the line for Home, or null with nothing new.</summary>
     public string? HomeLine => Rows.Count == 0 ? null : $"{Counted.Of(Rows.Count, "new mod")} in your downloads";
@@ -87,15 +80,6 @@ public sealed partial class NewDownloadsViewModel : PageViewModel
         cancellationToken);
 
     [RelayCommand]
-    private Task LookAgainAsync(CancellationToken cancellationToken) => LookAsync(cancellationToken);
-
-    [RelayCommand]
-    private Task AddOneAsync(NewDownloadRow row, CancellationToken cancellationToken) => AddRowsAsync([row], cancellationToken);
-
-    [RelayCommand]
-    private Task AddAllAsync(CancellationToken cancellationToken) => AddRowsAsync([.. Rows], cancellationToken);
-
-    [RelayCommand]
     private Task NotThisOneAsync(NewDownloadRow row, CancellationToken cancellationToken) => InTurnAsync(token => DealtWithAsync(row, token), cancellationToken);
 
     /// <summary>Runs after whatever came before, always from the window's thread: a look and a click both save the list of files dealt with.</summary>
@@ -117,17 +101,6 @@ public sealed partial class NewDownloadsViewModel : PageViewModel
         },
         cancellationToken);
 
-    private Task AddRowsAsync(IReadOnlyList<NewDownloadRow> rows, CancellationToken cancellationToken) => InTurnAsync(
-        async token =>
-        {
-            IReadOnlyList<string> notAdded = AddAsync is { } add ? await add([.. rows.Select(r => r.Download.File.Path)], token) : [];
-            foreach (var row in rows.Where(r => !notAdded.Contains(r.Download.File.Path)))
-            {
-                await DealtWithAsync(row, token); // What failed stays on the card, to try again (#181).
-            }
-        },
-        cancellationToken);
-
     private async Task DealtWithAsync(NewDownloadRow row, CancellationToken cancellationToken)
     {
         var result = await Task.Run(() => _handled.ExecuteAsync(row.Download.File, cancellationToken), cancellationToken);
@@ -139,17 +112,8 @@ public sealed partial class NewDownloadsViewModel : PageViewModel
         Rows.Remove(row);
     }
 
-    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(IsError))
-        {
-            OnPropertyChanged(nameof(IsShown));
-        }
-    }
-
     private void Changed()
     {
-        OnPropertyChanged(nameof(IsShown));
         OnPropertyChanged(nameof(HomeLine));
     }
 }

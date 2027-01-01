@@ -22,6 +22,12 @@ public static class FriendlyTime
             return minutes == 1 ? "1 minute ago" : $"{minutes} minutes ago";
         }
 
+        return At(when, now);
+    }
+
+    /// <summary>The same, always by the clock and never <i>Just now</i>: for a time that names something, such as a backup.</summary>
+    public static string At(DateTimeOffset when, DateTimeOffset now)
+    {
         var days = (now.Date - when.Date).Days;
         var time = when.ToString("HH:mm", CultureInfo.InvariantCulture);
         return days switch

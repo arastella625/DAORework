@@ -60,8 +60,8 @@ public sealed class SharedCheckScreenTests : IDisposable
         Assert.Equal("Checking your mods", tab.Setup.Title);
         Assert.Equal("Checking", Part(tab, "Override mods").Status);
         Assert.Equal("Not known yet", Part(tab, "Where mods overlap").Count);
-        Assert.All(tab.Setup.Parts.Skip(1), p => Assert.False(p.IsReady || p.NeedsALook));
-        Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
+        Assert.All(tab.Setup.Parts.Where(p => p.Kind is ModKindFilter.OverrideMods or ModKindFilter.CombinedFiles), p => Assert.False(p.IsReady || p.NeedsALook));
+        Assert.False(Named<StackPanel>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
 
         gate.SetResult();
@@ -70,7 +70,7 @@ public sealed class SharedCheckScreenTests : IDisposable
 
         Assert.Equal("Everything is in place", tab.Setup.Title);
         Assert.Equal("None", Part(tab, "Where mods overlap").Count);
-        Assert.True(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
+        Assert.True(Named<StackPanel>(window, "NoSharedFiles").IsVisible);
         Assert.False(Named<TextBlock>(window, "SharedCheckNote").IsVisible);
     }
 
@@ -89,7 +89,7 @@ public sealed class SharedCheckScreenTests : IDisposable
         Assert.Equal("Almost there", tab.Setup.Title);
         Assert.Equal("Couldn't check", Part(tab, "Where mods overlap").Status);
         Assert.True(Part(tab, "Where mods overlap").NeedsALook);
-        Assert.False(Named<TextBlock>(window, "NoSharedFiles").IsVisible);
+        Assert.False(Named<StackPanel>(window, "NoSharedFiles").IsVisible);
         Assert.True(Named<TextBlock>(window, "SharedCheckError").IsVisible);
 
         tab.LoadOrder.BeforeWorkAsync = working;
@@ -119,21 +119,6 @@ public sealed class SharedCheckScreenTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task TheModsTab_ReachesFindTheProblemMod_FromTheList()
-    {
-        var (window, viewModel) = await OpenWithHairPackOnAsync();
-        var button = Named<Button>(window, "FindProblemModButton");
-        Assert.True(button.IsVisible);
-
-        button.Command!.Execute(button.CommandParameter);
-        window.UpdateLayout();
-
-        Assert.True(viewModel.ModsTab.Filter.ShowsCombined);
-        Assert.True(Named<ProblemSearchPanel>(window, null).IsVisible);
-        Assert.False(button.IsVisible);
-    }
-
-    [AvaloniaFact]
     public async Task Home_ReachesFindTheProblemMod_OnceAModIsOn()
     {
         var (window, viewModel) = await OpenWithNothingInTheGameAsync();
@@ -152,8 +137,8 @@ public sealed class SharedCheckScreenTests : IDisposable
 
         await viewModel.Home.WorthALook.TakeCommand.ExecuteAsync((NextStep)button.CommandParameter!);
 
-        Assert.Equal(MainWindowViewModel.ModsPage, viewModel.SelectedPage);
-        Assert.True(viewModel.ModsTab.Filter.ShowsCombined);
+        Assert.Equal(MainWindowViewModel.FixesPage, viewModel.SelectedPage); // Where it lives now (ADR-0066 §3).
+        Assert.True(viewModel.Fixes.Trouble!.IsAsking);
     }
 
     [AvaloniaFact]

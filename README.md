@@ -31,32 +31,35 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   proves the zip was built by this repository's release workflow from a published commit, untouched since (the same
   works for `DAORework.exe` and `dao.exe`).
 
-**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. This README describes
-`main`, so a feature marked *from 0.9.0* isn't in the 0.8.0 download.
+**What's on `main` but not released yet** is in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. The words and
+pictures here are of 0.9.0, which isn't out yet: the download is still 0.8.0, and its window looks different.
 
 ## What it does
 
-![Home: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
+![Home in the new window: one next step, the last change with Undo, and what is worth a look](docs/screenshots/readme/01-next-steps.png)
 
 - **Shows what each mod gave you.** A hair, face or colour mod says *Adds 12 hairstyles*, and each mod has its own
-  page, *About this mod*, with the pictures and words it came with, or a crest when it came with none. Mods show as a
-  list or as cards.
-- **Walks you to your first game with mods.** A short guide on Home: find your game, add mods, turn them on, play.
+  page, *About this mod*, with the pictures and words it came with, or a banner when it came with none, and every
+  hairstyle, face and colour it adds, by name and who it's for. Mods show as a list or as cards.
+- **Walks you to your first game with mods.** One button finds your game, and a short guide on Home takes you on from
+  there: add mods, turn them on, play.
+- **Feels like part of the game.** Four looks, with art made for DAORework, and small moments that move. *Motion*
+  in Settings turns those off, and *Korcari* is plain, with no pictures.
 - **Takes over the mods you already installed by hand**, in `override` and `AddIns`, without reinstalling them.
   Official DLC is never touched.
 - **Moves your mods over from Vortex.** *Move from Vortex* takes you through it a step at a time: copy them, purge in
   Vortex, then turn them on in the same order. It has only been run on simulated Vortex records so far, and doesn't
   cover add-ins Vortex placed yet.
-- **Helps when something goes wrong.** *Find the problem mod* turns off half your mods each round; you play, say
-  whether the problem is still there, and in a few rounds one mod is left. Everything goes back at the end. *What
-  changed* shows what's new since your last game with other mods, and takes you back to them.
+- **Helps when something goes wrong.** On Fixes, *Find the problem mod* turns off half your mods each round; you play,
+  say whether the problem is still there, and in a few rounds one mod is left. Everything goes back at the end. *Since
+  your game last worked* shows what's new since your last game with other mods, and takes you back to them.
 - **Keeps one copy of each mod.** Adding a mod looks first: if it looks like something already in your game, you're
   offered *Manage it* instead of a second copy. *Keep one of each* clears the copies a library builds up, into the
   Recycle Bin, and *Remove from Library* takes out any mod you no longer want.
 - **Asks which version you want** when a mod comes with options, such as a texture in two strengths, and puts only
   that one in your game. *Change options* on its page picks another later.
-- **Picks up new downloads, if you turn it on.** When you come back from your browser, the mods you downloaded are
-  offered on the Mods page. Nothing is added without a click.
+- **Picks up new downloads, if you turn it on.** When you come back from your browser, *Add mods*
+  lists the mods you downloaded, each ticked if it's new to you. Nothing is added without a click.
 - **Installs mods safely.** Import a `.dazip`, `.zip`, `.7z` or `.rar` (or drop it on the window). Activating shows
   exactly what will be copied, replaced or removed first, takes a backup, and can be rolled back. Backups reuse the
   files your Library already has, so they don't fill your drive.
@@ -74,7 +77,7 @@ publisher. A new publisher still builds up reputation with Windows SmartScreen, 
   copy alone and tells you if it was patched before. It notices when Steam's Verify integrity has undone a fix.
 - **Diagnoses your install** and suggests next steps, each with its button, including when your mods are in a
   documents folder the game doesn't read.
-- **Backs up your saves**, and launches the game.
+- **Backs up your saves**, puts them back when you ask, with *Undo*, and launches the game.
 
 Nothing is downloaded and nothing is sent anywhere: DAORework only works with files already on your computer.
 
@@ -136,28 +139,31 @@ way, the research on AI and programming, and the water question are in
 dotnet run --project src/DAORework.App
 ```
 
-Create a profile in the header: DAORework finds your install and documents folder, checks them, and **Home** says
+Press *Find your game*: DAORework finds your install and documents folder, checks them, and **Home** says
 in one card whether you can play and what to do next, with *Last change* and what is worth a look. **Mods** is one page for every mod, with a switch for each, search and sort, the ones found in your game, *Arrange* for
-the load order and the files mods share, and *Move from Vortex* and *New downloads* when they apply; **Fixes** installs DXVK, and the 4 GB patch where the copy allows it;
-**Saves** backs up your saves; **History** lists every change, each with *Undo*; and **Settings** holds your theme or
-look, the game folders and Troubleshooting. Every change shows a preview before anything is written, and **Play**
+the load order and the files mods share, and *Move from Vortex* when it applies; **Fixes** has a switch for DXVK, and for the 4 GB patch where the copy allows it, and helps *When something goes wrong*;
+**Saves** says how many saves aren't backed up, backs them up, and puts a backup's saves back; **History** lists every change to mods, fixes and saves in one list, each with *Undo*; and **Settings** holds your look,
+this window, new downloads, the game folders and Troubleshooting, with the details to copy when asking for help.
+Every change shows a preview before anything is written, and **Play**
 starts the game. The window and the CLI below use the same use cases and app-data folders, so the two can be mixed
 freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
 
 | | |
 |---|---|
 | ![The Library on the Mods tab](docs/screenshots/readme/02-library.png) | ![The plan shown before activating a mod](docs/screenshots/readme/03-activate-plan.png) |
-| **Mods:** one line each, with its switch, and its own picture when it came with one | **Turn on:** a preview first, naming what could break quests, nothing written until Apply |
-| ![Arranging the order of the mods that are on](docs/screenshots/readme/04-load-order.png) | ![Managing a mod found in the game](docs/screenshots/readme/05-adopt-plan.png) |
-| **Arrange:** whose copy of a shared file wins; drag a mod, or send it to the top or bottom | **Manage:** mods you installed by hand, taken over without reinstalling, with *Swap* for who wins |
+| **Mods:** one line each, with its switch, and its own picture when it came with one | **Turn on:** a preview first, saying what could break quests, nothing written until Apply |
+| ![Arranging the order of the mods that are on](docs/screenshots/readme/04-load-order.png) | ![The preview before managing mods found in the game](docs/screenshots/readme/05-adopt-plan.png) |
+| **Arrange:** whose copy of a shared file wins; drag a mod, or send it to the top or bottom | **Manage:** mods you installed by hand, taken over without reinstalling |
 | ![Where mods overlap, most serious first](docs/screenshots/readme/10-combined-files.png) | ![A round of Find the problem mod](docs/screenshots/readme/11-problem-search.png) |
 | **Where mods overlap:** what your mods share, what could break quests first | **Find the problem mod:** half off each round, until one is left |
-| ![The Fixes tab](docs/screenshots/readme/06-fixes.png) | ![Undoing a change in History](docs/screenshots/readme/07-rollback.png) |
-| **Fixes:** DXVK, the 4 GB patch on copies that allow it, and when Steam's Verify integrity undid one | **History:** every change, each with *Undo to here* |
-| ![Four themes on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A custom look with a background picture, on the Mods tab](docs/screenshots/readme/09-custom-look.png) |
-| **Themes:** four dark themes | **Your looks:** your own accent and background picture |
-| ![The guide on Home, at its Turn them on step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
+| ![The Fixes tab](docs/screenshots/readme/06-fixes.png) | ![History, one list for mods, fixes and saves](docs/screenshots/readme/07-rollback.png) |
+| **Fixes:** DXVK, the 4 GB patch on copies that allow it, and when Steam's Verify integrity undid one | **History:** every change to mods, fixes and saves, each with *Undo* or *Undo to here* |
+| ![Four looks on the Settings tab](docs/screenshots/readme/08-themes.png) | ![A look of your own with a background picture, in Settings](docs/screenshots/readme/09-custom-look.png) |
+| **Looks:** four dark ones, each with its own scene, or *Korcari*'s plain lines | **Your own look:** your colour, and a picture of yours behind it |
+| ![The guide on Home, at its Play step](docs/screenshots/readme/12-cozy-guide.png) | ![About this mod, with the pictures from its download](docs/screenshots/readme/13-about-this-mod.png) |
 | **The guide**: your first game with mods, one step at a time, and *Skip the guide* hides it | **About this mod**: the pictures and words it came with, and a picture of your own if you like |
+| ![Every hairstyle, face and colour a mod adds, by name](docs/screenshots/readme/14-what-it-adds.png) | ![The preview before putting a backup's saves back](docs/screenshots/readme/15-saves-put-back.png) |
+| **What it adds:** every hairstyle, face and colour, by name and who it's for | **Put these saves back:** what comes back, what is replaced and what stays, before anything changes |
 
 *Screenshots come from the automated window tests, with made-up mods.*
 
@@ -171,7 +177,7 @@ freely; the CLI keeps its own words (`activate`, `adopt`, `rollback`).
   ([ADR-0022](docs/adr/0022-launching-steam-installs-through-steam.md))
 - Summarizes the `override` and `AddIns` mod folders and writes a JSON inventory, optionally with SHA-256 hashes
 - Recognizes known community fixes and mods from a [catalog](catalog/README.md) kept in the repository: DXVK with its version (and a 64-bit DLL the game cannot load), the 4 GB patch, and known-incompatible combinations
-- Manages mods (`mods import`, `library`, `downloads`, `activate`, `deactivate`, `remove`, `adopt`, `vortex`, `status`, `rollback`, `recover`), fixes (`fixes apply`, `remove`, `status`, `rollback`, `recover`) and save backups (`saves backup`, `list`), each change behind a plan, a backup and rollback
+- Manages mods (`mods import`, `library`, `downloads`, `activate`, `deactivate`, `remove`, `adopt`, `vortex`, `status`, `rollback`, `recover`), fixes (`fixes apply`, `remove`, `status`, `rollback`, `recover`) and save backups (`saves backup`, `list`, `put-back`, `recover`), each change behind a plan, a backup and rollback
 - Keeps the experimental runtime behind an explicit placeholder that fails on purpose
 
 The CLI is the scripting surface; the window above does the same things with buttons and pickers.
@@ -206,7 +212,7 @@ COMMANDS:
     support-bundle    Write one zip with the profile, diagnostics, mod inventory and logs, for a bug report
     mods              Inspect the mod folders, import mods into the library, and activate them
     fixes             Apply managed fixes to the game install folder, with a backup: the 4 GB patch and DXVK
-    saves             Back up saved games (copied out of the saves folder, never changed)
+    saves             Back up saved games, and put them back
 ```
 
 A typical first session, with the profile name defaulting to `Default` where it is omitted:
@@ -272,10 +278,15 @@ Close the game first. DAORework never asks for administrator rights, so an insta
 `Program Files` needs DAORework itself run as administrator (a Steam library elsewhere does not).
 
 `saves backup Default` copies your saves into DAORework's own folder (keeping the newest 10 by
-default, `--keep N` to change it) and `saves list Default` shows them; the saves folder is never changed.
+default, `--keep N` to change it) and `saves list Default` shows them. A backup never changes your saves folder.
+`saves put-back <backup-file> -p Default` puts a backup's saves back (close the game first): it shows what
+changes, asks, and backs up today's saves before it starts. `--dry-run` only shows it. If it stops part way,
+`saves recover --finish` or `saves recover --rollback` settles it. If DAORework can't tell how far it got,
+`saves recover --keep` keeps your saves as they are, and any backup can be put back again.
 
 For a bug report, `dotnet run --project src/DAORework.Cli -- support-bundle Default` writes one zip
 with the profile, diagnostics, mod inventory and recent logs, with your user name replaced by `<user>`.
+Folder names you chose yourself stay in, so look through it before you share it.
 
 `profile` has `list`, `show`, `set-target <profile> <Game|OfficialLauncher>` and
 `set-path <profile> <install|game|launcher|documents> <path>`. `profiles` is a shortcut for
@@ -296,12 +307,14 @@ library/             each mod you added, unchanged, with its {id}.mod.json
 deployments/         what is on in each documents folder, the options picked there, and a change cut short
 deployment-backups/  what each change replaced, for Undo
 save-backups/        your save backups
+locks/               empty files, so two copies of DAORework never change the same saves at once
 problem-searches/    a search for the problem mod still under way
-play-history/        your recent games, for What changed
+play-history/        your recent games, for Since your game last worked
 vortex-handovers/    a move from Vortex still under way
 looks/               custom looks
 reports/             dao-runtime-report-*.json and dao-mod-inventory-*.json
 logs/                one file per day
+file-checks.json     which files were read already, so a start is quick; safe to delete
 preferences.json, new-downloads.json
 ```
 

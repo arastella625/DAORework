@@ -74,8 +74,8 @@ public abstract class KitPiece : Control
     /// <summary>Gets a value indicating whether its soft edges are drawn firmer, as a thin wire needs.</summary>
     protected virtual bool IsFirm => false;
 
-    // How many of the mask's pixels make one of the window's.
-    private int Density => Scaling > 1 ? 2 : 1;
+    /// <summary>Gets how many of the mask's pixels make one of the window's.</summary>
+    protected virtual int Density => Scaling > 1 ? 2 : 1;
 
     public override void Render(DrawingContext context)
     {

@@ -33,11 +33,17 @@ public sealed class SetLookBackground
             return Result.Failure<Look>(error);
         }
 
+        var updated = WithPicture(look, picture);
+        await _looks.SaveAsync(updated, cancellationToken);
+        return Result.Success(updated);
+    }
+
+    /// <returns><paramref name="look"/> with <paramref name="picture"/> behind it: a first picture at the default settings, a replacement keeping them.</returns>
+    internal static Look WithPicture(Look look, ImportedPicture picture)
+    {
         var background = look.Background is { } old
             ? old with { FileName = picture.FileName, Brightest = picture.Brightest.ToString() }
             : new LookBackground { FileName = picture.FileName, Brightest = picture.Brightest.ToString() };
-        var updated = look with { Background = background };
-        await _looks.SaveAsync(updated, cancellationToken);
-        return Result.Success(updated);
+        return look with { Background = background };
     }
 }

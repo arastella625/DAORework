@@ -29,16 +29,7 @@ public sealed class DocumentsScanner : IDocumentsScanner
         ArgumentNullException.ThrowIfNull(paths);
         try
         {
-            var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var relative in paths)
-            {
-                var full = DocumentsPaths.Resolve(_fileSystem, documentsDirectory, relative);
-                if (_fileSystem.File.Exists(full))
-                {
-                    hashes[relative] = await _hashes.HashAsync(full, cancellationToken); // Only to read and plan (ADR-0062).
-                }
-            }
-
+            var hashes = await _hashes.HashAllAsync(documentsDirectory, paths, cancellationToken); // Only to read and plan (ADR-0062).
             return Result.Success(new DocumentsSnapshot(hashes, UnmanagedOverrideFiles(documentsDirectory), await RegisteredAddInsAsync(documentsDirectory, cancellationToken)));
         }
         catch (XmlException exception)
@@ -50,6 +41,9 @@ public sealed class DocumentsScanner : IDocumentsScanner
             return Failed(exception.Message);
         }
     }
+
+    public Task<Result<IReadOnlyDictionary<string, string>>> ReadAgainAsync(string folder, IReadOnlyList<string> relativePaths, CancellationToken cancellationToken = default) =>
+        _hashes.ReadAgainAsync(folder, relativePaths, cancellationToken);
 
     private static Result<DocumentsSnapshot> Failed(string reason) =>
         Result.Failure<DocumentsSnapshot>(new Error(DiagnosticCodes.ModScanFailed, $"The documents folder could not be read: {reason}", "Close the game and try again."));

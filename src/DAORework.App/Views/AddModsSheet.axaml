@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:views="using:DAORework.App.Views"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.AddModsSheet"
+             x:DataType="vm:AddModsViewModel">
+  <!-- Adding mods is one sheet, from Home or Mods (ADR-0066 §3, M10): every new download ticked, unless it looks like
+       one already held (ADR-0039), and files from anywhere else. All but its title and buttons scrolls, so the buttons always show. -->
+  <controls:AskSheet IsVisible="{Binding IsOpen}" CancelCommand="{Binding CloseCommand}">
+    <controls:Card Name="AddModsCard" Classes="sheet preview" AutomationProperties.Name="Add mods">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="SectionTitle" Text="Add mods" />
+        <ScrollViewer Name="AddModsBody" MaxHeight="{Binding $parent[Window].Bounds.Height, Converter={x:Static views:SheetHeights.All}}">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                       Text="What you add waits in your list, turned off. Nothing in your game changes until you turn it on." />
+            <TextBlock FontWeight="SemiBold" Text="From your downloads" />
+            <TextBlock Name="LookingLine" Classes="Secondary" Text="Looking in your downloads…" IsVisible="{Binding IsBusy}" />
+            <TextBlock Name="AddModsError" Classes="Status Error" Text="{Binding StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding IsError}" />
+            <TextBlock Name="NothingNewLine" Classes="Secondary" Text="{Binding NothingNew}" TextWrapping="Wrap"
+                       IsVisible="{Binding NothingNew, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Spacing="8" IsVisible="{Binding Downloads.IsError}">
+              <TextBlock Name="DownloadsError" Classes="Status Error" Text="{Binding Downloads.StatusMessage}" TextWrapping="Wrap" />
+              <WrapPanel ItemSpacing="10" LineSpacing="8">
+                <Button Name="LookAgainButton" Content="Look again" Command="{Binding OpenCommand}" />
+                <Button Name="ChooseDownloadsButton" Content="Choose your downloads folder" Command="{Binding Downloads.Settings.ChooseFolderCommand}" />
+              </WrapPanel>
+            </StackPanel>
+            <ItemsControl Name="AddModRows" ItemsSource="{Binding Rows}" IsVisible="{Binding Rows.Count}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AddModRow">
+                  <Border Padding="0,8" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <CheckBox Name="AddModTick" VerticalAlignment="Top" IsChecked="{Binding IsTicked}" AutomationProperties.Name="{Binding Download.Title, StringFormat='Add {0}'}" />
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Download.Title}" TextWrapping="Wrap" />
+                        <TextBlock Name="AddModLine" Text="{Binding Line}" TextWrapping="Wrap" />
+                        <TextBlock Classes="Mono Secondary" Text="{Binding Download.Details}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="6">
+                        <Button Name="ManageInsteadButton" Content="Manage it instead" IsVisible="{Binding CanManage}" CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding Download.Title, StringFormat='Instead of adding {0}, manage the one in your game'}"
+                                Command="{Binding $parent[views:AddModsSheet].((vm:AddModsViewModel)DataContext).ManageInsteadCommand}" />
+                        <Button Name="NotThisOneButton" Content="Not this one" CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding Download.Title, StringFormat='Stop offering {0}'}"
+                                Command="{Binding $parent[views:AddModsSheet].((vm:AddModsViewModel)DataContext).NotThisOneCommand}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock FontWeight="SemiBold" Text="From anywhere else" />
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+              <Button Name="ChooseFilesButton" Content="Choose files" Command="{Binding ChooseFilesCommand}" />
+              <Button Name="ChooseFolderButton" Content="Choose a folder" Command="{Binding ChooseFolderCommand}" />
+            </WrapPanel>
+            <TextBlock Name="DropHint" Classes="Secondary" TextWrapping="Wrap"
+                       Text="You can also drop .dazip, .zip, .7z or .rar files, or a mod's folder, onto Your mods." />
+          </StackPanel>
+        </ScrollViewer>
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <Button Name="AddTickedButton" Classes="accent" Content="{Binding AddLabel}" Command="{Binding AddCommand}" />
+          <Button Name="CancelAddButton" Content="Cancel" Command="{Binding CloseCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </controls:Card>
+  </controls:AskSheet>
+</UserControl>

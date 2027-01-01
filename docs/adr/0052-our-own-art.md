@@ -33,6 +33,10 @@ The passes answered these by trying them:
    `ART-NOTES.md` and `ART-PASSES.md`.
    - `renders/`, `export/`, Blender's `*.blend1` and our `*.before-*.blend` backups are ignored.
    - Made with Blender 5.3; any later version that opens them will do.
+   - *(Amended 2026-12-31, by the owner)* A painting made in Krita lives under `art/header/`: the `.kra`, the scripts
+     that export it and the picture they write, which the App carries. It's the starter for *Your own header*
+     ([ADR-0065](0065-your-own-header.md) §7), not an ornament: it keeps its own colours, so §2, §3 and §7's grey masks
+     and `rig.blend`'s light aren't for it.
    - It's our own work, under the repository's licence. ADR-0026 §5 still holds: nothing from BioWare, nothing
      traced, nothing from a pack whose licence forbids it.
 2. **One light, one export.**
@@ -106,7 +110,8 @@ The passes answered these by trying them:
 - **White masks, as ADR-0026 §4 has them:** a modelled render becomes a flat outline, and a mark inside its shield
   disappears.
 - **Full-colour renders:** every theme and custom look (ADR-0017) brings its own colour, and a fixed colour would
-  fight all of them.
+  fight all of them. *(2026-12-31: the Windows icon is the one exception, as Windows reads it from the file and it can't
+  follow the look. `export_icon.py` tints the lantern on its shield in our headings' gilt; the owner chose it.)*
 - **Sources outside the repository:** nobody else could review or remake the art, and the masks would drift from
   their sources.
 - **Building the masks in CI:** it needs Blender in CI (hundreds of megabytes, minutes a run) for files that change

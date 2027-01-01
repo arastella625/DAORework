@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DAORework.App.ViewModels"
+             xmlns:controls="using:DAORework.App.Controls"
+             x:Class="DAORework.App.Views.HeaderCard"
+             x:DataType="vm:OwnHeaderViewModel">
+  <!-- Settings › Look › Header (ADR-0065): what's behind the header, and a picture of the player's own, dropped or chosen. -->
+  <controls:Card Name="HeaderSettings">
+    <StackPanel Spacing="12">
+      <TextBlock Classes="SectionTitle" Text="Header" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock FontWeight="SemiBold" Text="Behind the header" />
+          <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="The scene at the top of the window. Korcari keeps it plain." />
+        </StackPanel>
+        <ComboBox Grid.Column="1" Name="HeaderPicker" MinWidth="180" VerticalAlignment="Center" ItemsSource="{x:Static vm:OwnHeaderViewModel.Choices}"
+                  SelectedIndex="{Binding Picked}" AutomationProperties.Name="Behind the header" />
+      </Grid>
+      <StackPanel Name="OwnHeaderRows" Spacing="12" IsVisible="{Binding IsOwn}">
+        <Border Name="OwnHeaderRow" DragDrop.AllowDrop="True" Background="Transparent">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Name="OwnHeaderName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+              <TextBlock Name="OwnHeaderAbout" Classes="Secondary" TextWrapping="Wrap" Text="{Binding About}" />
+            </StackPanel>
+            <Button Grid.Column="1" Name="ChooseHeaderButton" VerticalAlignment="Center" Content="{Binding ChooseWords}" Command="{Binding ChooseCommand}" />
+          </Grid>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" Text="Colours" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap" Text="As it was painted, or in your look's colour." />
+          </StackPanel>
+          <ComboBox Grid.Column="1" Name="HeaderColoursPicker" MinWidth="180" VerticalAlignment="Center" ItemsSource="{x:Static vm:OwnHeaderViewModel.ColourChoices}"
+                    SelectedIndex="{Binding PickedColours}" AutomationProperties.Name="Colours" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" Text="New to this?" />
+            <TextBlock Classes="Secondary" TextWrapping="Wrap"
+                       Text="Try ours: a dragon asleep on a ridge, who wakes now and then. Or save it and paint over it in Aseprite. Layers named far, near or air drift past, one named ground repeats and stays put, and any other stays in the middle." />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Name="TryHeaderButton" Content="Try it" Command="{Binding TryOursCommand}" />
+            <Button Name="SaveHeaderButton" Content="Save it" Command="{Binding SaveOursCommand}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+      <TextBlock Name="HeaderStatus" Classes="Status" Classes.Error="{Binding IsError}" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

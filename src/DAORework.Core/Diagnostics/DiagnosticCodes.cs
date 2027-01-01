@@ -81,6 +81,17 @@ public static class DiagnosticCodes
     public const string SaveBackupNothingToBackUp = "DAO_SAVE_BACKUP_NOTHING_TO_BACK_UP";
     public const string SaveBackupFailed = "DAO_SAVE_BACKUP_FAILED";
     public const string SaveBackupRetentionInvalid = "DAO_SAVE_BACKUP_RETENTION_INVALID";
+    public const string SaveBackupFolderMissing = "DAO_SAVE_BACKUP_FOLDER_MISSING";
+    public const string SaveBackupFolderNotOpened = "DAO_SAVE_BACKUP_FOLDER_NOT_OPENED";
+    public const string SavesUnreadable = "DAO_SAVES_UNREADABLE";
+
+    // P2.11-17: putting saves back from a backup (ADR-0068).
+    public const string SavePutBackGameRunning = "DAO_SAVE_PUT_BACK_GAME_RUNNING";
+    public const string SavePutBackFailed = "DAO_SAVE_PUT_BACK_FAILED";
+    public const string SavePutBackUnfinished = "DAO_SAVE_PUT_BACK_UNFINISHED";
+    public const string SavePutBackChanged = "DAO_SAVE_PUT_BACK_CHANGED";
+    public const string SavesBusy = "DAO_SAVES_BUSY";
+    public const string SaveBackupUnsafeEntry = "DAO_SAVE_BACKUP_UNSAFE_ENTRY";
 
     // P2-02: the mod library and conflict scanner (ADR-0012).
     public const string ModPathInvalid = "DAO_MOD_PATH_INVALID";
@@ -143,6 +154,12 @@ public static class DiagnosticCodes
     public const string LookImageTooLarge = "DAO_LOOK_IMAGE_TOO_LARGE";
     public const string LookBackgroundMissing = "DAO_LOOK_BACKGROUND_MISSING";
 
+    // P2.11-15: a header of the player's own (ADR-0065).
+    public const string HeaderPictureUnreadable = "DAO_HEADER_PICTURE_UNREADABLE";
+    public const string HeaderPictureTooLarge = "DAO_HEADER_PICTURE_TOO_LARGE";
+    public const string HeaderPictureLayerUnsupported = "DAO_HEADER_PICTURE_LAYER_UNSUPPORTED";
+    public const string HeaderStarterNotSaved = "DAO_HEADER_STARTER_NOT_SAVED";
+
     // P2.10-04: a picture a mod came with, shown on its page (ADR-0049).
     public const string ModPictureUnreadable = "DAO_MOD_PICTURE_UNREADABLE";
 
@@ -196,6 +213,7 @@ public static class DiagnosticCodes
     public const string ProfileNameTooLong = "DAO_PROFILE_NAME_TOO_LONG";
     public const string ProfileNameInvalidCharacters = "DAO_PROFILE_NAME_INVALID_CHARACTERS";
     public const string ProfileNameReserved = "DAO_PROFILE_NAME_RESERVED";
+    public const string ProfileNameTaken = "DAO_PROFILE_NAME_TAKEN";
 
     public const string FileReadFailed = "DAO_FILE_READ_FAILED";
     public const string ProcessStartFailed = "DAO_PROCESS_START_FAILED";
