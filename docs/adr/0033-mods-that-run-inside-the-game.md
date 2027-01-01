@@ -3,6 +3,8 @@
 - **Status:** Accepted (owner, 2026-11-04). The owner chose on 2026-11-03 to allow these mods. It amends [ADR-0018](0018-mod-safety.md) §1 and extends
   [ADR-0013](0013-managed-fixes-in-the-install-folder.md).
 - **Date:** 2026-11-03
+- **Amended 2026-12-28 (P2.8-10), accepted by the owner:** [plugins for DAO Lib](#amendment-plugins-for-dao-lib-p28-10),
+  which adds to sections 1, 5 and 6.
 
 ## Context
 [ADR-0018](0018-mod-safety.md) §1 says the planner never deploys a program file. Its reason is that the game never
@@ -205,3 +207,83 @@ They need a tester with such a copy before Phase 2.8 is released, and nothing he
   mod at a time. It belongs in the catalog per pair of mods, not in a general rule.
 - *Only accept a mod with a `bin_ship` folder:* the first draft's rule. Luma, the newest of the three, has none, and
   would be half-installed or refused.
+
+## Amendment: plugins for DAO Lib (P2.8-10)
+- **Status:** Accepted (owner, 2026-12-28). It adds to sections 1, 5 and 6. Sections 2, 3 and 4 don't change.
+
+### Why
+DAO Lib loads a plugin from `bin_ship\daolib\plugins\<name>\<name>.dll` and nowhere else. A DLL loose in `plugins\` is
+not loaded ([its guide](https://whocares66-dev.github.io/DAOLib/guide.html)). About a third of new mods since October are
+such plugins or mention DAO Lib. Section 1 was written from three mods, none of them a plugin. On 2026-12-28 the file
+lists Nexus publishes for real plugins were run through `ArchiveClassifier` and `GameProgramLayout`:
+
+| Packed as | Seen in (Nexus mod) | Today | Should go to |
+|---|---|---|---|
+| `nologin/nologin.dll` | 7117, 7128, 7112, 7127 | `bin_ship/nologin.dll`: on, and never loaded | `bin_ship/daolib/plugins/nologin/nologin.dll` |
+| `pickerslots/…dll` and `partyhud/…dll` | 7066 | An override mod, its DLLs left out | `bin_ship/daolib/plugins/`, each in its folder |
+| `plugins/debuglog/debuglog.dll` | 7106 | An override mod, its DLL left out | `bin_ship/daolib/plugins/debuglog/` |
+| `bin_ship/daolib/plugins/<name>/` with game data in it | 7053, 7131 | An override mod, its DLL left out | Where it is packed |
+
+Each shows as on and does nothing, which is what this ADR set out to stop.
+
+### 1a. A third shape: a plugin folder
+A **plugin folder** is a folder with a DLL of the same name directly in it, `<name>/<name>.dll`, in any case. An archive
+with no `bin_ship` folder is a `GameProgram` of this shape when all of these hold:
+- Its plugin folders sit side by side: at the root, under one wrapper folder, or in a `plugins` or `daolib/plugins`
+  folder in either place.
+- Every DLL in it, an `.asi` included, is inside one of them. So a DLL at the root means Luma's shape, as today.
+- No plugin folder directly holds a DLL Windows loads in place of its own (`dinput8`, `d3d9`, `dxgi` and the like, one
+  list in Core). So `dinput8/dinput8.dll` is a loader in a wrapper folder, not a plugin.
+- No game data lies outside them.
+
+Each plugin folder goes to `bin_ship/daolib/plugins/<name>/` with everything in it. What lies outside, such as a readme,
+stays in the Library. The shapes are tried in this order: a `bin_ship` folder, plugin folders, a DLL at the root.
+
+The name match is the sign because DAO Lib's own guide gives it as the layout, and because Luma's wrapper
+(`Luma 0.6.9/d3d9.dll`) never has it. A wrapper named unlike its DLL (`NoLogin 1.0/nologin.dll`) still reads as Luma's
+shape. None was seen, and guessing would put a real proxy DLL where nothing loads it.
+
+### 1b. Game data inside `bin_ship` belongs to the program
+Game data stops an archive from being a `GameProgram` only when it is outside the part that goes into `bin_ship`. DAO Lib
+reads a plugin's own data from `plugins\<name>\override\`, so that data has a reader there. The `bin_ship` folder must hold
+a DLL for this: without one, the archive stays an override mod. Game data beside `bin_ship` or beside a plugin folder is
+still a mixed mod, unchanged by this amendment.
+
+### 5a. A plugin needs DAO Lib
+A mod that places a file under `bin_ship/daolib/plugins/` needs the catalog's `dao-lib`, whether or not the catalog
+knows the mod. When DAO Lib isn't in the game, its preview says: *Nologin is a plugin for DAO Lib, which isn't in your
+game, so it won't do anything yet. Turn on DAO Lib first.* It is a warning, not a stop, as every need is. DAO Lib is
+found by the catalog's fingerprint, `daoaddresses-code.index`, so one placed by hand counts. Turning DAO Lib off removes
+that file; the address file it writes itself has another name. An archive that holds DAO Lib too needs nothing.
+
+### 6a. Mods already in a Library
+- **Already a `GameProgram`** (the first row): only the kind is saved, and places are worked out at each *Turn on*. One
+  that is off goes to the right place next time, with nothing to do.
+- **On, in the old place:** turning it off removes the old files by the record, as today, and turning it on again places
+  them right. Nothing is moved without the player.
+- **Saved as an override mod** (the other rows): it becomes a `GameProgram` when the player adds it again, as this ADR
+  already says.
+
+*Check the game* names one that is on in the old place and says what to do, with a new warning,
+`DAO_MOD_PROGRAM_MISPLACED`. One saved as an override mod says so itself, in its notes on *About this mod* and in the
+command line's list. Neither changes anything.
+
+*(Changed while building it, 2026-12-28: the check was to name both. It runs after every change, outside a refresh's
+one reading of the Library ([ADR-0059](0059-one-reading-of-the-library.md)), so naming the second kind there would read
+the whole Library again each time. It now reads the Library only when the record shows a mod's DLL loose in `bin_ship`
+under a name Windows doesn't load by itself.)*
+
+### Consequences
+- The plugins above work, with the scan, the trust question and the undo every `GameProgram` has.
+- A tool shipped as `<name>/<name>.dll` with no game data is now offered as a plugin. Sections 2 and 3 still guard it.
+- Not in this amendment: mods with parts for both `bin_ship` and the documents folder (7069, 7087, 7120), Ultimate ASI
+  Loader mods, and a warning when DAO Lib is turned off while plugins for it are on.
+
+### Alternatives considered
+- *Treat any one wrapped DLL as a plugin:* breaks Luma's shape, which is the same but for the name.
+- *Read the DLL for DAO Lib's `DAOLib_Load`:* the surest sign, but classifying works from names alone, and section 2's
+  reader looks only at a file's header. It can come later if names prove not to be enough.
+- *Block a plugin while DAO Lib is missing:* a hand-placed copy the catalog can't see would stop a working setup.
+- *Change saved override mods to `GameProgram` when the Library is read:* less to do, but a mod that is on as an override
+  mod would then block every other change until it is turned off (`GameProgramBlocker`), with no act by the player.
+- *Move the files of a mod that is on:* places a program without the yes section 3 asks for.

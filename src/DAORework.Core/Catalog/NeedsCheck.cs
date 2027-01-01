@@ -1,4 +1,5 @@
 using DAORework.Core.Fixes;
+using DAORework.Core.Mods.Library;
 
 namespace DAORework.Core.Catalog;
 
@@ -9,20 +10,37 @@ namespace DAORework.Core.Catalog;
 /// </summary>
 public static class NeedsCheck
 {
+    /// <summary>The ids of the entries a mod needs: what the catalog says, and DAO Lib for a plugin of its (ADR-0033 §5a).</summary>
+    public static IReadOnlySet<string> Needed(KnownItemsCatalog catalog, KnownItem? item, LibraryMod mod)
+    {
+        var needed = (item?.Needs ?? []).Select(n => n.Item).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (DaoLibPlugins.NeedsDaoLib(mod, catalog))
+        {
+            needed.Add(DaoLibPlugins.CatalogId);
+        }
+
+        return needed;
+    }
+
     /// <param name="catalog">The catalog, for the needed entries' names.</param>
-    /// <param name="item">The catalog's entry for the mod.</param>
-    /// <param name="modName">The mod's name in the Library.</param>
+    /// <param name="item">The catalog's entry for the mod, or null when it doesn't know it.</param>
+    /// <param name="mod">The mod in the Library.</param>
     /// <param name="missing">The ids of entries known not to be in the game. One that couldn't be checked is never in it.</param>
     /// <param name="steamProtected">Whether daorigins.exe is Steam's protected copy.</param>
-    public static IReadOnlyList<string> Warnings(KnownItemsCatalog catalog, KnownItem item, string modName, IReadOnlySet<string> missing, bool steamProtected)
+    public static IReadOnlyList<string> Warnings(KnownItemsCatalog catalog, KnownItem? item, LibraryMod mod, IReadOnlySet<string> missing, bool steamProtected)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(mod);
         ArgumentNullException.ThrowIfNull(missing);
+
+        // A plugin says it its own way, once, even when the catalog lists the same need.
+        var plugin = missing.Contains(DaoLibPlugins.CatalogId) && DaoLibPlugins.NeedsDaoLib(mod, catalog);
+        IEnumerable<string> first = plugin ? [$"{mod.Name} is a plugin for DAO Lib, which isn't in your game, so it won't do anything yet. Turn on DAO Lib first."] : [];
         return [
-            .. (item.Needs ?? [])
-                .Where(need => missing.Contains(need.Item))
-                .Select(need => Warning(modName, need.Item, catalog.Items.FirstOrDefault(i => i.Id.Equals(need.Item, StringComparison.OrdinalIgnoreCase)), steamProtected))
+            .. first,
+            .. (item?.Needs ?? [])
+                .Where(need => missing.Contains(need.Item) && !(plugin && need.Item.Equals(DaoLibPlugins.CatalogId, StringComparison.OrdinalIgnoreCase)))
+                .Select(need => Warning(mod.Name, need.Item, catalog.Items.FirstOrDefault(i => i.Id.Equals(need.Item, StringComparison.OrdinalIgnoreCase)), steamProtected))
         ];
     }
 

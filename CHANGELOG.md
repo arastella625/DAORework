@@ -58,6 +58,9 @@ All notable changes to DAORework are recorded here. The format follows
 - A screen reader can tell the search field, *Show*, the sort list and each mod's tick box apart (P2.11-09).
 - Giving a new profile a name you already use no longer starts that profile over and loses the folders you chose for it (P2.11-07). DAORework says the name is taken.
 
+### Fixed
+- Plugins for DAO Lib, such as a login skipper or a party size mod, go to `bin_ship/daolib/plugins`, where DAO Lib loads them (P2.8-10, [ADR-0033](docs/adr/0033-mods-that-run-inside-the-game.md)). Before, many showed as on and did nothing. The preview says when DAO Lib isn't in your game. One that is on in the old place is named by *Check the game*: turn it off and on again. One added as an override mod says so on *About this mod*: add its download again.
+
 ## [0.8.0] - 2026-12-14
 
 A calmer window that says what each mod gave you. Home has one card that says whether you can play and what to do next. Each mod has a page with the pictures and words it came with, and a hair, face or colour mod says what it adds to character creation. Mods can show as a list or as cards, and a guide walks a new player to their first game with mods. A file you changed no longer stops other mods. Nothing else changes in how mods are installed, backed up or undone, and there is still no Linux download.

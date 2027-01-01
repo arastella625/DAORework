@@ -193,6 +193,9 @@ public static class DiagnosticCodes
     public const string ModProgramPathTaken = "DAO_MOD_PROGRAM_PATH_TAKEN";
     public const string ModProgramNotAccepted = "DAO_MOD_PROGRAM_NOT_ACCEPTED";
 
+    // P2.8-10: one placed before DAORework knew where it goes (ADR-0033 §6a).
+    public const string ModProgramMisplaced = "DAO_MOD_PROGRAM_MISPLACED";
+
     // ADR-0023: Steam's copy of daorigins.exe is protected by SteamStub, and Steam refuses it once patched.
     public const string SteamExecutableProtected = "DAO_STEAM_EXE_PROTECTED";
     public const string SteamExecutablePatched = "DAO_STEAM_EXE_PATCHED";
