@@ -56,6 +56,9 @@ public sealed class OwnHeaderBackdropTests : IDisposable
         Assert.Equal(speed > 0, backdrop.IsMoving); // One frame that stays put needs no timer.
 
         Step(backdrop, 200); // Ten seconds, less the quarter it eases in over.
+        Motion.SetClipsPlaying(window, 1);
+        Step(backdrop, 11); // Eased to a stop where it got to: a capture runs the timer, which would move it on.
+        Assert.False(backdrop.IsMoving);
 
         Assert.Equal([80 - (int)(backdrop.Drifted * speed)], Columns(window));
     }
@@ -65,12 +68,12 @@ public sealed class OwnHeaderBackdropTests : IDisposable
     {
         var picture = Frames([1000, 70, 260], Column(8, 64, 0, _red), Column(8, 64, 1, _red), Column(8, 64, 2, _red));
         var (window, backdrop) = Show(picture, 8);
-        Motion.SetIsOn(window, true);
+        Motion.SetIsOn(window, true); // Nothing is captured below: that runs the timer, which would add to these times.
 
         backdrop.Step(TimeSpan.FromMilliseconds(999));
         Assert.Equal(0, backdrop.Frame);
         backdrop.Step(TimeSpan.FromMilliseconds(1));
-        Assert.Equal((1, 1), (backdrop.Frame, Columns(window).Single()));
+        Assert.Equal(1, backdrop.Frame);
         backdrop.Step(TimeSpan.FromMilliseconds(69));
         Assert.Equal(1, backdrop.Frame);
         backdrop.Step(TimeSpan.FromMilliseconds(1));
@@ -88,6 +91,7 @@ public sealed class OwnHeaderBackdropTests : IDisposable
         Motion.SetIsOn(window, true);
         Step(backdrop, 20);
         Assert.Equal((1, true), (backdrop.Frame, backdrop.IsMoving));
+        Assert.Equal([1], Columns(window)); // Four seconds left in it, so the timer can't pass it.
 
         Motion.SetClipsPlaying(window, 1);
         Step(backdrop, 5);
@@ -139,8 +143,8 @@ public sealed class OwnHeaderBackdropTests : IDisposable
     [InlineData(true)]
     public void ABrightPicture_IsFaintBehindTheWords_AndAsPaintedPastThem(bool isUnderError)
     {
-        // Bright only in its second frame, which is the one that counts.
-        var (window, backdrop) = Show(Frames([100, 100], Whole(400, _dim), Whole(400, new SKColor(240, 240, 230))), 400);
+        // Bright only in its second frame, which is the one that counts, and long enough to capture.
+        var (window, backdrop) = Show(Frames([100, 5000], Whole(400, _dim), Whole(400, new SKColor(240, 240, 230))), 400);
         (backdrop.WordsEnd, backdrop.IsUnderError) = (100, isUnderError);
         Motion.SetIsOn(window, true);
         backdrop.Step(TimeSpan.FromMilliseconds(100));
