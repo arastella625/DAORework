@@ -15,6 +15,7 @@ namespace DAORework.Infrastructure.Mods;
 /// finally reaches, so a folder and a link to it share them (ADR-0012, amended). Before that the name came from the path as
 /// written, so what is still under that name is carried over the first time it's asked for. Nothing in use is ever replaced:
 /// when both names are in use, each path keeps its own, as before, until one has no mods on and no search under way.
+/// When the real folder has moved and the link leads to its new place, or is gone, the record moves on with it.
 /// </summary>
 public sealed class FolderRecordKeys
 {
@@ -24,6 +25,7 @@ public sealed class FolderRecordKeys
     private readonly IFileSystem _fileSystem;
     private readonly DaoReworkOptions _options;
     private readonly ILogger<FolderRecordKeys> _logger;
+    private readonly RememberedLinks _links;
     private readonly Lock _carrying = new();
 
     public FolderRecordKeys(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, ILogger<FolderRecordKeys> logger)
@@ -32,27 +34,61 @@ public sealed class FolderRecordKeys
         _fileSystem = fileSystem;
         _options = options.Value;
         _logger = logger;
+        _links = new RememberedLinks(fileSystem, _options.FolderLinksDirectory, logger);
     }
 
     public string For(string folder)
     {
         var written = DocumentsKey.For(folder);
-        var real = DocumentsKey.For(RealPath(folder));
-        if (written == real)
+        var realPath = RealPath(folder);
+        var real = DocumentsKey.For(realPath);
+        if (written == real && !_links.Has(written))
         {
             return real;
         }
 
         lock (_carrying)
         {
-            if (!TryCarryRecord(written, real))
+            if (written != real && !TryCarry(written, real))
             {
                 return written;
             }
 
-            CarryTheRest(written, real);
-            return real;
+            return FollowMove(written, real, realPath);
         }
+    }
+
+    /// <summary>Carries over what was kept for the folder the link led to before, if that folder is gone: it was moved, and its mods with it.</summary>
+    private string FollowMove(string written, string real, string realPath)
+    {
+        var last = _links.FolderOf(written);
+        var lastKey = last is null ? real : DocumentsKey.For(last);
+        if (lastKey != real && !_fileSystem.Directory.Exists(last) && !TryCarry(lastKey, real))
+        {
+            return lastKey;
+        }
+
+        if (written == real)
+        {
+            _links.Forget(written);
+        }
+        else if (last is null || lastKey != real)
+        {
+            _links.Remember(written, realPath);
+        }
+
+        return real;
+    }
+
+    private bool TryCarry(string from, string to)
+    {
+        if (!TryCarryRecord(from, to))
+        {
+            return false;
+        }
+
+        CarryTheRest(from, to);
+        return true;
     }
 
     private string RealPath(string folder)

@@ -63,7 +63,9 @@ public sealed class FolderRecordKeysTests
         Assert.Equal("handover", Read(_options.VortexHandoversDirectory, _realKey + ".json"));
         Assert.Equal("add-ins", Read(_options.VortexHandoversDirectory, _realKey + ".AddIns.xml"));
         Assert.Equal("backup", Read(Path.Combine(_options.DeploymentBackupsDirectory, _realKey, "b1"), "manifest.json"));
-        Assert.DoesNotContain(_files.AllPaths, path => path.Contains(_linkKey, StringComparison.Ordinal));
+        Assert.Equal(
+            [Path.Combine(_options.FolderLinksDirectory, _linkKey + ".json")],
+            _files.AllPaths.Where(path => path.Contains(_linkKey, StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -169,6 +171,50 @@ public sealed class FolderRecordKeysTests
 
         Assert.Equal(_realKey, _keys.For(_link));
         Assert.Equal("search", Read(_options.ProblemSearchesDirectory, _realKey + ".json"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void For_TheFolderMovedAndItsLinkChanged_TakesTheRecordAlong(bool stillALink)
+    {
+        _keys.For(_link);
+        Add(_options.DeploymentsDirectory, _realKey + ".json", ModsOn("linked"));
+        Add(Path.Combine(_options.DeploymentBackupsDirectory, _realKey, "b1"), "manifest.json", "backup");
+        var moved = stillALink ? MockUnixSupport.Path(@"E:\BioWare\Dragon Age") : _link;
+        _files.Directory.Delete(_link);
+        _files.Directory.Delete(_real);
+        Relink(moved);
+
+        var key = _keys.For(_link);
+
+        Assert.Equal(DocumentsKey.For(moved), key);
+        Assert.Equal(ModsOn("linked"), Read(_options.DeploymentsDirectory, key + ".json"));
+        Assert.Equal("backup", Read(Path.Combine(_options.DeploymentBackupsDirectory, key, "b1"), "manifest.json"));
+        Assert.Equal(key, _keys.For(_link));
+    }
+
+    [Fact]
+    public void For_ALinkPointedAtAnotherFolder_LeavesTheFirstFoldersRecord()
+    {
+        _keys.For(_link);
+        Add(_options.DeploymentsDirectory, _realKey + ".json", ModsOn("first"));
+        var other = MockUnixSupport.Path(@"E:\Other\Dragon Age");
+        _files.Directory.Delete(_link);
+        Relink(other);
+
+        Assert.Equal(DocumentsKey.For(other), _keys.For(_link));
+        Assert.Equal(ModsOn("first"), Read(_options.DeploymentsDirectory, _realKey + ".json"));
+        Assert.Equal(_realKey, _keys.For(_real));
+    }
+
+    private void Relink(string folder)
+    {
+        _files.AddDirectory(folder);
+        if (folder != _link)
+        {
+            _files.Directory.CreateSymbolicLink(_link, folder);
+        }
     }
 
     private static string ModsOn(string id) => $$"""{"activeModIds":["{{id}}"],"files":[],"addedAddIns":[]}""";
