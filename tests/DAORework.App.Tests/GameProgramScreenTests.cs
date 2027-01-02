@@ -225,6 +225,7 @@ public sealed class GameProgramScreenTests : IDisposable
         await TurnOnAsync(viewModel);
         Assert.Null(viewModel.Library.Mods.Single().NotInEffect);
 
+        await viewModel.CheckingGame; // It reads the DLL in the background, and Windows won't delete a file that's open.
         _host.FileSystem.File.Delete(PlacedDll);
         await programs.RefreshActiveAsync(TestContext.Current.CancellationToken);
 

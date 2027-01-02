@@ -33,6 +33,7 @@ public sealed class RealScaleGameProgramTests : IDisposable
         await programs.ApplyCommand.ExecuteAsync(null);
         Assert.False(programs.IsError, programs.StatusMessage);
 
+        await viewModel.CheckingGame; // It reads the mod's files in the background, and Windows won't change a file that's open.
         _host.FileSystem.File.WriteAllText(Path.Combine(AppTestHost.InstallDirectory, "bin_ship", "DAOLib.ini"), "[DAOLib]\nlog=1");
         await programs.RefreshActiveAsync(TestContext.Current.CancellationToken);
         Assert.All(viewModel.Library.Mods, m => Assert.Null(m.NotInEffect));
