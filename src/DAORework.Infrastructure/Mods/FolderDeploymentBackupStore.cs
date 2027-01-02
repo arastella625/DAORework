@@ -108,7 +108,8 @@ public sealed class FolderDeploymentBackupStore : IDeploymentBackupStore
             var backup = await MigratingJsonFile.ReadAsync<DeploymentBackup>(_fileSystem, manifest, MigrationChains.DeploymentBackups, cancellationToken);
             if (backup is not null)
             {
-                backups.Add(backup);
+                // For the folder asked for: the path it was made through may be a link that has gone since.
+                backups.Add(backup with { DocumentsDirectory = documentsDirectory });
             }
         }
 

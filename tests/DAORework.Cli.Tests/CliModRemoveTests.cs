@@ -75,6 +75,23 @@ public sealed class CliModRemoveTests : IDisposable
         Assert.Contains($"Active, lowest priority first: {_hair}", _host.Run("mods", "status", "-p", "Mods").Output, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Mods")]
+    [InlineData("Linked")]
+    public void AModThatIsOn_WithAnotherProfileOnALinkToTheSameFolder_IsRemoved(string profile)
+    {
+        var link = MockUnixSupport.Path(@"C:\Linked");
+        _host.FileSystem.Directory.CreateSymbolicLink(link, _documents);
+        _host.Run("init", "Linked");
+        _host.Run("profile", "set-path", "Linked", "documents", link);
+        _host.Run("mods", "activate", _dog, "-p", "Mods", "--yes");
+
+        var result = _host.Run("mods", "remove", _dog, "-p", profile, "--yes");
+
+        Assert.True(result.ExitCode == ExitCodes.Success, result.Output);
+        Assert.DoesNotContain(_dog, Library(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void SeveralMods_AreRemovedOneAfterAnother()
     {

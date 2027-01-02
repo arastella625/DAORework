@@ -14,7 +14,7 @@ namespace DAORework.Infrastructure.Mods;
 /// The name a folder's record, backups and other notes are kept under: the <see cref="DocumentsKey"/> of the folder its path
 /// finally reaches, so a folder and a link to it share them (ADR-0012, amended). Before that the name came from the path as
 /// written, so what is still under that name is carried over the first time it's asked for. Nothing in use is ever replaced:
-/// when both names have mods on, each path keeps its own, as before, until one has none on.
+/// when both names are in use, each path keeps its own, as before, until one has no mods on and no search under way.
 /// </summary>
 public sealed class FolderRecordKeys
 {
@@ -93,10 +93,12 @@ public sealed class FolderRecordKeys
 
             if (IsInUse(real))
             {
-                _logger.LogWarning("Mods are on through a link to a folder and through the folder itself; each keeps its own record ({Written}, {Real}).", written, real);
+                _logger.LogWarning("A link to a folder and the folder itself are both in use; each keeps its own record ({Written}, {Real}).", written, real);
                 return false;
             }
 
+            // The games played belong to the mods, so they win with them; and first, so a stop in between is made good next time.
+            Carry(_options.PlayHistoryDirectory, written, real, RecordSuffix, overwrite: true);
             _fileSystem.File.Move(from, Record(real), overwrite: true);
             return true;
         }
@@ -112,11 +114,11 @@ public sealed class FolderRecordKeys
     {
         try
         {
-            CarryFile(_options.DeploymentsDirectory, written, real, RecordSuffix);
-            CarryFile(_options.PlayHistoryDirectory, written, real, RecordSuffix);
-            CarryFile(_options.ProblemSearchesDirectory, written, real, RecordSuffix);
-            CarryFile(_options.VortexHandoversDirectory, written, real, RecordSuffix);
-            CarryFile(_options.VortexHandoversDirectory, written, real, ".AddIns.xml");
+            Carry(_options.DeploymentsDirectory, written, real, RecordSuffix);
+            Carry(_options.PlayHistoryDirectory, written, real, RecordSuffix);
+            Carry(_options.ProblemSearchesDirectory, written, real, RecordSuffix);
+            Carry(_options.VortexHandoversDirectory, written, real, RecordSuffix);
+            Carry(_options.VortexHandoversDirectory, written, real, ".AddIns.xml");
             CarryBackups(written, real);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -125,13 +127,13 @@ public sealed class FolderRecordKeys
         }
     }
 
-    private void CarryFile(string root, string written, string real, string suffix)
+    private void Carry(string root, string written, string real, string suffix, bool overwrite = false)
     {
         var from = _fileSystem.Path.Combine(root, written + suffix);
         var to = _fileSystem.Path.Combine(root, real + suffix);
-        if (_fileSystem.File.Exists(from) && !_fileSystem.File.Exists(to))
+        if (_fileSystem.File.Exists(from) && (overwrite || !_fileSystem.File.Exists(to)))
         {
-            _fileSystem.File.Move(from, to);
+            _fileSystem.File.Move(from, to, overwrite);
         }
     }
 
@@ -160,7 +162,11 @@ public sealed class FolderRecordKeys
         }
     }
 
-    /// <summary>Whether anything is on under this name. A record that can't be read counts: it may be all that says which files are DAORework's.</summary>
+    /// <summary>
+    /// Whether anything depends on the record under this name: mods that are on, or a search for the problem mod, which may have
+    /// turned them all off and ends by putting them back. A record that can't be read counts, as it may be all that says which
+    /// files are DAORework's. A search without a record is only one whose record has gone over already.
+    /// </summary>
     private bool IsInUse(string key)
     {
         if (_fileSystem.File.Exists(Journal(key)))
@@ -171,6 +177,11 @@ public sealed class FolderRecordKeys
         if (!_fileSystem.File.Exists(Record(key)))
         {
             return false;
+        }
+
+        if (_fileSystem.File.Exists(_fileSystem.Path.Combine(_options.ProblemSearchesDirectory, key + RecordSuffix)))
+        {
+            return true;
         }
 
         try

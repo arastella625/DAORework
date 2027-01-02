@@ -61,7 +61,9 @@ public sealed class FileApplyJournalStore : IApplyJournalStore
                 .Where(step => step >= 0 && step < journal.StepCount)
                 .ToHashSet()
             : [];
-        return new ApplyProgress(journal, done);
+
+        // For the folder asked for: the path it was started through may be a link that has gone since.
+        return new ApplyProgress(journal with { DocumentsDirectory = documentsDirectory }, done);
     }
 
     public Task DeleteAsync(string documentsDirectory, CancellationToken cancellationToken = default)

@@ -24,5 +24,11 @@ internal sealed class FolderLink : IDisposable
     public string Path { get; }
 
     // By itself, before the folder it's in is cleared: that is refused over a junction.
-    public void Dispose() => Directory.Delete(Path);
+    public void Dispose()
+    {
+        if (Directory.Exists(Path))
+        {
+            Directory.Delete(Path);
+        }
+    }
 }

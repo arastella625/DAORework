@@ -135,6 +135,42 @@ public sealed class FolderRecordKeysTests
         Assert.Equal(_linkKey, _keys.For(_link));
     }
 
+    [Fact]
+    public void For_TheLinksModsCarriedOver_TakesTheirGameHistoryToo()
+    {
+        Add(_options.DeploymentsDirectory, _linkKey + ".json", ModsOn("linked"));
+        Add(_options.PlayHistoryDirectory, _linkKey + ".json", "the link's games");
+        Add(_options.PlayHistoryDirectory, _realKey + ".json", "games with no mods");
+
+        Assert.Equal(_realKey, _keys.For(_link));
+        Assert.Equal("the link's games", Read(_options.PlayHistoryDirectory, _realKey + ".json"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void For_AProblemSearchWithEveryModOff_IsInUse(bool throughTheLink)
+    {
+        var (searching, other) = throughTheLink ? (_linkKey, _realKey) : (_realKey, _linkKey);
+        Add(_options.DeploymentsDirectory, searching + ".json", NothingOn);
+        Add(_options.ProblemSearchesDirectory, searching + ".json", "search");
+        Add(_options.DeploymentsDirectory, other + ".json", ModsOn("other"));
+
+        Assert.Equal(_linkKey, _keys.For(_link));
+        Assert.Equal("search", Read(_options.ProblemSearchesDirectory, searching + ".json"));
+        Assert.Equal(ModsOn("other"), Read(_options.DeploymentsDirectory, other + ".json"));
+    }
+
+    [Fact]
+    public void For_ASearchLeftBehindWhenTheRecordHadGoneOver_FollowsIt()
+    {
+        Add(_options.ProblemSearchesDirectory, _linkKey + ".json", "search");
+        Add(_options.DeploymentsDirectory, _realKey + ".json", ModsOn("linked"));
+
+        Assert.Equal(_realKey, _keys.For(_link));
+        Assert.Equal("search", Read(_options.ProblemSearchesDirectory, _realKey + ".json"));
+    }
+
     private static string ModsOn(string id) => $$"""{"activeModIds":["{{id}}"],"files":[],"addedAddIns":[]}""";
 
     private void Add(string folder, string name, string content) => _files.AddFile(Path.Combine(folder, name), new MockFileData(content));

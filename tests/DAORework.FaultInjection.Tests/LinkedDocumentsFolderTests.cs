@@ -68,6 +68,18 @@ public sealed class LinkedDocumentsFolderTests : IDisposable
         Assert.Equal(before, FolderState.FilesIn(_folders.Documents));
     }
 
+    [Fact]
+    public void AChangeMadeThroughALinkThatHasGone_CanBeUndoneThroughTheFolder()
+    {
+        var before = FolderState.FilesIn(_folders.Documents);
+        Mods("activate", Linked, "{addin}", "{override}");
+        _link.Dispose();
+
+        GateFixtures.Cli(_folders, "mods", "rollback", "-p", GateFixtures.Profile, "--yes");
+
+        Assert.Equal(before, FolderState.FilesIn(_folders.Documents));
+    }
+
     /// <summary>Puts the record and the backups where a version before the amendment kept them: under the link's path as written.</summary>
     private void UnderTheLinksOwnName()
     {
