@@ -3,6 +3,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Troubleshooting;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -18,7 +19,7 @@ public sealed class JsonPlayHistoryStoreTests
 
     public JsonPlayHistoryStoreTests()
     {
-        _store = new JsonPlayHistoryStore(_fileSystem, Options.Create(_options));
+        _store = new JsonPlayHistoryStore(_fileSystem, Options.Create(_options), RecordKeys.Over(_fileSystem, Options.Create(_options)));
     }
 
     [Fact]

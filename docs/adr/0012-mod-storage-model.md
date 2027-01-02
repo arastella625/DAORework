@@ -49,7 +49,12 @@ The game reads two kinds of mod, both under the documents folder (`Documents\Bio
 - For each documents folder, `%LOCALAPPDATA%\DAORework\deployments\<documentsKey>.json` records the active mods in
   order, every file DAORework placed (path relative to the documents folder, SHA-256, owning `modId`), and the
   `AddInItem` UIDs it added. `documentsKey` is the first 16 hex digits of the SHA-256 of the documents folder's full,
-  normalized path. Profiles that share a documents folder share its record.
+  normalized path. Profiles that share a documents folder share its record. *(Amended 2027-01-01: the path is the one the
+  folder finally has, with every junction or link on the way followed, as [ADR-0046](0046-the-game-reads-one-documents-folder.md)
+  compares folders. Before, a folder and a junction to it had a record each, so mods turned on through one weren't on
+  through the other, and two mods could leave two copies of one file. What an older version kept under the link's own
+  path is carried over the first time it's used. When both names have mods on, neither is touched: each path keeps its
+  own record until one has none on, because joining them would mean guessing which files belong to which.)*
 - DAORework deletes or overwrites **only files in the record whose current hash still matches it**. A recorded file
   that has since changed stops the plan as a conflict, and the user chooses to keep it or replace it (backed up
   first). *(Amended 2026-12-14, after a player's report on 0.7.0: such a file stops only a plan that would replace or

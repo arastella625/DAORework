@@ -4,6 +4,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Troubleshooting;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -19,7 +20,7 @@ public sealed class JsonProblemSearchStoreTests
 
     public JsonProblemSearchStoreTests()
     {
-        _store = new JsonProblemSearchStore(_fileSystem, Options.Create(_options));
+        _store = new JsonProblemSearchStore(_fileSystem, Options.Create(_options), RecordKeys.Over(_fileSystem, Options.Create(_options)));
     }
 
     [Fact]

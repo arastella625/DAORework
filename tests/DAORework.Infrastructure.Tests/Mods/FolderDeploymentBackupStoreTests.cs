@@ -6,6 +6,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Backups;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -29,7 +30,7 @@ public sealed class FolderDeploymentBackupStoreTests
     public FolderDeploymentBackupStoreTests()
     {
         var options = Options.Create(new DaoReworkOptions { AppDataDirectory = _appData });
-        _store = new FolderDeploymentBackupStore(_fileSystem, options, _clock, new FolderModLibrary(_fileSystem, options, _clock));
+        _store = new FolderDeploymentBackupStore(_fileSystem, options, _clock, new FolderModLibrary(_fileSystem, options, _clock), RecordKeys.Over(_fileSystem, options));
     }
 
     public static TheoryData<string?, string?, bool, string> Changed => new()

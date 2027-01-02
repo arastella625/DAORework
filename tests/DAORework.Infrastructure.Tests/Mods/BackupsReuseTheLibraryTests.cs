@@ -7,6 +7,7 @@ using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Backups;
 using DAORework.Core.Mods.Planning;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -33,7 +34,7 @@ public sealed class BackupsReuseTheLibraryTests
         var options = Options.Create(new DaoReworkOptions { AppDataDirectory = _appData });
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 6, 12, 0, 0, TimeSpan.Zero));
         _library = new FolderModLibrary(_fileSystem, options, clock);
-        _store = new FolderDeploymentBackupStore(_fileSystem, options, clock, _library);
+        _store = new FolderDeploymentBackupStore(_fileSystem, options, clock, _library, RecordKeys.Over(_fileSystem, options));
         _fileSystem.AddFile(Path.Combine(_download, "hair.dds"), new MockFileData("hair"));
         _fileSystem.AddFile(Path.Combine(_download, "eyes.dds"), new MockFileData("eyes"));
     }

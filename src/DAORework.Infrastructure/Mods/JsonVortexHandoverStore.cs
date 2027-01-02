@@ -6,7 +6,6 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Common;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
-using DAORework.Core.Mods.Backups;
 using DAORework.Core.Mods.Handover;
 using DAORework.Infrastructure.Persistence;
 using DAORework.Infrastructure.Persistence.Migrations;
@@ -22,12 +21,14 @@ public sealed class JsonVortexHandoverStore : IVortexHandoverStore
 {
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
+    private readonly FolderRecordKeys _keys;
 
-    public JsonVortexHandoverStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options)
+    public JsonVortexHandoverStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, FolderRecordKeys keys)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
         _root = options.Value.VortexHandoversDirectory;
+        _keys = keys;
     }
 
     public async Task<Result<VortexHandover?>> LoadAsync(string documentsDirectory, CancellationToken cancellationToken = default)
@@ -92,5 +93,5 @@ public sealed class JsonVortexHandoverStore : IVortexHandoverStore
     private static Result<VortexHandover?> Unreadable(string path, string reason) =>
         Result.Failure<VortexHandover?>(new Error(DiagnosticCodes.VortexHandoverUnreadable, $"The handover from Vortex in {path} could not be read: {reason}"));
 
-    private string PathFor(string documentsDirectory, string suffix) => _fileSystem.Path.Combine(_root, DocumentsKey.For(documentsDirectory) + suffix);
+    private string PathFor(string documentsDirectory, string suffix) => _fileSystem.Path.Combine(_root, _keys.For(documentsDirectory) + suffix);
 }
