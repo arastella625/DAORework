@@ -4,7 +4,6 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Common;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
-using DAORework.Core.Mods.Backups;
 using DAORework.Core.Mods.Planning;
 using DAORework.Infrastructure.Persistence;
 using Microsoft.Extensions.Options;
@@ -16,12 +15,14 @@ public sealed class JsonDeploymentRecordStore : IDeploymentRecordStore
 {
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
+    private readonly FolderRecordKeys _keys;
 
-    public JsonDeploymentRecordStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options)
+    public JsonDeploymentRecordStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, FolderRecordKeys keys)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
         _root = options.Value.DeploymentsDirectory;
+        _keys = keys;
     }
 
     public async Task<Result<DeploymentRecord>> LoadAsync(string documentsDirectory, CancellationToken cancellationToken = default)
@@ -56,5 +57,5 @@ public sealed class JsonDeploymentRecordStore : IDeploymentRecordStore
             $"The deployment record {path} could not be read: {reason}",
             "DAORework will not change mods in this folder until the record is readable again."));
 
-    private string PathFor(string documentsDirectory) => _fileSystem.Path.Combine(_root, DocumentsKey.For(documentsDirectory) + ".json");
+    private string PathFor(string documentsDirectory) => _fileSystem.Path.Combine(_root, _keys.For(documentsDirectory) + ".json");
 }

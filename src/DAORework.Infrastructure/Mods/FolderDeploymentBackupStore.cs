@@ -32,8 +32,9 @@ public sealed class FolderDeploymentBackupStore : IDeploymentBackupStore
     private readonly TimeProvider _clock;
     private readonly IModLibrary _library;
     private readonly string _libraryRoot;
+    private readonly FolderRecordKeys _keys;
 
-    public FolderDeploymentBackupStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock, IModLibrary library)
+    public FolderDeploymentBackupStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, TimeProvider clock, IModLibrary library, FolderRecordKeys keys)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
@@ -41,6 +42,7 @@ public sealed class FolderDeploymentBackupStore : IDeploymentBackupStore
         _clock = clock;
         _library = library;
         _libraryRoot = options.Value.LibraryDirectory;
+        _keys = keys;
     }
 
     public async Task<Result<DeploymentBackup>> SaveAsync(
@@ -106,7 +108,8 @@ public sealed class FolderDeploymentBackupStore : IDeploymentBackupStore
             var backup = await MigratingJsonFile.ReadAsync<DeploymentBackup>(_fileSystem, manifest, MigrationChains.DeploymentBackups, cancellationToken);
             if (backup is not null)
             {
-                backups.Add(backup);
+                // For the folder asked for: the path it was made through may be a link that has gone since.
+                backups.Add(backup with { DocumentsDirectory = documentsDirectory });
             }
         }
 
@@ -216,5 +219,5 @@ public sealed class FolderDeploymentBackupStore : IDeploymentBackupStore
 
     private LibraryCopies Copies() => new(_fileSystem, _library, _libraryRoot);
 
-    private string Folder(string documentsDirectory) => _fileSystem.Path.Combine(_root, DocumentsKey.For(documentsDirectory));
+    private string Folder(string documentsDirectory) => _fileSystem.Path.Combine(_root, _keys.For(documentsDirectory));
 }

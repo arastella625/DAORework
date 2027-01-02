@@ -4,6 +4,7 @@ using DAORework.Application.Common;
 using DAORework.Core.Diagnostics;
 using DAORework.Core.Mods.Troubleshooting;
 using DAORework.Infrastructure.Mods;
+using DAORework.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -19,7 +20,7 @@ public sealed class JsonProblemSearchStoreTests
 
     public JsonProblemSearchStoreTests()
     {
-        _store = new JsonProblemSearchStore(_fileSystem, Options.Create(_options));
+        _store = new JsonProblemSearchStore(_fileSystem, Options.Create(_options), RecordKeys.Over(_fileSystem, Options.Create(_options)));
     }
 
     [Fact]
@@ -121,7 +122,7 @@ public sealed class JsonProblemSearchStoreTests
     private async Task WriteAsync(Action<JsonObject> change)
     {
         await _store.SaveAsync(Documents, ProblemSearch.Start(["a", "b", "looks"], ["looks"]));
-        var file = _fileSystem.AllFiles.Single();
+        var file = _fileSystem.Directory.GetFiles(_options.ProblemSearchesDirectory).Single();
         var document = JsonNode.Parse(_fileSystem.File.ReadAllText(file))!.AsObject(); // Just saved, so never empty.
         change(document);
         _fileSystem.File.WriteAllText(file, document.ToJsonString());

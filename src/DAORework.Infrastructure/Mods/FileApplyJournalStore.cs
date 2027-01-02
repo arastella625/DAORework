@@ -4,7 +4,6 @@ using System.Text.Json;
 using DAORework.Application.Abstractions;
 using DAORework.Application.Common;
 using DAORework.Core.Mods.Apply;
-using DAORework.Core.Mods.Backups;
 using DAORework.Infrastructure.Persistence;
 using DAORework.Infrastructure.Persistence.Migrations;
 using Microsoft.Extensions.Options;
@@ -20,12 +19,14 @@ public sealed class FileApplyJournalStore : IApplyJournalStore
 {
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
+    private readonly FolderRecordKeys _keys;
 
-    public FileApplyJournalStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options)
+    public FileApplyJournalStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, FolderRecordKeys keys)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
         _root = options.Value.DeploymentsDirectory;
+        _keys = keys;
     }
 
     public async Task StartAsync(ApplyJournal journal, CancellationToken cancellationToken = default)
@@ -60,7 +61,9 @@ public sealed class FileApplyJournalStore : IApplyJournalStore
                 .Where(step => step >= 0 && step < journal.StepCount)
                 .ToHashSet()
             : [];
-        return new ApplyProgress(journal, done);
+
+        // For the folder asked for: the path it was started through may be a link that has gone since.
+        return new ApplyProgress(journal with { DocumentsDirectory = documentsDirectory }, done);
     }
 
     public Task DeleteAsync(string documentsDirectory, CancellationToken cancellationToken = default)
@@ -74,7 +77,7 @@ public sealed class FileApplyJournalStore : IApplyJournalStore
 
     private (string Json, string Log) Paths(string documentsDirectory)
     {
-        var stem = _fileSystem.Path.Combine(_root, DocumentsKey.For(documentsDirectory) + ".journal");
+        var stem = _fileSystem.Path.Combine(_root, _keys.For(documentsDirectory) + ".journal");
         return (stem + ".json", stem + ".log");
     }
 }

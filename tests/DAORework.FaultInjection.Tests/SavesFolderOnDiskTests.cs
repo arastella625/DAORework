@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using DAORework.Application.Common;
 using DAORework.FaultInjection.Tests.Gate;
 using DAORework.Infrastructure.Saves;
@@ -13,15 +12,11 @@ public sealed class SavesFolderOnDiskTests : IDisposable
     private const string Second = "Second";
 
     private readonly SavesGate _gate = new();
-    private string? _link;
+    private FolderLink? _link;
 
     public void Dispose()
     {
-        if (_link is not null)
-        {
-            Directory.Delete(_link); // First, and by itself: clearing the folder it's in is refused over a junction.
-        }
-
+        _link?.Dispose(); // First: clearing the folder it's in is refused over a junction.
         _gate.Dispose();
     }
 
@@ -91,27 +86,11 @@ public sealed class SavesFolderOnDiskTests : IDisposable
         var documents = Path.GetDirectoryName(_gate.Characters)!; // Characters is in the documents folder.
         if (throughALink)
         {
-            documents = _link = Link(documents);
+            _link = new FolderLink(documents);
+            documents = _link.Path;
         }
 
         Assert.Equal(0, _gate.Run(["init", Second]).ExitCode);
         Assert.Equal(0, _gate.Run(["profile", "set-path", Second, "documents", documents]).ExitCode);
-    }
-
-    // A junction on Windows, as moving Documents leaves: unlike a symbolic link, anyone may make one.
-    private static string Link(string folder)
-    {
-        var link = folder + " link";
-        if (!OperatingSystem.IsWindows())
-        {
-            Directory.CreateSymbolicLink(link, folder);
-            return link;
-        }
-
-        using var made = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{folder}\"") { CreateNoWindow = true, RedirectStandardOutput = true });
-        Assert.NotNull(made);
-        made.WaitForExit();
-        Assert.Equal(0, made.ExitCode);
-        return link;
     }
 }

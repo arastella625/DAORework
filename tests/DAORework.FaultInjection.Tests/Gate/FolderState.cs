@@ -1,5 +1,7 @@
+using System.IO.Abstractions;
 using System.Security.Cryptography;
 using System.Text.Json;
+using DAORework.Application.Documents;
 using DAORework.Core.Mods.Backups;
 
 namespace DAORework.FaultInjection.Tests.Gate;
@@ -27,7 +29,7 @@ internal static class FolderState
         [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => $"{Path.GetRelativePath(folder, f).Replace('\\', '/')}={Sha(f)}").Order(StringComparer.Ordinal)];
 
     public static bool HasJournal(GateFolders folders, string folder) =>
-        File.Exists(Path.Combine(folders.AppData, "deployments", DocumentsKey.For(folder) + ".journal.json"));
+        File.Exists(Path.Combine(folders.AppData, "deployments", KeyOf(folder) + ".journal.json"));
 
     public static string Diff(IReadOnlyList<string> expected, IReadOnlyList<string> actual)
     {
@@ -47,13 +49,16 @@ internal static class FolderState
         return [.. lines];
     }
 
+    // As DAORework names it (ADR-0012, amended): the temp folder itself may be behind a link, or in Windows' short form.
+    private static string KeyOf(string folder) => DocumentsKey.For(RealFolder.At(new FileSystem(), folder));
+
     private static string PathOf(string line) => line[..Math.Max(line.LastIndexOf('='), 0)];
 
     private static string Sha(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)))[..16];
 
     private static List<string> ActiveIds(GateFolders folders, string folder)
     {
-        var record = Path.Combine(folders.AppData, "deployments", DocumentsKey.For(folder) + ".json");
+        var record = Path.Combine(folders.AppData, "deployments", KeyOf(folder) + ".json");
         if (!File.Exists(record))
         {
             return [];

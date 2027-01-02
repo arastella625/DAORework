@@ -4,7 +4,6 @@ using DAORework.Application.Abstractions;
 using DAORework.Application.Common;
 using DAORework.Core.Common;
 using DAORework.Core.Diagnostics;
-using DAORework.Core.Mods.Backups;
 using DAORework.Core.Mods.Troubleshooting;
 using DAORework.Infrastructure.Persistence;
 using DAORework.Infrastructure.Persistence.Migrations;
@@ -17,12 +16,14 @@ public sealed class JsonProblemSearchStore : IProblemSearchStore
 {
     private readonly IFileSystem _fileSystem;
     private readonly string _root;
+    private readonly FolderRecordKeys _keys;
 
-    public JsonProblemSearchStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options)
+    public JsonProblemSearchStore(IFileSystem fileSystem, IOptions<DaoReworkOptions> options, FolderRecordKeys keys)
     {
         ArgumentNullException.ThrowIfNull(options);
         _fileSystem = fileSystem;
         _root = options.Value.ProblemSearchesDirectory;
+        _keys = keys;
     }
 
     public async Task<Result<ProblemSearch?>> LoadAsync(string documentsDirectory, CancellationToken cancellationToken = default)
@@ -69,5 +70,5 @@ public sealed class JsonProblemSearchStore : IProblemSearchStore
     private static Result<ProblemSearch?> Unreadable(string path, string reason) =>
         Result.Failure<ProblemSearch?>(new Error(DiagnosticCodes.ModSearchUnreadable, $"The search for the problem mod in {path} could not be read: {reason}", "Start a new search to replace it."));
 
-    private string PathFor(string documentsDirectory) => _fileSystem.Path.Combine(_root, DocumentsKey.For(documentsDirectory) + ".json");
+    private string PathFor(string documentsDirectory) => _fileSystem.Path.Combine(_root, _keys.For(documentsDirectory) + ".json");
 }

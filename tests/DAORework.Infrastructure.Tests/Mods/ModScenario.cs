@@ -33,12 +33,12 @@ internal sealed class ModScenario
     public ModScenario()
     {
         var options = Options.Create(new DaoReworkOptions { AppDataDirectory = AppData });
-        Records = new JsonDeploymentRecordStore(FileSystem, options);
-        Journals = new FileApplyJournalStore(FileSystem, options);
+        Records = new JsonDeploymentRecordStore(FileSystem, options, RecordKeys.Over(FileSystem, options));
+        Journals = new FileApplyJournalStore(FileSystem, options, RecordKeys.Over(FileSystem, options));
         Writer = new DocumentsDeploymentWriter(FileSystem, options);
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 9, 30, 12, 0, 0, TimeSpan.Zero));
         ModLibrary = new FolderModLibrary(FileSystem, options, clock);
-        Backups = new FolderDeploymentBackupStore(FileSystem, options, clock, ModLibrary);
+        Backups = new FolderDeploymentBackupStore(FileSystem, options, clock, ModLibrary, RecordKeys.Over(FileSystem, options));
 
         Write(Documents, Ui, "ui v1");
         Write(Documents, Old, "old mod");

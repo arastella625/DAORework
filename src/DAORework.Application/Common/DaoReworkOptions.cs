@@ -50,5 +50,8 @@ public sealed class DaoReworkOptions
     /// <summary>Gets the folder of recent games, one file for each documents folder (ADR-0043).</summary>
     public string PlayHistoryDirectory => Path.Combine(AppDataDirectory, "play-history");
 
+    /// <summary>Gets where each link's real folder is remembered, so its record follows when the folder moves (ADR-0012, amended).</summary>
+    public string FolderLinksDirectory => Path.Combine(AppDataDirectory, "folder-links");
+
     public string DeploymentsDirectory => Path.Combine(AppDataDirectory, "deployments");
 }

@@ -70,5 +70,16 @@ public sealed class DeploymentStoresTests
         Assert.Null(await _scenario.Journals.LoadAsync(_elsewhere));
     }
 
+    [Fact]
+    public async Task Journal_StartedThroughALink_IsReadForTheFolderAskedFor()
+    {
+        var link = System.IO.Abstractions.TestingHelpers.MockUnixSupport.Path(@"C:\Linked");
+        _scenario.FileSystem.AddDirectory(_elsewhere);
+        _scenario.FileSystem.Directory.CreateSymbolicLink(link, _elsewhere);
+        await _scenario.Journals.StartAsync(new ApplyJournal(link, "b1", [Op("a")], [], DeploymentRecord.Empty, DeploymentRecord.Empty));
+
+        Assert.Equal(_elsewhere, (await _scenario.Journals.LoadAsync(_elsewhere))!.Journal.DocumentsDirectory);
+    }
+
     private static PlanOperation Op(string name) => new(PlanAction.Delete, $"x/{name}", "m", null, "h");
 }
